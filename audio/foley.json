@@ -1,0 +1,74 @@
+{
+  "FX.01": {
+    "bus": "ambience",
+    "description": "printer-feed",
+    "durationMs": 1850,
+    "loop": false,
+    "sha256": "936e21608aab3b04242bb4b114059fc4f72a80fa893188de861bea28e90b2270",
+    "url": "/assets/audio/936e21608aab3b04.ogg"
+  },
+  "FX.02": {
+    "bus": "ambience",
+    "description": "station-night",
+    "durationMs": 6667,
+    "loop": true,
+    "sha256": "b0595dab4b52362e605488819054d30c0ce5ba7938cbb68f098fdd1312cfb436",
+    "url": "/assets/audio/b0595dab4b52362e.ogg"
+  },
+  "FX.03": {
+    "bus": "ambience",
+    "description": "cabin-idle",
+    "durationMs": 6567,
+    "loop": true,
+    "sha256": "fffef0968f57ce6b8ab62358c066b589bc948d413ede149d0864eeae00eb623f",
+    "url": "/assets/audio/fffef0968f57ce6b.ogg"
+  },
+  "FX.04": {
+    "bus": "ambience",
+    "description": "rain-roof",
+    "durationMs": 8067,
+    "loop": true,
+    "sha256": "3470a56160f7bd58ecd1dce3fbd34e5d0a42cc5602ce5855d0577d33559765c1",
+    "url": "/assets/audio/3470a56160f7bd58.ogg"
+  },
+  "FX.05": {
+    "bus": "ambience",
+    "description": "radio-switch",
+    "durationMs": 190,
+    "loop": false,
+    "sha256": "d4092f12dc365a77da4c4dc1913682010ae96747f090efa45416d8c8e08d66ec",
+    "url": "/assets/audio/d4092f12dc365a77.ogg"
+  },
+  "FX.06": {
+    "bus": "ambience",
+    "description": "boot-concrete",
+    "durationMs": 510,
+    "loop": false,
+    "sha256": "801e32301277210053ebf6a046a5af3daa2b644cafa96042d2c27a80815cd427",
+    "url": "/assets/audio/801e323012772100.ogg"
+  },
+  "FX.07": {
+    "bus": "ambience",
+    "description": "closer-latch",
+    "durationMs": 1020,
+    "loop": false,
+    "sha256": "825708fbf342c671301ee122b63fe7e777770ffc8c5c7a1143f42c7bd99f9be9",
+    "url": "/assets/audio/825708fbf342c671.ogg"
+  },
+  "FX.08": {
+    "bus": "ambience",
+    "description": "distant-beacon",
+    "durationMs": 5007,
+    "loop": true,
+    "sha256": "d929df78c7979913bb52b5b44befb2b96192e6ff908e7d8899481e9cbeee39d4",
+    "url": "/assets/audio/d929df78c7979913.ogg"
+  },
+  "FX.09": {
+    "bus": "ambience",
+    "description": "jacket-radio",
+    "durationMs": 760,
+    "loop": false,
+    "sha256": "0278602860f4e74b3b400895183862674b77cc4fcba525b469f6aedf09dc72da",
+    "url": "/assets/audio/0278602860f4e74b.ogg"
+  }
+}
