@@ -1,0 +1,127 @@
+{
+  "anton": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 10521,
+    "file": "e7744116dff10f49.ogg",
+    "recipe": "d52f32671ba8b75d80dcea8499b37712ff1286fe9d5534c0a37cca39009a6e13",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3157,
+        "take": "direct"
+      },
+      {
+        "atMs": 3577,
+        "endMs": 6739,
+        "take": "comic"
+      },
+      {
+        "atMs": 7159,
+        "endMs": 10521,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "e7744116dff10f498e81bf95fcf6956c5b01d07b84d6e2ea600cd57903e50aa1",
+    "voiceId": "cis:ru_bogdan"
+  },
+  "denis": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 11655,
+    "file": "3c253740b68158ce.ogg",
+    "recipe": "fb19b52ac939d4839e3c001595938e1e36c5e5b4d417640094d1db64be1b123a",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3528,
+        "take": "direct"
+      },
+      {
+        "atMs": 3948,
+        "endMs": 7530,
+        "take": "comic"
+      },
+      {
+        "atMs": 7950,
+        "endMs": 11655,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "3c253740b68158ce8e89662dfb017bd8f246411414f8d23a67159197f89985e4",
+    "voiceId": "cis:ru_dmitriy"
+  },
+  "lida": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 11159,
+    "file": "b450d04e41dc5c19.ogg",
+    "recipe": "b5c06d305a2301d7eb4b28dc3e0399a5fab7b16d483ce05effbfdbeb342a7540",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3378,
+        "take": "direct"
+      },
+      {
+        "atMs": 3798,
+        "endMs": 7180,
+        "take": "comic"
+      },
+      {
+        "atMs": 7600,
+        "endMs": 11159,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "b450d04e41dc5c19c058d5e782449df87c8bba2b0fe5187731d13ea8824c218f",
+    "voiceId": "cis:ru_zinaida"
+  },
+  "major": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 10297,
+    "file": "db9837848d143889.ogg",
+    "recipe": "fa640040a5853c2e0230cb6874febda26f0aecff2425f2438c4bacb10de3f402",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3031,
+        "take": "direct"
+      },
+      {
+        "atMs": 3451,
+        "endMs": 6533,
+        "take": "comic"
+      },
+      {
+        "atMs": 6953,
+        "endMs": 10297,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "db9837848d143889f641854ca21b7b4e76ac843eba25c9cab0e28a6b267fcdf6",
+    "voiceId": "cis:ru_safarhuja"
+  },
+  "vera": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 11527,
+    "file": "7cdd4fa9c11317b1.ogg",
+    "recipe": "3089c83243d06e8c48c200cc7c5f50b7b75af9d56af8f436b3f667f4ad99a8ec",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3559,
+        "take": "direct"
+      },
+      {
+        "atMs": 3979,
+        "endMs": 7405,
+        "take": "comic"
+      },
+      {
+        "atMs": 7825,
+        "endMs": 11527,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "7cdd4fa9c11317b113a7733f757f6ea7e1049f0b2e206a3052cf04aa6641d435",
+    "voiceId": "cis:ru_oksana"
+  }
+}
