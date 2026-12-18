@@ -19,7 +19,7 @@ def include(p):
             or (p.startswith('client/') and q.suffix.lower() in {'.html','.css','.mjs','.js','.svg','.webp','.woff2','.txt'})
             or (p.startswith('assets/visual/') and q.suffix.lower() in {'.mjs','.glb','.webp','.ktx2','.png','.jpg','.mp4','.webm','.txt','.bin'})
             or (p.startswith('assets/audio/') and q.suffix.lower() in {'.ogg','.wav','.mp3','.opus'})
-            or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json'}
+            or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json','story/cast.json'}
             or re.fullmatch(r'story/episodes/E\d{2}\.json',p) is not None)
 
 def runtime(spec, cache):

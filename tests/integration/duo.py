@@ -1,0 +1,115 @@
+"""QA-only. Two independent browser profiles, game input through visible controls, normal speed.
+Only an isolated local host is accepted. No story text, nicknames/addresses or media content in the report.
+"""
+from __future__ import annotations
+import argparse, asyncio, base64, hashlib, json, os, platform, statistics, time
+from pathlib import Path
+from urllib.parse import urlparse
+from playwright.async_api import async_playwright
+ROOT=Path(__file__).resolve().parents[2]
+SEATS=('denis','vera')
+PERF="""(() => {const a=window.__qaf={running:false,d:[],stamps:[],time:0,last:0};function frame(t){if(a.running){if(a.last&&a.d.length<200000)a.d.push(t-a.last);a.last=t;}else a.last=0;requestAnimationFrame(frame)}requestAnimationFrame(frame);})()"""
+def summary(samples):
+ if not samples:return {'samples':0}
+ s=sorted(samples);return {'samples':len(s),'medianMs':round(statistics.median(s),2),'p95Ms':round(s[round(.95*(len(s)-1))],2),'over100ms':sum(d>100 for d in s),'maxMs':round(max(s),2)}
+async def run(a):
+ origin=a.origin.rstrip('/');u=urlparse(origin)
+ if u.scheme!='http' or u.hostname not in ('127.0.0.1','localhost','::1') or u.path or u.query or u.fragment:raise ValueError('Run against the isolated QA host only, never on a live session.')
+ if a.output.exists() and any(a.output.iterdir()):raise ValueError('fresh empty output directory required')
+ a.output.mkdir(parents=True,exist_ok=True)
+ report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
+ contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={}
+ async with async_playwright() as pw:
+  async def observe(r,seat):
+   if '/api/' not in r.url or r.status!=200:return
+   try:data=await r.json()
+   except Exception:return
+   if 'self' not in data or data['self'].get('role')!=seat:return
+   prior=last.get(seat,{})
+   if (data.get('rev',0),data.get('serverTimeMs',0))<(prior.get('rev',0),prior.get('serverTimeMs',0)):return
+   last[seat]=data
+   if data.get('phase')=='playing' and not data.get('paused') and data.get('scene'):
+    firstSeen.setdefault((data['scene']['id'],seat),round(time.time()*1000))
+  def task(c):
+   t=asyncio.create_task(c);tasks.add(t);t.add_done_callback(tasks.discard)
+  try:
+   for seat in SEATS:
+    args=['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding']
+    b=await pw.chromium.launch(headless=True,executable_path=a.browser,args=args);browsers.append(b)
+    if not report.get('browser'):report['browser']=b.version
+    w,h=a.width,a.height
+    options=dict(viewport={'width':w,'height':h},device_scale_factor=1,locale='ru-RU')
+    if a.capture:options.update(record_video_dir=str(a.output/seat),record_video_size={'width':w,'height':h})
+    c=await b.new_context(**options);contexts.append(c)
+    await c.add_init_script(script=PERF)
+    if a.capture:
+     p=a.output/seat;p.mkdir(parents=True,exist_ok=True)
+     cap=ROOT/'tools/audio/qa-capture.mjs'
+     if not cap.is_file():raise RuntimeError('QA audio capture helper has not arrived; omit capture only for a separate performance run.')
+     def chunk(data,_seat=seat):
+      # A function, not expose_binding: no Playwright source/identities retained.
+      file=a.output/_seat/'game-mix.webm'
+      if data.get('kind')=='chunk':
+       with file.open('ab') as out:out.write(base64.b64decode(data['base64'],validate=True))
+      else:
+       with (a.output/_seat/'audio-clock.jsonl').open('a',encoding='utf-8') as f:f.write(json.dumps({k:data.get(k) for k in ('kind','t0EpochMs','observedEpochMs','eventTimeMs','seq','mime')})+'\n')
+     await c.expose_function('__p52AudioChunk',chunk);await c.add_init_script(path=cap)
+    p=await c.new_page();pages.append(p)
+    p.on('response',lambda r,s=seat:task(observe(r,s)))
+    p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
+    await p.goto(origin,wait_until='domcontentloaded');await p.locator('#nick').fill('QA '+seat);await p.locator('label.seat').filter(has=p.locator('input[value="'+seat+'"]')).click()
+    await p.locator('#join').click()
+   async def wait_for(pred,t,label):
+    end=time.monotonic()+t
+    while time.monotonic()<end:
+     if errors:raise RuntimeError('browser runtime error')
+     if all(s in last for s in SEATS) and pred():return
+     await asyncio.sleep(.15)
+    raise RuntimeError(label)
+   await wait_for(lambda:all(last[s].get('self',{}).get('role')==s and last[s].get('partner',{}).get('role')!=s for s in SEATS),30,'independent seats not established')
+   report['twoIndependentSeats']=True
+   if a.mode=='lobby':return report
+   await wait_for(lambda:all(last[s]['phase']=='playing' and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
+   start=time.monotonic();report['initialScene']=last[SEATS[0]]['scene']['id']
+   for p in pages:await p.evaluate('window.__qaf.running=true')
+   await wait_for(lambda:all(last[s]['phase']=='choice' and last[s].get('decision') for s in SEATS),a.scene_timeout,'no first real decision')
+   for p in pages:await p.evaluate('window.__qaf.running=false')
+   key=last[SEATS[0]]['decision']['key']
+   if not all(last[s]['decision']['key']==key for s in SEATS):raise RuntimeError('mismatched decision')
+   report['choiceKey']=key
+   for i,(p,s) in enumerate(zip(pages,SEATS)):
+    btn=p.locator('#answers button').nth(a.indices[i]);await btn.click();await p.locator('#confirm').click()
+    if i==0:
+     await wait_for(lambda:last[s]['self']['submitted'] and last[SEATS[1]]['phase']=='choice',10,'first confirmation barrier failure')
+   await wait_for(lambda:all(last[s]['phase']=='playing' and not last[s]['paused'] and last[s]['scene']['id']!=report['initialScene'] for s in SEATS),a.load_timeout,'selected outcome failed to start')
+   outcome=last[SEATS[0]]['scene']['id']
+   if last[SEATS[1]]['scene']['id']!=outcome:raise RuntimeError('views diverged after resolution')
+   report['outcomeCode']=outcome
+   for p in pages:await p.evaluate('window.__qaf.running=true')
+   await asyncio.sleep(a.outcome_seconds)
+   for p in pages:await p.evaluate('window.__qaf.running=false')
+   report['wallClockSecondsFromFirstScene']=round(time.monotonic()-start,2)
+   for sid in (report['initialScene'],outcome):
+    times=[firstSeen.get((sid,s)) for s in SEATS]
+    if all(times):report['observations'][sid]={'firstStateObservedSkewMs':abs(times[1]-times[0]),'meaning':'network observation, not displayed-frame skew'}
+   return report
+  finally:
+   for p,seat in zip(pages,SEATS):
+    try:
+     if a.capture:
+      captureState=await p.evaluate('window.__p52StopAudio?.()');report.setdefault('audioCapture',{})[seat]=captureState
+      if not captureState or captureState.get('lost',0) or not captureState.get('rawBytes'):errors.append([seat,'captureIncomplete'])
+     recordings[seat]=summary(await p.evaluate('window.__qaf.d'))
+    except Exception:pass
+   if tasks:await asyncio.gather(*list(tasks),return_exceptions=True)
+   report['frameIntervals']=recordings;report['runtimeErrors']=errors
+   report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
+   for c in contexts:await c.close()
+   for b in browsers:await b.close()
+   (a.output/'technical.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+
+def args():
+ p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('lobby','first'),default='first')
+ p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');return p.parse_args()
+if __name__=='__main__':
+ result=asyncio.run(run(args()));print('two independent game clients:',result.get('twoIndependentSeats'), 'mode:',result['mode'],'outcome:',result.get('outcomeCode','not tested'))
