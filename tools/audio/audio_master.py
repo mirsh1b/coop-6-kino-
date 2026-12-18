@@ -61,9 +61,17 @@ def pack(x, assets=ROOT/'assets/audio', speech=False):
     assets.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory() as d:
         path=Path(d)/'encode.ogg'
-        exec_bytes(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(RATE),'-ac','1','-i','-',
-            '-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-c:a','libopus',
-            '-b:a','48k' if speech else '56k','-application','audio','-frame_duration','20','-f','ogg',str(path)],a.tobytes())
+        # Lossy reconstruction may overshoot the input even if it is below full scale.
+        # Inspect the actual 48 kHz Opus decoder output at 4x true-peak; keep -1 dBTP.
+        for attempt in range(4):
+            exec_bytes(['ffmpeg','-v','error','-y','-f','f32le','-ar',str(RATE),'-ac','1','-i','-',
+                '-map_metadata','-1','-fflags','+bitexact','-flags:a','+bitexact','-c:a','libopus',
+                '-b:a','48k' if speech else '56k','-application','audio','-frame_duration','20','-f','ogg',str(path)],a.tobytes())
+            pcm=np.frombuffer(exec_bytes(['ffmpeg','-v','error','-i',str(path),'-ac','1','-ar','48000','-f','f32le','-']),dtype='<f4')
+            peak=float(np.max(np.abs(signal.resample_poly(pcm,4,1))))
+            if peak<=.8913:break
+            a=(a*(.855/peak)).astype('<f4')
+        else:raise ValueError('reconstructed codec peak exceeds the mastering ceiling')
         b=path.read_bytes(); digest=hashlib.sha256(b).hexdigest(); name=digest[:16]+'.ogg'
         dst=assets/name
         if dst.exists() and hashlib.sha256(dst.read_bytes()).hexdigest()!=digest: raise ValueError('asset name collision')
