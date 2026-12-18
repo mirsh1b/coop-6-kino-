@@ -45,7 +45,7 @@ def _fresh(rev=1):
     return {"schema": 1, "campaignId": secrets.token_hex(12), "phase": "lobby",
             "rev": rev, "sceneRev": rev, "scene": None, "elapsedMs": 0, "answers": {},
             "seats": {r: None for r in ROLES}, "manual": [], "newVotes": [],
-            "display": {"enabled": {}, "confirmed": {}},
+            "display": {"enabled": {}, "confirmed": {}, "recoverEnabled": {}, "recovery": {}},
             "world": initial_world(), "metrics": {"cinemaMs": 0, "choiceMs": 0, "startedAt": None, "finishedAt": None}}
 
 
@@ -65,7 +65,9 @@ class Game:
             raise SaveError("Версия сохранения не поддерживается.")
         if self.s["scene"] is not None and self.s["scene"] not in campaign.scenes:
             raise SaveError("Сохранение создано для отсутствующей сцены. Исходные данные не изменены.")
-        self.s.setdefault("display", {"enabled": {}, "confirmed": {}})
+        display = self.s.setdefault("display", {"enabled": {}, "confirmed": {}})
+        display.setdefault("recoverEnabled", {})
+        display.setdefault("recovery", {})
         self.seen = {r: None for r in ROLES}
         self.holds = {r: set() for r in ROLES}
         self.awaiting = set(ROLES) if self.s["phase"] in ("loading", "playing", "choice") else set()
@@ -88,6 +90,7 @@ class Game:
         self.s["sceneRev"] += 1
         self.s.update(scene=sid, elapsedMs=0, answers={})
         self.s["display"]["confirmed"] = {}
+        self.s["display"]["recovery"] = {}
         self.projections.clear()
         for seat in ROLES:
             self.holds[seat].clear()
@@ -141,7 +144,7 @@ class Game:
         # Even if the host sleeps for minutes, never advance beyond the first
         # missing heartbeat. Never let a local clock jump skip a decision boundary.
         cutoff = min([now] + [v + self.OFFLINE_MS for v in self.seen.values() if v is not None])
-        can_run = not self.awaiting and not s["manual"] and not any(self.holds.values()) and all(
+        can_run = not self.awaiting and not s["manual"] and not s["display"]["recovery"] and not any(self.holds.values()) and all(
             t is not None for t in self.seen.values())
         delta = max(0, cutoff - prior) if can_run else 0
         if phase == "choice":
@@ -158,10 +161,33 @@ class Game:
             if not self._online(r, now) and self.s["phase"] in ("playing", "choice"):
                 if r not in self.awaiting:
                     self.awaiting.add(r)
+                    self._schedule_recovery(r)
                     self._changed()
                     self._save()
         if self.s["phase"] in ("playing", "choice") and delta and now - self.flushed >= self.FLUSH_MS:
             self._save()
+
+    def _schedule_recovery(self, seat, refresh=False):
+        # The healthy peer keeps its frame and does NOT replay the missed sound.
+        # The returning peer catches up from its own last actual presentation, at
+        # normal speed, while the PHYSICAL world and all decisions remain frozen.
+        s = self.s; dto = s["display"]
+        if s["phase"] != "playing" or not dto["recoverEnabled"].get(seat):
+            return False
+        to = s["elapsedMs"]; start = min(to, max(0, dto["confirmed"].get(seat,0)))
+        previous = dto["recovery"].get(seat)
+        if previous is not None:
+            if refresh:
+                previous["fromMs"] = max(previous["fromMs"], start)
+            return True
+        if to - start < 100:
+            return False
+        dto["recovery"][seat] = {"sceneRev": s["sceneRev"], "fromMs": start, "toMs": to}
+        return True
+
+    def _can_recover(self, now):
+        return (not self.awaiting and not self.s["manual"] and all(self._online(r,now) for r in ROLES)
+                and all(not (holds & {"background","media"}) for holds in self.holds.values()))
 
     def _frame_aware(self):
         return all(self.s["display"]["enabled"].get(r, False) for r in ROLES)
@@ -190,7 +216,7 @@ class Game:
             self._recover(backup, temp)
             raise
 
-    def _frame(self, role, frame, now):
+    def _frame(self, role, frame, now, supports_recovery=False):
         if not frame or self.s["phase"] != "playing":
             return
         rev, pos = frame
@@ -201,7 +227,15 @@ class Game:
         # clock and never let a stamp from a preceding branch unlock this cut.
         display = self.s["display"]
         display["enabled"][role] = True
+        if supports_recovery:
+            display["recoverEnabled"][role] = True
         display["confirmed"][role] = max(display["confirmed"].get(role, 0), min(pos, self.s["elapsedMs"]))
+        if (role in display["recovery"] and self._can_recover(now) and
+                pos >= display["recovery"][role]["toMs"] - 50):
+            del display["recovery"][role]
+            self.holds[role].discard("drift")
+            self._changed()
+            self._save()
         self._try_boundary(now)
 
     def _seat_for(self, token):
@@ -257,6 +291,7 @@ class Game:
         rejoined = self.seen[role] is None or not self._online(role, now)
         self.seen[role] = now
         if (fresh or rejoined) and self.s["phase"] in ("playing", "choice", "loading"):
+            self._schedule_recovery(role, refresh=True)
             if role not in self.awaiting:
                 self.awaiting.add(role)
                 self._changed()
@@ -274,6 +309,8 @@ class Game:
             reasons.append("connection")
         if self.awaiting:
             reasons.append("loading")
+        if self.s["display"]["recovery"]:
+            reasons.append("recovery")
         for reason in ("background", "drift", "media"):
             if any(reason in holds for holds in self.holds.values()):
                 reasons.append(reason)
@@ -290,6 +327,8 @@ class Game:
         me, partner = info(role), info(other)
         me.update(manualPause=role in s["manual"], holds=sorted(self.holds[role]),
                   needsLoad=role in self.awaiting, newConfirmed=role in s["newVotes"])
+        rec = s["display"]["recovery"].get(role)
+        me["recovery"] = dict(rec, ready=self._can_recover(now)) if rec else None
         partner["newConfirmed"] = other in s["newVotes"]
         scene, decision = None, None
         sid = s["scene"]
@@ -315,12 +354,12 @@ class Game:
             out["statistics"] = personal_statistics(s["world"], role)
         return out
 
-    def state(self, token, fresh=False, frame=None):
+    def state(self, token, fresh=False, frame=None, supports_recovery=False):
         with self.lock:
             role = self.require(token)
             now = self._touch(role, fresh)
             if not fresh:
-                self._frame(role, frame, now)
+                self._frame(role, frame, now, supports_recovery)
             return self._snapshot(role, now)
 
     def action(self, token, body):
@@ -367,6 +406,8 @@ class Game:
                         raise Reject(409, "not_playing", "Фильм ещё не начался.")
                     if body["value"]:
                         self.holds[role].add(body["reason"])
+                        if body["reason"] == "drift":
+                            self._schedule_recovery(role)
                     else:
                         self.holds[role].discard(body["reason"])
                 elif typ == "pause":
