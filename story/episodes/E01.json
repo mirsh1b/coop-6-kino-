@@ -1,0 +1,548 @@
+{
+  "schema": 1,
+  "scenes": {
+    "E01.S01": {
+      "id": "E01.S01",
+      "chapter": "E01",
+      "title": "18:12",
+      "durationMs": 24000,
+      "shots": [
+        {
+          "id": "E01.S01.P01",
+          "visibility": "both",
+          "atMs": 0,
+          "durationMs": 6600,
+          "kind": "stage",
+          "cameraId": "lock"
+        },
+        {
+          "id": "E01.S01.P02",
+          "visibility": "denis",
+          "atMs": 6600,
+          "durationMs": 8900,
+          "kind": "stage",
+          "cameraId": "denis"
+        },
+        {
+          "id": "E01.S01.P03",
+          "visibility": "vera",
+          "atMs": 6600,
+          "durationMs": 8900,
+          "kind": "stage",
+          "cameraId": "vera"
+        },
+        {
+          "id": "E01.S01.P04",
+          "visibility": "denis",
+          "atMs": 15500,
+          "durationMs": 8500,
+          "kind": "stage",
+          "cameraId": "denis"
+        },
+        {
+          "id": "E01.S01.P03",
+          "visibility": "vera",
+          "atMs": 15500,
+          "durationMs": 8500,
+          "kind": "stage",
+          "cameraId": "vera"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E01.S01.Q001",
+          "lineId": "E01.L001",
+          "atMs": 1400,
+          "visibility": "both",
+          "speaker": "major",
+          "text": "Не мните уголок. У нас таких листов три до конца квартала.",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S01.Q002",
+          "lineId": "E01.L002",
+          "atMs": 6750,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "«За спасение утопающего». Подпись есть. И время: девятнадцать сорок.",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S01.Q003",
+          "lineId": "E01.L003",
+          "atMs": 6750,
+          "visibility": "vera",
+          "speaker": "lida",
+          "text": "Экипаж, нужны двое, которые умеют плавать. Повторяю: оба.",
+          "bus": "radio"
+        },
+        {
+          "id": "E01.S01.Q004",
+          "lineId": "E01.L004",
+          "atMs": 15450,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Климов. Сколько сейчас?",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S01.Q005",
+          "lineId": "E01.L005",
+          "atMs": 18450,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Восемнадцать двенадцать. А почему ты спросила?",
+          "bus": "speech"
+        }
+      ],
+      "decision": {
+        "key": "E01.C01",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Что сделать с подписанным листом?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Взять оригинал с собой"
+            },
+            {
+              "id": "D2",
+              "label": "Оставить под стеклом"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Как ответить диспетчеру?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Уточнить место"
+            },
+            {
+              "id": "V2",
+              "label": "Предложить свой экипаж"
+            }
+          ]
+        }
+      },
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "opening.doc": 1,
+              "opening.radio": 1,
+              "opening.publicClip": "A"
+            },
+            "events": [
+              {
+                "id": "E01.C01.A",
+                "kind": "public.record",
+                "subject": "opening"
+              }
+            ]
+          },
+          "next": "E01.S02A"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "opening.doc": 1,
+              "opening.radio": 2,
+              "opening.publicClip": "B"
+            },
+            "events": [
+              {
+                "id": "E01.C01.B",
+                "kind": "public.record",
+                "subject": "opening"
+              }
+            ]
+          },
+          "next": "E01.S02B"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "opening.doc": 2,
+              "opening.radio": 1,
+              "opening.publicClip": "C"
+            },
+            "events": [
+              {
+                "id": "E01.C01.C",
+                "kind": "public.record",
+                "subject": "opening"
+              }
+            ]
+          },
+          "next": "E01.S02C"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "opening.doc": 2,
+              "opening.radio": 2,
+              "opening.publicClip": "D"
+            },
+            "events": [
+              {
+                "id": "E01.C01.D",
+                "kind": "public.record",
+                "subject": "opening"
+              }
+            ]
+          },
+          "next": "E01.S02D"
+        }
+      ]
+    },
+    "E01.S02A": {
+      "id": "E01.S02A",
+      "chapter": "E01",
+      "title": "18:18",
+      "durationMs": 25000,
+      "shots": [
+        {
+          "id": "E01.S01.P05",
+          "visibility": "both",
+          "atMs": 0,
+          "durationMs": 10600,
+          "kind": "stage",
+          "cameraId": "both",
+          "variant": "A"
+        },
+        {
+          "id": "E01.S01.P06",
+          "visibility": "denis",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "denis",
+          "variant": "A"
+        },
+        {
+          "id": "E01.S01.P07",
+          "visibility": "vera",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "vera",
+          "variant": "A"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E01.S02A.Q006",
+          "lineId": "E01.L006",
+          "atMs": 500,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Беру оригинал. Хочу показать человеку его подпись.",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S02A.Q008",
+          "lineId": "E01.L008",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Прежде чем обещать двоих, назовите точное место.",
+          "bus": "radio"
+        },
+        {
+          "id": "E01.S02A.Q010",
+          "lineId": "E01.L010",
+          "atMs": 13800,
+          "visibility": "both",
+          "speaker": "anton",
+          "text": "Подпись моя. Только я расписывался за шланг. Дайте глянуть оборот.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ]
+    },
+    "E01.S02B": {
+      "id": "E01.S02B",
+      "chapter": "E01",
+      "title": "18:18",
+      "durationMs": 25000,
+      "shots": [
+        {
+          "id": "E01.S01.P05",
+          "visibility": "both",
+          "atMs": 0,
+          "durationMs": 10600,
+          "kind": "stage",
+          "cameraId": "both",
+          "variant": "B"
+        },
+        {
+          "id": "E01.S01.P06",
+          "visibility": "denis",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "denis",
+          "variant": "B"
+        },
+        {
+          "id": "E01.S01.P07",
+          "visibility": "vera",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "vera",
+          "variant": "B"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E01.S02B.Q006",
+          "lineId": "E01.L006",
+          "atMs": 500,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Беру оригинал. Хочу показать человеку его подпись.",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S02B.Q009",
+          "lineId": "E01.L009",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Мы оба плаваем. Запишите наш экипаж.",
+          "bus": "radio"
+        },
+        {
+          "id": "E01.S02B.Q011",
+          "lineId": "E01.L011",
+          "atMs": 13800,
+          "visibility": "both",
+          "speaker": "anton",
+          "text": "Вы из списка пловцов? Держите край. Бумагу лучше уберите, сейчас брызнет.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ]
+    },
+    "E01.S02C": {
+      "id": "E01.S02C",
+      "chapter": "E01",
+      "title": "18:18",
+      "durationMs": 25000,
+      "shots": [
+        {
+          "id": "E01.S01.P05",
+          "visibility": "both",
+          "atMs": 0,
+          "durationMs": 10600,
+          "kind": "stage",
+          "cameraId": "both",
+          "variant": "C"
+        },
+        {
+          "id": "E01.S01.P06",
+          "visibility": "denis",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "denis",
+          "variant": "C"
+        },
+        {
+          "id": "E01.S01.P07",
+          "visibility": "vera",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "vera",
+          "variant": "C"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E01.S02C.Q007",
+          "lineId": "E01.L007",
+          "atMs": 500,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Оставлю под стеклом. На обороте тоже что-то есть.",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S02C.Q008",
+          "lineId": "E01.L008",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Прежде чем обещать двоих, назовите точное место.",
+          "bus": "radio"
+        },
+        {
+          "id": "E01.S02C.Q012",
+          "lineId": "E01.L012",
+          "atMs": 13800,
+          "visibility": "both",
+          "speaker": "anton",
+          "text": "На обороте должен быть номер накладной. Подождите, у меня копирка в машине.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ]
+    },
+    "E01.S02D": {
+      "id": "E01.S02D",
+      "chapter": "E01",
+      "title": "18:18",
+      "durationMs": 25000,
+      "shots": [
+        {
+          "id": "E01.S01.P05",
+          "visibility": "both",
+          "atMs": 0,
+          "durationMs": 10600,
+          "kind": "stage",
+          "cameraId": "both",
+          "variant": "D"
+        },
+        {
+          "id": "E01.S01.P06",
+          "visibility": "denis",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "denis",
+          "variant": "D"
+        },
+        {
+          "id": "E01.S01.P07",
+          "visibility": "vera",
+          "atMs": 10600,
+          "durationMs": 14400,
+          "kind": "stage",
+          "cameraId": "vera",
+          "variant": "D"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E01.S02D.Q007",
+          "lineId": "E01.L007",
+          "atMs": 500,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Оставлю под стеклом. На обороте тоже что-то есть.",
+          "bus": "speech"
+        },
+        {
+          "id": "E01.S02D.Q009",
+          "lineId": "E01.L009",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Мы оба плаваем. Запишите наш экипаж.",
+          "bus": "radio"
+        },
+        {
+          "id": "E01.S02D.Q013",
+          "lineId": "E01.L013",
+          "atMs": 13800,
+          "visibility": "both",
+          "speaker": "anton",
+          "text": "Двое пловцов. Отлично. У меня вместо воды пока только двое пловцов.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ]
+    }
+  }
+}
