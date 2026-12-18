@@ -54,6 +54,8 @@ class LANServer(ThreadingHTTPServer):
 
 
 class Handler(BaseHTTPRequestHandler):
+    # Browser polling reuses TCP; delayed ACK + Nagle otherwise cost ~40 ms.
+    disable_nagle_algorithm = True
     protocol_version = "HTTP/1.1"
     server_version = "Patrol52"
     sys_version = ""
