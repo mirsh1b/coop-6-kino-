@@ -1,0 +1,194 @@
+"""Accelerated transport regression against M3's independent authored-data oracle.
+
+Runs THE host's real HTTP API with two cookie jars, a temporary save directory, and
+an injected monotonic clock. No shipping speed control, test-only HTTP endpoint,
+render, audio or normal-speed QA is implied. Point --root at an immutable build.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import http.client
+import json
+import statistics
+import sys
+import tempfile
+import threading
+import time
+from http.cookies import SimpleCookie
+from pathlib import Path
+
+SRC = Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(SRC))
+sys.path.insert(0,str(SRC/"story/tests"))
+from route_oracle import play as reference_walk
+from server.campaign import Campaign
+from server.game import Game
+from server.main import LANServer
+from server.store import SaveStore
+
+SEATS=("denis","vera")
+
+
+class Peer:
+    def __init__(self, port):
+        self.http=http.client.HTTPConnection("127.0.0.1",port,timeout=8)
+        self.origin=f"http://127.0.0.1:{port}"
+        self.cookie=""
+        self.rtts=[]
+
+    def request(self,path,payload=None,expected=200,binary=False):
+        headers={"Accept":"application/json","Cookie":self.cookie}
+        if payload is not None:headers.update({"Content-Type":"application/json","Origin":self.origin})
+        begin=time.perf_counter()
+        self.http.request("GET" if payload is None else "POST",path,
+             body=None if payload is None else json.dumps(payload,ensure_ascii=False).encode(),headers=headers)
+        resp=self.http.getresponse();data=resp.read()
+        if path.startswith("/api/state"):self.rtts.append((time.perf_counter()-begin)*1000)
+        if val:=resp.getheader("Set-Cookie"):
+            cookie=SimpleCookie();cookie.load(val)
+            self.cookie="; ".join(k+"="+v.value for k,v in cookie.items())
+        if resp.status!=expected:
+            code=(json.loads(data).get("error","reply") if not binary else "media")
+            raise AssertionError(f"HTTP {resp.status}; expected {expected}; {code}")
+        return data if binary else json.loads(data)
+
+    def state(self):return self.request("/api/state")
+    def act(self,typ,**values):return self.request("/api/action",{"type":typ,**values})
+
+
+def fingerprint(root):
+    idx=root/"story/campaign.json"; raw=idx.read_bytes()
+    h=hashlib.sha256(raw)
+    for name in json.loads(raw)["episodes"]:h.update((root/"story"/name).read_bytes())
+    return h.hexdigest()
+
+
+def run(root,route,choice_ms=15000):
+    root=Path(root).resolve()
+    digest=fingerprint(root)
+    expected, sequence=reference_walk(route,root=root/"story")
+    camp=Campaign.from_disk(root)
+    now=[100000]
+    count={"scenes":0,"perspectives":0,"privateCuePairs":0,"decisions":0,"retries":0,"resumeChecks":0,
+           "roleSwitches":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
+    with tempfile.TemporaryDirectory(prefix="p52-packet-") as tmp:
+        def make():
+            return Game(camp,SaveStore(Path(tmp)),root/"assets",lambda:now[0],lambda:now[0])
+        g=make()
+        server=LANServer(("127.0.0.1",0),root,g)
+        thread=threading.Thread(target=lambda:server.serve_forever(poll_interval=.02),daemon=True);thread.start()
+        p={r:Peer(server.server_port) for r in SEATS}
+        def both(query="/api/state"):
+            return {r:v.request(query) for r,v in p.items()}
+        def verify_packet(s,sid,r):
+            assert s["self"]["role"]==r and s["scene"]["id"]==sid
+            assert not ({"digest","secret","option","answer","votes"} & set(s["partner"]))
+            assert not ({"flags","world","knowledge","history","rules","actors"} & set(s))
+            view=s["scene"]
+            assert not ({"flags","rules","decision","outcomes","next","effects"} & set(view))
+            for cue in view.get("cues",[]):
+                assert "when" not in cue and "visibility" not in cue and "voiceId" not in cue
+                if "url" in cue: assert cue["url"].startswith("/media/")
+                elif cue.get("lineId"): count["missingProjectedLines"].add(cue["lineId"])
+            for shot in view.get("shots",[]):
+                assert not ({"when","visibility"} & set(shot))
+                vis=shot.get("visual",{})
+                for k in ("modelUrl","cardUrl"):
+                    if k in vis: assert vis[k].startswith("/media/")
+                for c in vis.get("cast",[]):assert not c.get("modelUrl") or c["modelUrl"].startswith("/media/")
+        def resume_all():
+            nonlocal g
+            g=make();server.game=g
+            states=both("/api/state?fresh=1")
+            for r in SEATS:
+                assert states[r]["self"]["role"]==r
+                if states[r]["self"]["needsLoad"]:p[r].act("loaded",rev=states[r]["sceneRev"])
+            count["resumeChecks"]+=1
+        try:
+            for r in SEATS:p[r].request("/api/join",{"protocol":1,"role":r,"nick":"QA "+r})
+            for r in SEATS:p[r].act("ready",value=True)
+            last_actors={r:r for r in SEATS}
+            for sid in sequence:
+                states=both()
+                assert {s["phase"] for s in states.values()}<={"loading","playing"}
+                for r in SEATS:verify_packet(states[r],sid,r)
+                count["scenes"]+=1;count["perspectives"]+=2
+                rev=states["denis"]["sceneRev"]
+                actual={r:states[r]["self"]["character"] for r in SEATS}
+                if actual!=last_actors:
+                    count["roleSwitches"]+=1;resume_all()
+                    restored=both()
+                    assert all(restored[r]["self"]["character"]==actual[r] for r in SEATS)
+                last_actors=actual
+                cs={r:{c["id"] for c in states[r]["scene"]["cues"]} for r in SEATS}
+                count["privateCuePairs"]+=int(bool(cs["denis"]^cs["vera"]))
+                for r in SEATS:
+                    if states[r]["self"]["needsLoad"]:p[r].act("loaded",rev=rev)
+                dur=camp.scenes[sid]["durationMs"]
+                if take:=camp.scenes[sid].get("take"):
+                    count["takeEditMs"][take["id"]]=count["takeEditMs"].get(take["id"],0)+dur
+                # These are virtual frame stamps, not a visual pass. They test
+                # protocol order with the same renderer-aware tail barrier.
+                pos=0
+                both(f"/api/state?rev={rev}&playedMs=0")
+                while pos<dur:
+                    step=min(2100,dur-pos);now[0]+=step;pos+=step
+                    both(f"/api/state?rev={rev}&playedMs={pos}")
+                if not (dec:=camp.scenes[sid].get("decision")):continue
+                key=dec["key"];want=expected.choices[key]
+                count["decisions"]+=1
+                first="vera" if dec.get("order")=="veraFirst" else "denis"
+                second="denis" if first=="vera" else "vera"
+                # Give each choice its explicit virtual discussion period. Never
+                # add this to measured wall-clock QA; it is a separate estimate.
+                remaining=choice_ms
+                while remaining:
+                    step=min(2100,remaining);remaining-=step;now[0]+=step;both()
+                packet=p[first].state()
+                opt=packet["decision"]
+                assert opt["key"]==key and want[first] in {v["id"] for v in opt["options"]}
+                p[first].act("choice",rev=rev,key=key,option=want[first])
+                p[first].act("choice",rev=rev,key=key,option=want[first]);count["retries"]+=1
+                # Reconstruct the controller from disk after a sealed first
+                # answer, without replacing the two browser cookie identities.
+                if count["decisions"]%4==1:resume_all()
+                packet=p[second].state();assert packet["partner"]["submitted"] is True
+                opt=packet["decision"]
+                assert opt["key"]==key and want[second] in {v["id"] for v in opt["options"]}
+                if opt.get("relay"):count["relayCues"]+=1
+                r=p[second].act("choice",rev=rev,key=key,option=want[second])
+                p[first].act("choice",rev=rev,key=key,option=want[first]);count["retries"]+=1
+                assert len(g.s["world"]["history"])==count["decisions"]
+            end=both()
+            assert all(s["phase"]=="finished" for s in end.values())
+            assert g.s["world"]["flags"]==expected.flag
+            assert g.s["world"]["actors"]==expected.actor
+            assert all(g.s["world"]["status"][k]==expected.status.get(k,"healthy") for k in g.s["world"]["status"])
+            assert set(g.s["world"]["events"])==set(expected.events)
+            assert all({k:v for k,v in g.s["world"]["events"][i].items() if k!="acting"}
+                       =={k:v for k,v in e.items() if k!="id"} for i,e in expected.events.items())
+            assert {k:h["answers"] for k,h in g.s["world"]["history"].items()}==expected.choices
+            assert g.s["world"]["visited"]==sequence
+            assert fingerprint(root)==digest, "Campaign changed during this run; rerun an immutable revision."
+            count["missingProjectedLines"]=len(count["missingProjectedLines"])
+            sampled=sorted(v for peer in p.values() for v in peer.rtts)
+            return {**count,"checks":"transport+state vs independent oracle","acceptedScenes":0,
+                    "dataFingerprint":digest,"virtualCinemaMs":g.s["metrics"]["cinemaMs"],
+                    "virtualDecisionMs":g.s["metrics"]["choiceMs"],
+                    "localPollMedianMs":round(statistics.median(sampled),2),
+                    "localPollP95Ms":round(sampled[min(len(sampled)-1,round(len(sampled)*.95))],2)}
+        finally:
+            for peer in p.values():peer.http.close()
+            server.shutdown();server.server_close();thread.join(2)
+
+
+if __name__=="__main__":
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root",type=Path,default=SRC)
+    parser.add_argument("--route",type=Path,help="JSON map choice ID to per-seat option IDs")
+    parser.add_argument("--discussion-ms",type=int,default=15000)
+    args=parser.parse_args()
+    if not 0<=args.discussion_ms<=300000:parser.error("--discussion-ms out of bounds")
+    print(json.dumps(run(args.root,json.loads(args.route.read_text(encoding="utf-8-sig")) if args.route else {},
+                         args.discussion_ms),ensure_ascii=False,sort_keys=True))
