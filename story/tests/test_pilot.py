@@ -28,14 +28,14 @@ class Pilot(unittest.TestCase):
             self.assertIn(target,shots)
             self.assertEqual(matches[0]["effects"]["set"]["opening.doc"],int(d[1]))
             self.assertEqual(matches[0]["effects"]["set"]["opening.radio"],int(v[1]))
-            lines={c['lineId'] for c in shots[target]['cues']}
+            lines={c['lineId'] for c in shots[target]['cues'] if 'lineId' in c}
             self.assertIn("E01.L006" if d=="D1" else "E01.L007",lines)
             self.assertIn("E01.L008" if v=="V1" else "E01.L009",lines)
         self.assertEqual(len(targets),4)
 
     def test_two_different_observations(self):
         manifest,shots=data(); intro=shots[manifest['start']]
-        def visible(seat): return {c['lineId'] for c in intro['cues'] if c['visibility'] in ('both',seat)}
+        def visible(seat): return {c['lineId'] for c in intro['cues'] if 'lineId' in c and c['visibility'] in ('both',seat)}
         self.assertIn('E01.L002',visible('denis') - visible('vera'))
         self.assertIn('E01.L003',visible('vera') - visible('denis'))
         self.assertEqual({c['id'] for c in intro['shots'] if c['visibility']=='denis'} &
@@ -54,7 +54,7 @@ class Pilot(unittest.TestCase):
                 self.assertEqual(timeline[0][0],0)
                 self.assertEqual(timeline[-1][1],scene['durationMs'])
                 self.assertTrue(all(b==c for (_,b),(c,_) in zip(timeline,timeline[1:])))
-            for cue in [c for c in scene['cues'] if c['lineId'] in voice]:
+            for cue in [c for c in scene['cues'] if c.get('lineId') in voice]:
                 r=voice[cue['lineId']]
                 self.assertEqual([cue['text'],cue['speaker'],cue['visibility']],[r['text'],r['speaker'],r['audience']])
                 self.assertGreaterEqual(cue['atMs'],0);self.assertLess(cue['atMs'],scene['durationMs'])
