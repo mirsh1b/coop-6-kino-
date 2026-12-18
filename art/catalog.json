@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "shots": {
+    "E01.S01.P01": {
+      "set": "office",
+      "model": "assets/visual/set01.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "setup": "printer"
+    },
+    "E01.S01.P02": {
+      "set": "office",
+      "model": "assets/visual/set01.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "setup": "record"
+    },
+    "E01.S01.P03": {
+      "set": "office",
+      "model": "assets/visual/set01.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "setup": "radio"
+    },
+    "E01.S01.P04": {
+      "set": "office",
+      "model": "assets/visual/set01.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "setup": "partner"
+    },
+    "E01.S01.P05": {
+      "set": "office",
+      "model": "assets/visual/set01.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "setup": "exit"
+    },
+    "E01.S01.P06": {
+      "set": "square",
+      "model": "assets/visual/set02.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb"
+        }
+      ],
+      "setup": "square-left"
+    },
+    "E01.S01.P07": {
+      "set": "square",
+      "model": "assets/visual/set02.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb"
+        }
+      ],
+      "setup": "square-right"
+    }
+  }
+}
