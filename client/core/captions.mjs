@@ -1,0 +1,36 @@
+// Split at words, using the actual browser font. Each page contains at most two
+// lines, including its speaker prefix. No dropped text or length-based trimming.
+export function captionPages(text, prefix, width, measure=s=>[...s].length) {
+ const words=String(text||'').trim().split(/\s+/u).filter(Boolean); if(!words.length)return [];
+ const max=Math.max(16,width), prefixWidth=Math.min(max*.7,measure(prefix+'  ')); const pages=[];let i=0;
+ while(i<words.length){const lines=[];
+  for(let row=0; row<2&&i<words.length;row++){
+   const room=Math.max(12,max-(row===0?prefixWidth:0)); let line='';
+   while(i<words.length){let word=words[i]; const next=line?line+' '+word:word;if(line&&measure(next)>room)break;
+    if(!line&&measure(word)>room){const chars=[...word];let n=1;while(n<chars.length&&measure(chars.slice(0,n+1).join(''))<=room)n++;
+      line=chars.slice(0,n).join('');if(n<chars.length)words[i]=chars.slice(n).join('');else i++;break;
+    }
+    line=next;i++;
+   }
+   lines.push(line);
+  }
+  const value=lines.join('\n'),weight=Math.max(1,value.replace(/\s/g,'').length)+( /[.!?…]$/u.test(value)?3:0); pages.push({text:value,weight});
+ }
+ return pages;
+}
+export function captionPage(pages,ratio){if(!pages.length)return '';let remain=Math.max(0,Math.min(.999999,ratio))*pages.reduce((s,p)=>s+p.weight,0);for(const p of pages){remain-=p.weight;if(remain<0)return p.text;}return pages.at(-1).text;}
+export class Captions{
+ constructor(el, speaker, text){this.el=el;this.who=speaker;this.body=text;this.measure=document.createElement('canvas').getContext('2d');this.cache=new Map();this.enabled=true;this.last=null;this.lastDisplay='';}
+ clear(){this.el.hidden=true;this.lastDisplay='';this.cache.clear();this.last=null;this.who.textContent='';this.body.textContent='';}
+ show(cues,time,{suppress=false}={}){
+  const spoken=(cues||[]).filter(c=>c.text && c.bus!=='ambience' && c.atMs<=time);
+  const cue=spoken.at(-1); if(cue)this.last=cue;
+  if(!this.enabled||suppress||!cue||time>=cue.atMs+cue.durationMs){this.el.hidden=true;this.lastDisplay='';return;}
+  const label=cue.speakerLabel||'Голос';const prefix=label+':';const frame=this.el.parentElement;const width=Math.floor(frame.clientWidth*.78)-24;
+  const stamp=cue.id+'@'+cue.atMs+'@'+width;let pages=this.cache.get(stamp);
+  if(!pages){const cs=getComputedStyle(this.el);this.measure.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;pages=captionPages(cue.text,prefix,width,w=>this.measure.measureText(w).width);this.cache.set(stamp,pages);}
+  const str=captionPage(pages,(time-cue.atMs)/cue.durationMs),display=prefix+' '+str;
+  if(display!==this.lastDisplay){this.who.textContent=prefix+' ';this.body.textContent=str;this.lastDisplay=display;}
+  this.el.hidden=false;
+ }
+}
