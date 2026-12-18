@@ -114,13 +114,14 @@ class Game:
         sid = self.s["scene"]
         w, ans = self.s["world"], self.s["answers"]
         dec = self.c.scenes[sid].get("decision")
+        actors_at_choice = dict(w["actors"])
         nxt = self.c.transition(sid, w, ans)
         if dec:
             ident = dec["key"]
             if ident in w["history"]:
                 raise StoryError("decision already recorded")
             w["history"][ident] = {"scene": sid, "sceneRev": self.s["sceneRev"], "answers": dict(ans),
-                                    "next": nxt, "atMs": self.s["metrics"]["cinemaMs"]}
+                                    "next": nxt, "atMs": self.s["metrics"]["cinemaMs"], "actors": actors_at_choice}
         self._enter(nxt)
         return self._checkpoint(sid, nxt)
 

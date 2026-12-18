@@ -97,8 +97,14 @@ def apply_effects(world, effects, answers, chapter, lead_loss_allowed):
             raise StoryError("missing event kind")
         if "seat" in row and row["seat"] not in (*ROLES, "both", "none"):
             raise StoryError("invalid event attribution")
-        if eid in world["events"] and world["events"][eid] != row:
-            raise StoryError("conflicting irreversible event")
+        previous = world["events"].get(eid)
+        if previous is not None:
+            canonical = {k:v for k,v in previous.items() if k != "acting"}
+            if canonical != row:
+                raise StoryError("conflicting irreversible event")
+            continue
+        parties = ROLES if row.get("seat") == "both" else (row.get("seat"),)
+        row["acting"] = {seat: world["actors"][seat] for seat in parties if seat in ROLES}
         world["events"][eid] = row
     for char, state in effects.get("status", {}).items():
         if char not in TEAM or state not in LIFE:
@@ -133,13 +139,45 @@ def apply_effects(world, effects, answers, chapter, lead_loss_allowed):
         world["actors"][role] = target
 
 
+PUBLIC_CREDIT_KINDS = frozenset(("rescue", "loss", "breach", "cover", "lie", "humane", "command"))
+
+
 def personal_statistics(world, seat):
-    """Each unique incident is counted once; shared responsibility is explicit."""
-    result = {"self": {}, "both": {}, "total": {}}
-    for _, ev in world.get("events", {}).items():
-        kind = ev["kind"]
-        result["total"][kind] = result["total"].get(kind, 0) + 1
-        for group, owner in (("self", seat), ("both", "both")):
-            if ev.get("seat") == owner:
-                result[group][kind] = result[group].get(kind, 0) + 1
-    return result
+    """Project approved totals only; never leak private flags through a count's name.
+
+    Rescues/losses count different people, not different recordings or scenes.
+    Lie/cover/breach totals attributable only to the other seat stay private.
+    Public merits return the winner or a tie, not another player's event ledger.
+    """
+    if seat not in ROLES:
+        raise ValueError("seat")
+    groups = {g:{} for g in ("self", "both", "total", "afterTransfer")}
+    merits = {category:{r:set() for r in ROLES} for category in ("humane", "command")}
+    def add(group, kind, mark):
+        groups[group].setdefault(kind, set()).add(mark)
+    for eid, ev in world.get("events", {}).items():
+        kind = ev.get("kind")
+        if kind not in PUBLIC_CREDIT_KINDS:
+            continue
+        mark = ev.get("subject", eid) if kind in ("rescue", "loss") else eid
+        owner = ev.get("seat")
+        if kind in ("rescue", "loss"):
+            add("total", kind, mark)
+        if owner == seat:
+            add("self", kind, mark)
+        if owner == "both":
+            add("both", kind, mark)
+        if owner in (seat,"both") and ev.get("acting",{}).get(seat,seat) != seat:
+            add("afterTransfer", kind, mark)
+        if kind in merits:
+            for r in ROLES:
+                if owner in (r,"both"):
+                    merits[kind][r].add(mark)
+    out = {group:{kind:len(vals) for kind,vals in counts.items()} for group,counts in groups.items()}
+    out["commendations"] = {}
+    for kind, scores in merits.items():
+        d, v = len(scores["denis"]), len(scores["vera"])
+        out["commendations"][kind] = "none" if not (d or v) else "both" if d == v else "denis" if d > v else "vera"
+    out["afterTransferDecisions"] = sum(1 for entry in world.get("history",{}).values()
+          if entry.get("actors",{}).get(seat,seat) != seat and seat in entry.get("answers",{}))
+    return out
