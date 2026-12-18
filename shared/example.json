@@ -1,0 +1,118 @@
+{
+  "schema": 1,
+  "fixtureOnly": true,
+  "start": "TEST.S01",
+  "scenes": {
+    "TEST.S01": {
+      "id": "TEST.S01",
+      "chapter": "TEST",
+      "durationMs": 3000,
+      "shots": [
+        {
+          "id": "TEST.S01.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 3000,
+          "cameraId": "left"
+        },
+        {
+          "id": "TEST.S01.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 3000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "TEST.CUE01",
+          "lineId": "TEST.L01",
+          "visibility": "denis",
+          "atMs": 150
+        }
+      ],
+      "decision": {
+        "key": "TEST.C01",
+        "denis": {
+          "prompt": "Выберите сигнал",
+          "options": [
+            {
+              "id": "a",
+              "label": "Первый"
+            },
+            {
+              "id": "b",
+              "label": "Второй"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Подтвердите сигнал",
+          "options": [
+            {
+              "id": "a",
+              "label": "Первый"
+            },
+            {
+              "id": "b",
+              "label": "Второй"
+            }
+          ]
+        }
+      },
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "a"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "a"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "testMatched": true
+            }
+          },
+          "next": "TEST.END"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "testMatched": false
+            }
+          },
+          "next": "TEST.END"
+        }
+      ]
+    },
+    "TEST.END": {
+      "id": "TEST.END",
+      "chapter": "TEST",
+      "durationMs": 1000,
+      "shots": [
+        {
+          "id": "TEST.END.P01",
+          "visibility": "both",
+          "atMs": 0,
+          "durationMs": 1000,
+          "kind": "stage"
+        }
+      ],
+      "cues": [],
+      "outcomes": []
+    }
+  }
+}
