@@ -1,0 +1,67 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from server.campaign import Campaign
+from server.media import MediaAccess
+from server.rules import initial_world
+
+ROOT=Path(__file__).resolve().parents[2]
+
+
+class PresentationRights(unittest.TestCase):
+    def setUp(self):
+        self.fixture=json.loads((ROOT/"shared/example.json").read_text())
+        self.sid=self.fixture["start"]
+        self.row=self.fixture["scenes"][self.sid]
+        self.temp=tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.media=MediaAccess(Path(self.temp.name))
+        for r in ("denis","vera"): self.media.begin(r,1)
+        self.world=initial_world()
+        self.cast={"denis":"Денис", "vera":"Вера"}
+        self.audio={"TEST.L01":{"url":"/assets/audio/line.ogg","bus":"radio","speaker":"denis","text":"А",
+                    "durationMs":95,"segments":[{"atMs":0,"endMs":95,"text":"А"}],"recipe":"host only"}}
+        self.c=Campaign(self.fixture,self.audio,{"FX.01":{"url":"/assets/audio/bed.ogg","durationMs":100,"loop":True,"bus":"ambience"}},
+                        {"schema":1,"shots":{self.row["shots"][0]["id"]:{"set":"x","card":"assets/visual/ticket.png",
+                         "model":"assets/visual/room.glb","cast":[{"role":"denis","model":"assets/visual/actor.glb"}]}}},self.cast)
+    def proj(self,role):
+        return self.c.project(self.sid,role,self.world,{},lambda p:self.media.issue(role,p),lambda p:self.media.cache_key(role,p))
+    def test_only_authorized_card_and_cache_key_not_grants(self):
+        a,b=self.proj("denis"),self.proj("vera")
+        vis=a["shots"][0]["visual"]
+        for k in ("modelUrl","cardUrl"): self.assertTrue(vis[k].startswith("/media/"))
+        self.assertNotIn("cardUrl",json.dumps(b))
+        self.assertNotIn("room.glb",json.dumps(a))
+        self.assertIsNone(self.media.resolve("denis",vis["modelKey"]))
+        self.media.begin("denis",2)
+        v2=self.proj("denis")["shots"][0]["visual"]
+        self.assertEqual(vis["modelKey"],v2["modelKey"])
+        self.assertNotEqual(vis["modelUrl"],v2["modelUrl"])
+        self.assertNotEqual(self.media.cache_key("vera","assets/visual/room.glb"),v2["modelKey"])
+    def test_localized_labels_measured_segments_and_dead_speech(self):
+        a=self.proj("denis")["cues"][0]
+        self.assertEqual(a["speakerLabel"],"Денис")
+        self.assertEqual(a["segments"][0]["endMs"],a["durationMs"])
+        self.assertNotIn("recipe",a)
+        self.world["status"]["denis"]="dead"
+        self.assertEqual(self.proj("denis")["cues"],[])
+        self.row["cues"][0]["archive"]=True
+        self.assertEqual(self.proj("denis")["cues"][0]["archive"],True)
+    def test_relay_only_for_authorized_following_seat(self):
+        dec=self.row["decision"];dec["denis"]["options"][0]["relay"]={"lineId":"TEST.L01"}
+        opts=lambda who,ans:self.c.options(self.sid,who,self.world,ans,lambda path:self.media.issue(who,path))
+        self.assertNotIn("relay",opts("vera",{"denis":"a"}))  # parallel never leaks
+        dec["order"]="denisFirst"
+        self.assertIsNone(opts("vera",{}))
+        self.assertNotIn("relay",opts("denis",{"denis":"a"}))
+        self.assertEqual(opts("vera",{"denis":"a"})["relay"]["id"],"TEST.C01.relay")
+        self.assertNotIn("relay",opts("vera",{"denis":"b"}))
+    def test_continuous_take_and_safe_choice_ambience(self):
+        self.row.update(cameraLock=True,take={"id":"T","offsetMs":45000,"totalMs":135000})
+        self.row["cues"]=[{"id":"F","fxId":"FX.01","visibility":"both","atMs":100,"loop":True,"holdBed":True}]
+        s=self.proj("vera")
+        self.assertEqual((s["takeId"],s["takeOffsetMs"],s["takeDurationMs"]),("T",45000,135000))
+        self.assertTrue(s["cameraLock"])
+        self.assertEqual(s["cues"][0]["durationMs"],s["durationMs"]-100)
+        self.assertTrue(s["cues"][0]["holdBed"])

@@ -37,7 +37,7 @@ def _pick(mapping, fields):
 
 
 class Campaign:
-    def __init__(self, compiled, audio=None, foley=None, visual=None):
+    def __init__(self, compiled, audio=None, foley=None, visual=None, cast=None):
         if compiled.get("schema") != 1 or not isinstance(compiled.get("scenes"), dict):
             raise StoryError("unsupported campaign format")
         self.scenes = compiled["scenes"]
@@ -47,6 +47,7 @@ class Campaign:
         self.audio = audio or {}
         self.foley = foley or {}
         self.visual = (visual or {}).get("shots", visual or {})
+        self.cast = cast or {}
         for sid, scene in self.scenes.items():
             key(sid)
             if scene.get("id") != sid or type(scene.get("durationMs")) is not int or scene["durationMs"] <= 0:
@@ -71,7 +72,7 @@ class Campaign:
                 merged.update(ep["scenes"])
             data = dict(data, scenes=merged)
         assets = []
-        for relative in ("audio/catalog.json", "audio/foley.json", "art/catalog.json"):
+        for relative in ("audio/catalog.json", "audio/foley.json", "art/catalog.json", "story/cast.json"):
             file = root / relative
             assets.append(_object_file(file) if file.is_file() else {})
         return cls(data, *assets)
@@ -80,7 +81,7 @@ class Campaign:
         ch = self.scenes[scene_id].get("chapter", "")
         return int(ch[1:]) if re.fullmatch(r"E(?:0[1-9]|10)", ch) else 0
 
-    def options(self, scene_id, role, world, answers):
+    def options(self, scene_id, role, world, answers, grant=None):
         decision = self.scenes[scene_id].get("decision")
         if not decision:
             return None
@@ -97,7 +98,15 @@ class Campaign:
                    if matches(o.get("when"), world, allowed)]
         if not options:
             raise StoryError("no valid decision options")
-        return {"key": decision["key"], "prompt": side.get("prompt", ""), "options": options}
+        result = {"key": decision["key"], "prompt": side.get("prompt", ""), "options": options}
+        if first and first != role and first in answers and grant is not None:
+            chosen = next((o for o in decision[first]["options"] if o["id"] == answers[first]), None)
+            if chosen and chosen.get("relay"):
+                raw = {**chosen["relay"], "atMs": 0, "id": decision["key"] + ".relay"}
+                cue = self._cue(raw, world, grant, 0)
+                if cue:
+                    result["relay"] = cue
+        return result
 
     def transition(self, scene_id, world, answers):
         scene = self.scenes[scene_id]
@@ -115,17 +124,55 @@ class Campaign:
                 return outcome.get("next")
         raise StoryError("no matching transition")
 
-    def project(self, scene_id, role, world, answers, grant):
+    def _cue(self, raw, world, grant, scene_duration):
+        is_fx = bool(raw.get("fxId"))
+        lid = raw.get("fxId") if is_fx else raw.get("lineId")
+        asset = (self.foley if is_fx else self.audio).get(lid, {})
+        who = asset.get("speaker", raw.get("speaker"))
+        if who and world["status"].get(who) == "dead" and not raw.get("archive"):
+            return None
+        cue = _pick(raw, ("id", "atMs", "lineId", "fxId", "archive"))
+        for k in ("text", "speaker", "bus", "durationMs", "envelope", "envelopeHz"):
+            if k in asset:
+                cue[k] = asset[k]
+            elif k in raw:
+                cue[k] = raw[k]
+        if who and isinstance(self.cast.get(who), str):
+            cue["speakerLabel"] = self.cast[who]
+        if asset.get("segments") and not is_fx:
+            cue["segments"] = [_pick(seg, ("atMs", "endMs", "text")) for seg in asset["segments"]]
+        if is_fx and asset.get("loop") is True and raw.get("loop") is True:
+            cue["loop"] = True
+            span = max(0, scene_duration - cue.get("atMs", 0))
+            cue["durationMs"] = min(span, raw.get("durationMs", span))
+            if raw.get("holdBed") is True:
+                cue["holdBed"] = True
+        if asset.get("url"):
+            cue["url"] = grant(asset["url"].lstrip("/"))
+        else:
+            cue["missingAudio"] = True
+        return cue
+
+    def project(self, scene_id, role, world, answers, grant, stable=None):
         scene = self.scenes[scene_id]
         # Never pass live answers to playback cues for simultaneous choices.
         # Cards are projected separately with explicit turn order.
         allowed = {}
         out = _pick(scene, ("id", "chapter", "title", "durationMs", "cameraLock"))
+        take = scene.get("take")
+        if take:
+            out["take"] = _pick(take, ("id", "offsetMs", "totalMs"))
+            out.update(takeId=take["id"], takeOffsetMs=take["offsetMs"], takeDurationMs=take["totalMs"])
         shots, cues = [], []
         for raw in scene.get("shots", []):
             if not visible(raw, role, world, allowed):
                 continue
-            shot = _pick(raw, ("id", "atMs", "durationMs", "kind", "cameraId", "variant"))
+            shot = _pick(raw, ("id", "atMs", "durationMs", "kind", "cameraId", "variant",
+                               "frame", "callSign", "cameraLabel"))
+            if raw.get("insert"):
+                item = raw["insert"]
+                if item.get("visibility", role) in ("both", role) and matches(item.get("when"), world, allowed):
+                    shot["insert"] = _pick(item, ("kind", "title", "lines", "id"))
             # Optional pre-rendered shot or object URL. Paths always become
             # per-seat capabilities, never point to a complete source directory.
             if raw.get("url"):
@@ -137,6 +184,10 @@ class Campaign:
                 model = visual.get("model") or visual.get("modelUrl")
                 if model:
                     vis["modelUrl"] = grant(model.lstrip("/"))
+                    if stable:
+                        vis["modelKey"] = stable(model)
+                if visual.get("card"):
+                    vis["cardUrl"] = grant(visual["card"].lstrip("/"))
                 vis["cast"] = []
                 for item in visual.get("cast", []):
                     if item.get("visibility", role) not in ("both", role) or not matches(item.get("when"), world, allowed):
@@ -145,28 +196,16 @@ class Campaign:
                     model = item.get("model") or item.get("modelUrl")
                     if model:
                         actor["modelUrl"] = grant(model.lstrip("/"))
+                        if stable:
+                            actor["modelKey"] = stable(model)
                     vis["cast"].append(actor)
                 shot["visual"] = vis
             shots.append(shot)
         for raw in scene.get("cues", []):
             if not visible(raw, role, world, allowed):
                 continue
-            lid = raw.get("lineId") or raw.get("fxId")
-            catalog = self.foley if raw.get("fxId") else self.audio
-            asset = catalog.get(lid, {})
-            who = asset.get("speaker", raw.get("speaker"))
-            if who and world["status"].get(who) == "dead" and not raw.get("archive"):
-                continue
-            cue = _pick(raw, ("id", "atMs", "lineId", "fxId", "archive"))
-            for k in ("text", "speaker", "bus", "durationMs", "envelope", "envelopeHz"):
-                if k in asset:
-                    cue[k] = asset[k]
-                elif k in raw:
-                    cue[k] = raw[k]
-            if asset.get("url"):
-                cue["url"] = grant(asset["url"].lstrip("/"))
-            else:
-                cue["missingAudio"] = True
-            cues.append(cue)
+            cue = self._cue(raw, world, grant, scene["durationMs"])
+            if cue:
+                cues.append(cue)
         out["shots"], out["cues"] = shots, cues
         return out

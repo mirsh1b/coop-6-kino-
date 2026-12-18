@@ -264,10 +264,12 @@ class Game:
             self.media.begin(role, (s["campaignId"], s["sceneRev"], me["character"]))
             if cache not in self.projections:
                 self.projections[cache] = self.c.project(sid, role, s["world"], s["answers"],
-                                                        lambda path: self.media.issue(role, path))
+                                                        lambda path: self.media.issue(role, path),
+                                                        lambda path: self.media.cache_key(role, path))
             scene = self.projections[cache]
             if s["phase"] == "choice" and not me["submitted"]:
-                decision = self.c.options(sid, role, s["world"], s["answers"])
+                decision = self.c.options(sid, role, s["world"], s["answers"],
+                                          lambda path: self.media.issue(role, path))
         reasons = self._reasons(now)
         out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
                "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],

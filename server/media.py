@@ -1,6 +1,8 @@
 """Per-seat, per-cut media tickets. Actual paths and entire catalogs stay host-side."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import re
 import secrets
 from pathlib import Path, PurePosixPath
@@ -9,6 +11,7 @@ from pathlib import Path, PurePosixPath
 class MediaAccess:
     def __init__(self, root: Path):
         self.root = Path(root).resolve()
+        self.key_salt = secrets.token_bytes(32)
         self.by_seat: dict[str, tuple[object, dict[str, str], dict[str, str]]] = {}
 
     def begin(self, seat: str, epoch: object):
@@ -35,6 +38,11 @@ class MediaAccess:
             by_ticket[token] = path
             by_path[path] = token
         return "/media/" + by_path[path]
+
+    def cache_key(self, seat: str, path: str) -> str:
+        # Not a download capability: specific to this seat and server process.
+        name = path.removeprefix("/").removeprefix("assets/")
+        return hmac.new(self.key_salt, (seat + "\x00" + name).encode(), hashlib.sha256).hexdigest()[:32]
 
     def resolve(self, seat: str, token: str) -> Path | None:
         if seat not in self.by_seat or not re.fullmatch(r"[a-zA-Z0-9_-]{32}", token):
