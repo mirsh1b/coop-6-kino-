@@ -45,6 +45,7 @@ def _fresh(rev=1):
     return {"schema": 1, "campaignId": secrets.token_hex(12), "phase": "lobby",
             "rev": rev, "sceneRev": rev, "scene": None, "elapsedMs": 0, "answers": {},
             "seats": {r: None for r in ROLES}, "manual": [], "newVotes": [],
+            "display": {"enabled": {}, "confirmed": {}},
             "world": initial_world(), "metrics": {"cinemaMs": 0, "choiceMs": 0, "startedAt": None, "finishedAt": None}}
 
 
@@ -64,6 +65,7 @@ class Game:
             raise SaveError("Версия сохранения не поддерживается.")
         if self.s["scene"] is not None and self.s["scene"] not in campaign.scenes:
             raise SaveError("Сохранение создано для отсутствующей сцены. Исходные данные не изменены.")
+        self.s.setdefault("display", {"enabled": {}, "confirmed": {}})
         self.seen = {r: None for r in ROLES}
         self.holds = {r: set() for r in ROLES}
         self.awaiting = set(ROLES) if self.s["phase"] in ("loading", "playing", "choice") else set()
@@ -85,6 +87,7 @@ class Game:
     def _enter(self, sid):
         self.s["sceneRev"] += 1
         self.s.update(scene=sid, elapsedMs=0, answers={})
+        self.s["display"]["confirmed"] = {}
         self.projections.clear()
         for seat in ROLES:
             self.holds[seat].clear()
@@ -147,20 +150,9 @@ class Game:
             used = min(delta, max(0, length - s["elapsedMs"]))
             s["elapsedMs"] += used
             s["metrics"]["cinemaMs"] += used
-            if s["elapsedMs"] == length:
-                backup = copy.deepcopy(s)
-                temp = self._ephemeral()
-                try:
-                    self._changed()
-                    checkpoint = None
-                    if self.c.scenes[s["scene"]].get("decision"):
-                        s["phase"] = "choice"
-                    else:
-                        checkpoint = self._finish_current()
-                    self._save(checkpoint)
-                except (SaveError, StoryError):
-                    self._recover(backup, temp)
-                    raise
+        # Avoid leaving the cut while a peer is gone. For the v1 render-aware
+        # clients both must additionally have drawn (not just downloaded) its tail.
+        self._try_boundary(now)
         for r in ROLES:
             if not self._online(r, now) and self.s["phase"] in ("playing", "choice"):
                 if r not in self.awaiting:
@@ -169,6 +161,47 @@ class Game:
                     self._save()
         if self.s["phase"] in ("playing", "choice") and delta and now - self.flushed >= self.FLUSH_MS:
             self._save()
+
+    def _frame_aware(self):
+        return all(self.s["display"]["enabled"].get(r, False) for r in ROLES)
+
+    def _end_confirmed(self, length):
+        return not self._frame_aware() or all(self.s["display"]["confirmed"].get(r, -1) >= max(0, length-50)
+                                               for r in ROLES)
+
+    def _try_boundary(self, now):
+        s = self.s
+        if s["phase"] != "playing":
+            return
+        length = self.c.scenes[s["scene"]]["durationMs"]
+        if s["elapsedMs"] != length or self._reasons(now) or not self._end_confirmed(length):
+            return
+        backup, temp = copy.deepcopy(s), self._ephemeral()
+        try:
+            self._changed()
+            checkpoint = None
+            if self.c.scenes[s["scene"]].get("decision"):
+                s["phase"] = "choice"
+            else:
+                checkpoint = self._finish_current()
+            self._save(checkpoint)
+        except (SaveError, StoryError):
+            self._recover(backup, temp)
+            raise
+
+    def _frame(self, role, frame, now):
+        if not frame or self.s["phase"] != "playing":
+            return
+        rev, pos = frame
+        if (type(rev) is not int or type(pos) is not int or pos < 0 or
+                rev != self.s["sceneRev"] or pos > self.s["elapsedMs"] + 300):
+            return
+        # Ignore implausible future stamps; never expedite the authoritative
+        # clock and never let a stamp from a preceding branch unlock this cut.
+        display = self.s["display"]
+        display["enabled"][role] = True
+        display["confirmed"][role] = max(display["confirmed"].get(role, 0), min(pos, self.s["elapsedMs"]))
+        self._try_boundary(now)
 
     def _seat_for(self, token):
         if not isinstance(token, str) or not token.isascii() or not 16 <= len(token) <= 128:
@@ -274,14 +307,20 @@ class Game:
         out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
                "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
                "serverTimeMs": self.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
+        out["endBarrier"] = bool(sid and s["phase"] == "playing" and
+                                 s["elapsedMs"] == self.c.scenes[sid]["durationMs"] and
+                                 not self._end_confirmed(s["elapsedMs"]))
         if s["phase"] == "finished":
             out["statistics"] = personal_statistics(s["world"], role)
         return out
 
-    def state(self, token, fresh=False):
+    def state(self, token, fresh=False, frame=None):
         with self.lock:
             role = self.require(token)
-            return self._snapshot(role, self._touch(role, fresh))
+            now = self._touch(role, fresh)
+            if not fresh:
+                self._frame(role, frame, now)
+            return self._snapshot(role, now)
 
     def action(self, token, body):
         with self.lock:
