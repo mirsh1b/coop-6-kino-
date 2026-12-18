@@ -1,0 +1,88 @@
+"""Build an internal Windows QA candidate from exactly one local Git commit.
+No upload, no publishing, and intentionally no final-release switch.
+"""
+from __future__ import annotations
+import argparse, hashlib, io, json, os, re, subprocess, sys, tempfile, urllib.request, zipfile
+from pathlib import Path, PurePosixPath
+
+ROOT = Path(__file__).resolve().parents[2]
+EPOCH = (2026,1,1,0,0,0)
+
+def git(*args):
+    return subprocess.check_output(['git', *args], cwd=ROOT)
+
+def include(p):
+    q = PurePosixPath(p)
+    if q.is_absolute() or '..' in q.parts or any(t.lower() in {'tests','test','fixtures','captures','qa','debug','__pycache__'} for t in q.parts):
+        return False
+    return (p=='START.bat' or (p.startswith('server/') and q.suffix=='.py')
+            or (p.startswith('client/') and q.suffix.lower() in {'.html','.css','.mjs','.js','.svg','.webp','.woff2','.txt'})
+            or (p.startswith('assets/visual/') and q.suffix.lower() in {'.mjs','.glb','.webp','.ktx2','.png','.jpg','.mp4','.webm','.txt','.bin'})
+            or (p.startswith('assets/audio/') and q.suffix.lower() in {'.ogg','.wav','.mp3','.opus'})
+            or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json'}
+            or re.fullmatch(r'story/episodes/E\d{2}\.json',p) is not None)
+
+def runtime(spec, cache):
+    name=spec['url'].rsplit('/',1)[1]; location=cache/name
+    if not location.exists():
+        cache.mkdir(parents=True,exist_ok=True)
+        req=urllib.request.Request(spec['url'],headers={'User-Agent':'Patrol52-reproducible-build/1'})
+        with urllib.request.urlopen(req,timeout=60) as response:
+            data=response.read(32*1024*1024+1)
+        if len(data)>32*1024*1024 or hashlib.sha256(data).hexdigest()!=spec['sha256']:
+            raise ValueError('bad runtime download')
+        with tempfile.NamedTemporaryFile(dir=cache,delete=False) as f:f.write(data);tmp=f.name
+        os.replace(tmp,location)
+    data=location.read_bytes()
+    if hashlib.sha256(data).hexdigest()!=spec['sha256']:raise ValueError('wrong cached runtime hash')
+    return data
+
+def pack(rev,out,cache):
+    # No mutable working-tree inputs, including the pinned runtime specification.
+    commit=git('rev-parse','--verify',rev+'^{commit}').decode().strip()
+    if not re.fullmatch('[a-f0-9]{40,64}',commit):raise ValueError('invalid revision')
+    read=lambda p:git('show',commit+':'+p)
+    listed=git('ls-tree','-rz','--full-tree',commit).split(b'\0')
+    files=[]
+    for row in filter(None,listed):
+        prefix,n=row.split(b'\t',1);p=n.decode()
+        if include(p):
+            if prefix.split()[0] not in {b'100644',b'100755'}:raise ValueError('nonregular package member '+p)
+            files.append(p)
+    required={'START.bat','server/main.py','client/index.html','story/campaign.json'}
+    if not required<=set(files):raise ValueError('candidate missing required entrypoints: '+', '.join(sorted(required-set(files))))
+    spec=json.loads(read('tools/release/windows-runtime.json'))
+    dependency=runtime(spec,cache)
+    if out.name.casefold()=='patrol52.zip':raise ValueError('reserved final-release name; acceptance required')
+    out.parent.mkdir(parents=True,exist_ok=True)
+    records={}; names=set()
+    with tempfile.NamedTemporaryFile(dir=out.parent,delete=False) as f:tmp=Path(f.name)
+    try:
+        with zipfile.ZipFile(tmp,'w') as archive:
+            def add(name,data):
+                if name in names or PurePosixPath(name).is_absolute() or '..' in PurePosixPath(name).parts or '\\' in name:raise ValueError('unsafe package member '+name)
+                names.add(name)
+                zi=zipfile.ZipInfo('Patrol52/'+name,EPOCH);zi.compress_type=zipfile.ZIP_DEFLATED;zi.external_attr=0o100644<<16
+                archive.writestr(zi,data);records[name]=hashlib.sha256(data).hexdigest()
+            for p in sorted(files):add(p,read(p))
+            add('КАК_ЗАПУСТИТЬ.txt',read('tools/release/launch-ru.txt'))
+            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt')]:
+                if git('ls-tree','--name-only',commit,'--',source).strip():add(dest,read(source))
+            with zipfile.ZipFile(io.BytesIO(dependency)) as z:
+                if not {'python.exe',spec['library'],'LICENSE.txt',spec['path_file']}<=set(z.namelist()):raise ValueError('incomplete runtime')
+                for m in sorted(z.namelist()):
+                    if '/' in m or '\\' in m or m in {'.','..'}:raise ValueError('unexpected runtime path')
+                    d=z.read(m)
+                    if m==spec['path_file']:d=(spec['library']+'\r\n.\r\n..\r\n').encode()
+                    add('runtime/'+m,d)
+            add('build.json',json.dumps({'build':commit,'kind':'internal-candidate','files':records},sort_keys=True,ensure_ascii=False,separators=(',',':')).encode())
+        with zipfile.ZipFile(tmp) as z:
+            broken=z.testzip()
+            if broken:raise ValueError('broken member '+broken)
+        os.replace(tmp,out)
+        return commit,len(records),hashlib.sha256(out.read_bytes()).hexdigest()
+    finally:tmp.unlink(missing_ok=True)
+
+if __name__=='__main__':
+    a=argparse.ArgumentParser();a.add_argument('--revision',default='HEAD');a.add_argument('--output',type=Path,default=ROOT/'build'/'Patrol52-candidate.zip');a.add_argument('--cache',type=Path,default=ROOT/'.cache');p=a.parse_args()
+    print('commit, files, archive-sha256:',*pack(p.revision,p.output,p.cache))
