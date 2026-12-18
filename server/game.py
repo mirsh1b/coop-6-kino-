@@ -1,0 +1,378 @@
+"""Authoritative two-seat session. CLI, HTTP and regression tests share this state machine."""
+from __future__ import annotations
+
+import copy
+import hashlib
+import hmac
+import secrets
+import threading
+import time
+import unicodedata
+
+from .media import MediaAccess
+from .rules import ROLES, StoryError, initial_world, personal_statistics
+from .store import SaveError
+
+
+class Reject(Exception):
+    def __init__(self, status, code, message):
+        super().__init__(message)
+        self.status, self.code, self.message = status, code, message
+
+
+def stamp():
+    return time.monotonic_ns() // 1_000_000
+
+
+def epoch():
+    return time.time_ns() // 1_000_000
+
+
+def _hash(token):
+    return hashlib.sha256(token.encode("ascii")).hexdigest()
+
+
+def _clean_name(nick):
+    if not isinstance(nick, str):
+        raise Reject(400, "bad_nick", "Введите позывной от 1 до 28 знаков.")
+    nick = unicodedata.normalize("NFC", nick).strip()
+    if not 1 <= len(nick) <= 28 or any(unicodedata.category(x).startswith("C") for x in nick):
+        raise Reject(400, "bad_nick", "Введите позывной от 1 до 28 печатных знаков.")
+    return nick
+
+
+def _fresh(rev=1):
+    return {"schema": 1, "campaignId": secrets.token_hex(12), "phase": "lobby",
+            "rev": rev, "sceneRev": rev, "scene": None, "elapsedMs": 0, "answers": {},
+            "seats": {r: None for r in ROLES}, "manual": [], "newVotes": [],
+            "world": initial_world(), "metrics": {"cinemaMs": 0, "choiceMs": 0, "startedAt": None, "finishedAt": None}}
+
+
+class Game:
+    VERSION = 1
+    OFFLINE_MS = 2400
+    FLUSH_MS = 4000
+
+    def __init__(self, campaign, store, assets_dir, clock=stamp, wall=epoch):
+        self.lock = threading.RLock()
+        self.c, self.store, self.media = campaign, store, MediaAccess(assets_dir)
+        self.clock, self.wall = clock, wall
+        restored = store.load()
+        self.s = restored if restored is not None else _fresh()
+        if (self.s.get("schema") != 1 or self.s.get("phase") not in
+                ("lobby", "loading", "playing", "choice", "finished")):
+            raise SaveError("Версия сохранения не поддерживается.")
+        if self.s["scene"] is not None and self.s["scene"] not in campaign.scenes:
+            raise SaveError("Сохранение создано для отсутствующей сцены. Исходные данные не изменены.")
+        self.seen = {r: None for r in ROLES}
+        self.holds = {r: set() for r in ROLES}
+        self.awaiting = set(ROLES) if self.s["phase"] in ("loading", "playing", "choice") else set()
+        self.last = self.flushed = self.clock()
+        self.projections = {}
+        self.warnings = []
+
+    def _online(self, seat, now):
+        last = self.seen[seat]
+        return last is not None and now - last < self.OFFLINE_MS
+
+    def _save(self, chapter=None):
+        self.warnings = self.store.write(self.s, chapter)
+        self.flushed = self.clock()
+
+    def _changed(self):
+        self.s["rev"] += 1
+
+    def _enter(self, sid):
+        self.s["sceneRev"] += 1
+        self.s.update(scene=sid, elapsedMs=0, answers={})
+        self.projections.clear()
+        for seat in ROLES:
+            self.holds[seat].clear()
+            self.media.begin(seat, (self.s["campaignId"], self.s["sceneRev"], self.s["world"]["actors"][seat]))
+        if sid is None:
+            self.s["phase"] = "finished"
+            self.s["metrics"]["finishedAt"] = self.wall()
+            self.awaiting.clear()
+            return
+        self.s["phase"] = "loading"
+        self.s["world"]["visited"].append(sid)
+        self.awaiting = set(ROLES)
+        if self.s["metrics"]["startedAt"] is None:
+            self.s["metrics"]["startedAt"] = self.wall()
+
+    def _checkpoint(self, old, new):
+        if not new:
+            return None
+        new_ch = self.c.scenes[new]["chapter"]
+        old_ch = self.c.scenes[old]["chapter"] if old else None
+        return new_ch if old_ch != new_ch and self.c.chapter_number(new) else None
+
+    def _finish_current(self):
+        sid = self.s["scene"]
+        w, ans = self.s["world"], self.s["answers"]
+        dec = self.c.scenes[sid].get("decision")
+        nxt = self.c.transition(sid, w, ans)
+        if dec:
+            ident = dec["key"]
+            if ident in w["history"]:
+                raise StoryError("decision already recorded")
+            w["history"][ident] = {"scene": sid, "sceneRev": self.s["sceneRev"], "answers": dict(ans),
+                                    "next": nxt, "atMs": self.s["metrics"]["cinemaMs"]}
+        self._enter(nxt)
+        return self._checkpoint(sid, nxt)
+
+    def _ephemeral(self):
+        return (set(self.awaiting), {s: set(v) for s,v in self.holds.items()}, dict(self.seen))
+
+    def _recover(self, backup, remembered):
+        self.s = backup
+        self.awaiting, self.holds, self.seen = remembered
+        self.projections.clear()
+
+    def _advance(self, now):
+        prior, self.last = self.last, now
+        s, phase = self.s, self.s["phase"]
+        if phase not in ("loading", "playing", "choice"):
+            return
+        # Even if the host sleeps for minutes, never advance beyond the first
+        # missing heartbeat. Never let a local clock jump skip a decision boundary.
+        cutoff = min([now] + [v + self.OFFLINE_MS for v in self.seen.values() if v is not None])
+        can_run = not self.awaiting and not s["manual"] and not any(self.holds.values()) and all(
+            t is not None for t in self.seen.values())
+        delta = max(0, cutoff - prior) if can_run else 0
+        if phase == "choice":
+            s["metrics"]["choiceMs"] += delta
+        elif phase == "playing" and delta:
+            length = self.c.scenes[s["scene"]]["durationMs"]
+            used = min(delta, max(0, length - s["elapsedMs"]))
+            s["elapsedMs"] += used
+            s["metrics"]["cinemaMs"] += used
+            if s["elapsedMs"] == length:
+                backup = copy.deepcopy(s)
+                temp = self._ephemeral()
+                try:
+                    self._changed()
+                    checkpoint = None
+                    if self.c.scenes[s["scene"]].get("decision"):
+                        s["phase"] = "choice"
+                    else:
+                        checkpoint = self._finish_current()
+                    self._save(checkpoint)
+                except (SaveError, StoryError):
+                    self._recover(backup, temp)
+                    raise
+        for r in ROLES:
+            if not self._online(r, now) and self.s["phase"] in ("playing", "choice"):
+                if r not in self.awaiting:
+                    self.awaiting.add(r)
+                    self._changed()
+                    self._save()
+        if self.s["phase"] in ("playing", "choice") and delta and now - self.flushed >= self.FLUSH_MS:
+            self._save()
+
+    def _seat_for(self, token):
+        if not isinstance(token, str) or not token.isascii() or not 16 <= len(token) <= 128:
+            return None
+        digest = _hash(token)
+        return next((r for r in ROLES if self.s["seats"][r] and
+                     hmac.compare_digest(self.s["seats"][r]["digest"], digest)), None)
+
+    def require(self, token):
+        role = self._seat_for(token)
+        if role is None:
+            raise Reject(401, "need_join", "Выберите свободную роль в лобби.")
+        return role
+
+    def lobby(self, links):
+        with self.lock:
+            now = self.clock()
+            self._advance(now)
+            return {"protocol": 1, "phase": self.s["phase"], "seats": [
+                {"role": r, "occupied": bool(self.s["seats"][r]), "online": self._online(r, now),
+                 "nick": self.s["seats"][r]["nick"] if self.s["seats"][r] else "",
+                 "ready": bool(self.s["seats"][r] and self.s["seats"][r]["ready"])} for r in ROLES],
+                "links": links}
+
+    def join(self, payload, old_token=None):
+        with self.lock:
+            if type(payload.get("protocol")) is not int or payload["protocol"] != self.VERSION:
+                raise Reject(409, "protocol", "Обновите страницу: версия клиента отличается.")
+            role, nick = payload.get("role"), _clean_name(payload.get("nick"))
+            if role not in ROLES:
+                raise Reject(400, "bad_role", "Выберите одну из двух ролей.")
+            owner = self._seat_for(old_token)
+            if owner == role:
+                return old_token, self.state(old_token)
+            if self.s["phase"] != "lobby" or owner or self.s["seats"][role]:
+                raise Reject(409, "seat_taken", "Это место уже занято. Выберите свободное место.")
+            token = secrets.token_urlsafe(32)
+            backup, temp = copy.deepcopy(self.s), self._ephemeral()
+            self.s["seats"][role] = {"nick": nick, "digest": _hash(token), "ready": False}
+            self.seen[role] = self.clock()
+            self._changed()
+            try:
+                self._save()
+            except SaveError:
+                self._recover(backup, temp)
+                raise
+            return token, self._snapshot(role, self.clock())
+
+    def _touch(self, role, fresh=False):
+        now = self.clock()
+        self._advance(now)
+        rejoined = self.seen[role] is None or not self._online(role, now)
+        self.seen[role] = now
+        if (fresh or rejoined) and self.s["phase"] in ("playing", "choice", "loading"):
+            if role not in self.awaiting:
+                self.awaiting.add(role)
+                self._changed()
+            if rejoined:
+                self.holds[role].clear()
+        return now
+
+    def _reasons(self, now):
+        if self.s["phase"] in ("lobby", "finished"):
+            return []
+        reasons = []
+        if self.s["manual"]:
+            reasons.append("manual")
+        if any(not self._online(r, now) for r in ROLES):
+            reasons.append("connection")
+        if self.awaiting:
+            reasons.append("loading")
+        for reason in ("background", "drift", "media"):
+            if any(reason in holds for holds in self.holds.values()):
+                reasons.append(reason)
+        return reasons
+
+    def _snapshot(self, role, now):
+        s = self.s
+        other = "vera" if role == "denis" else "denis"
+        def info(r):
+            entry = s["seats"][r] or {}
+            return {"role": r, "character": s["world"]["actors"][r], "nick": entry.get("nick", ""),
+                    "ready": entry.get("ready", False), "submitted": r in s["answers"],
+                    "online": self._online(r, now)}
+        me, partner = info(role), info(other)
+        me.update(manualPause=role in s["manual"], holds=sorted(self.holds[role]),
+                  needsLoad=role in self.awaiting, newConfirmed=role in s["newVotes"])
+        partner["newConfirmed"] = other in s["newVotes"]
+        scene, decision = None, None
+        sid = s["scene"]
+        if sid:
+            cache = (s["campaignId"], s["sceneRev"], role, me["character"])
+            self.media.begin(role, (s["campaignId"], s["sceneRev"], me["character"]))
+            if cache not in self.projections:
+                self.projections[cache] = self.c.project(sid, role, s["world"], s["answers"],
+                                                        lambda path: self.media.issue(role, path))
+            scene = self.projections[cache]
+            if s["phase"] == "choice" and not me["submitted"]:
+                decision = self.c.options(sid, role, s["world"], s["answers"])
+        reasons = self._reasons(now)
+        out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
+               "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
+               "serverTimeMs": self.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
+        if s["phase"] == "finished":
+            out["statistics"] = personal_statistics(s["world"], role)
+        return out
+
+    def state(self, token, fresh=False):
+        with self.lock:
+            role = self.require(token)
+            return self._snapshot(role, self._touch(role, fresh))
+
+    def action(self, token, body):
+        with self.lock:
+            role = self.require(token)
+            now = self._touch(role)
+            s = self.s
+            typ, phase = body.get("type"), s["phase"]
+            if typ not in ("ready", "pause", "loaded", "hold", "choice", "leave", "new_campaign"):
+                raise Reject(400, "bad_action", "Неизвестная команда.")
+            if typ in ("ready", "pause", "hold") and type(body.get("value")) is not bool:
+                raise Reject(400, "bad_value", "Некорректное состояние команды.")
+            if typ == "choice" and isinstance(body.get("key"), str):
+                hist = s["world"]["history"].get(body["key"])
+                if hist and hist["sceneRev"] == body.get("rev") and hist["answers"].get(role) == body.get("option"):
+                    return self._snapshot(role, now)
+            if typ in ("choice", "loaded", "hold") and (type(body.get("rev")) is not int or body["rev"] != s["sceneRev"]):
+                raise Reject(409, "stale_scene", "Сцена уже изменилась. Состояние будет обновлено.")
+            checkpoint = None
+            backup, temp = copy.deepcopy(s), self._ephemeral()
+            try:
+                if typ == "ready":
+                    if phase != "lobby":
+                        raise Reject(409, "started", "Сеанс уже начался.")
+                    s["seats"][role]["ready"] = body["value"]
+                    if all(s["seats"][r] and s["seats"][r]["ready"] for r in ROLES):
+                        self._enter(self.c.start)
+                        checkpoint = self._checkpoint(None, self.c.start)
+                elif typ == "leave":
+                    if phase != "lobby":
+                        raise Reject(409, "started", "Нельзя освободить место во время фильма.")
+                    s["seats"][role] = None
+                    self.seen[role] = None
+                elif typ == "loaded":
+                    if phase not in ("playing", "loading", "choice"):
+                        raise Reject(409, "not_loading", "Нет сцены для загрузки.")
+                    self.awaiting.discard(role)
+                    if phase == "loading" and not self.awaiting:
+                        s["phase"] = "playing"
+                elif typ == "hold":
+                    if body.get("reason") not in ("background", "drift", "media"):
+                        raise Reject(400, "bad_reason", "Неизвестная причина паузы.")
+                    if phase not in ("playing", "loading", "choice"):
+                        raise Reject(409, "not_playing", "Фильм ещё не начался.")
+                    if body["value"]:
+                        self.holds[role].add(body["reason"])
+                    else:
+                        self.holds[role].discard(body["reason"])
+                elif typ == "pause":
+                    if phase not in ("playing", "choice", "loading"):
+                        raise Reject(409, "not_playing", "Фильм сейчас не идёт.")
+                    paused = set(s["manual"])
+                    (paused.add if body["value"] else paused.discard)(role)
+                    s["manual"] = sorted(paused)
+                elif typ == "choice":
+                    if phase != "choice" or body.get("key") != self.c.scenes[s["scene"]]["decision"]["key"]:
+                        raise Reject(409, "not_choosing", "Сейчас нет такого решения.")
+                    if role in s["answers"]:
+                        if s["answers"][role] != body.get("option"):
+                            raise Reject(409, "locked", "Подтверждённое решение нельзя изменить.")
+                        return self._snapshot(role, now)
+                    if self._reasons(now):
+                        raise Reject(409, "paused", "Сначала дождитесь возобновления общей сцены.")
+                    opts = self.c.options(s["scene"], role, s["world"], s["answers"])
+                    if not opts or body.get("option") not in [o["id"] for o in opts["options"]]:
+                        raise Reject(400, "invalid_option", "Такой ответ сейчас недоступен.")
+                    s["answers"][role] = body["option"]
+                    if all(r in s["answers"] for r in ROLES):
+                        checkpoint = self._finish_current()
+                elif typ == "new_campaign":
+                    if phase != "finished":
+                        raise Reject(409, "not_finished", "Текущая кампания ещё не завершена.")
+                    if role not in s["newVotes"]:
+                        s["newVotes"].append(role)
+                    if len(s["newVotes"]) == len(ROLES):
+                        seats = s["seats"]
+                        self.s = _fresh(s["rev"] + 1)
+                        self.s["seats"] = seats
+                        for seat in seats.values():
+                            seat["ready"] = False
+                        self.projections.clear()
+                        self.awaiting.clear()
+                        self.holds = {r:set() for r in ROLES}
+                        self.media.by_seat.clear()
+                self._changed()
+                self._save(checkpoint)
+            except (SaveError, StoryError, Reject):
+                self._recover(backup, temp)
+                raise
+            if typ == "leave":
+                return {"protocol": 1, "left": True}
+            return self._snapshot(role, now)
+
+    def media_path(self, token, ticket):
+        with self.lock:
+            role = self.require(token)
+            return self.media.resolve(role, ticket)

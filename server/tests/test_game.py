@@ -1,0 +1,185 @@
+import concurrent.futures
+import json
+import tempfile
+import threading
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from server.campaign import Campaign
+from server.game import Game, Reject
+from server.store import SaveError, SaveStore
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Clock:
+    def __init__(self):
+        self.now = 50_000
+
+    def __call__(self):
+        return self.now
+
+
+class TwoSeats(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.clock = Clock()
+        self.fixture = json.loads((ROOT / "shared/example.json").read_text())
+        self.c = Campaign(self.fixture)
+        self.game = self.make()
+        self.t, self.v = [self.game.join({"protocol": 1, "role": r, "nick": n})[0]
+                          for r,n in (("denis","Первый"),("vera","Вторая"))]
+
+    def make(self):
+        return Game(self.c, SaveStore(self.root / "host"), self.root, self.clock, self.clock)
+
+    def send(self, token, typ, **kw):
+        return self.game.action(token, {"type":typ, **kw})
+
+    def start(self):
+        self.send(self.v, "ready", value=True)
+        s = self.send(self.t, "ready", value=True)
+        self.assertEqual(s["phase"], "loading")
+        self.rev = s["sceneRev"]
+        self.send(self.t, "loaded", rev=self.rev)
+        self.assertEqual(self.game.state(self.t)["phase"], "loading")
+        self.assertEqual(self.send(self.v, "loaded", rev=self.rev)["phase"], "playing")
+
+    def both(self, ms):
+        while ms:
+            step = min(300, ms)
+            self.clock.now += step
+            ms -= step
+            self.game.state(self.v)
+            self.game.state(self.t)
+
+    def vote(self, tok, opt):
+        return self.send(tok, "choice", key="TEST.C01", option=opt, rev=self.rev)
+
+    def test_two_private_sessions_branch_and_no_leaks(self):
+        self.start()
+        self.both(3000)
+        self.assertEqual(self.game.state(self.t)["phase"], "choice")
+        self.assertEqual(self.game.state(self.t)["scene"]["cues"][0]["id"], "TEST.CUE01")
+        self.assertEqual(self.game.state(self.v)["scene"]["cues"], [])
+        self.vote(self.t, "b")
+        snapshot = self.game.state(self.v)
+        self.assertTrue(snapshot["partner"]["submitted"])
+        self.assertNotIn("option", snapshot["partner"])
+        self.assertNotIn("answers", snapshot)
+        self.assertNotIn("world", snapshot)
+        with self.assertRaises(Reject):
+            self.vote(self.t, "a")
+        self.assertTrue(self.vote(self.t, "b")["self"]["submitted"])
+        self.assertEqual(self.vote(self.v, "a")["scene"]["id"], "TEST.END")
+        self.assertFalse(self.game.s["world"]["flags"]["testMatched"])
+        self.assertEqual(len(self.game.s["world"]["history"]), 1)
+        self.vote(self.t, "b")  # lost 200 retry after both advanced
+        self.assertEqual(len(self.game.s["world"]["history"]), 1)
+        with self.assertRaises(Reject):
+            self.vote(self.t, "a")
+
+    def test_two_answers_arrive_together(self):
+        self.start()
+        self.both(3000)
+        joined = threading.Barrier(2)
+        def run(arg):
+            token, opt = arg
+            joined.wait(2)
+            return self.vote(token, opt)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            outcomes = list(pool.map(run, [(self.t,"a"),(self.v,"a")]))
+        self.assertEqual(self.game.s["scene"], "TEST.END")
+        self.assertTrue(self.game.s["world"]["flags"]["testMatched"])
+        self.assertEqual(len(self.game.s["world"]["history"]), 1)
+        self.assertEqual({o["phase"] for o in outcomes}, {"choice", "loading"})
+
+    def test_independent_pauses_and_reconnect(self):
+        self.start()
+        self.both(500)
+        pos = self.game.state(self.v)["elapsedMs"]
+        self.send(self.t, "pause", value=True)
+        self.send(self.v, "hold", value=True, reason="background", rev=self.rev)
+        self.both(2000)
+        self.send(self.t, "pause", value=False)
+        self.assertEqual(self.game.state(self.t)["pauseReasons"], ["background"])
+        self.assertEqual(self.game.state(self.v)["elapsedMs"], pos)
+        self.send(self.v, "hold", value=False, reason="background", rev=self.rev)
+        self.both(300)
+        self.assertEqual(self.game.state(self.t)["elapsedMs"], pos + 300)
+        self.game.state(self.v, fresh=True)
+        self.both(1200)
+        self.assertTrue(self.game.state(self.v)["self"]["needsLoad"])
+        self.assertEqual(self.game.state(self.t)["elapsedMs"], pos + 300)
+        self.send(self.v, "loaded", rev=self.rev)
+        self.both(200)
+        self.assertEqual(self.game.state(self.t)["elapsedMs"], pos + 500)
+
+    def test_drop_does_not_progress_past_boundary_and_saved_vote_survives(self):
+        self.start()
+        self.both(3000)
+        self.vote(self.t, "a")
+        self.clock.now += Game.OFFLINE_MS + 100
+        x = self.game.state(self.t)
+        self.assertIn("connection", x["pauseReasons"])
+        self.assertTrue(x["self"]["submitted"])
+        self.assertEqual(x["elapsedMs"], 3000)
+        self.game = self.make()
+        x = self.game.state(self.v)
+        self.assertEqual(x["self"]["role"], "vera")
+        self.assertTrue(x["partner"]["submitted"])
+        self.assertIsNotNone(x["decision"])
+        for t in (self.t, self.v):
+            self.send(t, "loaded", rev=self.rev)
+        self.vote(self.v, "a")
+        self.assertEqual(self.game.s["scene"], "TEST.END")
+        with self.assertRaises(Reject):
+            self.game.state("not-a-session")
+
+    def test_unavailable_store_never_acknowledges_first_private_answer(self):
+        self.start()
+        self.both(3000)
+        with patch.object(self.game.store, "write", side_effect=SaveError("simulated")):
+            with self.assertRaises(SaveError):
+                self.vote(self.t, "b")
+        self.assertFalse(self.game.state(self.t)["self"]["submitted"])
+        self.vote(self.t, "b")
+        self.assertTrue(self.game.state(self.t)["self"]["submitted"])
+
+    def test_new_campaign_requires_both_and_clears_entire_story(self):
+        self.start()
+        self.both(3000)
+        self.vote(self.t,"a"); self.vote(self.v,"a")
+        rev = self.game.s["sceneRev"]
+        self.send(self.t,"loaded",rev=rev); self.send(self.v,"loaded",rev=rev)
+        self.both(1000)
+        self.assertEqual(self.game.state(self.t)["phase"], "finished")
+        old_id = self.game.s["campaignId"]
+        self.assertEqual(self.send(self.t,"new_campaign")["phase"], "finished")
+        self.assertEqual(self.send(self.v,"new_campaign")["phase"], "lobby")
+        self.assertNotEqual(self.game.s["campaignId"],old_id)
+        self.assertEqual(self.game.s["world"]["history"],{})
+        self.assertFalse(self.game.state(self.v)["self"]["ready"])
+
+    def test_seat_hijack_rejected_and_tokens_never_saved_in_plaintext(self):
+        with self.assertRaises(Reject) as e:
+            self.game.join({"protocol":1,"role":"denis","nick":"Другой"})
+        self.assertEqual(e.exception.code,"seat_taken")
+        saved = (self.root / "host/session.json").read_text()
+        self.assertNotIn(self.t,saved); self.assertNotIn(self.v,saved)
+        self.assertNotIn("digest",json.dumps(self.game.state(self.t)))
+
+    def test_role_changes_with_committed_decision_across_host_restart(self):
+        scene = self.c.scenes[self.c.start]
+        # An authorized test fixture starts late with a sealed earlier decision.
+        scene["chapter"] = "E09"
+        scene["outcomes"][0]["effects"]["status"] = {"denis":"dead","timur":"wounded","asya":"dead"}
+        self.game.s["world"]["history"]["E09.C01"] = {"answers":{"denis":"x","vera":"y"}}
+        self.start(); self.both(3000); self.vote(self.t,"a"); self.vote(self.v,"a")
+        self.game = self.make()
+        s = self.game.state(self.t)
+        self.assertEqual((s["self"]["role"],s["self"]["character"]),("denis","lida"))
+        self.assertEqual(self.game.state(self.v)["partner"]["character"], "lida")
