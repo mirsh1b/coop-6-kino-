@@ -1,0 +1,304 @@
+"""Portable Patrol 52 LAN host. Launch: python server/main.py [--no-browser]."""
+from __future__ import annotations
+
+import argparse
+import contextlib
+import ipaddress
+import json
+import mimetypes
+import os
+import re
+import socket
+import sys
+import threading
+import webbrowser
+from http import HTTPStatus
+from http.cookies import SimpleCookie, CookieError
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, unquote, urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+if __package__ in (None, ""):
+    sys.path.insert(0, str(ROOT))
+
+from server.addresses import discover_links
+from server.campaign import Campaign
+from server.game import Game, Reject
+from server.media import single_range
+from server.rules import StoryError
+from server.store import SaveError, SaveStore
+
+COOKIE = "p52_seat"
+PUBLIC_VENDOR = {"three.mjs", "gltf.mjs", "geometry.mjs", "skeleton.mjs", "three.LICENSE.txt"}
+CLIENT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".svg", ".woff", ".woff2", ".ico", ".png", ".webp"}
+CONTENT_TYPES = {".mjs":"text/javascript; charset=utf-8", ".js":"text/javascript; charset=utf-8",
+                 ".glb":"model/gltf-binary", ".ogg":"audio/ogg", ".opus":"audio/ogg", ".wav":"audio/wav",
+                 ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8",
+                 ".svg":"image/svg+xml", ".mp4":"video/mp4", ".webm":"video/webm"}
+
+
+class LANServer(ThreadingHTTPServer):
+    daemon_threads = True
+    allow_reuse_address = False if os.name == "nt" else True
+    request_queue_size = 24
+
+    def __init__(self, addr, root, game):
+        self.root, self.game = Path(root).resolve(), game
+        super().__init__(addr, Handler)
+        self.links = discover_links(self.server_address[1])
+
+    def handle_error(self, request, client_address):
+        # No request paths, tokens, nicknames or internal network addresses in logs.
+        print("Соединение было закрыто до завершения запроса.", file=sys.stderr)
+
+
+class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+    server_version = "Patrol52"
+    sys_version = ""
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(8)
+
+    def log_message(self, fmt, *args):
+        return
+
+    def _valid_host(self):
+        entries = self.headers.get_all("Host", [])
+        if len(entries) != 1 or len(entries[0]) > 128:
+            return False
+        try:
+            val = urlsplit("//" + entries[0])
+            port = val.port or 80
+            if val.username or val.password or val.path or val.query or val.fragment or port != self.server.server_port:
+                return False
+            host = val.hostname or ""
+            local = ipaddress.ip_address(self.connection.getsockname()[0])
+            peer = ipaddress.ip_address(self.client_address[0])
+            if host.lower() == "localhost":
+                return local.is_loopback and peer.is_loopback
+            return ipaddress.ip_address(host) == local
+        except (ValueError, OSError):
+            return False
+
+    def _local_peer(self):
+        try:
+            return ipaddress.ip_address(self.client_address[0]).is_loopback and ipaddress.ip_address(
+                self.connection.getsockname()[0]).is_loopback
+        except (ValueError, OSError):
+            return False
+
+    def _cookie(self):
+        raw = self.headers.get("Cookie", "")
+        if len(raw) > 4000:
+            return None
+        values = SimpleCookie()
+        try:
+            values.load(raw)
+        except CookieError:
+            return None
+        return values[COOKIE].value if COOKIE in values else None
+
+    def _out(self, status, content_type, length, headers=None, private=True):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(length))
+        self.send_header("Cache-Control", "no-store, private" if private else "no-cache")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy", "default-src 'self'; script-src 'self'; "
+                         "style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; "
+                         "connect-src 'self' blob: data:; media-src 'self' blob:; "
+                         "worker-src 'self' blob:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'")
+        for k,v in (headers or {}).items():
+            self.send_header(k,v)
+        self.end_headers()
+
+    def _json(self, code, data, extra=None):
+        data = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        self._out(code, "application/json; charset=utf-8", len(data), extra)
+        if self.command != "HEAD":
+            self.wfile.write(data)
+
+    def _public_file(self, url_path):
+        root = self.server.root
+        if url_path in ("/", "/index.html"):
+            return root / "client" / "index.html"
+        if url_path == "/assets/visual/stage.mjs":
+            return root / "assets" / "visual" / "stage.mjs"
+        if url_path.startswith("/assets/visual/vendor/"):
+            name = url_path.rsplit("/", 1)[-1]
+            return root / "assets" / "visual" / "vendor" / name if (
+                name in PUBLIC_VENDOR and url_path == "/assets/visual/vendor/" + name) else None
+        # The HTTP root is not the Git root. Only static UI runtime from the
+        # client/ package; never serve manifests, source maps, tests, saves etc.
+        path = url_path.removeprefix("/")
+        if not path or "\\" in path or "%" in path or len(path) > 500:
+            return None
+        parts = path.split("/")
+        if any(not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", p) or p.lower() in (
+                "tests", "test", "fixtures", "qa", "dev", "debug") for p in parts):
+            return None
+        file = (root / "client" / path).resolve()
+        return file if file.is_relative_to(root / "client") and file.suffix.lower() in CLIENT_SUFFIXES else None
+
+    def _file(self, path, private):
+        if not path or not path.is_file() or not path.resolve().is_relative_to(self.server.root):
+            raise Reject(404, "not_found", "Ресурс недоступен.")
+        size = path.stat().st_size
+        sel = single_range(self.headers.get("Range"), size)
+        if sel is None:
+            self._out(416, "application/octet-stream", 0, {"Content-Range": f"bytes */{size}"})
+            return
+        start, end, partial = sel
+        count = end - start + 1
+        extra = {"Accept-Ranges":"bytes"}
+        if partial:
+            extra["Content-Range"] = f"bytes {start}-{end}/{size}"
+        ext = path.suffix.lower()
+        typ = CONTENT_TYPES.get(ext) or mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+        with path.open("rb") as stream:
+            self._out(206 if partial else 200, typ, count, extra, private)
+            if self.command != "HEAD":
+                stream.seek(start)
+                while count:
+                    block = stream.read(min(count, 64 * 1024))
+                    if not block:
+                        break
+                    self.wfile.write(block)
+                    count -= len(block)
+
+    def _get(self):
+        u = urlsplit(self.path)
+        if u.scheme or u.netloc:
+            raise Reject(400, "bad_target", "Некорректный адрес.")
+        p = unquote(u.path)
+        if p == "/api/lobby":
+            return self._json(200, self.server.game.lobby(self.server.links if self._local_peer() else []))
+        if p == "/api/state":
+            return self._json(200, self.server.game.state(self._cookie(), parse_qs(u.query).get("fresh") == ["1"]))
+        if p.startswith("/media/"):
+            return self._file(self.server.game.media_path(self._cookie(), p[7:]), True)
+        return self._file(self._public_file(p), False)
+
+    def _post(self):
+        target = urlsplit(self.path)
+        if target.scheme or target.netloc or target.query or target.path not in ("/api/join", "/api/action"):
+            raise Reject(404, "not_found", "Неизвестная команда.")
+        host = self.headers["Host"]
+        if self.headers.get("Origin") != "http://" + host:
+            raise Reject(403, "origin", "Откройте лобби непосредственно на хосте игры.")
+        if self.headers.get_content_type() != "application/json" or self.headers.get("Transfer-Encoding"):
+            raise Reject(415, "json_required", "Требуется JSON.")
+        try:
+            lengths = self.headers.get_all("Content-Length", [])
+            if len(lengths) != 1 or not lengths[0].isdecimal():
+                raise ValueError
+            n = int(lengths[0])
+            if not 2 <= n <= 8192:
+                raise ValueError
+            body = json.loads(self.rfile.read(n).decode("utf-8"))
+            if not isinstance(body, dict):
+                raise ValueError
+        except (ValueError, UnicodeError, RecursionError):
+            raise Reject(400, "bad_request", "Некорректная команда.") from None
+        if target.path == "/api/join":
+            token, data = self.server.game.join(body, self._cookie())
+            return self._json(200, data, {"Set-Cookie": f"{COOKIE}={token}; HttpOnly; SameSite=Strict; Path=/; Max-Age=31536000"})
+        data = self.server.game.action(self._cookie(), body)
+        extra = {"Set-Cookie": f"{COOKIE}=; HttpOnly; SameSite=Strict; Path=/; Max-Age=0"} if data.get("left") else None
+        return self._json(200, data, extra)
+
+    def _handle(self, action):
+        try:
+            if not self._valid_host():
+                raise Reject(403, "host", "Откройте игру по адресу из лобби.")
+            action()
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, socket.timeout):
+            self.close_connection = True
+        except Reject as e:
+            # Close after malformed POST: unread payload must not become the next request.
+            self.close_connection = True
+            self._json(e.status, {"error": e.code, "message": e.message})
+        except (SaveError, StoryError, KeyError) as e:
+            self.close_connection = True
+            save = isinstance(e, SaveError)
+            self._json(503, {"error": "save_error" if save else "content_error",
+                             "message": "Не удалось записать сохранение на хосте." if save else
+                                        "В этой версии сборки не заполнен игровой материал. Состояние сохранено."})
+
+    def do_GET(self):
+        self._handle(self._get)
+
+    def do_HEAD(self):
+        self._handle(self._get)
+
+    def do_POST(self):
+        self._handle(self._post)
+
+
+@contextlib.contextmanager
+def host_lock(data_dir):
+    """Two servers using the same save directory must not overwrite one another."""
+    root = Path(data_dir)
+    root.mkdir(mode=0o700, parents=True, exist_ok=True)
+    file = (root / ".host.lock").open("a+b")
+    try:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                file.seek(0, os.SEEK_END)
+                if file.tell() == 0:
+                    file.write(b"\x00"); file.flush()
+                file.seek(0)
+                msvcrt.locking(file.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            raise SaveError("Эта папка сохранения уже открыта другим хостом.") from exc
+        yield
+    finally:
+        file.close()
+
+
+def main(argv=None):
+    cli = argparse.ArgumentParser(description="Патруль 52: кооперативный LAN-хост")
+    cli.add_argument("--bind", default="0.0.0.0", help="IPv4 адрес адаптера (по умолчанию все)")
+    cli.add_argument("--port", type=int, default=3852)
+    cli.add_argument("--data-dir", type=Path, default=ROOT / "saves")
+    cli.add_argument("--no-browser", action="store_true")
+    args = cli.parse_args(argv)
+    if not 0 <= args.port <= 65535:
+        cli.error("--port вне диапазона")
+    try:
+        with host_lock(args.data_dir):
+            g = Game(Campaign.from_disk(ROOT), SaveStore(args.data_dir), ROOT / "assets")
+            with LANServer((args.bind, args.port), ROOT, g) as httpd:
+                port = httpd.server_address[1]
+                display = "127.0.0.1" if args.bind == "0.0.0.0" else args.bind
+                print(f"Патруль 52 — лобби: http://{display}:{port}/", flush=True)
+                if not args.no_browser:
+                    threading.Timer(.2, lambda: webbrowser.open(f"http://{display}:{port}/")).start()
+                try:
+                    httpd.serve_forever(poll_interval=.3)
+                except KeyboardInterrupt:
+                    pass
+                finally:
+                    with g.lock:
+                        g._advance(g.clock())
+                        g._save()
+        return 0
+    except (OSError, StoryError, SaveError, ValueError) as ex:
+        # Keep errors useful locally. No logs/files uploaded by the runtime.
+        print(f"Не удалось запустить хост: {ex}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

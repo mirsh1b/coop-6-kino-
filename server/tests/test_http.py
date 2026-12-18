@@ -1,0 +1,131 @@
+import concurrent.futures
+import contextlib
+import http.cookiejar
+import json
+import tempfile
+import threading
+import unittest
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from server.campaign import Campaign
+from server.game import Game
+from server.main import LANServer, host_lock
+from server.store import SaveError, SaveStore
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class Client:
+    def __init__(self, base):
+        self.base = base
+        self.jar = http.cookiejar.CookieJar()
+        self.http = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar),
+                                               urllib.request.ProxyHandler({}))
+
+    def call(self, path, body=None, headers=None, raw=False):
+        headers = dict(headers or {})
+        if body is not None:
+            headers.update({"Content-Type":"application/json","Origin":self.base})
+        req = urllib.request.Request(self.base+path, data=None if body is None else json.dumps(
+            body,ensure_ascii=False).encode(),headers=headers)
+        try:
+            resp = self.http.open(req, timeout=3)
+        except urllib.error.HTTPError as e:
+            resp = e
+        with resp:
+            status, data, rh = resp.status, resp.read(), dict(resp.headers.items())
+        return (status, data, rh) if raw else (status, json.loads(data))
+
+    def post(self, path, **body):
+        code, data = self.call(path, body)
+        if code != 200:
+            raise AssertionError((code, data))
+        return data
+
+
+class Transport(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        for folder in ("client", "assets/audio", "data", "story"):
+            (self.root / folder).mkdir(parents=True)
+        (self.root / "client/index.html").write_text("<!doctype html><title>Host test</title>")
+        (self.root / "assets/audio/test.ogg").write_bytes(b"OggS-private-audio-fixture")
+        f = json.loads((ROOT / "shared/example.json").read_text())
+        self.c = Campaign(f, audio={"TEST.L01":{"url":"/assets/audio/test.ogg","durationMs":75,
+                    "text":"private demo","speaker":"denis","bus":"speech"}})
+        self.now = 12_000
+        self.game = Game(self.c, SaveStore(self.root / "data"), self.root / "assets", clock=lambda:self.now,wall=lambda:self.now)
+        self.s = LANServer(("127.0.0.1",0), self.root,self.game)
+        self.thread = threading.Thread(target=lambda:self.s.serve_forever(poll_interval=.01),daemon=True)
+        self.thread.start()
+        self.addCleanup(self.stop)
+        self.base = "http://127.0.0.1:"+str(self.s.server_port)
+        self.clients = {r:Client(self.base) for r in ("denis","vera")}
+
+    def stop(self):
+        self.s.shutdown()
+        self.s.server_close()
+        self.thread.join(1)
+
+    def start(self):
+        for r, client in self.clients.items():
+            n,h,headers = client.call("/api/join", {"protocol":1,"nick":r,"role":r},raw=True)
+            self.assertEqual(n,200)
+            self.assertIn("HttpOnly",headers["Set-Cookie"]); self.assertIn("SameSite=Strict",headers["Set-Cookie"])
+            client.post("/api/action",type="ready",value=True)
+        self.rev = self.game.s["sceneRev"]
+        for client in self.clients.values():
+            client.post("/api/action",type="loaded",rev=self.rev)
+        return self.clients["denis"],self.clients["vera"]
+
+    def test_real_http_independent_cookies_full_transition(self):
+        d,v = self.start()
+        for _ in range(10):
+            self.now += 300
+            for client in (d,v):
+                self.assertEqual(client.call("/api/state")[0],200)
+        a,b = [x.call("/api/state")[1] for x in (d,v)]
+        self.assertNotEqual(a["self"]["role"],b["self"]["role"])
+        self.assertNotEqual(a["scene"]["shots"],b["scene"]["shots"])
+        self.assertTrue(a["decision"]); self.assertTrue(b["decision"])
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            result = list(pool.map(lambda x:x.post("/api/action",type="choice",rev=self.rev,key="TEST.C01",option="a"),(d,v)))
+        self.assertEqual({x["phase"] for x in result},{"choice","loading"})
+        self.assertEqual(d.call("/api/state")[1]["scene"]["id"],"TEST.END")
+        self.assertEqual(d.call("/api/state")[1]["scene"]["id"],v.call("/api/state")[1]["scene"]["id"])
+
+    def test_role_scoped_bytes_and_no_raw_assets(self):
+        d,v = self.start()
+        a,b = [x.call("/api/state")[1] for x in (d,v)]
+        url=a["scene"]["cues"][0]["url"]
+        self.assertTrue(url.startswith("/media/"))
+        self.assertNotIn(url,json.dumps(b))
+        code,data,h = d.call(url,headers={"Range":"bytes=0-3"},raw=True)
+        self.assertEqual((code,data),(206,b"OggS"))
+        self.assertEqual(h["Content-Range"],f"bytes 0-3/{(self.root / 'assets/audio/test.ogg').stat().st_size}")
+        self.assertEqual(v.call(url)[0],404)
+        for path in ("/assets/audio/test.ogg","/story/campaign.json","/PROGRESS.txt","/docs/GAME_BRIEF.txt","/data/session.json"):
+            self.assertEqual(d.call(path)[0],404)
+        self.assertEqual(d.call("/",raw=True)[0],200)
+
+    def test_fresh_reload_need_load_and_foreign_session_cannot_claim(self):
+        d,v = self.start()
+        self.now+=500
+        p=d.call("/api/state?fresh=1")[1]
+        self.assertTrue(p["self"]["needsLoad"])
+        self.assertIn("loading",v.call("/api/state")[1]["pauseReasons"])
+        d.post("/api/action",type="loaded",rev=self.rev)
+        self.assertFalse(v.call("/api/state")[1]["paused"])
+        guest=Client(self.base)
+        self.assertEqual(guest.call("/api/state")[0],401)
+        self.assertEqual(guest.call("/api/join",{"protocol":1,"nick":"guest","role":"vera"})[0],409)
+
+    def test_second_host_cannot_race_same_save_root(self):
+        with host_lock(self.root / "data"):
+            with self.assertRaises(SaveError):
+                with host_lock(self.root / "data"):
+                    pass
