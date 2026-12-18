@@ -18,10 +18,10 @@ export class Picture {
  constructor({canvas,still,film,loader=()=>import('/assets/visual/stage.mjs')}){
   this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.stage=null;this.scene=null;this.pose=null;
   this.generation=0;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
-  this.media=new Map();this.lastVideoSync=0;this.stageName='';
+  this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
  async prepare(scene,pose,signal){
-  const gen=++this.generation;this.problem=null;this.pendingKey='';this.currentKey='';this.current=null;
+  const gen=++this.generation;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
@@ -36,15 +36,19 @@ export class Picture {
     let x=this.media.get(url);if(!x){
      x=video?document.createElement('video'):new Image(); x.alt=''; if(video){x.playsInline=true;x.muted=true;x.preload='auto';}
      const wait=loaded(x,video?'loadeddata':'load',signal);x.src=url;if(video)x.load();await wait;if(!video&&x.decode)await x.decode();
-    }assets.set(url,x);
+    }if(video){if(!Number.isFinite(x.duration)||x.duration*1000+80<s.durationMs)throw Error('Видеоплан короче монтажной шкалы.');this.watchVideo(x);}assets.set(url,x);
    }else throw Error('Неизвестный тип плана.');
   }
   if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
   if(!shotsAt(scene.shots,0,scene.durationMs).length)throw Error('Начало плана не размечено.');
-  for(const [url,node] of this.media){if(!assets.has(url)){node.pause?.();node.remove();node.removeAttribute('src');node.load?.();}}
+  for(const [url,node] of this.media){if(!assets.has(url)){this.releaseNode(node);}}
   this.media=assets;this.prepared=desc;this.scene=scene;this.pose=pose;
   const first=this.pick(0);await this.activate(first);
  }
+ watchVideo(node){if(this.videoFrames.has(node))return;const record={mediaMs:null,serial:0,lastRead:-1,active:true,callback:null};this.videoFrames.set(node,record);
+  if(node.requestVideoFrameCallback){const tick=(now,m)=>{if(!record.active)return;record.mediaMs=m.mediaTime*1000;record.serial=m.presentedFrames;record.callback=node.requestVideoFrameCallback(tick);};record.callback=node.requestVideoFrameCallback(tick);}}
+ releaseNode(node){const record=this.videoFrames.get(node);if(record){record.active=false;if(record.callback!==null)node.cancelVideoFrameCallback?.(record.callback);this.videoFrames.delete(node);}node.pause?.();node.remove();node.removeAttribute('src');node.load?.();}
+ stamp(ms,kind,width,height,backend,dropped=0){this.presentation={seq:++this.sequence,ms,kind,width:Math.max(0,Number(width)||0),height:Math.max(0,Number(height)||0),backend,dropped};}
  candidates(time){return this.scene?shotsAt(this.scene.shots,time,this.scene.durationMs):[];}
  pick(time){const a=this.candidates(time);if(!a.length)return null;
    if(this.selection&&!this.scene.cameraLock){const sh=a.find(x=>x.cameraId===this.selection);if(sh)return sh;}
@@ -60,18 +64,21 @@ export class Picture {
   else{const node=this.media.get(localMedia(s.url));if(!node)throw Error('План не был предзагружен.');this.show(node);}
   this.currentKey=key;this.pendingKey='';this.current=s;this.lastVideoSync=-Infinity;
  }
- draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,now=performance.now()}={}){
-  if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
+ draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,now=performance.now()}={}){
+  this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
   const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key)this.activate(s).catch(e=>{this.problem=e;});return this.current;}
   const local=clamp(time-s.atMs,0,s.durationMs), take=this.scene.take||null;
-  if(s.kind==='stage'){try{this.stage.draw(local,{speaker,mouth,waiting,idleMs:waiting?idleMs:0,sceneTimeMs:time,takeId:take?.id||this.scene.takeId||null,takeTimeMs:(take?.offsetMs??this.scene.takeOffsetMs??0)+time,paused:!playing&&!waiting});}catch(e){this.problem=e;}}
+  if(s.kind==='stage'){try{const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,takeId:take?.id||this.scene.takeId||null,takeTimeMs:(take?.offsetMs??this.scene.takeOffsetMs??0)+time,paused:!playing&&!waiting});if(submitted===true)this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');}catch(e){this.problem=e;}}
   else if(['video','clip'].includes(s.kind)){const n=this.media.get(localMedia(s.url));const duration=Number.isFinite(n.duration)?n.duration:local/1000;
    const target=Math.max(0,Math.min(local/1000,duration-.001));const diff=target-n.currentTime;
    if(this.lastVideoSync===-Infinity || !playing && Math.abs(diff)>.055){n.currentTime=target;this.lastVideoSync=now;}
    else if(playing && now-this.lastVideoSync>300){if(Math.abs(diff)>.18){this.problem=Error('Видеоплан потерял синхронизацию.');return s;}n.playbackRate=clamp(rate+diff*.25,.93,1.07);this.lastVideoSync=now;}
+   const frame=this.videoFrames.get(n),quality=n.getVideoPlaybackQuality?.();
+   if(frame){if(!n.requestVideoFrameCallback&&quality){frame.serial=quality.totalVideoFrames-quality.droppedVideoFrames;frame.mediaMs=n.currentTime*1000;}
+    if(frame.mediaMs!==null&&frame.serial!==frame.lastRead){frame.lastRead=frame.serial;this.stamp(s.atMs+clamp(frame.mediaMs,0,s.durationMs),'video',n.videoWidth,n.videoHeight,'video',quality?.droppedVideoFrames||0);}}
    if(playing&&n.paused&&!n.ended){n.play().catch(e=>{this.problem=e;});}else if(!playing&&!n.paused)n.pause();
-  }
+  }else if(['image','still','portrait'].includes(s.kind)){const n=this.media.get(localMedia(s.url));if(n?.complete&&n.naturalWidth)this.stamp(time,'still',n.naturalWidth,n.naturalHeight,'image');}
   return s;
  }
- reset(){this.generation++;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values()){n.pause?.();n.remove();}this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
+ reset(){this.generation++;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
 }

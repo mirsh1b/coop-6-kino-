@@ -12,7 +12,7 @@ from server.main import LANServer
 from server.campaign import Campaign
 from server.store import SaveStore
 
-STAGE='''export async function createStage(canvas){const ctx=canvas.getContext('2d');let desc={};return {preload:async()=>{},prepare:async d=>{desc=d},draw(t,pose){canvas.dataset.qaRole=desc.role;canvas.dataset.qaShot=desc.shotId;canvas.dataset.qaTime=String(Math.round(t));ctx.fillStyle=desc.role==='denis'?'#34553d':'#3e455d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='white';ctx.fillRect(t/30,15,12,8);},dispose(){}};}'''
+STAGE='''export async function createStage(canvas){const ctx=canvas.getContext('2d');let desc={};return {preload:async()=>{},prepare:async d=>{desc=d},draw(t,pose){canvas.dataset.qaRole=desc.role;canvas.dataset.qaShot=desc.shotId;canvas.dataset.qaTime=String(Math.round(t));ctx.fillStyle=desc.role==='denis'?'#34553d':'#3e455d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='white';ctx.fillRect(t/30,15,12,8);return true;},dispose(){}};}'''
 
 @contextlib.contextmanager
 def host(ordered=False):
