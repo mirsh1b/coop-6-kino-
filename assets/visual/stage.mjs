@@ -1,0 +1,252 @@
+// Patrol 52: the same metre-space actors and clocks feed both lenses. Blender assets
+// are granted per shot by the host. This module has no campaign graph or private text.
+import * as T from './vendor/three.mjs';
+import {GLTFLoader} from './vendor/gltf.mjs';
+import {clone as skinClone} from './vendor/skeleton.mjs';
+const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const H=(t,a,b)=>{let v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
+const mix=(a,b,t)=>a+(b-a)*t,PI=Math.PI;
+const world=(node)=>node.getWorldPosition(V());
+const frame=(node)=>node.getWorldQuaternion(new T.Quaternion());
+function safeURL(raw){if(!raw)throw Error('Для плана не опубликован ресурс.');const u=new URL(raw,location.href);
+ if(u.origin!==location.origin||u.username||u.password||!['http:','https:'].includes(u.protocol))throw Error('Недопустимый адрес сцены.');return u.href}
+function spotTexture(){const c=document.createElement('canvas');c.width=c.height=64;const ctx=c.getContext('2d');const g=ctx.createRadialGradient(32,32,1,32,32,32);g.addColorStop(0,'rgba(22,28,21,.48)');g.addColorStop(.33,'rgba(22,28,21,.36)');g.addColorStop(1,'rgba(22,28,21,0)');ctx.fillStyle=g;ctx.fillRect(0,0,64,64);const tex=new T.CanvasTexture(c);tex.colorSpace=T.SRGBColorSpace;return tex;}
+function addLight(parent,kind,color,intensity,pos,target){
+ const light=kind==='dir'?new T.DirectionalLight(color,intensity):new T.PointLight(color,intensity,9,2);
+ light.position.copy(B(...pos));parent.add(light);
+ if(light.isDirectionalLight){light.target.position.copy(B(...target));parent.add(light.target);}
+ return light;
+}
+function sceneLights(scene,ext,portable){
+ scene.background=new T.Color(ext?'#b0c1ba':'#526562');
+ scene.fog=ext?new T.FogExp2('#b5bbae',.025):null;
+ const light=new T.HemisphereLight(ext?0xc6deec:0xe9f2d9,ext?0x8b7b62:0x676958,ext?1.58:1.55);scene.add(light);
+ const sun=addLight(scene,'dir',ext?0xffead0:0xffe6bb,ext?2.45:1.80,ext?[-6,1,8]:[-2.8,1.9,4.8],[0,.6,.35]);
+ if(!portable){sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5.2,right:5.2,top:5.2,bottom:-5.2,near:.1,far:23});sun.shadow.normalBias=.018;sun.shadow.bias=-.0002;}
+ addLight(scene,'dir',ext?0xc6dde7:0xd9e8ed,ext?.58:1.35,ext?[4,-4,4]:[1,-3,3],[0,1,1]);
+ if(!ext)addLight(scene,'point',0xffdaae,11,[.5,1.6,2.55]); 
+}
+function sameGate(s){return [(s.modelKey||s.modelUrl),...(s.cast||[]).map(x=>x.role+':'+(x.modelKey||x.modelUrl))].join('|');}
+function aim(parent,child,dir){let boneDir=world(child).sub(world(parent)).normalize();
+ if(dir.lengthSq()<1e-10)return;
+ const q=new T.Quaternion().setFromUnitVectors(boneDir,dir.clone().normalize());
+ const target=q.multiply(frame(parent));
+ parent.quaternion.copy(frame(parent.parent).invert().multiply(target));parent.updateWorldMatrix(true,true);
+}
+// Analytic constrained two-bone reach. Pole is a point, not a local rotation;
+// contacts are sampled from shared world coordinates, independent of render FPS.
+function solve(a,k,e,target,pole){
+ let A=world(a),K=world(k),E=world(e),ab=A.distanceTo(K),bc=K.distanceTo(E);
+ const line=target.clone().sub(A),n=line.clone().normalize(),d=clamp(line.length(),Math.abs(ab-bc)+.0001,ab+bc-.0001);
+ let side=pole.clone().sub(A);side.addScaledVector(n,-side.dot(n));if(side.lengthSq()<.0001)side.set(0,0,1);side.normalize();
+ const x=(ab*ab-bc*bc+d*d)/(2*d),h=Math.sqrt(Math.max(0,ab*ab-x*x));
+ const bend=A.clone().addScaledVector(n,x).addScaledVector(side,h);aim(a,k,bend.sub(A));aim(k,e,A.clone().addScaledVector(n,d).sub(world(k)));
+}
+function actorFrom(source,role,shadowTexture){
+ const group=new T.Group();group.name='performer-'+role;const mesh=skinClone(source);group.add(mesh);
+ const bones={},rests={},shape=[],skinGroups=new Map();
+ mesh.traverse(o=>{if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(o.isSkinnedMesh){
+  // SkeletonUtils duplicates a complete 53-matrix texture for EVERY hat/button/coat.
+  // Our exporter emits a single bound skin. Preserve bindTransform while sharing one
+  // palette among the primitives of that exact cloned performer, never across actors.
+  const key=o.skeleton.bones.map(b=>b.uuid).join(':'),prior=skinGroups.get(key);
+  if(prior&&prior.boneInverses.every((m,i)=>m.equals(o.skeleton.boneInverses[i])))o.skeleton=prior;else skinGroups.set(key,o.skeleton);
+ }if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary?.jawOpen!==undefined)shape.push(o);}});
+ if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
+ mesh.updateMatrixWorld(true);
+ const height={denis:1.80,vera:1.70,anton:1.79}[role]||1.74,unscaled=world(bones.head).y+.167;
+ const k=height/unscaled;mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);
+ const shadow=new T.Mesh(new T.PlaneGeometry(.82,.74),new T.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:.76,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
+ shadow.rotation.x=-PI/2;shadow.position.y=.022;group.add(shadow);
+ const radio=new T.Group();radio.visible=false;group.add(radio);
+ if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.045,.093,.027),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
+ const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(.014,.073,0);radio.add(antenna);
+ const grille=new T.Mesh(new T.BoxGeometry(.029,.031,.003),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(0,.015,.015);radio.add(grille);}
+ return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio};
+}
+const legNames=['l','r']; 
+function curve(points){
+ const pts=points.map(p=>B(p[0],p[1],0)),c=new T.CatmullRomCurve3(pts,false,'centripetal');const len=c.getLength();
+ return {len,at:s=>c.getPointAt(clamp(s/len)),forward:s=>c.getTangentAt(clamp(s/len)).normalize()};
+}
+const paths={
+ entryD:curve([[-2.67,1.33],[-2.10,1.22],[-1.85,1.14],[-1.69,1.11]]),
+ exitD:curve([[-1.69,1.11],[-1.14,.99],[-.05,.94],[.85,1.44],[1.75,2.36],[2.30,3.55],[2.35,4.18]]),
+ exitV:curve([[.30,2.35],[.65,2.66],[.98,2.91],[1.25,3.16]]),
+ passV:curve([[1.25,3.16],[1.55,3.27],[1.98,3.32],[2.40,3.67],[2.60,4.30]]),
+ yardA:curve([[-.10,2.14],[-.30,1.97],[-.44,1.80]]),yardC:curve([[-.44,1.80],[.50,2.16],[1.65,2.63],[2.54,2.68]]),
+};
+function footing(path,p){
+ const s=clamp(p)*path.len,pos=path.at(s),forward=path.forward(s);let yaw=Math.atan2(forward.x,forward.z);
+ const stride=.93; const feet={};
+ for(let i=0;i<2;i++){
+  const side=i===0?'l':'r',phase=i===0?.0:.5;
+  const n=s/stride+phase,idx=Math.floor(n),f=n-idx,t=clamp((f-.52)/.48),soft=t*t*(3-2*t);
+  // Station stays fixed during support. A free foot travels to the next mark.
+  const station=clamp(((idx-phase+.22)+soft)*stride,0,path.len);
+  const a=path.at(station),dir=path.forward(station);const lateral=V(dir.z,0,-dir.x).multiplyScalar((i===0?1:-1)*.142);
+  feet[side]=a.add(lateral);feet[side].y=.074+.075*Math.sin(PI*t);
+ }
+ return {pos,yaw,feet,travel:s,pelvis:.019*Math.sin((s/stride)*4*PI-.7)};
+}
+function still(x,y,yaw){return {pos:B(x,y,0),yaw,travel:0,pelvis:0};}
+function motion(role,set,setup,t,st,variant){
+ if(set==='office'){
+  if(setup==='exit'){
+   if(role==='denis')return footing(paths.exitD,H(t,2.2,8.0));
+   if(role==='vera'){if(t<4.2)return footing(paths.exitV,H(t,.25,3.7));return footing(paths.passV,H(t,6.80,10.15));}
+  }
+  if(role==='denis'){
+    if(st<5.4&&setup==='printer')return footing(paths.entryD,H(st,.4,4.9));
+    return still(-1.69,1.11,.12);
+  }
+  if(role==='vera')return still(.30,2.35,-.63);
+ }else{
+  const west=['A','C'].includes(variant);
+  if(role==='denis')return still(west?.37:1.10,west?1.87:1.62,west?-.68:.52);
+  if(role==='vera')return still(west?1.1:-1.22,west?2.73:.68,west?-1.31:1.09);
+  if(role==='anton'){
+    if(variant==='C')return footing(paths.yardC,H(t,2.3,9.0));return still(west?-.49:-.84,west?1.66:1.46,west?.65:-.22);
+  }
+ }
+ return still(0,0,0);
+}
+function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
+function perform(a,m,ctx,t,st,setup,variant){
+ const {bones:b,rests:r,mesh,group,role,height}=a;group.position.copy(m.pos);group.rotation.y=m.yaw;group.updateMatrixWorld(true);
+ const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
+ const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
+ mesh.position.y=(m.pelvis||0)+.0018*Math.sin(1.7*clock+ph);
+ b.spine_02.rotateX(breathing);b.head.rotateY(.044*Math.sin(clock*.41+ph));
+ b.neck_01.rotateX(.035*Math.sin(clock*.47+ph));b.head.rotateZ(.019*Math.sin(clock*.62+ph));
+ // Look before the reaching hand moves.
+ if(role==='denis' && ['record','partner','radio','printer'].includes(setup)){
+  b.neck_01.rotateX(.13*H(st,3.4,6));b.head.rotateX(.15*(1-H(st,18.3,20)));b.head.rotateY(-.21*H(st,15.2,18.1));
+ }else if(role==='vera' && ['record','partner','radio','printer'].includes(setup)){b.head.rotateY(.27*H(st,6.1,8.4)-.47*H(st,14.7,17.1));}
+ const upper=(role==='anton'&&['A','B','D'].includes(variant));if(upper)b.spine_02.rotateX(.17*H(t,.2,2.4));
+ mesh.updateWorldMatrix(true,true);
+ const local=(x,y,z)=>group.localToWorld(V(x,y,z));
+ for(let i=0;i<2;i++){
+  const s=legNames[i],sign=i===0?1:-1;
+  let to=m.feet?.[s]||local(sign*.139,.075,.035*(i===0?-1:1));
+  const baseline=frame(b['foot_'+s]);solve(b['thigh_'+s],b['calf_'+s],b['foot_'+s],to,local(sign*.16,.53,.45));
+  b['foot_'+s].quaternion.copy(frame(b['foot_'+s].parent).invert().multiply(baseline));b['foot_'+s].updateWorldMatrix(true,true);
+ }
+ const gait=m.travel?Math.sin(m.travel/.93*2*PI):0;
+ for(let i=0;i<2;i++){
+  const s=legNames[i],sign=i===0?1:-1;
+  let target=local(sign*(role==='anton'?.245:.232),height*.465+.009*Math.sin(clock*.73+ph+i),.075+sign*.095*gait);
+  let pole=local(sign*.49,height*.58,-.16);
+  if(role==='denis'&&setup!=='exit'&&['printer','record','partner','radio'].includes(setup)&&s==='l'){
+    const reach=H(st,4.6,7.8),lift=H(st,7.8,10.15);
+    target.lerp(B(-1.88,.59,.98),reach);target.lerp(B(-1.55,.76,1.33),lift);
+  }
+  if(role==='vera'&&s==='l'&&['record','partner','radio','printer'].includes(setup)){
+    const a=H(st,5.4,7.7)*(1-.70*H(st,13.8,16.5));target.lerp(local(.157,height*.865,.043),a);pole=local(.38,height*.67,.12);
+  }
+  if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
+  if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
+  solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
+  // Relax finger knuckles slightly rather than leaving an outstretched star pose.
+  for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
+    const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
+ }
+ a.radio.visible=role==='vera'&&['record','partner','radio','printer'].includes(setup)&&st>5.7;
+ if(a.radio.visible){const p=group.worldToLocal(world(b.hand_l));a.radio.position.copy(p).add(V(-.071,.035,.041));a.radio.rotation.set(-.08,.33,-.105);}
+ for(const o of a.shape){const ids=o.morphTargetDictionary,x=o.morphTargetInfluences,val=ctx.speaker===role?clamp(ctx.mouth||0):0;
+   x[ids.jawOpen]=.48*val;x[ids.lipRound]=.24*val*(.5+.5*Math.sin(st*21+ph));x[ids.blinkL]=clamp(.15+.85*blink(clock,ph));x[ids.blinkR]=clamp(.15+.85*blink(clock+.013,ph));x[ids.brow]=.06+.19*val;}
+ mesh.updateWorldMatrix(true,true); 
+}
+function setupWorld(setSource,sources,d,shadowTex,portable){
+ const scene=new T.Scene(),ext=d.set!=='office';
+ sceneLights(scene,ext,portable);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!portable;}});
+ scene.add(scenery);
+ const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);scene.add(actors[role].group);}
+ const n={};for(const k of ['door','sheet','rail','pool_cover']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
+ const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.DoubleSide}));
+ paper.visible=false;paper.castShadow=true;scene.add(paper);
+ return {scene,scenery,actors,n,paper,d};
+}
+function paperAndProps(w,d,t,st){
+ const o=w.n;if(o.door){let opening=d.setup==='exit'?H(t,1.6,3.6)*(1-H(t,9.45,10.6)):0;o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(opening*1.47);}
+ if(o.rail){o.rail.o.quaternion.copy(o.rail.q);if(d.setup==='hazard')o.rail.o.rotateZ(H(t,1.6,2.8)*(d.variant==='fall'?.21:.045));}
+ if(o.pool_cover){let m=o.pool_cover.o,map=m.morphTargetDictionary;if(map){const amount=H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(['B','D'].includes(d.variant)?.83:.28);m.morphTargetInfluences[map.loose]=H(t,5,8)*(['D','C'].includes(d.variant)?.59:.15);}}
+ const office=d.set==='office',handover=st>=7.8&&d.setup!=='exit',kept=['A','B'].includes(d.variant),transfer=d.setup==='exit'&&(kept||t<1.6);
+ if(o.sheet){o.sheet.o.position.copy(o.sheet.p);o.sheet.o.position.z+=.124*H(st,.3,4.35);o.sheet.o.visible=!(handover||transfer||d.setup==='exit');
+  if(d.setup==='exit'&&!kept&&t>=1.6){o.sheet.o.visible=true;o.sheet.o.position.copy(B(-.78,.29,.834));}}
+ w.paper.visible=(office&&(handover||transfer))||(!office&&kept);
+ if(w.paper.visible&&w.actors.denis){
+    const x=w.actors.denis,hand=world(x.bones.hand_l);w.paper.position.copy(hand).add(V(.014,.073,.013));
+    w.paper.quaternion.setFromEuler(new T.Euler(-.26,x.group.rotation.y+.04,-.075,'YXZ'));
+ }
+}
+function cameraFor(cam,w,d,t,st){
+ let pos,target,lens=40;const ext=d.set!=='office',role=d.role;
+ const head=id=>w.actors[id]?world(w.actors[id].bones.head).add(V(0,.075,.024)):B(0,1,1.6);
+ const ease=H(t,0,Math.max(1,(d.shotDurationMs||7000)/1000));
+ if(d.setup==='printer'){
+  pos=B(-2.66,-1.68,1.13);target=B(-1.26,1.01,1.05);lens=40;
+ }else if(d.setup==='record'){
+  const p=w.paper.visible?w.paper.position:B(-1.85,.13,.96);pos=B(-1.62,-.52,1.42);target=p.clone().lerp(head('denis'),.13+.45*H(t,4.4,7.6));lens=53;
+ }else if(d.setup==='partner'){
+  target=head('denis').lerp(world(w.actors.denis.bones.hand_l),.26*(1-H(t,1.8,4.2)));pos=target.clone().add(V(.54,.075,1.36));lens=50;
+ }else if(d.setup==='radio'){
+  target=head('vera').sub(V(0,.11,0));pos=target.clone().add(V(-.67,.08,1.57));target.add(V(-.045,0,0));lens=51;
+ }else if(d.setup==='exit'){
+  pos=role==='denis'?B(-1.36,-.45,1.57):B(3.00,-.41,1.53);
+  target=B(mix(.09,2.35,H(t,.4,7.6)),mix(1.84,3.71,H(t,.8,8.0)),1.18);lens=role==='denis'?32:27;
+ }else if(ext){
+  let A=w.actors.anton?head('anton'):B(.3,1.1,1.56);target=A.clone().lerp(B(.18,.62,.48),.41);
+  pos=role==='denis'?B(-2.91,-2.14,1.55):B(2.42,-.75,1.54);lens=role==='denis'?38:35;
+  pos.x+=mix(0,.13,ease);target.y+=.035*ease;
+ }else{throw Error('Для плана не задана постановка.');}
+ cam.position.copy(pos);cam.fov=T.MathUtils.radToDeg(2*Math.atan((36/(16/9))/(2*lens)));cam.lookAt(target);cam.updateProjectionMatrix(); 
+}
+export async function createStage(canvas){
+ if(!(canvas instanceof HTMLCanvasElement))throw TypeError('ожидался игровой canvas');
+ // Choose expensive MSAA before the drawing context exists. The probe never
+ // uploads models; explicitly release it so tab reloads do not exhaust GL contexts.
+ const tmp=document.createElement('canvas'),probe=tmp.getContext('webgl2',{antialias:false,powerPreference:'high-performance'});
+ if(!probe)throw Error('Для постановки нужен WebGL 2.');
+ const inf=probe.getExtension('WEBGL_debug_renderer_info'),gpu=inf?probe.getParameter(inf.UNMASKED_RENDERER_WEBGL):'';
+ const portable=/swiftshader|llvmpipe|softpipe|software renderer|microsoft basic render driver/i.test(gpu);
+ probe.getExtension('WEBGL_lose_context')?.loseContext();
+ const renderer=new T.WebGLRenderer({canvas,antialias:!portable,alpha:false,powerPreference:'high-performance',stencil:false});
+ renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
+ renderer.shadowMap.enabled=!portable;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
+ const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map();
+ let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null;const limit=portable?800:Infinity;
+ function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(Math.min(1,limit/w));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
+  const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
+  const g=await loader.parseAsync(data,''),lite=new Map();
+  function material(m){if(m.transparent){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=portable?1:Math.min(4,renderer.capabilities.getMaxAnisotropy());
+   if(!portable||!m.isMeshStandardMaterial)return m;
+   if(!lite.has(m)){const v=new T.MeshLambertMaterial({name:m.name,color:m.color,map:m.map,alphaMap:m.alphaMap,alphaTest:m.alphaTest,opacity:m.opacity,side:m.side,
+      emissive:m.emissive,emissiveMap:m.emissiveMap,emissiveIntensity:m.emissiveIntensity,vertexColors:m.vertexColors,
+      flatShading:m.flatShading,fog:m.fog});lite.set(m,v);}return lite.get(m);}
+  g.scene.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(material):material(n.material);});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
+  assets.set(k,promise);} return assets.get(k);}
+ async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
+ async function load(d){if(closed)throw Error('Постановка закрыта.');if(!d?.modelUrl||!d.cast?.length)throw Error('Не опубликована геометрия для выбранного плана.');
+ const key=sameGate(d);
+ if(!worlds.has(key)){
+  const promise=Promise.all([asset(d.modelUrl,d.modelKey),...d.cast.map(x=>asset(x.modelUrl,x.modelKey))]).then(([sc,...objs])=>{
+    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,portable);
+    renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
+  worlds.set(key,promise);}
+ const [w,c]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null]);return [w,c];}
+ function draw(ms,ctx={}){if(!active||closed)return;const {w,d,cardMap}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;
+ // The hardware path preserves native pixels. Software partners render the same
+ // authored key times/positions at a bounded internal resolution; menus stay native.
+ const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/(portable?18:30);
+ if(previousClip===d&&stamp>=lastPose&&stamp-lastPose<step&&wall-previousWall<250)return;
+ previousClip=d;lastPose=stamp;previousWall=wall;
+ resize();for(const a of Object.values(w.actors)){const m=motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
+ if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
+ paperAndProps(w,d,t,st);cameraFor(camera,w,d,t,st);renderer.render(w.scene,camera);}
+ return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap]=await load(d);if(token!==serial||closed)return;active={w,d,cardMap};},draw,
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();shadowTex.dispose();renderer.dispose();}}
+}

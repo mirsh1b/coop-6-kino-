@@ -29,7 +29,8 @@
           "model": "assets/visual/actor02.glb"
         }
       ],
-      "setup": "record"
+      "setup": "record",
+      "card": "assets/visual/card01.png"
     },
     "E01.S01.P03": {
       "set": "office",
