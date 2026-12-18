@@ -18,6 +18,7 @@ async def run(a):
  if a.output.exists() and any(a.output.iterdir()):raise ValueError('fresh empty output directory required')
  a.output.mkdir(parents=True,exist_ok=True)
  report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
+ if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={}
  async with async_playwright() as pw:
   async def observe(r,seat):
@@ -43,6 +44,7 @@ async def run(a):
     c=await b.new_context(**options);contexts.append(c)
     await c.add_init_script(script=PERF)
     if a.capture:
+     stamp=(ROOT/'tools/qa/sync_stamp.js').read_text(encoding='utf-8').replace('__EPOCH__',str(report['captureReferenceEpochMs']));await c.add_init_script(script=stamp)
      p=a.output/seat;p.mkdir(parents=True,exist_ok=True)
      cap=ROOT/'tools/audio/qa-capture.mjs'
      if not cap.is_file():raise RuntimeError('QA audio capture helper has not arrived; omit capture only for a separate performance run.')
@@ -68,7 +70,9 @@ async def run(a):
     raise RuntimeError(label)
    await wait_for(lambda:all(last[s].get('self',{}).get('role')==s and last[s].get('partner',{}).get('role')!=s for s in SEATS),30,'independent seats not established')
    report['twoIndependentSeats']=True
-   if a.mode=='lobby':return report
+   if a.mode=='lobby':
+    if a.capture:await asyncio.sleep(2.5)
+    return report
    await wait_for(lambda:all(last[s]['phase']=='playing' and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
    start=time.monotonic();report['initialScene']=last[SEATS[0]]['scene']['id']
    for p in pages:await p.evaluate('window.__qaf.running=true')
