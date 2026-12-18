@@ -24,7 +24,7 @@ export class SceneMixer {
     this.context=context; this.fetcher=fetcher; this.base=base; this.sends={};
     this.volumes={speech:1,radio:.92,ambience:.68}; this.cache=new Map();
     this.jobs=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
-    this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
+    this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
   }
   async unlock() {
     if (!this.context) { const C=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -49,9 +49,18 @@ export class SceneMixer {
     const g=this.volumes[bus]*(bus==='ambience'&&this.ducked?.40:1);
     this.sends[bus].gain.setTargetAtTime(g,this.context.currentTime,fade);
   }
-  stop() {
+  stopVoices() {
     for(const n of this.nodes.values()) if(n.source) { n.source.onended=null; try { n.source.stop(); n.source.disconnect(); } catch {} }
     this.nodes.clear(); if(this.ducked){this.ducked=false;this.applyGain('ambience');}
+  }
+  stopBed() {if(!this.bed)return;try{this.bed.source.stop();this.bed.source.disconnect();this.bed.gain.disconnect();}catch{}this.bed=null;}
+  stop() {this.stopVoices();this.stopBed();}
+  waitBed(t,idleMs) {
+    const c=this.cues.find(c=>c.holdBed&&c.loop&&c.fxId&&c.bus==='ambience'&&c.atMs<=t&&t<=c.atMs+c.durationMs+1);
+    if(!c){this.stopBed();return;}if(this.bed?.key===keyOf(c))return;this.stopBed();const file=this.cache.get(c.url);if(!file)return;
+    const src=this.context.createBufferSource(),gain=this.context.createGain();src.buffer=file.buffer;src.loop=true;src.connect(gain);gain.connect(this.sends.ambience);
+    gain.gain.value=.0001;gain.gain.setTargetAtTime(.42,this.context.currentTime,.075);const offset=((Math.max(0,t-c.atMs)+Math.max(0,idleMs))/1000)%file.buffer.duration;
+    src.start(this.context.currentTime,offset);this.bed={key:keyOf(c),source:src,gain};
   }
   async prepare(sceneKey, cues, signal) {
     if(!this.initialized) throw Error('Сначала включите звук.');
@@ -73,29 +82,36 @@ export class SceneMixer {
     if(this.key!==sceneKey || signal?.aborted)throw new DOMException('Aborted','AbortError');
     this.cues=tracks.map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
   }
-  update(t, playing, speed=1) {
+  update(t, playing, speed=1, {waiting=false,idleMs=0}={}) {
     this.lastPosition=t;
-    if(!playing || !this.ready || this.context?.state!=='running') { if(this.nodes.size||this.ducked)this.stop(); return; }
+    if(!this.ready||this.context?.state!=='running'){if(this.nodes.size||this.ducked||this.bed)this.stop();return;}
+    if(!playing){if(this.nodes.size||this.ducked)this.stopVoices();if(waiting)this.waitBed(t,idleMs);else this.stopBed();return;}
+    this.stopBed();
     const now=this.context.currentTime; let talk=false;
     for(const c of this.cues){
       const file=this.cache.get(c.url); if(!file) continue;
-      const limit=Math.min(file.buffer.duration*1000,c.durationMs||Infinity);
+      const looping=!!(c.loop&&c.fxId&&c.bus==='ambience');const limit=looping?c.durationMs:Math.min(file.buffer.duration*1000,c.durationMs||Infinity);
+      // Do not bend the pitch of spoken words in response to LAN jitter.
+      const audioRate=c.bus==='ambience'?speed:1;
       if(c.atMs<=t && t<c.atMs+limit && c.bus!=='ambience') talk=true;
       const key=keyOf(c); const existing=this.nodes.get(key);
-      if(existing){if(existing.source && existing.speed!==speed){existing.source.playbackRate.setTargetAtTime(speed,now,.08);existing.speed=speed;}continue;}
+      if(existing){if(existing.source && existing.speed!==audioRate){existing.source.playbackRate.setTargetAtTime(audioRate,now,.08);existing.speed=audioRate;}continue;}
       if(c.atMs>t+90 || c.atMs+limit<=t)continue;
       const source=this.context.createBufferSource(); source.buffer=file.buffer; source.connect(this.sends[c.bus]);
-      source.playbackRate.value=speed;
-      const n={source,speed}; this.nodes.set(key,n);
+      source.playbackRate.value=audioRate;
+      const n={source,speed:audioRate}; this.nodes.set(key,n);
       source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n)n.source=null;};
       const offset=Math.max(0,(t-c.atMs)/1000), delay=Math.max(0,(c.atMs-t)/1000)/speed;
-      source.start(now+delay,offset,Math.max(0,limit/1000-offset));
+      if(looping){source.loop=true;source.start(now+delay,offset%file.buffer.duration);source.stop(now+delay+Math.max(0,limit/1000-offset)/audioRate);}
+      else source.start(now+delay,offset,Math.max(0,limit/1000-offset));
     }
     if(this.ducked!==talk){this.ducked=talk;this.applyGain('ambience',talk?.035:.22);}
   }
   expression(t) {
     // Driven by the current utterance's recorded amplitude, not a talk loop.
     for(const c of this.cues){if(c.bus==='ambience'||t<c.atMs||t>=c.atMs+c.durationMs) continue;
+      if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=(t-c.atMs)*c.envelopeHz/1000,k=Math.floor(ix),f=ix-k;
+        return {speaker:c.speaker||null,mouth:clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1)};}
       const f=this.cache.get(c.url);if(!f)continue;const ix=(t-c.atMs)/f.stepMs,k=Math.floor(ix);
       return {speaker:c.speaker||null,mouth:(f.bins[k]||0)*(1-ix+k)+(f.bins[k+1]||0)*(ix-k)};
     } return {speaker:null,mouth:0};

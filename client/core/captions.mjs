@@ -26,10 +26,14 @@ export class Captions{
   const spoken=(cues||[]).filter(c=>c.text && c.bus!=='ambience' && c.atMs<=time);
   const cue=spoken.at(-1); if(cue)this.last=cue;
   if(!this.enabled||suppress||!cue||time>=cue.atMs+cue.durationMs){this.el.hidden=true;this.lastDisplay='';return;}
+  const offset=time-cue.atMs, segments=Array.isArray(cue.segments)?cue.segments:[];
+  const segment=segments.find(v=>typeof v.text==='string'&&v.atMs<=offset&&offset<v.endMs);
+  if(segments.length&&!segment){this.el.hidden=true;this.lastDisplay='';return;}
+  const line=segment?.text||cue.text,from=segment?.atMs??0,to=segment?.endMs??cue.durationMs;
   const label=cue.speakerLabel||'Голос';const prefix=label+':';const frame=this.el.parentElement;const width=Math.floor(frame.clientWidth*.78)-24;
-  const stamp=cue.id+'@'+cue.atMs+'@'+width;let pages=this.cache.get(stamp);
-  if(!pages){const cs=getComputedStyle(this.el);this.measure.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;pages=captionPages(cue.text,prefix,width,w=>this.measure.measureText(w).width);this.cache.set(stamp,pages);}
-  const str=captionPage(pages,(time-cue.atMs)/cue.durationMs),display=prefix+' '+str;
+  const stamp=cue.id+'@'+cue.atMs+'@'+from+'@'+width;let pages=this.cache.get(stamp);
+  if(!pages){const cs=getComputedStyle(this.el);this.measure.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;pages=captionPages(line,prefix,width,w=>this.measure.measureText(w).width);this.cache.set(stamp,pages);}
+  const str=captionPage(pages,(offset-from)/Math.max(1,to-from)),display=prefix+' '+str;
   if(display!==this.lastDisplay){this.who.textContent=prefix+' ';this.body.textContent=str;this.lastDisplay=display;}
   this.el.hidden=false;
  }
