@@ -39,6 +39,17 @@ class PresentationRights(unittest.TestCase):
         self.assertEqual(vis["modelKey"],v2["modelKey"])
         self.assertNotEqual(vis["modelUrl"],v2["modelUrl"])
         self.assertNotEqual(self.media.cache_key("vera","assets/visual/room.glb"),v2["modelKey"])
+    def test_motion_track_is_only_issued_to_projected_seat(self):
+        src = self.c.visual[self.row["shots"][0]["id"]]
+        src["clip"] = "assets/visual/clips/c001.json"
+        a = self.proj("denis")["shots"][0]["visual"]
+        self.assertTrue(a["clipUrl"].startswith("/media/"))
+        self.assertTrue(a["clipKey"])
+        self.assertNotIn("clipUrl", str(self.proj("vera")))
+        for invalid in ("visual/credits.json", "visual/clips/sub/todo.json", "audio/catalog.json", "visual/clips/../secret.json"):
+            with self.assertRaises(ValueError):
+                self.media.issue("denis",invalid)
+
     def test_localized_labels_measured_segments_and_dead_speech(self):
         a=self.proj("denis")["cues"][0]
         self.assertEqual(a["speakerLabel"],"Денис")

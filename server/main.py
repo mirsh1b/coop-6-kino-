@@ -33,7 +33,7 @@ COOKIE = "p52_seat"
 PUBLIC_VENDOR = {"three.mjs", "gltf.mjs", "geometry.mjs", "skeleton.mjs", "three.LICENSE.txt"}
 CLIENT_SUFFIXES = {".html", ".css", ".js", ".mjs", ".svg", ".woff", ".woff2", ".ico", ".png", ".webp"}
 CONTENT_TYPES = {".mjs":"text/javascript; charset=utf-8", ".js":"text/javascript; charset=utf-8",
-                 ".glb":"model/gltf-binary", ".ogg":"audio/ogg", ".opus":"audio/ogg", ".wav":"audio/wav",
+                 ".glb":"model/gltf-binary", ".json":"application/json; charset=utf-8", ".ogg":"audio/ogg", ".opus":"audio/ogg", ".wav":"audio/wav",
                  ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8",
                  ".svg":"image/svg+xml", ".mp4":"video/mp4", ".webm":"video/webm"}
 
@@ -131,8 +131,8 @@ class Handler(BaseHTTPRequestHandler):
         root = self.server.root
         if url_path in ("/", "/index.html"):
             return root / "client" / "index.html"
-        if url_path == "/assets/visual/stage.mjs":
-            return root / "assets" / "visual" / "stage.mjs"
+        if url_path in ("/assets/visual/stage.mjs", "/assets/visual/motion.mjs"):
+            return root / "assets" / "visual" / url_path.rsplit("/", 1)[-1]
         if url_path.startswith("/assets/visual/vendor/"):
             name = url_path.rsplit("/", 1)[-1]
             return root / "assets" / "visual" / "vendor" / name if (

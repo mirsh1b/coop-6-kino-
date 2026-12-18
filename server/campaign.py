@@ -186,6 +186,11 @@ class Campaign:
                     vis["modelUrl"] = grant(model.lstrip("/"))
                     if stable:
                         vis["modelKey"] = stable(model)
+                if visual.get("clip"):
+                    path = visual["clip"].lstrip("/")
+                    vis["clipUrl"] = grant(path)
+                    if stable:
+                        vis["clipKey"] = stable(path)
                 if visual.get("card"):
                     vis["cardUrl"] = grant(visual["card"].lstrip("/"))
                 vis["cast"] = []

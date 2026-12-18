@@ -28,7 +28,10 @@ class MediaAccess:
         if any(part in ("", ".", "..") or part.startswith(".") for part in path.split("/")):
             raise ValueError("invalid media path")
         posix = PurePosixPath(path)
-        if posix.is_absolute() or ":" in path or posix.suffix.lower() not in {
+        # A private per-shot skeletal-motion clip is the sole JSON media type.
+        # Neither the whole catalog nor any other JSON file can be ticketed.
+        clip = posix.suffix == ".json" and posix.parts[:2] == ("visual", "clips") and len(posix.parts) == 3
+        if posix.is_absolute() or ":" in path or not clip and posix.suffix.lower() not in {
                 ".png", ".jpg", ".jpeg", ".webp", ".avif", ".mp4", ".webm", ".ogg",
                 ".opus", ".wav", ".mp3", ".m4a", ".glb", ".ktx2"}:
             raise ValueError("unsupported media type")
