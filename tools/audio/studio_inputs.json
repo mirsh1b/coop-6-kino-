@@ -1,0 +1,235 @@
+[
+  {
+    "group": "cis",
+    "url": "https://models.silero.ai/models/tts/ru/v5_cis_base.pt",
+    "path": "v5_cis_base.pt",
+    "bytes": 91680514,
+    "sha256": "ba41b18f6a707ad93605a162998865e7c087153d2e010a26dd02229dab0e672a",
+    "license": "MIT (CIS Base only)"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/LICENSE",
+    "path": "super/LICENSE",
+    "bytes": 15007,
+    "sha256": "0d944a9110fed9a9602d60e0423a272903e7bd21ab060490774efc77c2275e9f",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/duration_predictor.onnx",
+    "path": "super/onnx/duration_predictor.onnx",
+    "bytes": 3700147,
+    "sha256": "c3eb91414d5ff8a7a239b7fe9e34e7e2bf8a8140d8375ffb14718b1c639325db",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/text_encoder.onnx",
+    "path": "super/onnx/text_encoder.onnx",
+    "bytes": 36416150,
+    "sha256": "c7befd5ea8c3119769e8a6c1486c4edc6a3bc8365c67621c881bbb774b9902ff",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/tts.json",
+    "path": "super/onnx/tts.json",
+    "bytes": 8253,
+    "sha256": "42078d3aef1cd43ab43021f3c54f47d2d75ceb4e75f627f118890128b06a0d09",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/unicode_indexer.json",
+    "path": "super/onnx/unicode_indexer.json",
+    "bytes": 277676,
+    "sha256": "9bf7346e43883a81f8645c81224f786d43c5b57f3641f6e7671a7d6c493cb24f",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vector_estimator.onnx",
+    "path": "super/onnx/vector_estimator.onnx",
+    "bytes": 256534781,
+    "sha256": "883ac868ea0275ef0e991524dc64f16b3c0376efd7c320af6b53f5b780d7c61c",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/onnx/vocoder.onnx",
+    "path": "super/onnx/vocoder.onnx",
+    "bytes": 101424195,
+    "sha256": "085de76dd8e8d5836d6ca66826601f615939218f90e519f70ee8a36ed2a4c4ba",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F1.json",
+    "path": "super/voice_styles/F1.json",
+    "bytes": 292046,
+    "sha256": "bbdec6ee00231c2c742ad05483df5334cab3b52fda3ba38e6a07059c4563dbc2",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F2.json",
+    "path": "super/voice_styles/F2.json",
+    "bytes": 292423,
+    "sha256": "7c722c6a72707b1a77f035d67f0d1351ba187738e06f7683e8c72b1df3477fc6",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F3.json",
+    "path": "super/voice_styles/F3.json",
+    "bytes": 290794,
+    "sha256": "12f6ef2573baa2defa1128069cb59f203e3ab67c92af77b42df8a0e3a2f7c6ab",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F4.json",
+    "path": "super/voice_styles/F4.json",
+    "bytes": 291808,
+    "sha256": "c2fa764c1225a76dfc3e2c73e8aa4f70d9ee48793860eb34c295fff01c2e032b",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/F5.json",
+    "path": "super/voice_styles/F5.json",
+    "bytes": 291479,
+    "sha256": "45966e73316415626cf41a7d1c6f3b4c70dbc1ba2bee5c1978ef0ce33244fc8d",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/M1.json",
+    "path": "super/voice_styles/M1.json",
+    "bytes": 291748,
+    "sha256": "e35604687f5d23694b8e91593a93eec0e4eca6c0b02bb8ed69139ab2ea6b0a5b",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/M2.json",
+    "path": "super/voice_styles/M2.json",
+    "bytes": 292055,
+    "sha256": "b76cbf62bac707c710cf0ae5aba5e31eea1a6339a9734bfae33ab98499534a50",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/M3.json",
+    "path": "super/voice_styles/M3.json",
+    "bytes": 290198,
+    "sha256": "ea1ac35ccb91b0d7ecad533a2fbd0eec10c91513d8951e3b25fbba99954e159b",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/M4.json",
+    "path": "super/voice_styles/M4.json",
+    "bytes": 291522,
+    "sha256": "ca8eefad4fcd989c9379032ff3e50738adc547eeb5e221b82593a6d7b3bac303",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "super",
+    "url": "https://huggingface.co/Supertone/supertonic-3/resolve/3cadd1ee6394adea1bd021217a0e650ede09a323/voice_styles/M5.json",
+    "path": "super/voice_styles/M5.json",
+    "bytes": 291469,
+    "sha256": "dd22b92740314321f8ae11c5e87f8dd60d060f15dd3a632b5adf77f471f77af2",
+    "license": "BigScience Open RAIL-M"
+  },
+  {
+    "group": "piper",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx",
+    "path": "piper/denis.onnx",
+    "bytes": 63221984,
+    "sha256": "879bc365cb14d1380e3f5ed6044162ccf54c99f6161871569b7f830aec3ce841",
+    "license": "MIT repository / per-voice CC0 training corpus"
+  },
+  {
+    "group": "piper",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/ru/ru_RU/denis/medium/ru_RU-denis-medium.onnx.json",
+    "path": "piper/denis.onnx.json",
+    "bytes": 6196,
+    "sha256": "5891b94580ae739a8cdc5d17591db6800333f85164d13599aca893883d99b9eb",
+    "license": "MIT repository / per-voice CC0 training corpus"
+  },
+  {
+    "group": "piper",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx",
+    "path": "piper/dmitri.onnx",
+    "bytes": 63221984,
+    "sha256": "9ed9941bac7373f2ec1be36627e0e71a349a59ca5522d4363fd50701db05193a",
+    "license": "MIT repository / per-voice CC0 training corpus"
+  },
+  {
+    "group": "piper",
+    "url": "https://huggingface.co/rhasspy/piper-voices/resolve/890beba2eedb4aa016bdea94cd4f8b0b47dfd359/ru/ru_RU/dmitri/medium/ru_RU-dmitri-medium.onnx.json",
+    "path": "piper/dmitri.onnx.json",
+    "bytes": 6197,
+    "sha256": "c3741c9c1558fc38e902fd80d39155c32a7d019d7d17e3a43eac66b7bd3fbe09",
+    "license": "MIT repository / per-voice CC0 training corpus"
+  },
+  {
+    "group": "utrobin",
+    "url": "https://huggingface.co/utrobinmv/tts_ru_free_hf_vits_low_multispeaker/resolve/0e9a39581aac24f21487004f7e4f6c4c8c441de2/model.onnx",
+    "path": "utral/model.onnx",
+    "bytes": 50849741,
+    "sha256": "03ee7618a7c7930dde43489153a6e21f6619eec6a5497aed551ddd29b10eb15c",
+    "license": "Apache-2.0"
+  },
+  {
+    "group": "utrobin",
+    "url": "https://huggingface.co/utrobinmv/tts_ru_free_hf_vits_low_multispeaker/resolve/0e9a39581aac24f21487004f7e4f6c4c8c441de2/vocab.json",
+    "path": "utral/vocab.json",
+    "bytes": 507,
+    "sha256": "e7c43de47250ee869c9a37523af5ad29152c8250bf6a2658b59bfbac5b05e2d8",
+    "license": "Apache-2.0"
+  },
+  {
+    "group": "utrobin",
+    "url": "https://huggingface.co/utrobinmv/tts_ru_free_hf_vits_low_multispeaker/resolve/0e9a39581aac24f21487004f7e4f6c4c8c441de2/config.json",
+    "path": "utral/config.json",
+    "bytes": 1741,
+    "sha256": "eb454624d290c9c55b607bdc510eff8bfc7a5801eac6c7ac3a96e780ffdd5946",
+    "license": "Apache-2.0"
+  },
+  {
+    "group": "utrobin",
+    "url": "https://huggingface.co/utrobinmv/tts_ru_free_hf_vits_low_multispeaker/resolve/0e9a39581aac24f21487004f7e4f6c4c8c441de2/tokenizer_config.json",
+    "path": "utral/tokenizer_config.json",
+    "bytes": 634,
+    "sha256": "97758f536ef1b3c22c910e60d4c3867f1354a38700d9b82dd17cc823dcd3d0d6",
+    "license": "Apache-2.0"
+  },
+  {
+    "group": "utrobin",
+    "url": "https://huggingface.co/utrobinmv/tts_ru_free_hf_vits_low_multispeaker/resolve/0e9a39581aac24f21487004f7e4f6c4c8c441de2/README.md",
+    "path": "utral/README.md",
+    "bytes": 6257,
+    "sha256": "247d542603fbd28202e474049548ba1e79b5e2122bf617a84d915e074f8f02e7",
+    "license": "Apache-2.0"
+  },
+  {
+    "group": "vosk",
+    "url": "https://alphacephei.com/vosk/models/vosk-model-tts-ru-0.9-multi.zip",
+    "path": "vosk-0.9.zip",
+    "bytes": 782787154,
+    "sha256": "0aa332451ce46bfdbd620e74765fc16a4087988067c299969121ed0f8ed5bdf2",
+    "license": "Apache-2.0 (version 0.9 root README)",
+    "unpack": "vosk"
+  },
+  {
+    "group": "accents",
+    "url": "https://huggingface.co/ruaccent/accentuator/resolve/b78ae5ea1e62beaf138bed1865cd8c3b0b5ca855/dictionary/accents.json.gz",
+    "path": "accents.json.gz",
+    "bytes": 20954156,
+    "sha256": "aa460ebba90de00fbbf3d41d121961f605b98667e45efb7920f127473b15515e",
+    "license": "external development reference only"
+  }
+]

@@ -16,7 +16,7 @@ def letters(text):
 
 class Studio:
     def __init__(self,assets,threads):
-        self.dir=assets; self.threads=threads; self.engines={}
+        self.dir=assets; self.threads=threads; self.engines={};self.other=None;self.words=set()
     def speak(self,voice,text):
         group,name=voice.split(':',1)
         if group not in self.engines and group=='cis':
@@ -27,7 +27,10 @@ class Studio:
             self.engines['cis']=torch.package.PackageImporter(str(p)).load_pickle('tts_models','model')
         if group=='cis':
             return self.engines[group].apply_tts(text=text,speaker=name,sample_rate=RATE).detach().cpu().numpy()
-        raise ValueError(f'Unsupported voice {voice}')
+        if self.other is None:
+            from studio_more import Other
+            self.other=Other(self.dir,self.threads);self.other.words=self.words
+        return self.other.speak(group,name,text)
 def read_inputs(paths,overrides,voices,allowed=None):
     rows={}
     for path in paths:
@@ -37,9 +40,12 @@ def read_inputs(paths,overrides,voices,allowed=None):
             if k in rows: raise ValueError('duplicate line id '+k)
             if not voice: raise ValueError('uncast role '+row['speaker'])
             if row['bus'] not in ('radio','speech'): raise ValueError('unexpected dialogue bus '+k)
-            text=row['text'].strip(); spoken=overrides.get(k,row.get('spoken') or text)
+            text=row['text'].strip(); item=overrides.get(k,{})
+            spoken=item.get('spoken') or row.get('spoken') or text
+            source_hash=item.get('sourceSHA256')
+            if source_hash and source_hash!=hashlib.sha256(text.encode()).hexdigest():raise ValueError('stale acting sheet '+k)
             if not text or not spoken: raise ValueError('empty text '+k)
-            if k in overrides and not row.get('spoken') and letters(re.sub(r'\|\d+\|',' ',spoken))!=letters(text):
+            if k in overrides and not source_hash and not row.get('spoken') and letters(re.sub(r'\|\d+\|',' ',spoken))!=letters(text):
                 raise ValueError('pronunciation override no longer matches script '+k)
             rows[k]=(row,spoken,voice)
     return rows
@@ -53,8 +59,13 @@ def main():
     base=ROOT/'audio'; target=base/'catalog.json'; original=json.loads(target.read_text()) if target.exists() else {}
     out=dict(original); voices=json.loads((base/'voices.json').read_text())
     if len(set(voices.values()))!=len(voices): raise ValueError('two characters share a speaker')
-    overrides={r['id']:r['spoken'] for r in table(base/'pronunciation.tsv')}
+    overrides={}
+    for sheet in sorted(base.glob('pronunciation*.tsv')):
+        for r in table(sheet):
+            if r['id'] in overrides: raise ValueError('duplicate acting override '+r['id'])
+            overrides[r['id']]=r
     rows=read_inputs(a.sheets,overrides,voices,set(a.only or [])); studio=Studio(a.models,a.threads)
+    studio.words=set(re.findall(r'[а-яё]+',' '.join(x[1] for x in rows.values()).lower()))
     changed=0
     for k,(row,spoken,voice) in rows.items():
         fp=hashlib.sha256(json.dumps([RENDERER,k,row['speaker'],row['bus'],row['text'],spoken,voice],
@@ -74,8 +85,14 @@ def main():
             chunks.append(y);pos+=len(y)
         y=np.concatenate(chunks); data=pack(y,speech=True)
         if not bounds or data['durationMs']<170: raise ValueError('invalid speech '+k)
-        if len(bounds)>1 and letters(' '.join(t['text'] for t in bounds))==letters(row['text']):
-            data['segments']=bounds
+        if len(bounds)>1:
+            # Give the UI the exact original wording/case/quotes, never synthesis-only spellings.
+            tokens=re.findall(r'\S+',row['text']);offset=0
+            pieces=[]
+            for b in bounds:
+                count=len(re.findall(r'\S+',b['text']))
+                pieces.append(dict(b,text=' '.join(tokens[offset:offset+count])));offset+=count
+            if offset==len(tokens) and all(t['text'] for t in pieces): data['segments']=pieces
         out[k]=dict(data,recipe=fp,speaker=row['speaker'],voiceId=voice,bus=row['bus'],text=row['text'])
         print(k,row['speaker'],data['durationMs'],data['url'],flush=True);changed+=1
     if changed:write_json(target,out)
