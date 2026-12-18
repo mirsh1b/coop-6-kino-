@@ -111,7 +111,7 @@ def build():
     b.say(s,13.8,53,'anton','Клин тут до первого переезда. Если увидите синюю черту на другой площадке, вспомните меня.',when=F('brace.checked',False))
     b.say(s,26.0,54,'vera','Сохраню, что люди действительно видели. На всякий случай.')
     s['edit']={'action':[[0,30000],[33000,34000]],'decisionAction':False}
-    s['outcomes']=[route(None)]
+    s['outcomes']=[route('E02.S01')]
     # Pilot lines are the existing fixed recording manifest, kept as a separate production batch.
     for lid in pilot:b.lines.pop(lid,None)
     return b

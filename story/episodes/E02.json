@@ -1,0 +1,1903 @@
+{
+  "schema": 1,
+  "scenes": {
+    "E02.S01": {
+      "id": "E02.S01",
+      "chapter": "E02",
+      "title": "Двор за залом",
+      "durationMs": 46000,
+      "shots": [
+        {
+          "id": "E02.S01.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S01.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S01.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S01.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S01.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 16000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S01.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 16000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S01.Q001",
+          "lineId": "E02.L001",
+          "atMs": 650,
+          "visibility": "both",
+          "speaker": "timur",
+          "text": "Экипаж, спасибо. Я колесо сам. Оно только постукивает, как каблук. Вы не подумайте, что за вами кто-то бежит.",
+          "bus": "speech"
+        },
+        {
+          "id": "E02.S01.Q002",
+          "lineId": "E02.L002",
+          "atMs": 8200,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Ты уже три раза извинился перед колесом. Лучше спроси у человека, удобно ли ему здесь ждать.",
+          "bus": "speech"
+        },
+        {
+          "id": "E02.S01.Q003",
+          "lineId": "E02.L003",
+          "atMs": 14400,
+          "visibility": "denis",
+          "speaker": "g02",
+          "text": "Пятеро сносили трон. Трон снесли. Сейчас я ем грушу. Что из этого вы хотите вписать в свой журнал?",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S01.Q004",
+          "lineId": "E02.L004",
+          "atMs": 15000,
+          "visibility": "vera",
+          "speaker": "lida",
+          "text": "Клён, в другом дворе действительно несут кресло. Я вижу бордовую спинку, а ваших пятерых в эфире не вижу.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S01.Q005",
+          "lineId": "E02.L005",
+          "atMs": 24300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Секунду. Если трон уже снесли там, что конкретно сносят у нас?",
+          "bus": "speech"
+        },
+        {
+          "id": "E02.S01.Q006",
+          "lineId": "E02.L006",
+          "atMs": 30500,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "У вас во дворе два звука. Один из колонок, второй ударил так, что у меня чашка подпрыгнула. Я про второй ничего не говорил.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S01.Q007",
+          "lineId": "E02.L007",
+          "atMs": 40000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Кресло уже у борта. Если сейчас что называем, то точными словами.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E02.S02"
+        }
+      ],
+      "decision": {
+        "key": "E02.C01",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Как начать разговор в домофон?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Дать договорить"
+            },
+            {
+              "id": "D2",
+              "label": "Прочитать текст сообщения"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Что сообщить из двора?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Описать кресло и грузчиков"
+            },
+            {
+              "id": "V2",
+              "label": "Попросить подождать с вывозом"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C01.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C01.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C01.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C01.vera": "V2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.defender": "denis",
+              "pap.listenD": true
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.listenD": false
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.listenV": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.defender": "vera"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            40000
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              12000,
+              46000
+            ]
+          ]
+        }
+      }
+    },
+    "E02.S02": {
+      "id": "E02.S02",
+      "chapter": "E02",
+      "title": "Два времени",
+      "durationMs": 54000,
+      "shots": [
+        {
+          "id": "E02.S02.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 16000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S02.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 16000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S02.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 16000,
+          "durationMs": 19000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S02.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 16000,
+          "durationMs": 19000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S02.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 35000,
+          "durationMs": 19000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S02.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 35000,
+          "durationMs": 19000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S02.Q001",
+          "lineId": "E02.L008",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Договорите. Сначала про звук, от которого подпрыгнула чашка.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C01.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S02.Q002",
+          "lineId": "E02.L009",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я сначала зачитаю, что поступило. Потом сравним.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C01.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S02.Q003",
+          "lineId": "E02.L010",
+          "atMs": 5100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Я вижу театральное кресло и пять грузчиков, не игроков.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E02.C01.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S02.Q004",
+          "lineId": "E02.L011",
+          "atMs": 5100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Экипаж на месте. Попросите водителя подождать, пока сверим заказ.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E02.C01.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S02.Q005",
+          "lineId": "E02.L012",
+          "atMs": 11300,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Спасибо. Теперь внимательно: сначала у меня звякнула чашка. Через секунду Строго в эфире спросил, что там упало. Он меня слышал с задержкой.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.listenD",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E02.S02.Q006",
+          "lineId": "E02.L013",
+          "atMs": 11300,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Да, про пятерых. В сообщении даже вздох мой записан. Вы хотите выяснить, когда упала табличка, или насколько я устал вздыхать?",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.listenD",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E02.S02.Q007",
+          "lineId": "E02.L014",
+          "atMs": 23200,
+          "visibility": "both",
+          "speaker": "g10",
+          "text": "Два фрагмента. Левый пишет системный звук. Правый пишет сам двор. Назовите один общий момент, не два похожих шума.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S02.Q008",
+          "lineId": "E02.L015",
+          "atMs": 32800,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Вот. В стекле кузова отражается красный пешеход. Стекло едет, пешеход стоит. У меня в записи ровно этот переход.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S02.Q009",
+          "lineId": "E02.L016",
+          "atMs": 42400,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Падающая табличка отражается снизу вверх. Это другой блеск. На моём кадре сначала красный человек, потом она.",
+          "bus": "speech"
+        },
+        {
+          "id": "E02.S02.Q010",
+          "lineId": "E02.L017",
+          "atMs": 42400,
+          "visibility": "denis",
+          "speaker": "lida",
+          "text": "На первой дорожке стук почти забит музыкой с площади. Тихое стекло после него чистое.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "clock.ok": true
+            },
+            "events": [
+              {
+                "id": "E02.K02A",
+                "kind": "matched",
+                "seat": "both",
+                "subject": "g10"
+              }
+            ]
+          },
+          "next": "E02.S03"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "clock.ok": false
+            }
+          },
+          "next": "E02.S03"
+        }
+      ],
+      "decision": {
+        "key": "E02.C02",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Какую метку брать со звука?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Взять тихий звон стекла"
+            },
+            {
+              "id": "D2",
+              "label": "Взять самый громкий удар"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Какую метку взять с камеры?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Сверить отражение перехода"
+            },
+            {
+              "id": "V2",
+              "label": "Оставить время готового клипа"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C02.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C02.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C02.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C02.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            17000
+          ],
+          [
+            19000,
+            45000
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              2000,
+              54000
+            ]
+          ]
+        }
+      }
+    },
+    "E02.S03": {
+      "id": "E02.S03",
+      "chapter": "E02",
+      "title": "Отражение",
+      "durationMs": 48000,
+      "shots": [
+        {
+          "id": "E02.S03.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 19000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S03.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 19000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S03.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 19000,
+          "durationMs": 13000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S03.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 19000,
+          "durationMs": 13000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S03.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 32000,
+          "durationMs": 16000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S03.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 32000,
+          "durationMs": 16000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S03.Q001",
+          "lineId": "E02.L018",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Беру стекло. Оно слышно и с улицы, и с открытого окна.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C02.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q002",
+          "lineId": "E02.L019",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Беру громкий удар. Его проще показать в рапорте.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C02.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q003",
+          "lineId": "E02.L020",
+          "atMs": 5100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Сверяю отражение с переходом, а не с бегущими цифрами.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C02.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q004",
+          "lineId": "E02.L021",
+          "atMs": 5100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Оставляю время с подписи клипа. Отмечу, что оригинал не открыли.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C02.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q005",
+          "lineId": "E02.L022",
+          "atMs": 10600,
+          "visibility": "both",
+          "speaker": "g10",
+          "text": "Стекло совпало. Шум свёлся, разница минус одна секунда. Этого для порядка достаточно.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.clock.ok",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q006",
+          "lineId": "E02.L023",
+          "atMs": 10600,
+          "visibility": "both",
+          "speaker": "g10",
+          "text": "С громким ударом у вас два разных двора. Если нужна третья уверенная версия, просите демку подъезда.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.clock.ok",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q007",
+          "lineId": "E02.L024",
+          "atMs": 18300,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Моя дорожка останется у меня? У мамы на кухне радио играет. К делу это вообще не относится. Секунду нужную дам отдельно.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S03.Q008",
+          "lineId": "E02.L025",
+          "atMs": 28500,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Я матери пластинку ко дню рождения ищу. Если найду, весь подъезд услышит. Радио на кухне бывает не просто фоном.",
+          "bus": "speech"
+        },
+        {
+          "id": "E02.S03.Q009",
+          "lineId": "E02.L026",
+          "atMs": 36100,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Вот и договоримся нормально. Не буду подписывать «всё происходящее». Восемь нужных секунд, без семейного эфира.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E02.S04"
+        }
+      ],
+      "decision": {
+        "key": "E02.C03",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Что пообещать о материале?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Обещать оставить восемь секунд"
+            },
+            {
+              "id": "D2",
+              "label": "Не обещать до сверки"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Что записать в журнал источников?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Указать предел записи"
+            },
+            {
+              "id": "V2",
+              "label": "Оформить запрос на источник"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C03.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C03.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C03.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C03.vera": "V2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.promise": "eight"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.promise": "review"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.limit": "excerpt"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.limit": "request"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            19000
+          ],
+          [
+            20500,
+            35500
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              1000,
+              48000
+            ]
+          ]
+        }
+      }
+    },
+    "E02.S04": {
+      "id": "E02.S04",
+      "chapter": "E02",
+      "title": "Приём у площадки",
+      "durationMs": 53000,
+      "shots": [
+        {
+          "id": "E02.S04.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 18000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S04.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 18000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S04.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 18000,
+          "durationMs": 17000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S04.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 18000,
+          "durationMs": 17000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E02.S04.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 35000,
+          "durationMs": 18000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S04.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 35000,
+          "durationMs": 18000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S04.Q001",
+          "lineId": "E02.L027",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Обещаю: только восемь секунд с общей меткой, не всё окно.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C03.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04.Q002",
+          "lineId": "E02.L028",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Не буду обещать, пока не сверим время. Вы сможете увидеть итоговую запись.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C03.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04.Q003",
+          "lineId": "E02.L029",
+          "atMs": 5800,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Отмечаю согласие только на отрывок, а не на весь разговор.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C03.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04.Q004",
+          "lineId": "E02.L030",
+          "atMs": 5800,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Пишу запрос на оригинал. До ответа к картинке не приписываю время.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C03.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04.Q005",
+          "lineId": "E02.L031",
+          "atMs": 11600,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Восемь секунд. Я услышал, запомнил. Давайте не окажется, что человеческая секунда и протокольная идут по-разному.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.promise",
+              "eight"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04.Q006",
+          "lineId": "E02.L032",
+          "atMs": 11600,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Не обещаете. Ну, по крайней мере, сейчас я это слышу. Только отметьте, что я сам показал время.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.promise",
+              "review"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04.Q007",
+          "lineId": "E02.L033",
+          "atMs": 21500,
+          "visibility": "both",
+          "speaker": "timur",
+          "text": "У меня в воскресенье первая тренировка по плаванию. Если успею высушить кеды, вернусь без этой музыки из подошвы.",
+          "bus": "speech"
+        },
+        {
+          "id": "E02.S04.Q008",
+          "lineId": "E02.L034",
+          "atMs": 30300,
+          "visibility": "vera",
+          "speaker": "lida",
+          "text": "Экипаж. В бланке есть готовое направление в отдел. Причина пустая. Могу снять его с выезда или оставить до разговора со старшим.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S04.Q009",
+          "lineId": "E02.L035",
+          "atMs": 30300,
+          "visibility": "denis",
+          "speaker": "g02",
+          "text": "Кресло доехало? Тогда зачем лично уезжать мне? Если хотите, я приду потом с отметкой, а не потому что уже напечатано.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S04.Q010",
+          "lineId": "E02.L036",
+          "atMs": 41800,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Белый лист уже выбрал за человека. Мне нужен не лист, а наш ответ.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.release": true
+            },
+            "events": [
+              {
+                "id": "E02.DISP",
+                "kind": "release",
+                "seat": "both",
+                "subject": "g02"
+              }
+            ]
+          },
+          "next": "E02.S04K"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.release": false
+            },
+            "events": [
+              {
+                "id": "E02.DISP",
+                "kind": "detain",
+                "seat": "both",
+                "subject": "g02"
+              }
+            ]
+          },
+          "next": "E02.S04K"
+        },
+        {
+          "when": {},
+          "effects": {},
+          "next": "E02.S04R"
+        }
+      ],
+      "decision": {
+        "key": "E02.C04",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Что сказать участнику разговора?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Оставить на месте"
+            },
+            {
+              "id": "D2",
+              "label": "Предложить поехать в отдел"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Как распорядиться машиной?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Снять направление"
+            },
+            {
+              "id": "V2",
+              "label": "Оставить направление в силе"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C04.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C04.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C04.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E02.C04.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            17000
+          ],
+          [
+            18500,
+            36500
+          ],
+          [
+            40000,
+            48500
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              0,
+              51000
+            ]
+          ]
+        }
+      }
+    },
+    "E02.S04K": {
+      "id": "E02.S04K",
+      "chapter": "E02",
+      "title": "Общая отметка",
+      "durationMs": 12000,
+      "shots": [
+        {
+          "id": "E02.S04K.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S04K.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S04K.Q001",
+          "lineId": "E02.L037",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я за то, чтобы отпустить вас на месте. Запись можно принести потом.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C04.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04K.Q002",
+          "lineId": "E02.L038",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Предлагаю ехать в отдел и там разбирать ошибочное направление.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C04.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04K.Q003",
+          "lineId": "E02.L039",
+          "atMs": 5650,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Снимаю направление. Машина остаётся для выезда.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E02.C04.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04K.Q004",
+          "lineId": "E02.L040",
+          "atMs": 5650,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Направление в силе. Сначала в отдел для выяснения.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E02.C04.vera",
+              "V2"
+            ]
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E02.S05"
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            10500
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              0,
+              10000
+            ]
+          ]
+        }
+      }
+    },
+    "E02.S04R": {
+      "id": "E02.S04R",
+      "chapter": "E02",
+      "title": "Общая отметка",
+      "durationMs": 12000,
+      "shots": [
+        {
+          "id": "E02.S04R.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S04R.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S04R.Q001",
+          "lineId": "E02.L037",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я за то, чтобы отпустить вас на месте. Запись можно принести потом.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C04.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04R.Q002",
+          "lineId": "E02.L038",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Предлагаю ехать в отдел и там разбирать ошибочное направление.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E02.C04.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04R.Q003",
+          "lineId": "E02.L039",
+          "atMs": 5650,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Снимаю направление. Машина остаётся для выезда.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E02.C04.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E02.S04R.Q004",
+          "lineId": "E02.L040",
+          "atMs": 5650,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Направление в силе. Сначала в отдел для выяснения.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E02.C04.vera",
+              "V2"
+            ]
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.release": false
+            },
+            "events": [
+              {
+                "id": "E02.DISP",
+                "kind": "detain",
+                "seat": "both",
+                "subject": "g02"
+              }
+            ]
+          },
+          "next": "E02.S05"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "pap.release": true
+            },
+            "events": [
+              {
+                "id": "E02.DISP",
+                "kind": "release",
+                "seat": "both",
+                "subject": "g02"
+              }
+            ]
+          },
+          "next": "E02.S05"
+        }
+      ],
+      "decision": {
+        "key": "E02.C04.R",
+        "parentKey": "E02.C04",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Направление и объяснение расходятся. При повторном разногласии останемся на месте. Как поступить?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Рассмотреть здесь"
+            },
+            {
+              "id": "D2",
+              "label": "Вместе поехать в отдел"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Решите вместе: для поездки нужны два подтверждения.",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Оставить здесь"
+            },
+            {
+              "id": "V2",
+              "label": "Подтвердить поездку"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.finalD": 1
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.finalD": 2
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.finalV": 1
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pap.finalV": 2
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            10500
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              0,
+              10000
+            ]
+          ]
+        }
+      }
+    },
+    "E02.S05": {
+      "id": "E02.S05",
+      "chapter": "E02",
+      "title": "Чужая подпись",
+      "durationMs": 27000,
+      "shots": [
+        {
+          "id": "E02.S05.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 19000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E02.S05.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 19000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E02.S05.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 19000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E02.S05.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 19000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E02.S05.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 19000,
+          "durationMs": 8000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E02.S05.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 19000,
+          "durationMs": 8000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E02.S05.Q001",
+          "lineId": "E02.L045",
+          "atMs": 300,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Разберём здесь.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.pap.finalD",
+              1
+            ]
+          }
+        },
+        {
+          "id": "E02.S05.Q002",
+          "lineId": "E02.L046",
+          "atMs": 300,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Вместе едем в отдел.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.pap.finalD",
+              2
+            ]
+          }
+        },
+        {
+          "id": "E02.S05.Q003",
+          "lineId": "E02.L047",
+          "atMs": 300,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Остаёмся здесь.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.finalV",
+              1
+            ]
+          }
+        },
+        {
+          "id": "E02.S05.Q004",
+          "lineId": "E02.L048",
+          "atMs": 300,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Подтверждаю поездку.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.finalV",
+              2
+            ]
+          }
+        },
+        {
+          "id": "E02.S05.Q005",
+          "lineId": "E02.L041",
+          "atMs": 3800,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Отпустили, значит. Хорошо. Я запомню, что вы сначала посмотрели во двор, а уже потом в бумагу.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E02.S05.Q006",
+          "lineId": "E02.L042",
+          "atMs": 3800,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Вот теперь меня везут разбираться, почему меня уже привезли. Скажите, в какую из этих версий поставить живое время?",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E02.S05.Q007",
+          "lineId": "E02.L043",
+          "atMs": 13000,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Видеометки сохранила как две дорожки, не как два события. Остальное надо будет объяснить тому, кто это рисовал.",
+          "bus": "radio"
+        },
+        {
+          "id": "E02.S05.Q008",
+          "lineId": "E02.L044",
+          "atMs": 22000,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Опять ноль-три-один. На новом листе старый край.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            19000
+          ],
+          [
+            20500,
+            25500
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {
+          "g02": [
+            [
+              0,
+              16000
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

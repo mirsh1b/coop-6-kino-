@@ -2,6 +2,7 @@
   "schema": 1,
   "start": "E01.S01",
   "episodes": [
-    "episodes/E01.json"
+    "episodes/E01.json",
+    "episodes/E02.json"
   ]
 }
