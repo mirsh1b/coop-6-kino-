@@ -10,7 +10,9 @@ export async function request(path,payload,deadlineMs=4200){
   return data;
  }catch(e){if(e instanceof ApiError)throw e;throw new ApiError('connection','Связь с хостом прервана. Подключение будет восстановлено автоматически.');}finally{clearTimeout(timer);}
 }
-export function isNewer(old,s){
+export function isNewer(old,s,sent,lastSent){
  if(!s||s.protocol!==1||!s.self||!Number.isFinite(s.rev)||!Number.isFinite(s.sceneRev)||!Number.isFinite(s.serverTimeMs))return false;
- return !old||s.rev>old.rev||(s.rev===old.rev&&s.serverTimeMs>=old.serverTimeMs);
+ if(!old||s.rev>old.rev)return true;
+ if(s.rev<old.rev)return false;
+ return Number.isFinite(sent)&&Number.isFinite(lastSent)?sent>=lastSent:s.serverTimeMs>=old.serverTimeMs;
 }

@@ -5,7 +5,7 @@ export class SceneClock {
   constructor(now = () => performance.now()) {
     this.now = now; this.revision = null; this.lastSample = -Infinity;
     this.anchor = 0; this.base = 0; this.end = 0; this.rate = 0;
-    this.running = false; this.stalled = false; this.lastServerTime = -Infinity;
+    this.running = false; this.stalled = false; this.lastServerTime = -Infinity; this.lastSent = -Infinity; this.stateRevision = -Infinity;
   }
   position(now = this.now()) {
     return clamp(this.base + Math.max(0, now - this.anchor) * this.rate, 0, this.end);
@@ -13,13 +13,19 @@ export class SceneClock {
   freeze(now = this.now()) {
     this.base = this.position(now); this.anchor = now; this.rate = 0; this.running = false;
   }
+  holdAt(position, now=this.now()) {
+    this.base=clamp(Number(position)||0,0,this.end);this.anchor=now;this.rate=0;this.running=false;this.stalled=true;
+  }
   // sent/received are performance.now() on THIS client. Call on current
   // snapshots only. Loading, choice, and either player's pause stop both clocks.
   sample(s, sent, received = this.now()) {
     const revision = s.sceneRev ?? 0;
     if (!Number.isFinite(s.elapsedMs) || !Number.isFinite(sent) || !Number.isFinite(received)) return 'invalid';
     const remoteTime = Number(s.serverTimeMs);
-    if (Number.isFinite(remoteTime) && remoteTime < this.lastServerTime) return 'stale';
+    if (Number.isFinite(s.rev)) {
+      if(s.rev<this.stateRevision || (s.rev===this.stateRevision && sent<this.lastSent))return 'stale';
+      this.stateRevision=s.rev;this.lastSent=sent;
+    } else if (Number.isFinite(remoteTime) && remoteTime < this.lastServerTime) return 'stale';
     if (received < this.lastSample || (this.revision !== null && revision < this.revision)) return 'stale';
     this.lastSample = received;
     if (Number.isFinite(remoteTime)) this.lastServerTime = remoteTime;

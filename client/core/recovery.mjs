@@ -1,0 +1,17 @@
+// A disconnected viewer may be behind a paused, authoritative world. Replay
+// only the not-yet-presented interval at 1x; the other viewer remains still.
+// This object never changes story state and never manufactures a presented ACK.
+export class CatchUp {
+  constructor(){this.clear();}
+  clear(){this.rev=null;this.lo=0;this.hi=0;this.base=0;this.at=0;this.moving=false;}
+  get active(){return this.rev!==null;}
+  position(now){return Math.min(this.hi,this.base+(this.moving?Math.max(0,now-this.at):0));}
+  sync(recovery,rev,lastShown,now){
+    if(!recovery||recovery.sceneRev!==rev||!Number.isFinite(recovery.fromMs)||!Number.isFinite(recovery.toMs)||recovery.toMs<recovery.fromMs){this.clear();return false;}
+    const lo=Math.max(0,recovery.fromMs),hi=Math.max(lo,recovery.toMs);
+    if(this.rev!==rev||this.hi!==hi){const previous=this.rev===rev?this.position(now):lo;
+      this.rev=rev;this.lo=lo;this.hi=hi;this.base=Math.min(hi,Math.max(lo,previous,lastShown?.rev===rev?lastShown.ms:lo));this.at=now;this.moving=false;
+    }return true;
+  }
+  play(allowed,now){if(!this.active)return 0;const pos=this.position(now);const run=!!allowed&&pos<this.hi;if(run!==this.moving){this.base=pos;this.at=now;this.moving=run;}return pos;}
+}
