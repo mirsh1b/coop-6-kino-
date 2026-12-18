@@ -1,0 +1,45 @@
+param([Parameter(Mandatory=$true)][string]$Revision)
+$ErrorActionPreference = 'Stop'
+$root = (Get-Location).Path
+$archive = Join-Path $root 'build/Patrol52-candidate.zip'
+$edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+if (-not $edge) { throw 'No installed Edge' }
+$env:P52_BROWSER = $edge
+$outcomes = @()
+foreach ($pass in 0..1) {
+  $clean = Join-Path $env:RUNNER_TEMP ('Патруль проверка ' + [guid]::NewGuid().ToString('N'))
+  Expand-Archive -LiteralPath $archive -DestinationPath $clean
+  $game = Join-Path $clean 'Patrol52'
+  $meta = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $game 'build.json') | ConvertFrom-Json
+  if ($meta.build -ne $Revision) { throw 'Wrong build' }
+  foreach ($member in $meta.files.PSObject.Properties) {
+    $actual = (Get-FileHash -LiteralPath (Join-Path $game $member.Name) -Algorithm SHA256).Hash
+    if ($actual -ne $member.Value) { throw 'Unexpected extracted content' }
+  }
+  $port = 43852 + $pass
+  $hostprocess = Start-Process -FilePath $env:ComSpec -ArgumentList @('/d','/c',"START.bat --bind 127.0.0.1 --port $port --no-browser") -WorkingDirectory $game -PassThru -WindowStyle Hidden
+  try {
+    $base = "http://127.0.0.1:$port"
+    $live = $false
+    foreach($n in 1..30) {
+      try { $l = Invoke-RestMethod "$base/api/lobby" -TimeoutSec 2; if ($l.protocol -eq 1) { $live=$true;break } } catch {}
+      Start-Sleep -Milliseconds 500
+    }
+    if (-not $live) { throw 'Embedded runtime/launcher failed to open the lobby' }
+    $output = Join-Path $clean 'technical'
+    $params = @('tests/integration/duo.py','--origin',$base,'--build',$Revision,'--mode','first','--indices',"$pass","$pass",'--output',$output,'--load-timeout','170','--scene-timeout','170')
+    if ($pass -eq 1) { $params += '--reconnect' }
+    # Keep raw engine errors private to this throwaway VM. Public logs carry technical codes only.
+    python @params *> (Join-Path $clean 'private-test-log.txt')
+    $rc=$LASTEXITCODE
+    $path=Join-Path $output 'technical.json'
+    if (Test-Path -LiteralPath $path) {
+      $r=Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json
+      Write-Output ("pass={0} seatPair={1} phaseA={2} phaseB={3} runtimeErrors={4} outcome={5}" -f $pass,$r.twoIndependentSeats,$r.lastState.denis.phase,$r.lastState.vera.phase,$r.runtimeErrors.Count,$r.outcomeCode)
+    }
+    if ($rc -ne 0 -or -not $r.outcomeCode) { throw "Windows clean pair $pass failed" }
+    $outcomes += $r.outcomeCode
+  } finally { if (-not $hostprocess.HasExited) { taskkill /PID $hostprocess.Id /T /F | Out-Null } }
+}
+if ($outcomes[0] -eq $outcomes[1]) { throw 'Changing both answers did not change the outcome' }
+Write-Output 'PASS Windows Server x64, two independent Edge processes, two independently extracted packages, two distinct real outcomes and reconnect. No physical Windows 10/11 or Radmin claim.'

@@ -89,6 +89,24 @@ async def run(a):
    outcome=last[SEATS[0]]['scene']['id']
    if last[SEATS[1]]['scene']['id']!=outcome:raise RuntimeError('views diverged after resolution')
    report['outcomeCode']=outcome
+   if a.reconnect:
+    baseStamp=last['vera']['serverTimeMs'];await contexts[1].set_offline(True)
+    try:await wait_for(lambda:last['denis'].get('paused') and 'connection' in last['denis'].get('pauseReasons',[]),15,'disconnect was not globally paused')
+    finally:await contexts[1].set_offline(False)
+    await pages[1].reload(wait_until='domcontentloaded')
+    deadline=time.monotonic()+a.load_timeout
+    while time.monotonic()<deadline:
+     recovered=last['vera'].get('serverTimeMs',0)>baseStamp and all(last[s]['phase']=='playing' and not last[s]['paused'] and last[s]['scene']['id']==outcome for s in SEATS)
+     if recovered:break
+     btn=pages[1].locator('#hold-button')
+     if await btn.is_visible():
+      label=(await btn.text_content() or '').lower()
+      if 'звук' in label or 'продолж' in label or 'вернуть' in label:
+       try:await btn.click(timeout=1000)
+       except Exception:pass
+     await asyncio.sleep(.2)
+    else:raise RuntimeError('same seat did not resume the saved outcome')
+    report['reloadAndRealDisconnect']='same seat and outcome recovered after common hold'
    for p in pages:await p.evaluate('window.__qaf.running=true')
    await asyncio.sleep(a.outcome_seconds)
    for p in pages:await p.evaluate('window.__qaf.running=false')
@@ -114,6 +132,6 @@ async def run(a):
 
 def args():
  p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('lobby','first'),default='first')
- p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');return p.parse_args()
+ p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
 if __name__=='__main__':
  result=asyncio.run(run(args()));print('two independent game clients:',result.get('twoIndependentSeats'), 'mode:',result['mode'],'outcome:',result.get('outcomeCode','not tested'))

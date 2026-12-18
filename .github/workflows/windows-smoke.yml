@@ -24,34 +24,6 @@ jobs:
       - name: Package from the detached commit
         shell: pwsh
         run: python tools/release/candidate.py --revision "${{ github.sha }}" --output build/Patrol52-candidate.zip
-      - name: Extract to a clean Cyrillic path and launch through the batch entry point
+      - name: Test two real first-choice outcomes in separate extracted copies
         shell: pwsh
-        run: |
-          $ErrorActionPreference = 'Stop'
-          $clean = Join-Path $env:RUNNER_TEMP ('Патруль проверка ' + [guid]::NewGuid().ToString('N'))
-          Expand-Archive -LiteralPath 'build/Patrol52-candidate.zip' -DestinationPath $clean
-          $game = Join-Path $clean 'Patrol52'
-          $meta = Get-Content -Raw -Encoding utf8 -LiteralPath (Join-Path $game 'build.json') | ConvertFrom-Json
-          if ($meta.build -ne $env:GITHUB_SHA) { throw 'Wrong build' }
-          foreach ($member in $meta.files.PSObject.Properties) {
-            $actual = (Get-FileHash -LiteralPath (Join-Path $game $member.Name) -Algorithm SHA256).Hash
-            if ($actual -ne $member.Value) { throw 'Unexpected extracted content' }
-          }
-          $env:P52_BROWSER = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-          if (-not $env:P52_BROWSER) { throw 'No installed Edge' }
-          $port = 43852
-          $hostprocess = Start-Process -FilePath $env:ComSpec -ArgumentList @('/d','/c',"START.bat --bind 127.0.0.1 --port $port --no-browser") -WorkingDirectory $game -PassThru -WindowStyle Hidden
-          try {
-            $base = "http://127.0.0.1:$port"
-            $live = $false
-            foreach($n in 1..30) {
-              try { $l = Invoke-RestMethod "$base/api/lobby" -TimeoutSec 2; if ($l.protocol -eq 1) { $live=$true;break } } catch {}
-              Start-Sleep -Milliseconds 500
-            }
-            if (-not $live) { throw 'Embedded runtime/launcher failed to open the lobby' }
-            python tests/integration/duo.py --origin $base --build $env:GITHUB_SHA --mode first --output (Join-Path $env:RUNNER_TEMP 'two-local-views') --load-timeout 160 --scene-timeout 160
-            if ($LASTEXITCODE -ne 0) { throw 'Native Windows two-client gate failed' }
-            Write-Output 'PASS Windows Server x64, two independent Edge processes, extracted candidate, real first choice. No physical Radmin/network claim.'
-          } finally {
-            if (-not $hostprocess.HasExited) { taskkill /PID $hostprocess.Id /T /F | Out-Null }
-          }
+        run: ./tests/integration/windows-smoke.ps1 -Revision $env:GITHUB_SHA
