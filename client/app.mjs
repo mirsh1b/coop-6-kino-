@@ -1,0 +1,20 @@
+import {Lobby} from './core/lobby.mjs';import {request,isNewer} from './core/net.mjs';import {SceneMixer} from './core/mixer.mjs';
+const $=id=>document.getElementById(id), mixer=new SceneMixer();let snapshot=null,fresh=true,halt=false,publicAt=0;
+async function callAction(action){const time=performance.now();const s=await request('action',action);accept(s,time);return s;}
+const lobby=new Lobby({
+ join:async(nick,role)=>{await mixer.unlock();const t=performance.now();const s=await request('join',{protocol:1,nick,role});accept(s,t);await callAction({type:'ready',value:true});},
+ ready:async value=>{if(value)await mixer.unlock();await callAction({type:'ready',value});},
+ leave:async()=>{await request('action',{type:'leave'});snapshot=null;fresh=true;lobby.seat(null);publicAt=0;}
+});
+function accept(s,sent){if(!isNewer(snapshot,s))return;snapshot=s;lobby.status(true);lobby.seat(s);const outside=s.phase!=='lobby';$('lobby').hidden=outside;$('screen').hidden=!outside;
+ if(outside){$('hold').hidden=false;$('hold-title').textContent='Подготовка просмотра';$('hold-info').textContent='Загружаем кино и синхронизируем оба места.';}
+}
+async function poll(){const sent=performance.now();try{
+ const s=await request('state'+(fresh?'?fresh=1':''));fresh=false;accept(s,sent);
+ }catch(e){if(e.status===401){snapshot=null;fresh=false;lobby.seat(null);$('lobby').hidden=false;$('screen').hidden=true;}else{lobby.status(false);if(!snapshot)lobby.error(e.message);}}
+ if((!snapshot||snapshot.phase==='lobby')&&(performance.now()>=publicAt||!lobby.online)){
+  publicAt=performance.now()+1200;try{const p=await request('lobby');lobby.public(p);lobby.status(true);}catch(e){lobby.status(false);lobby.error(e.message);}
+ }
+ if(!halt)setTimeout(poll,snapshot&&snapshot.phase!=='lobby'?270:530);
+}
+window.addEventListener('pagehide',()=>{halt=true;mixer.stop();});window.addEventListener('pageshow',e=>{if(e.persisted){halt=false;fresh=true;poll();}});poll();

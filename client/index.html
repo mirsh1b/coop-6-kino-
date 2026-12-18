@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="color-scheme" content="dark"><meta name="theme-color" content="#101619"><meta name="referrer" content="no-referrer"><title>Патруль 52 · Кооперативное кино</title><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/ui.css"><script type="module" src="/app.mjs"></script></head>
+<body>
+<main id="shell">
+<section id="lobby" class="lobby" aria-labelledby="film-title">
+ <header class="mast"><span class="brand"><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M2 32 12 4h7L9 32zm12 0L24 4h7L21 32zM28 32l7-21 4 11-4 10z"/></svg> СЕКТОР <b>52</b></span><span class="tech" id="link-status"><i></i><span>СВЯЗЬ С ХОСТОМ</span></span></header>
+ <div class="lobby-grid">
+  <div class="film-intro">
+   <div class="signal-art" aria-hidden="true"><div class="scan"></div><span class="az az1"></span><span class="az az2"></span><span class="az az3"></span><span class="az az4"></span><b>052</b><em>ЛИНИЯ 02 / ДУПЛЕКС</em></div>
+   <div class="film-copy"><p class="eyebrow"><span></span> ИНТЕРАКТИВНОЕ КИНО</p><h1 id="film-title">ПАТРУЛЬ<span>52</span></h1><p class="leading">Одна история. Две точки зрения.</p><div class="film-facts"><span>02 ИГРОКА</span><span>≈ 50 МИН</span><span>РУССКИЙ ЗВУК</span></div></div>
+  </div>
+  <div class="right-panel">
+   <div class="panel-kicker"><span>СВЯЗЬ / 01</span><b>ЛОББИ ЭКИПАЖА</b></div>
+   <form id="join-form" autocomplete="off">
+    <h2>Занять место</h2><label class="field-label" for="nick">Ваш ник <span>только для лобби</span></label><input id="nick" name="nick" type="text" autocomplete="nickname" maxlength="24" placeholder="Введите ник" required>
+    <fieldset id="seats"><legend>Выберите свою роль</legend><div class="seat-options">
+     <label class="seat"><input type="radio" name="role" value="denis" required><span><small>01 / КЛЁН</small><strong>Денис Климов</strong><em class="seat-state">Свободно</em></span></label>
+     <label class="seat"><input type="radio" name="role" value="vera"><span><small>02 / ВЕГА</small><strong>Вера Зорина</strong><em class="seat-state">Свободно</em></span></label>
+    </div></fieldset>
+    <button class="primary" type="submit" id="join"><span>Готов</span><span aria-hidden="true">↗</span></button>
+   </form>
+   <div id="waiting" hidden><h2>Место занято</h2><p id="my-seat"></p><p id="partner-wait" class="wait-note" role="status">Ждём напарника.</p><button id="ready-toggle" type="button" class="secondary">Отменить готовность</button><button id="leave-seat" type="button" class="quiet" hidden>Сменить место</button></div>
+   <p class="error" id="lobby-error" role="alert" hidden></p>
+   <details id="invite" hidden><summary>Пригласить напарника по LAN</summary><label class="field-label" for="address">Адрес этого хоста</label><select id="address"></select><div class="url-row"><input id="invite-url" aria-label="Ссылка для напарника" readonly><button type="button" class="secondary" id="copy-link">Копировать</button></div></details>
+  </div>
+ </div>
+ <footer class="lobby-foot"><span>Вымышленная история, актёрская озвучка. Есть кровь, тяжёлые травмы и гибель людей.</span><span>НАУШНИКИ РЕКОМЕНДУЮТСЯ</span></footer>
+</section>
+<section id="screen" class="screen" hidden aria-label="Киноэкран">
+ <div id="frame" class="frame">
+  <div id="picture" class="picture"><canvas id="stage" aria-label="Сцена"></canvas><img id="still" alt="" hidden><video id="film" muted playsinline preload="auto" hidden></video></div>
+  <div class="view-stamp" id="view-stamp" hidden><span class="rec">● REC</span><span id="call-sign"></span><span id="timecode"></span></div>
+  <div class="screen-tools"><button type="button" id="camera" class="glass" hidden>Камера</button><button type="button" id="pause" class="glass">Пауза</button><button type="button" id="preferences" class="glass" aria-label="Настройки звука и субтитров">Настройки</button><button type="button" id="fullscreen" class="glass" aria-label="Полноэкранный режим">⛶</button></div>
+  <aside class="subtitles" id="subtitles" hidden><span id="speaker"></span><span id="utterance"></span></aside>
+  <div id="cut-note" class="cut-note" hidden></div>
+  <section id="choice-sheet" class="choice-sheet" aria-label="Точка решения" hidden><div class="choice-marker">ЭФИР <i></i> ВАШ ХОД</div><h2 id="choice-prompt"></h2><div class="answers" id="answers"></div><button id="confirm" class="primary" type="button" disabled><span>Подтвердить</span><span aria-hidden="true">→</span></button></section>
+  <div id="choice-wait" class="choice-wait" hidden><i></i><span>Ваш ответ принят. Ждём напарника.</span></div>
+  <section class="overlay" id="hold" hidden><div class="card"><p class="eyebrow">СОВМЕСТНЫЙ ПРОСМОТР</p><h2 id="hold-title"></h2><p id="hold-info"></p><p id="last-line" hidden></p><button id="hold-button" class="primary" type="button" hidden></button></div></section>
+  <dialog id="prefs" class="prefs"><form method="dialog"><div class="pref-title"><p class="eyebrow">ПАРАМЕТРЫ</p><button aria-label="Закрыть настройки" class="quiet" value="close">Закрыть</button></div><h2>Звук и субтитры</h2><label>Речь<input type="range" id="speech-volume" min="0" max="100" value="100"></label><label>Рация<input type="range" id="radio-volume" min="0" max="100" value="92"></label><label>Окружение<input type="range" id="ambience-volume" min="0" max="100" value="68"></label><label class="toggle"><input type="checkbox" id="caption-toggle" checked>Показывать субтитры</label><small>Настройки действуют только на этом устройстве.</small></form></dialog>
+ </div>
+ <div class="signal-status" id="screen-status" aria-live="polite" hidden></div>
+</section>
+<noscript>Для просмотра включите JavaScript в браузере.</noscript>
+</main></body></html>
