@@ -4,6 +4,7 @@
   "episodes": [
     "episodes/E01.json",
     "episodes/E02.json",
-    "episodes/E03.json"
+    "episodes/E03.json",
+    "episodes/E04.json"
   ]
 }

@@ -100,6 +100,6 @@ def build():
     b.say(s,20.8,45,'denis','Тоже. Чай правда будет холодный. День слишком длинный для бумажного стакана.',when=F('bond.mutual',True))
     b.say(s,15.2,46,'vera','Чай замёрз. А майор написал: «Вода после турнира не числится».',when=F('bond.mutual',False))
     b.say(s,21,47,'denis','Пусть сначала выдаст фамилию кипятку. Тогда мы такой рапорт ему составим.',when=F('bond.mutual',False))
-    s['outcomes']=[route(None)];s['edit']={'action':[[0,12000],[16000,25000],[30000,33000]],'decisionAction':False}
+    s['outcomes']=[route('E04.S01')];s['edit']={'action':[[0,12000],[16000,25000],[30000,33000]],'decisionAction':False}
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)
