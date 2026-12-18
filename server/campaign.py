@@ -1,0 +1,172 @@
+"""Load private authored content; project only the permitted view of the current cut."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from .rules import ROLES, StoryError, apply_effects, key, matches
+
+
+def _object_file(path):
+    value = json.loads(path.read_text(encoding="utf-8-sig"))
+    if not isinstance(value, dict):
+        raise StoryError("object expected")
+    return value
+
+
+def _path_below(root, name):
+    if not isinstance(name, str) or "\\" in name or "\x00" in name:
+        raise StoryError("invalid catalog path")
+    path = (root / name).resolve()
+    if not path.is_relative_to(root.resolve()) or not path.is_file():
+        raise StoryError("missing catalog component")
+    return path
+
+
+def visible(row, role, world, answers):
+    # Test the audience first: even malformed foreign entries mustn't disclose
+    # their text, IDs, preload links or condition results to this seat.
+    return (row.get("visibility") in ("both", role)
+            and row.get("ownerCharacter", world["actors"][role]) == world["actors"][role]
+            and matches(row.get("when"), world, answers))
+
+
+def _pick(mapping, fields):
+    return {f: mapping[f] for f in fields if f in mapping}
+
+
+class Campaign:
+    def __init__(self, compiled, audio=None, foley=None, visual=None):
+        if compiled.get("schema") != 1 or not isinstance(compiled.get("scenes"), dict):
+            raise StoryError("unsupported campaign format")
+        self.scenes = compiled["scenes"]
+        self.start = compiled.get("start")
+        if self.start not in self.scenes:
+            raise StoryError("missing first scene")
+        self.audio = audio or {}
+        self.foley = foley or {}
+        self.visual = (visual or {}).get("shots", visual or {})
+        for sid, scene in self.scenes.items():
+            key(sid)
+            if scene.get("id") != sid or type(scene.get("durationMs")) is not int or scene["durationMs"] <= 0:
+                raise StoryError("invalid scene input")
+            for outcome in scene.get("outcomes", []):
+                if outcome.get("next") is not None and outcome["next"] not in self.scenes:
+                    raise StoryError("unresolved scene destination")
+
+    @classmethod
+    def from_disk(cls, root):
+        root = Path(root)
+        story_dir = root / "story"
+        data = _object_file(story_dir / "campaign.json")
+        if "episodes" in data:
+            merged = {}
+            for file in data["episodes"]:
+                ep = _object_file(_path_below(story_dir, file))
+                if ep.get("schema") != 1 or not isinstance(ep.get("scenes"), dict):
+                    raise StoryError("episode schema")
+                if merged.keys() & ep["scenes"].keys():
+                    raise StoryError("duplicate scene")
+                merged.update(ep["scenes"])
+            data = dict(data, scenes=merged)
+        assets = []
+        for relative in ("audio/catalog.json", "audio/foley.json", "art/catalog.json"):
+            file = root / relative
+            assets.append(_object_file(file) if file.is_file() else {})
+        return cls(data, *assets)
+
+    def chapter_number(self, scene_id):
+        ch = self.scenes[scene_id].get("chapter", "")
+        return int(ch[1:]) if re.fullmatch(r"E(?:0[1-9]|10)", ch) else 0
+
+    def options(self, scene_id, role, world, answers):
+        decision = self.scenes[scene_id].get("decision")
+        if not decision:
+            return None
+        order = decision.get("order", "parallel")
+        first = {"denisFirst": "denis", "veraFirst": "vera"}.get(order)
+        if first and first != role and first not in answers:
+            return None
+        # A simultaneous ballot must not reveal the other's choice through a
+        # disappearing option. Only an explicitly sequenced second response
+        # may be conditioned on the first answer.
+        allowed = {r: v for r, v in answers.items() if r == role or (first and r == first and r != role)}
+        side = decision[role]
+        options = [_pick(o, ("id", "label")) for o in side["options"]
+                   if matches(o.get("when"), world, allowed)]
+        if not options:
+            raise StoryError("no valid decision options")
+        return {"key": decision["key"], "prompt": side.get("prompt", ""), "options": options}
+
+    def transition(self, scene_id, world, answers):
+        scene = self.scenes[scene_id]
+        chapter = self.chapter_number(scene_id)
+        can_lose = chapter >= 9 and "E09.C01" in world["history"]
+        for rule in scene.get("rules", []):
+            if matches(rule.get("when"), world, answers):
+                apply_effects(world, rule.get("effects"), answers, chapter, can_lose)
+        outcomes = scene.get("outcomes", [])
+        if not outcomes:
+            return None
+        for outcome in outcomes:
+            if matches(outcome.get("when"), world, answers):
+                apply_effects(world, outcome.get("effects"), answers, chapter, can_lose)
+                return outcome.get("next")
+        raise StoryError("no matching transition")
+
+    def project(self, scene_id, role, world, answers, grant):
+        scene = self.scenes[scene_id]
+        # Never pass live answers to playback cues for simultaneous choices.
+        # Cards are projected separately with explicit turn order.
+        allowed = {}
+        out = _pick(scene, ("id", "chapter", "title", "durationMs", "cameraLock"))
+        shots, cues = [], []
+        for raw in scene.get("shots", []):
+            if not visible(raw, role, world, allowed):
+                continue
+            shot = _pick(raw, ("id", "atMs", "durationMs", "kind", "cameraId", "variant"))
+            # Optional pre-rendered shot or object URL. Paths always become
+            # per-seat capabilities, never point to a complete source directory.
+            if raw.get("url"):
+                shot["url"] = grant(raw["url"].lstrip("/"))
+            visual = raw.get("visual", self.visual.get(raw["id"]))
+            if visual:
+                vis = {"type": "stage", "shotId": raw["id"], "role": role, **_pick(visual, ("set", "setup")),
+                       **_pick(raw, ("variant", "cameraId"))}
+                model = visual.get("model") or visual.get("modelUrl")
+                if model:
+                    vis["modelUrl"] = grant(model.lstrip("/"))
+                vis["cast"] = []
+                for item in visual.get("cast", []):
+                    if item.get("visibility", role) not in ("both", role) or not matches(item.get("when"), world, allowed):
+                        continue
+                    actor = {"role": item["role"]}
+                    model = item.get("model") or item.get("modelUrl")
+                    if model:
+                        actor["modelUrl"] = grant(model.lstrip("/"))
+                    vis["cast"].append(actor)
+                shot["visual"] = vis
+            shots.append(shot)
+        for raw in scene.get("cues", []):
+            if not visible(raw, role, world, allowed):
+                continue
+            lid = raw.get("lineId") or raw.get("fxId")
+            catalog = self.foley if raw.get("fxId") else self.audio
+            asset = catalog.get(lid, {})
+            who = asset.get("speaker", raw.get("speaker"))
+            if who and world["status"].get(who) == "dead" and not raw.get("archive"):
+                continue
+            cue = _pick(raw, ("id", "atMs", "lineId", "fxId", "archive"))
+            for k in ("text", "speaker", "bus", "durationMs", "envelope", "envelopeHz"):
+                if k in asset:
+                    cue[k] = asset[k]
+                elif k in raw:
+                    cue[k] = raw[k]
+            if asset.get("url"):
+                cue["url"] = grant(asset["url"].lstrip("/"))
+            else:
+                cue["missingAudio"] = True
+            cues.append(cue)
+        out["shots"], out["cues"] = shots, cues
+        return out
