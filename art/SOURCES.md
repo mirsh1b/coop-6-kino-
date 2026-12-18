@@ -1,0 +1,8 @@
+# Visual production ledger
+
+All game-side art is local; no CDN, third-party viewer or external URL is required at playback. The release must keep notices with the distributed software. Source photographs used for reference are not game assets.
+
+| Component | Origin and exact version | Permission / changes |
+|---|---|---|
+| Offline WebGL renderer, glTF decoder, mesh / skeleton helpers | [Three.js](https://github.com/mrdoob/three.js/tree/r166), npm three@0.166.1, original archive SHA-256 `ce585bcc9ce8a33c82b98472cc4ec2e7dae9c6a0435e38eaf0d2874a8d09bd1f` | [MIT](https://github.com/mrdoob/three.js/blob/r166/LICENSE); full original notice in `assets/visual/vendor/three.LICENSE.txt`. Addon import specifiers rewritten to relative local filenames. |
+| Figure topology, deformation targets and joint landmarks (production inputs) | [MakeHuman core assets](https://github.com/makehumancommunity/makehuman/tree/a8bc2d54ff0ac92e78ff71431b1023eda42bf482/makehuman/data); base.obj SHA-256 `8e761e6624b8f54536409135d1636da63b32486a90d4897f84e121d144f6fb4c` | [CC0 1.0; asset/source distinction](https://static.makehumancommunity.org/about/license.html). Only core graphics data used, no MakeHuman source code or community-catalog assets. Production exports include game-specific modeling, materials, accessories and performances. |
