@@ -45,8 +45,8 @@ function solve(a,k,e,target,pole){
 }
 function actorFrom(source,role,shadowTexture){
  const group=new T.Group();group.name='performer-'+role;const mesh=skinClone(source);group.add(mesh);
- const bones={},rests={},shape=[],skinGroups=new Map();
- mesh.traverse(o=>{if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(o.isSkinnedMesh){
+ const bones={},rests={},shape=[],mounted=[],skinGroups=new Map();
+ mesh.traverse(o=>{if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(role==='vera'&&o.isMesh&&/^Radio_/.test(o.name))mounted.push(o);if(o.isSkinnedMesh){
   // SkeletonUtils duplicates a complete 53-matrix texture for EVERY hat/button/coat.
   // Our exporter emits a single bound skin. Preserve bindTransform while sharing one
   // palette among the primitives of that exact cloned performer, never across actors.
@@ -60,10 +60,10 @@ function actorFrom(source,role,shadowTexture){
  const shadow=new T.Mesh(new T.PlaneGeometry(.82,.74),new T.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:.76,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
  shadow.rotation.x=-PI/2;shadow.position.y=.022;group.add(shadow);
  const radio=new T.Group();radio.visible=false;group.add(radio);
- if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.045,.093,.027),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
- const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(.014,.073,0);radio.add(antenna);
- const grille=new T.Mesh(new T.BoxGeometry(.029,.031,.003),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(0,.015,.015);radio.add(grille);}
- return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio};
+ if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.028,.092,.057),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
+ const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(0,.068,-.018);radio.add(antenna);
+ const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
+ return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio,mounted};
 }
 const legNames=['l','r']; 
 function curve(points){
@@ -112,6 +112,18 @@ function motion(role,set,setup,t,st,variant){
  }
  return still(0,0,0);
 }
+// Build an orthonormal rest-to-grip frame from the actual wrist and knuckles.
+function grip(a,w){
+ if(w<=0)return;const b=a.bones,hand=b.hand_l;
+ const qBasis=(u,v)=>{u.normalize();v.addScaledVector(u,-v.dot(u)).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(u,v,u.clone().cross(v)));};
+ const gl=frame(a.group),up=V(-.22,.16,1).normalize().applyQuaternion(gl),side=V(-.06,.99,-.10).normalize().applyQuaternion(gl);
+ const cur=qBasis(world(b.middle_01_l).sub(world(hand)),world(b.index_01_l).sub(world(b.pinky_01_l)));
+ const desired=qBasis(up,side),hq=frame(hand),next=hq.clone().slerp(desired.multiply(cur.invert()).multiply(hq),w);
+ hand.quaternion.copy(frame(hand.parent).invert().multiply(next));hand.updateWorldMatrix(true,true);
+ for(const name of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
+    const u=b[name+'_0'+j+'_l'],v=b[name+'_0'+(j+1)+'_l'];const d=world(v).sub(world(u)).normalize(),aimed=(j===1?V(-.81,.06,.58):V(-.7,-.06,-.70)).normalize().applyQuaternion(gl);
+    aim(u,v,d.lerp(aimed,w));}
+}
 function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
 function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;group.position.copy(m.pos);group.rotation.y=m.yaw;group.updateMatrixWorld(true);
@@ -127,6 +139,10 @@ function perform(a,m,ctx,t,st,setup,variant){
  const upper=(role==='anton'&&['A','B','D'].includes(variant));if(upper)b.spine_02.rotateX(.17*H(t,.2,2.4));
  mesh.updateWorldMatrix(true,true);
  const local=(x,y,z)=>group.localToWorld(V(x,y,z));
+ const useRadio=role==='vera'&&['record','partner','radio','printer'].includes(setup);
+ const dock=world(b.spine_03).add(V(.108,.089,.111).multiplyScalar(a.scale).applyQuaternion(frame(group)));
+ const attachment=useRadio?H(st,4.35,6.20)*(1-H(st,16.75,18.05)):0;
+ const liftRadio=useRadio?H(st,6.20,8.35)*(1-H(st,14.20,16.65)):0;
  for(let i=0;i<2;i++){
   const s=legNames[i],sign=i===0?1:-1;
   let to=m.feet?.[s]||local(sign*.139,.075,.035*(i===0?-1:1));
@@ -143,7 +159,8 @@ function perform(a,m,ctx,t,st,setup,variant){
     target.lerp(B(-1.88,.59,.98),reach);target.lerp(B(-1.55,.76,1.33),lift);
   }
   if(role==='vera'&&s==='l'&&['record','partner','radio','printer'].includes(setup)){
-    const a=H(st,5.4,7.7)*(1-.70*H(st,13.8,16.5));target.lerp(local(.157,height*.865,.043),a);pole=local(.38,height*.67,.12);
+    const gripPoint=dock.clone().add(V(.033,-.027,-.038).applyQuaternion(frame(group)));
+    target.lerp(gripPoint,attachment);target.lerp(local(.130,height*.870,-.009),liftRadio);pole=local(.285,height*.66,-.045);
   }
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
@@ -152,8 +169,14 @@ function perform(a,m,ctx,t,st,setup,variant){
   for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
     const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
  }
- a.radio.visible=role==='vera'&&['record','partner','radio','printer'].includes(setup)&&st>5.7;
- if(a.radio.visible){const p=group.worldToLocal(world(b.hand_l));a.radio.position.copy(p).add(V(-.071,.035,.041));a.radio.rotation.set(-.08,.33,-.105);}
+ a.radio.visible=useRadio;for(const m of a.mounted)m.visible=!useRadio;
+ if(useRadio){
+   grip(a,attachment);const palm=world(b.hand_l).lerp(world(b.middle_01_l),.62);
+   const p=group.worldToLocal(palm).add(V(-.018,.006,.003)),dockLocal=group.worldToLocal(dock);
+   const ratio=H(st,6.18,6.52)*(1-H(st,16.5,16.77));
+   a.radio.position.copy(dockLocal).lerp(p,ratio);
+   a.radio.rotation.set(-.05*ratio,.17+.16*ratio,-.055*ratio);
+ }
  for(const o of a.shape){const ids=o.morphTargetDictionary,x=o.morphTargetInfluences,val=ctx.speaker===role?clamp(ctx.mouth||0):0;
    x[ids.jawOpen]=.48*val;x[ids.lipRound]=.24*val*(.5+.5*Math.sin(st*21+ph));x[ids.blinkL]=clamp(.15+.85*blink(clock,ph));x[ids.blinkR]=clamp(.15+.85*blink(clock+.013,ph));x[ids.brow]=.06+.19*val;}
  mesh.updateWorldMatrix(true,true); 
@@ -217,8 +240,9 @@ export async function createStage(canvas){
  renderer.shadowMap.enabled=!portable;renderer.shadowMap.type=T.PCFSoftShadowMap;
  let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
  const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map();
- let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null;const limit=portable?800:Infinity;
- function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(Math.min(1,limit/w));renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}
+ let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null,pixels=portable?800:Infinity,frameCount=0,prevInterval=0,lastAdapt=0,sampleN=0;
+ canvas.dataset.stageBackend=portable?'software':'hardware';
+ function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h+','+pixels;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(Math.min(1,pixels/w));renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
   const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
   const g=await loader.parseAsync(data,''),lite=new Map();
@@ -238,15 +262,20 @@ export async function createStage(canvas){
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
  const [w,c]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null]);return [w,c];}
- function draw(ms,ctx={}){if(!active||closed)return;const {w,d,cardMap}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;
+ function draw(ms,ctx={}){if(!active||closed)return false;const {w,d,cardMap}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;
  // The hardware path preserves native pixels. Software partners render the same
  // authored key times/positions at a bounded internal resolution; menus stay native.
- const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/(portable?18:30);
- if(previousClip===d&&stamp>=lastPose&&stamp-lastPose<step&&wall-previousWall<250)return;
+ const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
+ if(!ctx.finalFrame&&previousClip===d&&stamp>=lastPose&&stamp-lastPose<step-.7&&wall-previousWall<250)return false;
+ const dt=wall-previousWall;
+ if(portable&&!ctx.paused&&!ctx.waiting&&previousClip===d&&dt>0&&dt<350){
+  prevInterval=sampleN?prevInterval*.85+dt*.15:dt;sampleN++;
+  if(wall-lastAdapt>1800&&sampleN>8){lastAdapt=wall;if(prevInterval>44&&pixels>544)pixels=Math.max(544,pixels-128);else if(prevInterval<36&&pixels<896)pixels=Math.min(896,pixels+64);}}
+ 
  previousClip=d;lastPose=stamp;previousWall=wall;
  resize();for(const a of Object.values(w.actors)){const m=motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
- paperAndProps(w,d,t,st);cameraFor(camera,w,d,t,st);renderer.render(w.scene,camera);}
+ paperAndProps(w,d,t,st);cameraFor(camera,w,d,t,st);renderer.render(w.scene,camera);frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap]=await load(d);if(token!==serial||closed)return;active={w,d,cardMap};},draw,
  dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();shadowTex.dispose();renderer.dispose();}}
 }
