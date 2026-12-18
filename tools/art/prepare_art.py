@@ -1,0 +1,53 @@
+"""Prepare the pinned first-party production inputs and game-size texture maps.
+No installer, runner or downloaded code is executed by this script.
+"""
+from pathlib import Path
+from urllib.request import urlopen
+import shutil, tarfile, zipfile, os, hashlib
+from PIL import Image,ImageOps,ImageDraw
+CACHE=Path(os.environ['PATROL_ART_CACHE']).resolve();CACHE.mkdir(parents=True,exist_ok=True)
+PACKS=[
+ ('https://codeload.github.com/makehumancommunity/mpfb2/tar.gz/232321450cb8f1090efb30dd70465c6749dc94d6','mpfb.tgz','cfe41d173f9d9f7ae8b7fa84d12b82e71ea15d10068ab848e70b29f442405b81'),
+ ('https://files.makehumancommunity.org/asset_packs/makehuman_system_assets/makehuman_system_assets_cc0.zip','system-assets.zip','b542127a8e25547c7c29c19f2d1d2adb9a664c80396ecd694095dbc8028a0107')]
+for url,name,digest in PACKS:
+ p=CACHE/name
+ if not p.exists():
+    with urlopen(url,timeout=120) as src,p.open('wb') as dst:shutil.copyfileobj(src,dst)
+ with p.open('rb') as s:assert hashlib.file_digest(s,'sha256').hexdigest()==digest,f'{name} hash mismatch'
+plugin=CACHE/'plugin/mpfb'
+if not (plugin/'__init__.py').exists():
+    with tarfile.open(CACHE/'mpfb.tgz') as f:
+        for i in f:
+            if '/src/mpfb/' not in i.name or not i.isfile():continue
+            rel=i.name.split('/src/mpfb/',1)[1]; dest=(plugin/rel).resolve();assert dest.is_relative_to(plugin.resolve())
+            dest.parent.mkdir(parents=True,exist_ok=True)
+            with f.extractfile(i) as s,dest.open('wb') as t:shutil.copyfileobj(s,t)
+A=CACHE/'assets'
+with zipfile.ZipFile(CACHE/'system-assets.zip') as f:
+ for i in f.infolist():
+    dest=(A/i.filename).resolve();assert dest.is_relative_to(A.resolve())
+    if not dest.exists():f.extract(i,A)
+T=CACHE/'tex';T.mkdir(exist_ok=True)
+def source(dirkey,mhname=None):
+    find=next((A/dirkey).glob(mhname or '*.mhmat'));doc=find.read_text(errors='replace');assert 'CC0' in doc[:2000],str(find)
+    return find.parent/next(i.split(maxsplit=1)[1] for i in doc.splitlines() if i.startswith('diffuseTexture '))
+def process(src,output,limit=768,recolor=None,slit=False):
+    image=Image.open(src).convert('RGBA' if str(output).endswith('.png') else 'RGB');image.thumbnail((limit,limit),Image.Resampling.LANCZOS)
+    if recolor:
+        alpha=image.getchannel('A') if 'A' in image.getbands() else None
+        image=ImageOps.colorize(ImageOps.grayscale(image),*recolor)
+        if alpha:image.putalpha(alpha)
+    if slit:
+        w,h=image.size;d=ImageDraw.Draw(image);d.line((.73*w,.3*h,.69*w,.7*h),fill=(0,0,0,0),width=max(1,int(.008*w)))
+    image.save(T/output,quality=88,optimize=True)
+for nm in ('young_caucasian_male','young_caucasian_female','middleage_caucasian_male'):process(source('skins/'+nm),nm+'.jpg',1536)
+for nm in ('brown','bluegreen','brownlight'):process(source('eyes/materials',nm+'.mhmat'),'eye_'+nm+'.jpg',512)
+for nm in ('eyebrow001','eyebrow005','eyebrow011'):process(source('eyebrows/'+nm),nm+'.png',512)
+process(source('eyebrows/eyebrow005'),'eyebrow005_slit.png',512,slit=True)
+for nm in ('short01','ponytail01','short02'):
+ process(source('hair/'+nm),nm+'.png',768,recolor=(('#171517','#795d46') if nm!='ponytail01' else ('#251f1e','#91785f')))
+process(source('clothes/male_casualsuit01'),'male_casualsuit01.jpg',1024,recolor=('#151f2c','#708599'))
+process(source('clothes/male_worksuit01'),'male_worksuit01.jpg',1024)
+process(source('clothes/shoes03'),'boots.jpg',512)
+process(source('teeth/teeth_base'),'teeth.jpg',512)
+print('verified inputs; prepared',len(list(T.iterdir())),'local texture maps')

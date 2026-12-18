@@ -1,0 +1,28 @@
+"""Integrity checks only, never a substitute for in-motion observation."""
+import json,struct,sys,unittest,os
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]/'assets/visual'
+def unpack(path):
+ data=path.read_bytes(); magic,version,length,jlen,jtype=struct.unpack_from('<4sIIII',data)
+ assert magic==b'glTF' and version==2 and length==len(data) and jtype==0x4e4f534a
+ j=json.loads(data[20:20+jlen]);blen,btype=struct.unpack_from('<II',data,20+jlen)
+ assert btype==0x004e4942 and 28+jlen+blen==len(data)
+ assert 'uri' not in j['buffers'][0]
+ for image in j.get('images',[]):assert 'bufferView' in image and 'uri' not in image
+ assert not any(token in data[:20+jlen] for token in (b'/workspace/', b'/home/', b'file:', b'http:'))
+ return j
+class TestActors(unittest.TestCase):
+ def test_bundled_actors(self):
+  for key in ('actor01','actor02','actor03'):
+   with self.subTest(key=key):
+    j=unpack(ROOT/(key+'.glb'))
+    labels={o.get('name') for o in j['nodes']}
+    self.assertTrue({'head','hand_l','hand_r','foot_l','foot_r','spine_03','calf_l','calf_r'}<=labels)
+    self.assertGreaterEqual(len(j['skins'][0]['joints']),50)
+    self.assertEqual(len(j['images']),7)
+    body=next(m for m in j['meshes'] if 'targetNames' in m.get('extras',{}));self.assertEqual(body['extras']['targetNames'],['jawOpen','lipRound','blinkL','blinkR','brow'])
+    targets=body['primitives'][0]['targets'];self.assertEqual(len(targets),5)
+    for target in targets:
+     acc=j['accessors'][target['POSITION']]
+     self.assertGreater(max(abs(i) for i in acc['min']+acc['max']),.001)
+if __name__=='__main__':unittest.main()
