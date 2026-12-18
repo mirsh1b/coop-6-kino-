@@ -102,6 +102,6 @@ def build():
     b.say(s,3.8,42,'g02','Вот теперь меня везут разбираться, почему меня уже привезли. Скажите, в какую из этих версий поставить живое время?','both','radio',when=F('pap.release',False))
     b.say(s,13,43,'lida','Видеометки сохранила как две дорожки, не как два события. Остальное надо будет объяснить тому, кто это рисовал.','both','radio')
     b.say(s,22,44,'denis','Опять ноль-три-один. На новом листе старый край.')
-    s['outcomes']=[route(None)];s['edit']={'action':[[0,19000],[20500,25500]],'decisionAction':False,'participation':{'g02':[[0,16000]]}}
+    s['outcomes']=[route('E03.S01')];s['edit']={'action':[[0,19000],[20500,25500]],'decisionAction':False,'participation':{'g02':[[0,16000]]}}
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)

@@ -1,0 +1,1750 @@
+{
+  "schema": 1,
+  "scenes": {
+    "E03.S01": {
+      "id": "E03.S01",
+      "chapter": "E03",
+      "title": "Игровой двор",
+      "durationMs": 42000,
+      "shots": [
+        {
+          "id": "E03.S01.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 14000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S01.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 14000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S01.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 14000,
+          "durationMs": 16000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S01.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 14000,
+          "durationMs": 16000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S01.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S01.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 12000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E03.S01.Q001",
+          "lineId": "E03.L001",
+          "atMs": 500,
+          "visibility": "both",
+          "speaker": "major",
+          "text": "Два младших сержанта вместо одной парадной ленты. Стулья переставьте сами. Детям не командуйте, вы им ничего не обещали.",
+          "bus": "speech"
+        },
+        {
+          "id": "E03.S01.Q002",
+          "lineId": "E03.L002",
+          "atMs": 8500,
+          "visibility": "both",
+          "speaker": "nina",
+          "text": "Я Нина. Если надо ко мне, ищите женщину с журналом. Если с двумя журналами — это понедельник.",
+          "bus": "speech"
+        },
+        {
+          "id": "E03.S01.Q003",
+          "lineId": "E03.L003",
+          "atMs": 15000,
+          "visibility": "both",
+          "speaker": "g03",
+          "text": "Они оба сюда пришли не за спором. Спросите сначала, что каждому обещали. Дети обычно помнят формулировку точнее взрослых.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S01.Q004",
+          "lineId": "E03.L004",
+          "atMs": 23500,
+          "visibility": "denis",
+          "speaker": "marina",
+          "text": "Одному обещали первое место за поступок. Я записала. Потом кто-то убрал последние два слова.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S01.Q005",
+          "lineId": "E03.L005",
+          "atMs": 23500,
+          "visibility": "vera",
+          "speaker": "lida",
+          "text": "У ведущего в карточке одно слово: «победитель». До звонка ещё никто не выступал.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S01.Q006",
+          "lineId": "E03.L006",
+          "atMs": 31000,
+          "visibility": "both",
+          "speaker": "g07",
+          "text": "У меня написано «главный по справедливости». Я узнал, где моя очередь. Она уже длиннее, чем турнир.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "court.heard": true
+            },
+            "events": [
+              {
+                "id": "E03.CERT",
+                "kind": "support",
+                "seat": "both",
+                "subject": "g03"
+              }
+            ]
+          },
+          "next": "E03.S02"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "court.heard": false
+            }
+          },
+          "next": "E03.S02"
+        }
+      ],
+      "decision": {
+        "key": "E03.C01",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Как поступить с двумя грамотами?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Уточнить оба обещания"
+            },
+            {
+              "id": "D2",
+              "label": "Оставить одинаковые места"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Что передать ведущему?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Попросить отложить объявление"
+            },
+            {
+              "id": "V2",
+              "label": "Объявить обе грамоты"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C01.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C01.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C01.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C01.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            12000
+          ],
+          [
+            13500,
+            29000
+          ],
+          [
+            31500,
+            41000
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E03.S02": {
+      "id": "E03.S02",
+      "chapter": "E03",
+      "title": "Два первых места",
+      "durationMs": 55000,
+      "shots": [
+        {
+          "id": "E03.S02.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E03.S02.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E03.S02.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E03.S02.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E03.S02.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 19000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S02.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 19000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S02.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 34000,
+          "durationMs": 21000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S02.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 34000,
+          "durationMs": 21000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E03.S02.Q001",
+          "lineId": "E03.L007",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Спрошу каждого отдельно, за что ему обещали грамоту. И впишем именно это.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C01.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.Q002",
+          "lineId": "E03.L008",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Оставлю два первых места. Пусть организаторы сами решат, как их назвать.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C01.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.Q003",
+          "lineId": "E03.L009",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Пока не называйте победителя. Дайте детям договорить.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E03.C01.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.Q004",
+          "lineId": "E03.L010",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Назовите обе грамоты, одну за другой. Не прячьте вторую от зала.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E03.C01.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.Q005",
+          "lineId": "E03.L011",
+          "atMs": 12100,
+          "visibility": "both",
+          "speaker": "g03",
+          "text": "Вот. Один сохранил товарищу место, второй вернул ему перчатку. Здесь не обязательно отнимать у одного, чтобы вручить другому.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.court.heard",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.Q006",
+          "lineId": "E03.L012",
+          "atMs": 12100,
+          "visibility": "both",
+          "speaker": "g03",
+          "text": "Две одинаковые цифры уже напечатали. Для чего ещё спорить об одной? Вон у них на коленях написано, чему каждый радовался.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.court.heard",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.Q007",
+          "lineId": "E03.L013",
+          "atMs": 23000,
+          "visibility": "both",
+          "speaker": "gleb",
+          "text": "Экипаж семнадцать, подобрали выпавшую шайбу. Если это награда, её наградили весом всей канализации.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S02.Q008",
+          "lineId": "E03.L014",
+          "atMs": 30200,
+          "visibility": "both",
+          "speaker": "g12",
+          "text": "Ребёнку обещали его первую шайбу с подписью. Не первую подходящую по диаметру. Прежде чем дать маркер, гляньте в коробку.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S02.Q009",
+          "lineId": "E03.L015",
+          "atMs": 40000,
+          "visibility": "vera",
+          "speaker": "g07",
+          "text": "Могу дать микрофон тому, кто молчит. Остальные и без него отлично слышны. Это в мои полномочия входит?",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S02.Q010",
+          "lineId": "E03.L016",
+          "atMs": 40000,
+          "visibility": "denis",
+          "speaker": "marina",
+          "text": "Под крышкой инициалы и высохшая лента от клюшки. А внизу синяя резьба с прокладки.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E03.S03"
+        }
+      ],
+      "decision": {
+        "key": "E03.C02",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Что подать для памятной надписи?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Сначала открыть коробку"
+            },
+            {
+              "id": "D2",
+              "label": "Передать найденную шайбу"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Кому предложить следующий микрофон?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Отдать слово тихому ребёнку"
+            },
+            {
+              "id": "V2",
+              "label": "Собрать письменные обращения"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C02.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C02.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C02.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C02.vera": "V2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "trophy.real": true
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "trophy.real": false
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "court.testimony": "mic"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "court.testimony": "paper"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            14500
+          ],
+          [
+            17500,
+            33500
+          ],
+          [
+            40000,
+            54500
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E03.S03": {
+      "id": "E03.S03",
+      "chapter": "E03",
+      "title": "Короткая калитка",
+      "durationMs": 55000,
+      "shots": [
+        {
+          "id": "E03.S03.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 21000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S03.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 21000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S03.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 21000,
+          "durationMs": 18000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S03.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 21000,
+          "durationMs": 18000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S03.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 39000,
+          "durationMs": 16000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S03.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 39000,
+          "durationMs": 16000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E03.S03.Q001",
+          "lineId": "E03.L017",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Маркер подождёт. Сверю инициалы в коробке.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C02.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q002",
+          "lineId": "E03.L018",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Подаю ту, которую нашли у тумбы. С подписью её точно не перепутают.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C02.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q003",
+          "lineId": "E03.L019",
+          "atMs": 5600,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Сядьте рядом, а микрофон держите снизу. Пусть он говорит только если захочет.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C02.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q004",
+          "lineId": "E03.L020",
+          "atMs": 5600,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Соберём их записки. Ни одного ребёнка не будем вызывать к микрофону.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C02.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q005",
+          "lineId": "E03.L021",
+          "atMs": 12400,
+          "visibility": "both",
+          "speaker": "g12",
+          "text": "Его. Вы только ленточку не снимайте. В ней половина ценности, а автограф уж где останется.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.trophy.real",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q006",
+          "lineId": "E03.L022",
+          "atMs": 12400,
+          "visibility": "both",
+          "speaker": "g12",
+          "text": "Я расписался на прокладке. Отдайте сантехнику и скажите: гарантия на кран у него теперь очень личная. А шайбу давайте ребёнку.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.trophy.real",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q007",
+          "lineId": "E03.L023",
+          "atMs": 22000,
+          "visibility": "both",
+          "speaker": "g07",
+          "text": "Он не стал брать микрофон. Но подвинул стул к другу. Я предлагаю записать, что полномочия пригодились, а микрофон нет.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.court.testimony",
+              "mic"
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q008",
+          "lineId": "E03.L024",
+          "atMs": 22000,
+          "visibility": "both",
+          "speaker": "g07",
+          "text": "Я вам письмо передал. Самая короткая подпись там важнее прочих: это тот, кто вообще боялся подписываться.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.court.testimony",
+              "paper"
+            ]
+          }
+        },
+        {
+          "id": "E03.S03.Q009",
+          "lineId": "E03.L025",
+          "atMs": 31000,
+          "visibility": "denis",
+          "speaker": "major",
+          "text": "Климов. Личное поручение. Сверь, Зорина сама видела выдачу или повторила текст карточки. Отказ приму. Докладывать при всех не надо.",
+          "bus": "radio",
+          "ownerCharacter": "denis"
+        },
+        {
+          "id": "E03.S03.Q010",
+          "lineId": "E03.L026",
+          "atMs": 31000,
+          "visibility": "vera",
+          "speaker": "nina",
+          "text": "Каждое воскресенье веду людей именно сюда, по этой калитке. Хотела с племянницей впервые пройти двор по её карте, не по своей.",
+          "bus": "speech"
+        },
+        {
+          "id": "E03.S03.Q011",
+          "lineId": "E03.L027",
+          "atMs": 43000,
+          "visibility": "vera",
+          "speaker": "nina",
+          "text": "До сцены десять шагов. А чтобы обойти весь новый забор, минут пять. Пойдём сейчас к ним или закончить отметку?",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E03.S04"
+        }
+      ],
+      "decision": {
+        "key": "E03.C03",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Ваше поручение: как поступить?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Тихо сверить источник"
+            },
+            {
+              "id": "D2",
+              "label": "Отказаться от проверки"
+            },
+            {
+              "id": "D3",
+              "label": "Рассказать напарнице"
+            },
+            {
+              "id": "D4",
+              "label": "Отложить и не раскрывать"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Куда пойти с Ниной?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Завершить обход вместе"
+            },
+            {
+              "id": "V2",
+              "label": "Вернуться к выдаче сейчас"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C03.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C03.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D3"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C03.denis": "D3"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D4"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C03.denis": "D4"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C03.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C03.vera": "V2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "private.denis.job": "done"
+            },
+            "events": [
+              {
+                "id": "E03.JOB.D.1",
+                "kind": "duty",
+                "seat": "denis"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "private.denis.job": "declined"
+            },
+            "events": [
+              {
+                "id": "E03.JOB.D.2",
+                "kind": "duty",
+                "seat": "denis"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D3"
+            ]
+          },
+          "effects": {
+            "set": {
+              "private.denis.job": "open"
+            },
+            "events": [
+              {
+                "id": "E03.JOB.D.3",
+                "kind": "duty",
+                "seat": "denis"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D4"
+            ]
+          },
+          "effects": {
+            "set": {
+              "private.denis.job": "sealed"
+            },
+            "events": [
+              {
+                "id": "E03.JOB.D.4",
+                "kind": "duty",
+                "seat": "denis"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "map.checked": true
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "map.checked": false
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            18000
+          ],
+          [
+            21000,
+            39000
+          ],
+          [
+            43000,
+            53000
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E03.S04": {
+      "id": "E03.S04",
+      "chapter": "E03",
+      "title": "После очереди",
+      "durationMs": 53000,
+      "shots": [
+        {
+          "id": "E03.S04.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E03.S04.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E03.S04.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E03.S04.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E03.S04.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 20000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S04.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 20000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S04.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 40000,
+          "durationMs": 13000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S04.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 40000,
+          "durationMs": 13000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E03.S04.Q001",
+          "lineId": "E03.L028",
+          "atMs": 300,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Сверю сам. В закрытой строке укажу, что Зорина действительно видела.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E03.C03.denis",
+              "D1"
+            ]
+          },
+          "ownerCharacter": "denis"
+        },
+        {
+          "id": "E03.S04.Q002",
+          "lineId": "E03.L029",
+          "atMs": 300,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "От такой проверки откажусь. Запишите мой отказ, не её вину.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E03.C03.denis",
+              "D2"
+            ]
+          },
+          "ownerCharacter": "denis"
+        },
+        {
+          "id": "E03.S04.Q003",
+          "lineId": "E03.L030",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Зорина, меня попросили проверить твой источник. Сверим его вместе, раз уж он общий?",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C03.denis",
+              "D3"
+            ]
+          }
+        },
+        {
+          "id": "E03.S04.Q004",
+          "lineId": "E03.L031",
+          "atMs": 300,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Оставлю конверт закрытым. Пока не буду ни проверять, ни рассказывать.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C03.denis",
+              "D4"
+            ]
+          },
+          "ownerCharacter": "denis"
+        },
+        {
+          "id": "E03.S04.Q005",
+          "lineId": "E03.L032",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Закончим обход. Я подержу схему у новой калитки.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C03.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E03.S04.Q006",
+          "lineId": "E03.L033",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Вернёмся сейчас. У калитки я сфотографировала цвет стены.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C03.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E03.S04.Q007",
+          "lineId": "E03.L034",
+          "atMs": 13000,
+          "visibility": "both",
+          "speaker": "nina",
+          "text": "Здесь я поставила две черты вместо одной. Бумага не обновится сама. Пусть у Лиды будет ровно такая же.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E03.S04.Q008",
+          "lineId": "E03.L035",
+          "atMs": 13000,
+          "visibility": "both",
+          "speaker": "nina",
+          "text": "Оставлю угол пустым. По фотографии сюда людей не поведу. Найдём время и вернёмся.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E03.S04.Q009",
+          "lineId": "E03.L036",
+          "atMs": 24000,
+          "visibility": "both",
+          "speaker": "marina",
+          "text": "На разборе скажу как было. Не «организатор ошибся», а «никто не дочитал два слова». Это касается и нас.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S04.Q010",
+          "lineId": "E03.L037",
+          "atMs": 31500,
+          "visibility": "both",
+          "speaker": "gleb",
+          "text": "Я бы сказал проще. Ребёнок сам сказал, что ему обещали. Мы, взрослые, вообще-то могли спросить до печати.",
+          "bus": "radio"
+        },
+        {
+          "id": "E03.S04.Q011",
+          "lineId": "E03.L038",
+          "atMs": 39600,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Спасибо, что не стал за меня заканчивать фразу у микрофона.",
+          "bus": "speech"
+        },
+        {
+          "id": "E03.S04.Q012",
+          "lineId": "E03.L039",
+          "atMs": 45100,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Если захочешь, после смены можно остаться. А можно просто спокойно разъехаться. Обе вещи нормальные.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "bond.mutual": true
+            }
+          },
+          "next": "E03.S05"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "bond.mutual": false
+            }
+          },
+          "next": "E03.S05"
+        }
+      ],
+      "decision": {
+        "key": "E03.C04",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Ваша личная граница после смены?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Хочу романтического сближения"
+            },
+            {
+              "id": "D2",
+              "label": "Оставить отношения неромантическими"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Ваша личная граница после смены?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Хочу романтического сближения"
+            },
+            {
+              "id": "V2",
+              "label": "Оставить отношения неромантическими"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C04.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C04.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C04.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E03.C04.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            19000
+          ],
+          [
+            20500,
+            39500
+          ],
+          [
+            41000,
+            46000
+          ]
+        ],
+        "decisionAction": false
+      }
+    },
+    "E03.S05": {
+      "id": "E03.S05",
+      "chapter": "E03",
+      "title": "Бумажная карта",
+      "durationMs": 35000,
+      "shots": [
+        {
+          "id": "E03.S05.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S05.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E03.S05.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 14000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E03.S05.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 14000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E03.S05.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 14000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E03.S05.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 14000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E03.S05.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 29000,
+          "durationMs": 6000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E03.S05.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 29000,
+          "durationMs": 6000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E03.S05.Q001",
+          "lineId": "E03.L040",
+          "atMs": 400,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Мне хотелось бы не просто дружить. Скажу это только если Вера сама захочет того же.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C04.denis",
+              "D1"
+            ]
+          },
+          "ownerCharacter": "denis"
+        },
+        {
+          "id": "E03.S05.Q002",
+          "lineId": "E03.L041",
+          "atMs": 400,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Мне нужна Вера как напарница и друг. Не буду назначать этому другое название.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C04.denis",
+              "D2"
+            ]
+          },
+          "ownerCharacter": "denis"
+        },
+        {
+          "id": "E03.S05.Q003",
+          "lineId": "E03.L042",
+          "atMs": 400,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Мне хотелось бы сблизиться с Денисом не только как с другом. Только взаимно.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C04.vera",
+              "V1"
+            ]
+          },
+          "ownerCharacter": "vera"
+        },
+        {
+          "id": "E03.S05.Q004",
+          "lineId": "E03.L043",
+          "atMs": 400,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Мне важна дружба. Её не надо превращать во что-то ещё.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E03.C04.vera",
+              "V2"
+            ]
+          },
+          "ownerCharacter": "vera"
+        },
+        {
+          "id": "E03.S05.Q005",
+          "lineId": "E03.L044",
+          "atMs": 15200,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Можно я останусь? Не по рапорту. Если ты тоже этого хочешь.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E03.S05.Q006",
+          "lineId": "E03.L045",
+          "atMs": 20800,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Тоже. Чай правда будет холодный. День слишком длинный для бумажного стакана.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E03.S05.Q007",
+          "lineId": "E03.L046",
+          "atMs": 15200,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Чай замёрз. А майор написал: «Вода после турнира не числится».",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E03.S05.Q008",
+          "lineId": "E03.L047",
+          "atMs": 21000,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Пусть сначала выдаст фамилию кипятку. Тогда мы такой рапорт ему составим.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              false
+            ]
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            12000
+          ],
+          [
+            16000,
+            25000
+          ],
+          [
+            30000,
+            33000
+          ]
+        ],
+        "decisionAction": false
+      }
+    }
+  }
+}
