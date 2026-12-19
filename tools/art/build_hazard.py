@@ -80,6 +80,27 @@ def write(number,outcome):
   # clear faces from below its physical sweep without putting the lens in the van.
   if closing:cam=camera((0,2.03,.37,1.45,1.10,.61,1.29,47),(24,2.01,.31,1.47,1.11,.60,1.28,48),(34,2.09,.39,1.45,1.11,.60,1.27,47))
   else:cam=camera((0,1.26,-1.11,.79,-.08,.40,1.06,29),(8,1.38,-1.25,.64,-.26,.27,.87,31),(16,1.49,-1.25,.65,-.13,.31,.89,31),(23,1.54,-1.31,.78,.15,.51,1.02,31))
+ # He yields the view after logging the mark. On the old blocking the back
+ # post crossed his eyes regardless of the lens in the final two inserts.
+ actors['denis']['root']=[p for p in actors['denis']['root'] if p[0]<23]+[[23,-.26,.94,-13],[26,-.98,1.18,-19],[29,-1.23,1.47,44],[34,-1.23,1.47,40]]
+ if not r1:props['pool_cover'].update(traj((0,0,-1.47,0,0,0,0),(6,0,-1.47,0,0,0,0),(10,0,-1.99,0,0,0,0),(34,0,-1.99,0,0,0,0)))
+ # New ordinary-pair observations: actual free hand around cloth rather
+ # than a separate world spline; clearance in each individual lens/timeslot.
+ if r1:
+  actors['anton']['hands']['r']['grip']=[[0,0],[18.75,0],[19.25,.78],[34,.72]]
+  props['rag']['held']={'actor':'anton','hand':'r','socket':'palm','weight':[[0,0],[18.7,0],[19.30,1],[34,1]]}
+ if not closing and not final and not L and not r1:
+  # First both hands AND worker's head; after the lean let the lens find the
+  # object at ankle level in the central band, above the subtitle/title-safe.
+  cam=camera((0,2.52,-2.62,1.30,-.04,.43,1.06,29),(5.0,2.47,-2.58,1.26,-.04,.43,1.05,29),(8.4,-1.10,-1.19,.87,-.57,.14,.56,31),(10.2,-1.43,.59,.59,-.60,.07,.29,35),(13.8,-1.46,.65,.53,-.42,.09,.26,35),(17.2,1.76,-1.84,.85,-.03,.30,.81,33),(23,2.38,-2.18,1.21,.17,.55,.99,32))
+ if closing and not final and L:
+  # Move around the foreman's shoulder, so the yellow tripod on the far
+  # side no longer coincides with the listening lead's eyes.
+  cam=camera((0,-.25,-1.84,1.53,1.00,.64,1.30,42),(21,-.20,-1.76,1.54,1.03,.63,1.32,43),(24,-.36,-1.25,1.37,1.08,.56,1.29,44),(30,-.34,-1.22,1.38,1.11,.58,1.30,44),(34,-.42,-1.43,1.41,.84,.65,1.30,41))
+ if final and not L:
+  # Do not choose the same frontal pose for the two states. Check the actual
+  # repaired double-mark at chest level in R1, wedge near the foot in R2.
+  cam=(camera((0,2.06,-2.75,1.26,.14,.67,1.31,32),(30,2.06,-2.75,1.26,.14,.67,1.31,32),(31.75,.87,-.60,1.66,.26,.11,1.79,46),(32.42,1.05,-.75,1.57,.31,.14,1.66,42),(34,2.29,-3.0,1.24,.26,.97,1.06,30)) if r1 else camera((0,2.18,-2.67,1.01,.00,.61,.90,30),(30,2.18,-2.67,1.01,.00,.61,.90,30),(31.1,-.99,.78,.42,-.21,.13,.095,37),(31.86,-1.01,.81,.43,-.23,.12,.098,37),(32.45,1.06,-.80,1.21,.24,.13,1.45,33),(33.15,.88,-.67,1.36,.25,.12,1.56,46),(34,2.36,-2.97,1.1,.30,.94,1.0,29)))
  return {'version':1,'clock':'scene','duration':34,'actors':actors,'props':props,'camera':cam}
 for i in range(1,13):
  outcome='R1' if i in (1,2,5,6,9,10) else 'R2';key=f'E01.S06.P{i:02}';filename=f'a{i:03}.json'

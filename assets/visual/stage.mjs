@@ -212,7 +212,7 @@ function soleContact(a){const geom=a.shadow.geometry,pos=geom.attributes.positio
 function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
 function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;const inYard=setup==='square-left'||setup==='square-right',fabric=inYard&&((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role)));if(fabric){m.drop=-.28*H(t,.35,2.3)+.19*H(t,3.9,8.9);m.spine=[.32*H(t,.3,2.4)-.15*H(t,5,9),0,0];}
- group.position.copy(m.pos);group.rotation.y=m.yaw;group.updateMatrixWorld(true);
+ group.visible=m.visible!==false;group.position.copy(m.pos);group.position.y+=m.elevation||0;if(m.elevation&&m.feet){for(const foot of Object.values(m.feet))foot.y+=m.elevation;}group.rotation.y=m.yaw;group.updateMatrixWorld(true);
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
  const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
  mesh.position.y=(m.pelvis||0)+(m.drop||0)+.0018*Math.sin(1.7*clock+ph);
@@ -301,7 +301,7 @@ function paperAndProps(w,d,t,st){
  const office=d.set==='office',handover=st>=7.8&&d.setup!=='exit',kept=['A','B'].includes(d.variant),transfer=d.setup==='exit'&&(kept||t<1.6);
  if(o.sheet){o.sheet.o.position.copy(o.sheet.p);o.sheet.o.position.addScaledVector(printFeed,.134*H(st,.3,4.35));o.sheet.o.visible=!(handover||transfer||d.setup==='exit');
   if(d.setup==='exit'&&!kept&&t>=1.6){o.sheet.o.visible=true;o.sheet.o.position.copy(B(-.78,.29,.834));}}
- w.paper.visible=(office&&(handover||transfer))||(!office&&kept);
+ w.paper.visible=(office&&(handover||transfer))||(!office&&kept&&['square-left','square-right'].includes(d.setup));
  if(w.paper.visible&&office&&d.setup!=='exit'){const f=sheetFrame(st);w.paper.position.copy(f.origin);w.paper.quaternion.copy(f.q);}
  else if(w.paper.visible&&w.actors.denis){
     const x=w.actors.denis,hand=world(x.bones.hand_l);w.paper.position.copy(hand).add(V(.014,.073,.013));
