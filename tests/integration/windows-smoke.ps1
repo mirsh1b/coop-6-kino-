@@ -44,6 +44,10 @@ foreach ($pass in 0..1) {
         $counts=$r.engine.$seat.geometry
         $n=@($r.phaseChanges.$seat).Count
         Write-Output ("seat={0} phase={1} paused={2} elapsedMs={3} holds={4} transitions={5} submittedFrames={6} drawingBuffer={7} adapterKind={8}" -f $seat,$tail.phase,$tail.paused,$tail.elapsedMs,($tail.pauseReasons -join ','),$n,$counts.stageFrameCount,$counts.stageBuffer,$counts.stageBackend)
+        $claims=@($r.lastSentFrameClaims.$seat);$bounds=@($r.lastBoundaries.$seat);$changes=@($r.phaseChanges.$seat | Select-Object -Last 6)
+        Write-Output ("lastClaims[{0}]={1}" -f $seat,($claims | ConvertTo-Json -Depth 4 -Compress))
+        Write-Output ("lastBoundaries[{0}]={1}" -f $seat,($bounds | ConvertTo-Json -Depth 4 -Compress))
+        Write-Output ("lastTechnicalChanges[{0}]={1}" -f $seat,($changes | ConvertTo-Json -Depth 4 -Compress))
       }
     }
     if ($rc -ne 0 -or -not $r.outcomeCode) { throw "Windows clean pair $pass failed" }

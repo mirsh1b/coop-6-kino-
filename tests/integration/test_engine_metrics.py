@@ -14,3 +14,10 @@ class EngineSummary(unittest.TestCase):
  def test_bounded_and_no_samples_is_not_a_pass(self):
   self.assertEqual(module.engine_report({'windows':[]}),{'geometry':{},'renderWindows':[]})
   self.assertEqual(len(module.engine_report({'windows':[{'n':i} for i in range(310)]})['renderWindows']),300)
+ def test_frame_claim_log_does_not_store_urls_or_other_query_fields(self):
+  self.assertEqual(module.frame_receipt('http://127.0.0.1/api/state?rev=17&playedMs=1200&recover=1&seen=private'),{'rev':17,'playedMs':1200,'recover':True})
+  self.assertIsNone(module.frame_receipt('http://127.0.0.1/media/private'))
+  self.assertEqual(module.frame_receipt('/api/state?rev=1x&playedMs=123456789012345')['playedMs'],None)
+ def test_endbarrier_snapshot_is_bounded_and_no_hidden_content(self):
+  out=module.boundary_snapshot({'phase':'playing','sceneRev':2,'endBarrier':True,'self':{'recovery':{'ready':True,'other':'hidden'},'nick':'hidden'},'scene':{'text':'secret'},'pauseReasons':['drift','secret']})
+  self.assertEqual(out['recovery'],{'ready':True});self.assertTrue(out['endBarrier']);self.assertEqual(out['reasons'],['drift']);self.assertNotIn('secret',str(out))

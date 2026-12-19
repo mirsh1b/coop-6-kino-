@@ -4,7 +4,7 @@ Only an isolated local host is accepted. No story text, nicknames/addresses or m
 from __future__ import annotations
 import argparse, asyncio, base64, hashlib, json, os, platform, statistics, time
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 ROOT=Path(__file__).resolve().parents[2]
 SEATS=('denis','vera')
@@ -12,6 +12,20 @@ PERF="""(() => {const a=window.__qaf={running:false,d:[],stamps:[],time:0,last:0
 def summary(samples):
  if not samples:return {'samples':0}
  s=sorted(samples);return {'samples':len(s),'medianMs':round(statistics.median(s),2),'p95Ms':round(s[round(.95*(len(s)-1))],2),'over100ms':sum(d>100 for d in s),'maxMs':round(max(s),2)}
+def frame_receipt(url):
+ # Keep no origin, IP, cookie, cached scene identifier, arbitrary query or text.
+ parsed=urlparse(url)
+ if parsed.path!='/api/state':return None
+ q=parse_qs(parsed.query)
+ def number(k):
+  v=q.get(k,[''])[0]
+  return int(v) if v.isascii() and v.isdigit() and len(v)<=12 else None
+ return {'rev':number('rev'),'playedMs':number('playedMs'),'recover':q.get('recover')==['1']}
+def boundary_snapshot(d):
+ rec=d.get('self',{}).get('recovery')
+ return {'phase':d.get('phase'),'rev':d.get('sceneRev'),'elapsedMs':d.get('elapsedMs'),'endBarrier':bool(d.get('endBarrier')),'paused':bool(d.get('paused')),
+         'reasons':[s for s in d.get('pauseReasons',[]) if s in ('background','connection','drift','media','manual','loading','recovery')],
+         'recovery':{k:v for k,v in (rec or {}).items() if k in ('sceneRev','fromMs','toMs','ready') and isinstance(v,(bool,float,int))} if isinstance(rec,dict) else None}
 def engine_report(raw):
  allowed={'stageBackend','stageBuffer','stageFrameCount','stageCalls','stageTriangles'}
  return {'geometry':{k:str(v)[:48] for k,v in (raw.get('geometry') or {}).items() if k in allowed},
@@ -24,8 +38,12 @@ async def run(a):
  a.output.mkdir(parents=True,exist_ok=True)
  report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
  if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
- contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS}
+ contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
  async with async_playwright() as pw:
+  def outgoing(req,seat):
+   entry=frame_receipt(req.url)
+   if entry is not None:
+    sent_ack[seat]=(sent_ack[seat]+[entry])[-6:]
   async def observe(r,seat):
    if '/api/' not in r.url or r.status!=200:return
    try:data=await r.json()
@@ -42,7 +60,7 @@ async def run(a):
      data=dict(data,scene=bag[key])
    prior=last.get(seat,{})
    if (data.get('rev',0),data.get('serverTimeMs',0))<(prior.get('rev',0),prior.get('serverTimeMs',0)):return
-   last[seat]=data
+   last[seat]=data;incoming[seat]=(incoming[seat]+[boundary_snapshot(data)])[-6:]
    entry=(data.get('phase'),bool(data.get('paused')),tuple(data.get('pauseReasons',())),data.get('sceneRev'))
    if not transitions[seat] or transitions[seat][-1]['key']!=entry:
     transitions[seat].append({'key':entry,'elapsedMs':round(data.get('elapsedMs',0)),'observedEpochMs':round(time.time()*1000)})
@@ -75,7 +93,7 @@ async def run(a):
        with (a.output/_seat/'audio-clock.jsonl').open('a',encoding='utf-8') as f:f.write(json.dumps({k:data.get(k) for k in ('kind','t0EpochMs','observedEpochMs','eventTimeMs','seq','mime')})+'\n')
      await c.expose_function('__p52AudioChunk',chunk);await c.add_init_script(path=cap)
     p=await c.new_page();pages.append(p)
-    p.on('response',lambda r,s=seat:task(observe(r,s)))
+    p.on('request',lambda r,s=seat:outgoing(r,s));p.on('response',lambda r,s=seat:task(observe(r,s)))
     p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
     await p.goto(origin,wait_until='domcontentloaded');await p.locator('#nick').fill('QA '+seat);await p.locator('label.seat').filter(has=p.locator('input[value="'+seat+'"]')).click()
     await p.locator('#join').click()
@@ -146,7 +164,7 @@ async def run(a):
      report.setdefault('engine',{})[seat]=engine_report(raw)
     except Exception:pass
    if tasks:await asyncio.gather(*list(tasks),return_exceptions=True)
-   report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
+   report['lastSentFrameClaims']=sent_ack;report['lastBoundaries']=incoming;report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
    report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
    for c in contexts:await c.close()
    for b in browsers:await b.close()
