@@ -119,7 +119,7 @@ def office():
  cube('Drawer',(-2.12,.54,.52),(.54,.65,.40),'lower',.016)
  for z in (.48,.64):cube('Pull',(-2.12,.20,z),(.20,.03,.021),'steel',.006)
  # Left foreground, distinct run of trays; moving paper is separate.
- x,y,z=-1.85,.34,.81
+ printerStart=len(static);x,y,z=-1.85,.34,.81
  cube('Printer chassis',(x,y,z+.124),(.62,.44,.248),'ink',.044)
  cube('Printer face',(x,y-.204,z+.13),(.57,.050,.185),'trim',.026)
  cube('Printer saddle',(x,y+.018,z+.259),(.58,.42,.078),'cream',.023)
@@ -131,6 +131,13 @@ def office():
  cube('Output tray',(x,y-.33,z+.102),(.48,.25,.015),'darkmetal',.005)
  cube('Form',(x,y-.213,z+.128),(.225,.285,.0018),'paper',g='sheet')
  letter('Form small','ФОРМА   /   052',(x,y-.213,z+.130),.018,'ink','flat',g='sheet')
+ # Set the real output within the reader's arm span. The camera can see paper
+ # come out in profile; the reader is no longer reaching through the casing.
+ ang=math.radians(138);ca,sa=cos(ang),sin(ang)
+ for ob in static[printerStart:]+live['sheet']:
+  xx,yy=ob.location.x-x,ob.location.y-y;ob.location.x=x+xx*ca-yy*sa;ob.location.y=y+xx*sa+yy*ca;ob.rotation_euler.z+=ang
+ extra_pivots['sheet']=(x+.213*sa,y-.213*ca,.938)
+
  # Desk glass and paperwork; spare stationery is original incidental set dressing.
  cube('Desk glass',(-.77,.32,.82),(.69,.51,.014),'glass',.009)
  for j in range(4):

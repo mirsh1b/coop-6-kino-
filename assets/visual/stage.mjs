@@ -49,7 +49,7 @@ function solve(a,k,e,target,pole){
 }
 function actorFrom(source,role,shadowTexture){
  const group=new T.Group();group.name='performer-'+role;const mesh=skinClone(source);group.add(mesh);
- const bones={},rests={},shape=[],mounted=[],uniforms={},carrier=[],skinGroups=new Map();
+ const bones={},rests={},shape=[],mounted=[],uniforms={},carrier=[],tips={},skinGroups=new Map();
  mesh.traverse(o=>{if(o.isMesh){const sel=/^Kit_(trainee|patrol|elite)_/.exec(o.name);if(sel)(uniforms[sel[1]]??=[]).push(o);else if(/^(Carrier_|Webbing_)/.test(o.name))carrier.push(o);}
  if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(role==='vera'&&o.isMesh&&/^Radio_/.test(o.name))mounted.push(o);if(o.isSkinnedMesh){
   // SkeletonUtils duplicates a complete 53-matrix texture for EVERY hat/button/coat.
@@ -60,6 +60,7 @@ function actorFrom(source,role,shadowTexture){
  }if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary?.jawOpen!==undefined)shape.push(o);}});
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
+ for(const side of ['l','r'])for(const finger of ['index','middle','ring','pinky','thumb']){const k=finger+'_03_'+side,b=bones[k],parent=bones[finger+'_02_'+side];if(b&&parent)tips[k]=world(b).sub(world(parent)).normalize().applyQuaternion(frame(b).invert());}
  const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66}[role]||1.74,unscaled=world(bones.head).y+.167;
  const k=height/unscaled;mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);
  // One cheap transparent draw per actor contains a body penumbra and two
@@ -73,7 +74,7 @@ function actorFrom(source,role,shadowTexture){
  if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.028,.092,.057),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
  const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(0,.068,-.018);radio.add(antenna);
  const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
- return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio,mounted,uniforms,carrier};
+ return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips};
 }
 function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
  for(const [k,meshes] of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===name;
@@ -137,6 +138,41 @@ function grip(a,w){
     const u=b[name+'_0'+j+'_l'],v=b[name+'_0'+(j+1)+'_l'];const d=world(v).sub(world(u)).normalize(),aimed=(j===1?V(-.81,.06,.58):V(-.7,-.06,-.70)).normalize().applyQuaternion(gl);
     aim(u,v,d.lerp(aimed,w));}
 }
+// The sheet and the wrist share one physical contact socket. Only the role
+// granted a printed face can see its texture. A blank reverse is real geometry.
+const printYaw=138*PI/180,printFeed=B(Math.sin(printYaw),-Math.cos(printYaw),0);
+function basis(u,v){u=u.clone().normalize();v=v.clone().addScaledVector(u,-v.dot(u)).normalize();return new T.Quaternion().setFromRotationMatrix(new T.Matrix4().makeBasis(u,v,u.clone().cross(v)));}
+function sheetFrame(st){
+ const lift=H(st,7.72,10.48),turn=H(st,9.1,12.0),glance=H(st,17.1,20.0);
+ const start=B(-1.85,.34,.938).addScaledVector(printFeed,.213+.134*H(st,.3,4.35));
+ const U=B(Math.cos(printYaw),Math.sin(printYaw),0),V0=B(-Math.sin(printYaw),Math.cos(printYaw),0);
+ const q0=basis(U,V0),q1=basis(B(-.975,.207,.033),B(.053,-.28,.96));const q=q0.slerp(q1,lift);
+ const target=B(-1.69+.043*turn,.738+.041*glance,1.336+.045*turn-.036*glance),origin=start.lerp(target,lift);
+ const u=V(1,0,0).applyQuaternion(q),v=V(0,1,0).applyQuaternion(q),n=V(0,0,1).applyQuaternion(q);
+ const contact=origin.clone().addScaledVector(u,-.111).addScaledVector(v,-.077);
+ const wrist=contact.clone().addScaledVector(u,-.125).addScaledVector(v,-.035).addScaledVector(n,.020);
+ return {origin,u,v,n,q,contact,wrist};
+}
+function turnTip(a,n,dir,w=1){const bone=a.bones[n],axis=a.tips[n];if(!bone||!axis)return;const q=frame(bone),now=axis.clone().applyQuaternion(q),target=now.clone().lerp(dir.clone().normalize(),w).normalize();
+ const result=new T.Quaternion().setFromUnitVectors(now,target).multiply(q);bone.quaternion.copy(frame(bone.parent).invert().multiply(result));bone.updateWorldMatrix(true,true);}
+function paperGrip(a,p,w){
+ if(w<=0)return;const b=a.bones,h=b.hand_l;
+ const current=basis(world(b.middle_01_l).sub(world(h)),world(b.index_01_l).sub(world(b.pinky_01_l)));
+ const desired=basis(p.u.clone().addScaledVector(p.v,.23),p.v.clone().addScaledVector(p.n,-.37));
+ const currQ=frame(h),next=currQ.clone().slerp(desired.multiply(current.invert()).multiply(currQ),w);
+ h.quaternion.copy(frame(h.parent).invert().multiply(next));h.updateWorldMatrix(true,true);
+ for(const [name,side] of [['index',1],['thumb',-1]]){
+  const one=b[name+'_01_l'],two=b[name+'_02_l'],three=b[name+'_03_l'];if(!one||!two||!three)continue;
+  const knuckleTarget=p.contact.clone().addScaledVector(p.n,side*.008).addScaledVector(p.u,-.011).addScaledVector(p.v,side*.003);
+  const target=world(three).lerp(knuckleTarget,w),pole=world(one).addScaledVector(p.n,side*.078).addScaledVector(p.v,side*.023);
+  solve(one,two,three,target,pole);turnTip(a,name+'_03_l',p.u.clone().multiplyScalar(.53).addScaledVector(p.n,-side*.82).addScaledVector(p.v,.14),w);
+ }
+ for(const [i,name] of ['middle','ring','pinky'].entries()){
+  const a1=b[name+'_01_l'],a2=b[name+'_02_l'],a3=b[name+'_03_l'];if(!a1||!a2||!a3)continue;
+  const kn=world(a1),d=p.u.clone().multiplyScalar(.015-i*.003).addScaledVector(p.n,-.031-i*.003).addScaledVector(p.v,-.004-i*.002);
+  solve(a1,a2,a3,world(a3).lerp(kn.clone().add(d),w),kn.clone().addScaledVector(p.n,-.080).addScaledVector(p.v,-.035));turnTip(a,name+'_03_l',p.u.clone().multiplyScalar(-.79).addScaledVector(p.n,.50),w);
+ }
+}
 function soleContact(a){const geom=a.shadow.geometry,pos=geom.attributes.position,col=geom.attributes.color;
  const write=(slot,x,z,sx,sz,opacity,y)=>{const axy=[[-sx,-sz],[sx,-sz],[sx,sz],[-sx,sz]];for(let i=0;i<4;i++){const j=slot*4+i;pos.setXYZ(j,x+axy[i][0],y,z+axy[i][1]);col.setW(j,opacity);}};
  write(0,0,.02,.51,.37,.33,.021);
@@ -160,6 +196,7 @@ function perform(a,m,ctx,t,st,setup,variant){
  const upper=(role==='anton'&&['A','B','D'].includes(variant));if(upper)b.spine_02.rotateX(.17*H(t,.2,2.4));
  mesh.updateWorldMatrix(true,true);
  const local=(x,y,z)=>group.localToWorld(V(x,y,z));
+ const usePaper=role==='denis'&&['record','partner','radio','printer'].includes(setup);const recordFrame=usePaper?sheetFrame(st):null;
  const useRadio=role==='vera'&&['record','partner','radio','printer'].includes(setup);
  const dock=world(b.spine_03).add(V(.108,.089,.111).multiplyScalar(a.scale).applyQuaternion(frame(group)));
  const attachment=useRadio?H(st,4.35,6.20)*(1-H(st,16.75,18.05)):0;
@@ -175,13 +212,10 @@ function perform(a,m,ctx,t,st,setup,variant){
   const s=legNames[i],sign=i===0?1:-1;
   let target=local(sign*(role==='anton'?.245:.232),height*.465+.009*Math.sin(clock*.73+ph+i),.075+sign*.095*gait);
   let pole=local(sign*.49,height*.58,-.16);
-  if(role==='denis'&&setup!=='exit'&&['printer','record','partner','radio'].includes(setup)&&s==='l'){
-    const reach=H(st,4.6,7.8),lift=H(st,7.8,10.15);
-    target.lerp(B(-1.88,.59,.98),reach);target.lerp(B(-1.55,.76,1.33),lift);
-  }
+  if(usePaper&&s==='l'){target.lerp(recordFrame.wrist,H(st,4.22,7.42));pole=local(.43,height*.56,.075);}
   if(role==='vera'&&s==='l'&&['record','partner','radio','printer'].includes(setup)){
     const gripPoint=dock.clone().add(V(.033,-.027,-.038).applyQuaternion(frame(group)));
-    target.lerp(gripPoint,attachment);target.lerp(local(.116,height*.836,.013),liftRadio);pole=local(.225,height*.49,.105);
+    target.lerp(gripPoint,attachment);target.lerp(local(.172,height*.846,.080),liftRadio);pole=local(.49,height*.54,.043);
   }
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
@@ -191,6 +225,7 @@ function perform(a,m,ctx,t,st,setup,variant){
   for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
     const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
  }
+ if(usePaper)paperGrip(a,recordFrame,H(st,6.55,7.70));
  a.radio.visible=useRadio;for(const m of a.mounted)m.visible=!useRadio;
  if(useRadio){
    grip(a,attachment);const palm=world(b.hand_l).lerp(world(b.middle_01_l),.62);
@@ -209,7 +244,8 @@ function setupWorld(setSource,sources,d,shadowTex,portable,environment){
  scene.add(scenery);
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
  const n={};for(const k of ['door','sheet','rail','pool_cover']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
- const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.DoubleSide}));
+ const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
+ const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
  paper.visible=false;paper.castShadow=true;scene.add(paper);
  return {scene,scenery,actors,n,paper,d};
 }
@@ -218,10 +254,11 @@ function paperAndProps(w,d,t,st){
  if(o.rail){o.rail.o.quaternion.copy(o.rail.q);}
  if(o.pool_cover){o.pool_cover.o.traverse(m=>{const map=m.morphTargetDictionary;if(map?.lift!==undefined){const amount=H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(['B','D'].includes(d.variant)?.83:.28);m.morphTargetInfluences[map.loose]=H(t,5,8)*(['D','C'].includes(d.variant)?.59:.15);}});}
  const office=d.set==='office',handover=st>=7.8&&d.setup!=='exit',kept=['A','B'].includes(d.variant),transfer=d.setup==='exit'&&(kept||t<1.6);
- if(o.sheet){o.sheet.o.position.copy(o.sheet.p);o.sheet.o.position.z+=.124*H(st,.3,4.35);o.sheet.o.visible=!(handover||transfer||d.setup==='exit');
+ if(o.sheet){o.sheet.o.position.copy(o.sheet.p);o.sheet.o.position.addScaledVector(printFeed,.134*H(st,.3,4.35));o.sheet.o.visible=!(handover||transfer||d.setup==='exit');
   if(d.setup==='exit'&&!kept&&t>=1.6){o.sheet.o.visible=true;o.sheet.o.position.copy(B(-.78,.29,.834));}}
  w.paper.visible=(office&&(handover||transfer))||(!office&&kept);
- if(w.paper.visible&&w.actors.denis){
+ if(w.paper.visible&&office&&d.setup!=='exit'){const f=sheetFrame(st);w.paper.position.copy(f.origin);w.paper.quaternion.copy(f.q);}
+ else if(w.paper.visible&&w.actors.denis){
     const x=w.actors.denis,hand=world(x.bones.hand_l);w.paper.position.copy(hand).add(V(.014,.073,.013));
     w.paper.quaternion.setFromEuler(new T.Euler(-.26,x.group.rotation.y+.04,-.075,'YXZ'));
  }
@@ -233,7 +270,7 @@ function cameraFor(cam,w,d,t,st){
  if(d.setup==='printer'){
   pos=B(-2.66,-1.68,1.13);target=B(-1.26,1.01,1.05);lens=40;
  }else if(d.setup==='record'){
-  const p=w.paper.visible?w.paper.position:B(-1.85,.13,.96);pos=B(-1.62,-.52,1.42);target=p.clone().lerp(head('denis'),.13+.45*H(t,4.4,7.6));lens=53;
+  const f=sheetFrame(st);pos=B(-.92-.105*H(t,1.8,6.5),1.27+.16*H(t,1.8,6.5),1.91-.27*H(t,1.8,6.5));target=f.origin.clone().addScaledVector(f.v,.018);lens=52;
  }else if(d.setup==='partner'){
   target=head('denis').lerp(world(w.actors.denis.bones.hand_l),.26*(1-H(t,1.8,4.2)));pos=target.clone().add(V(.54,.075,1.36));lens=50;
  }else if(d.setup==='radio'){
