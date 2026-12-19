@@ -1,0 +1,210 @@
+{
+  "build": "da9ed8b6fa06263fe8412eb022ec061b5f4af56b",
+  "mode": "real first paired decision, both ordinary seats, Linux software WebGL, x1, recording on",
+  "viewport": [
+    960,
+    540
+  ],
+  "selectionIndices": [
+    1,
+    0
+  ],
+  "observedOutcomeCode": "E01.S02C",
+  "renderTrace": {
+    "denis": {
+      "submitted": 899,
+      "confirmedNextBeat": 899,
+      "intervalsMs": {
+        "n": 874,
+        "p50": 53.0,
+        "p95": 78,
+        "max": 463,
+        "over100": 7
+      },
+      "cleanSampleCount": 37,
+      "drawingBuffers": [
+        "544x306",
+        "800x450"
+      ]
+    },
+    "vera": {
+      "submitted": 882,
+      "confirmedNextBeat": 882,
+      "intervalsMs": {
+        "n": 859,
+        "p50": 53,
+        "p95": 82,
+        "max": 421,
+        "over100": 8
+      },
+      "cleanSampleCount": 41,
+      "drawingBuffers": [
+        "544x306",
+        "800x450"
+      ]
+    }
+  },
+  "soundAnalysis": {
+    "basis": "separate actual game-only stereo outputs, source-content matching; no perceptual signoff",
+    "expectedLinesInEach": 7,
+    "matchedLinesInEach": 7,
+    "sourceAnchorsMatched": [
+      56,
+      54
+    ],
+    "sourceAnchorsExpected": [
+      56,
+      54
+    ],
+    "sharedAudioOnsetAbsoluteDeltaMs": [
+      40,
+      18,
+      65,
+      37,
+      10,
+      5
+    ],
+    "truePeakDbTP": [
+      -1.89,
+      -2.28
+    ],
+    "fullScaleOverflows": [
+      0,
+      0
+    ],
+    "packetGapsLongerThan50ms": [
+      0,
+      0
+    ],
+    "foreignPrivateLinesMatched": [
+      0,
+      0
+    ]
+  },
+  "videoAlignment": {
+    "denis": {
+      "matchedFrames": 50,
+      "p50AudioOffsetS": 0.179,
+      "videoClockSpanMs": 440,
+      "clockQuality": "inspect capture jitter",
+      "durationS": 56.28,
+      "file": "game-area-with-sound.mkv"
+    },
+    "vera": {
+      "matchedFrames": 50,
+      "p50AudioOffsetS": 0.51,
+      "videoClockSpanMs": 1257,
+      "clockQuality": "inspect capture jitter",
+      "durationS": 55.92,
+      "file": "game-area-with-sound.mkv"
+    }
+  },
+  "perceptualApproval": false,
+  "releaseAllowed": false,
+  "denisEvidenceSha256": {
+    "actual-frames.json": "3bad695672a55b9d977ee695b685aefd8f909e3d4f4367d2a366c527b437308a",
+    "game-area-with-sound.mkv": "711e399e1247c6c04873ef97a5202309f25ba6f1cca7c7896b4df0b9d4f3faff",
+    "game-mix.webm": "dd97f8d04107a83f960fa5c8fb6461cf8e88df113099de64a138e96e871fda8a"
+  },
+  "denisLostAudioChunks": 0,
+  "veraEvidenceSha256": {
+    "actual-frames.json": "f76e4a6d45cfd24a941d4b2fe90dcaa2b3ca006bd6b48444b25e93bf4442927e",
+    "game-area-with-sound.mkv": "0426efe238ccaf2aa4d52aa754d9b5ae88696ca729faa6510352430b2a70088f",
+    "game-mix.webm": "98654989539772d6b0df3298e1271b8e821591a0dc5ad9b5f0bb87fa0c7a5e70"
+  },
+  "veraLostAudioChunks": 0,
+  "displayEstimate": {
+    "E01.S01": {
+      "n": 875,
+      "p50": 27,
+      "p95": 70,
+      "max": 118,
+      "over100": 7
+    },
+    "E01.S02C": {
+      "n": 867,
+      "p50": 31,
+      "p95": 79,
+      "max": 518,
+      "over100": 9
+    }
+  },
+  "displayEstimateLimit": "next compositor opportunity within two same-host account-isolated browsers; not a sensor on a physical display",
+  "secondRun": {
+    "mode": "no recording; separate clean package; both ordinary seats, x1",
+    "viewport": [
+      1920,
+      1080
+    ],
+    "selectionIndices": [
+      0,
+      1
+    ],
+    "observedOutcomeCode": "E01.S02B",
+    "wallSecondsFromFirstScene": 51.71,
+    "runtimeErrorCount": 0,
+    "initialSceneOnly": {
+      "submitCounts": [
+        496,
+        526
+      ],
+      "meanFramesPerSecond": [
+        20.8,
+        21.9
+      ],
+      "medianIntervalMs": [
+        47,
+        44
+      ],
+      "p95IntervalMs": [
+        70,
+        66
+      ],
+      "maxIntervalMs": [
+        115,
+        88
+      ],
+      "intervalsAtLeast100ms": [
+        3,
+        0
+      ],
+      "recordedComparisonSameSceneFps": [
+        18.3,
+        19.2
+      ]
+    },
+    "softwareDrawingBuffers": [
+      "800x450",
+      "544x306"
+    ],
+    "wholeRunIntervals": {
+      "denis": {
+        "n": 958,
+        "p50": 47.0,
+        "p95": 72,
+        "max": 532,
+        "over100": 9
+      },
+      "vera": {
+        "n": 1006,
+        "p50": 46.0,
+        "p95": 68,
+        "max": 493,
+        "over100": 5
+      }
+    },
+    "native1080p30": false
+  },
+  "centralHoldCard": {
+    "method": "viewport image samples at 6 Hz, threshold calibrated against prior release positive examples; not a claim about missed in-between frames",
+    "samples": [
+      338,
+      336
+    ],
+    "repeatDetectionsAfterInitialLoad": [
+      0,
+      0
+    ]
+  },
+  "fpsPolicy": "Historical render metrics are diagnostic only. Numeric FPS on the software runner is not a release gate under the owner update of 2026-12-19 11:18 UTC."
+}
