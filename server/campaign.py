@@ -147,7 +147,7 @@ class Campaign:
                 return outcome.get("next")
         raise StoryError("no matching transition")
 
-    def _cue(self, raw, world, grant, scene_duration):
+    def _cue(self, raw, world, grant, scene_duration, *, has_take=False):
         is_fx = bool(raw.get("fxId"))
         lid = raw.get("fxId") if is_fx else raw.get("lineId")
         asset = (self.foley if is_fx else self.audio).get(lid, {})
@@ -177,6 +177,11 @@ class Campaign:
             cue["durationMs"] = min(span, raw.get("durationMs", span))
             if raw.get("holdBed") is True:
                 cue["holdBed"] = True
+                if has_take and cue.get("bus")=="ambience" and raw.get("bedSwitch") is True:
+                    at,fade=cue.get("atMs"),raw.get("fadeMs",0)
+                    if type(at) is not int or not 0<at<scene_duration or type(fade) is not int or not 0<=fade<=cue["durationMs"]:
+                        raise StoryError("invalid timed bed change")
+                    cue.update(bedSwitch=True,fadeMs=fade)
         if asset.get("url"):
             cue["url"] = grant(asset["url"].lstrip("/"))
         else:
@@ -199,6 +204,12 @@ class Campaign:
                     and matches(ln.get("when"), world, {})):
                 lines.append(ln["text"])
         card["lines"] = lines
+        zone=item.get("safeZone")
+        if (shot.get("frame")=="phone" and item.get("kind")=="phone" and isinstance(zone,list) and len(zone)==4
+                and all(type(v) in (int,float) and math.isfinite(v) and 0<=v<=1 for v in zone)):
+            x,y,w,h=zone
+            if w>0 and h>0 and x+w<=1.000000001 and y+h<=1.000000001:
+                card["safeZone"]=list(zone)
         if chapter != "E10" or shot.get("frame") != "credits" or item.get("kind") != "credits":
             return card
         page = item.get("page", "personal")
@@ -366,8 +377,11 @@ class Campaign:
         for raw in scene.get("cues", []):
             if not visible(raw, role, world, allowed):
                 continue
-            cue = self._cue(raw, world, grant, scene["durationMs"])
+            cue = self._cue(raw, world, grant, scene["durationMs"], has_take=bool(take))
             if cue:
                 cues.append(cue)
+        switches=[c for c in cues if c.get("bedSwitch")]
+        if switches and (len(switches)!=1 or len([c for c in cues if c.get("holdBed") and c.get("atMs")==0])!=1):
+            raise StoryError("one timed bed change must follow one authorized starting bed")
         out["shots"], out["cues"] = shots, cues
         return out
