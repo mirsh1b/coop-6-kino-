@@ -1,7 +1,7 @@
 """Inventory what the authored full-route recipes actually project on each seat.
 No full-coverage or artistic approval follows from enumerating these witnesses.
 """
-import argparse,csv,hashlib,json,sys
+import argparse,csv,hashlib,json,sys,re
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE))
 from reachable_views import material_grant,stable,COLS,choices as legal_pairs
@@ -12,19 +12,19 @@ def witness(root, skip_empty=False, observe=None):
  c=Campaign.from_disk(root);grant=material_grant(root)
  routes=sorted((root/'story/tests/routes').glob('*.json'))
  if not routes:raise ValueError('no approved technical route recipes in this snapshot')
- inputs=[(f.stem,json.loads(f.read_text()),False) for f in routes]
+ inputs=[(f.stem,json.loads(f.read_text()),bool(re.fullmatch(r"r[0-9]+",f.stem))) for f in routes]
  first_key=c.scenes[c.start]['decision']['key']
  first_seen={stable(x.get(first_key)) for _,x,_ in inputs}
  for i,(pair,_) in enumerate(legal_pairs(c,c.start,initial_world(),grant)):
   if stable(pair) not in first_seen:inputs.append(('first'+str(i+1),{first_key:pair},True))
  take={};reachable=set();records={}
  for recipe,route,auto_continue in inputs:
-  w=initial_world();sid=c.start;seen=set();clock=0;count=0;alerts=0
+  w=initial_world();sid=c.start;seen=set();used=set();clock=0;count=0;alerts=0
   while sid:
    if sid in seen:raise ValueError('cycle')
    seen.add(sid);reachable.add(sid);w['visited'].append(sid);sc=c.scenes[sid];decision=sc.get('decision');answers={};old=dict(w['actors'])
    if decision:
-    key=decision['key']
+    key=decision['key'];used.add(key)
     if key not in route and not auto_continue:raise ValueError('missing sampled decision')
     if key in route:answers=route[key]
     else:answers=legal_pairs(c,sid,w,grant)[0][0]
@@ -49,6 +49,7 @@ def witness(root, skip_empty=False, observe=None):
    clock+=sc['durationMs'];target=c.transition(sid,w,answers)
    if decision:w['history'][decision['key']]={'scene':sid,'answers':dict(answers),'actors':old,'next':target,'atMs':clock}
    sid=target
+  if set(route)-used:raise ValueError('explicit route override never reached')
   records[recipe]={'syntheticRouteSelection':auto_continue,'declaredCinemaMs':clock,'resolvedDecisions':count,'reachedSceneNodes':len(seen),'missingRuntimeReferenceObservations':alerts}
  return take,{'scope':'explicit witnessed recipes only, not a proof of all cuts nor a screening','routeCount':len(inputs),'authoredRecipes':len(routes),'observedUniqueRoleProjections':len(take),'authoredSceneCount':len(c.scenes),'observedSceneCount':len(reachable),'routes':records,'acceptedScreenings':0}
 def append_scene_rows(target,revision,take):
