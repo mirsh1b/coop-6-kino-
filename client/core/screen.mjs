@@ -1,3 +1,4 @@
+import {demandDrift,promotePresentation} from './display-gate.mjs';
 import {bindQuality} from './quality.mjs';
 import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
 const $=id=>document.getElementById(id);
@@ -49,7 +50,8 @@ export class Screen{
   if(!this.mixer.ready||this.mixer.context?.state!=='running'){
    if(s.phase!=='loading'&&s.phase!=='lobby')this.autoHold('media',true);this.updateUI();return;
   }
-  if(cmd==='resync'){if(this.renderAck?.rev===s.sceneRev)this.clock.holdAt(this.renderAck.ms,now);this.mixer.stop();this.autoHold('drift',true);}
+  if(cmd==='resync'){if(this.renderAck?.rev===s.sceneRev)this.clock.holdAt(this.renderAck.ms,now);this.mixer.stop();}
+  if(demandDrift(this.clock,s))this.autoHold('drift',true);
   // Network transitions can arrive between costly software frames. Schedule
   // the upcoming sound immediately and stop it as soon as the host holds.
   if(this.prepared&&!document.hidden&&!this.catchUp.active){if(s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.clock.stalled&&!this.localError)this.mixer.update(this.clock.position(now),true,this.clock.rate||1);else if(s.phase!=='choice'||s.paused)this.mixer.stop({keepLong:!!s.scene?.take&&s.phase==='loading'&&!(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x))});}
@@ -127,7 +129,8 @@ export class Screen{
   const idle=waiting?Math.max(0,t-this.choiceAt):0;
   // ACK the previous completed render on the next compositor beat, never the
   // server's speculative elapsed value or an unprepared camera transition.
-  if(visiblePlayback&&this.pendingPresent?.rev===s.sceneRev&&$('hold').hidden){this.renderAck=this.pendingPresent;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
+  const confirmed=promotePresentation(this.pendingPresent,s.sceneRev,{hidden:document.hidden,covered:!$('hold').hidden,needsLoad:s.self.needsLoad,offline:this.offline});
+  if(confirmed){this.renderAck=confirmed;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
   this.pendingPresent=null;
   this.mixer.update(tscene,playing,resuming?1:this.clock.rate||1,{waiting,idleMs:idle});
   const activeRoleRelay=authorizedRelay(s),canRelay=!!activeRoleRelay&&waiting&&!this.localError;
