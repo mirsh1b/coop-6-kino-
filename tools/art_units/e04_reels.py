@@ -6,6 +6,7 @@ import json,re,math,sys,argparse
 from pathlib import Path
 from copy import deepcopy
 from e04_score import s01,DE,VE,OL
+from e04_balance import bake
 ROOT=Path(__file__).resolve().parents[2]
 MODELS={'denis':1,'vera':2,'older':12,'timur':7,'asya':8,'anton':3,'adulta':14,'adultb':15,'marina':10,'gleb':11,'lida':6,'worker':4,'major':5}
 def at(rows,t):
@@ -28,7 +29,7 @@ def roots(name):return dict(model='assets/visual/'+name+'.glb',lite='assets/visu
 def add(reels,chapter,shot,variant,actors,props,camera,start,end):
  assert camera and end>start and all(r in MODELS for r in actors);clip={'version':1,'clock':'shot','duration':(end-start),'camera':camera,'actors':window(actors,start,end),'props':window(props,start,end)}
  fp='assets/visual/clips/e04_'+shot.lower().replace('.','_')+(('_'+variant.lower()) if variant else '')+'.json'
- cast=[dict(role=r,**roots('actor%02d'%MODELS[r])) for r in actors];entry=dict(set='rain_street',setup='measured',**roots('e04_street'),cast=cast)
+ cast=[dict(role=r,**roots('actor%02d'%MODELS[r])) for r in actors];entry=dict(set='rain_street',setup='measured',**roots('e04_road'),cast=cast)
  if variant:
   row=chapter['shots'].setdefault(shot,dict(**entry,variantOnly=True,performances={}))
   assert row['cast']==cast,'variant cast must be consistently authorized';row['performances'][variant]={'clip':fp}
@@ -40,14 +41,31 @@ def produce(root):
  lenses={}
  for path in (root/'tests/client/authoring').glob('e04_*cameras.json'):lenses.update(json.loads(path.read_text())['tracks'])
  actors,props=s01()
+ for actor in actors.values():bake(actor,46)
  for shot in data['scenes']['E04.S01']['shots']:
   sid=shot['id'];start=shot['atMs']/1000;end=start+shot['durationMs']/1000;owner=shot['visibility'];keys=([DE] if owner==DE else [VE] if start<31 else [VE,OL])
   held=['e04_car','e04_receiver'] if owner==DE else ['e04_folding_sign'] if start==0 else ['e04_bell_clapper','e04_folding_sign'] if start==15 else ['e04_older_phone','e04_sheetmusic','e04_musicbag','e04_folding_sign']
-  a={r:actors[r] for r in keys};p={n:props[n] for n in held}
+  a={r:actors[r] for r in keys};p={n:props[n] for n in held};p['e04_van']={'visible':[[0,0]]}
   if owner==VE and start==15:
    # One falling bead, not a repeating danger or audio cue. Reset offscreen.
    p['e04_drip']={'transform':[[0,0,0,0,0,0,0,1],[28.68,0,0,0,0,0,0,.7],[28.86,0,0,-.08,0,0,0,1],[29.02,0,0,-.37,0,0,0,1],[29.20,0,0,-.96,0,0,0,1],[29.43,0,0,-2.16,0,0,0,1]],'visible':[[0,0],[28.66,0],[28.67,1],[29.43,1],[29.44,0],[46,0]]}
   add(reels,chapter,sid,'',a,p,lenses[sid]['camera'],start,end)
+ from e04_second import s02,s02_common,extend_encounter
+ variants=s02();shared=s02_common()
+ for va,(cast,gear) in variants.items():
+  for role,actor in cast.items():
+   old=actors.get(role,{}).get('feet');previous={k:tuple(v[-1][1:]) for k,v in old.items()} if old else None;bake(actor,20,previous)
+ for actor in shared[0].values():bake(actor,53)
+ for sh in data['scenes']['E04.S02']['shots']:
+  sid=sh['id'];start=sh['atMs']/1000;end=start+sh['durationMs']/1000;var=sh.get('variant') or ''
+  if start==0:a,p=variants[var]
+  elif start==20:
+   a,p=extend_encounter(var,shared,variants)
+   for role,actor in a.items():
+    if role not in variants[var][0]:continue
+    old=variants[var][0][role].get('feet');actor.pop('feet',None);bake(actor,36,{k:tuple(v[-1][1:]) for k,v in old.items()} if old else None)
+  else:a,p=shared
+  lens=lenses[sid];lens=lens.get('variantTracks',{}).get(var,lens);add(reels,chapter,sid,var,a,p,lens['camera'],start,end)
  return chapter,reels
 if __name__=='__main__':
  cli=argparse.ArgumentParser();cli.add_argument('--root',type=Path,default=ROOT);cli.add_argument('--activate',action='store_true');o=cli.parse_args();chapter,reels=produce(o.root)
