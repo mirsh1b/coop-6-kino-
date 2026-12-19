@@ -38,6 +38,7 @@ async def run(a):
  a.output.mkdir(parents=True,exist_ok=True)
  report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
  if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
+ review_tasks=[];review_closed=asyncio.Event()
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
  async with async_playwright() as pw:
   def outgoing(req,seat):
@@ -92,6 +93,12 @@ async def run(a):
       else:
        with (a.output/_seat/'audio-clock.jsonl').open('a',encoding='utf-8') as f:f.write(json.dumps({k:data.get(k) for k in ('kind','t0EpochMs','observedEpochMs','eventTimeMs','seq','mime')})+'\n')
      await c.expose_function('__p52AudioChunk',chunk);await c.add_init_script(path=cap)
+    if a.capture and getattr(a,'film_driver',None):
+     # Only observe this profile's two already-recorded sources. The reviewers
+     # never receive a merged folder or cross-seat link.
+     from importlib.util import spec_from_file_location,module_from_spec
+     loader=spec_from_file_location('p52_review_stream',ROOT/'tools/qa/reviewer_stream.py');mod=module_from_spec(loader);loader.loader.exec_module(mod)
+     review_tasks.append(asyncio.create_task(mod.follow(a.output,seat,review_closed)))
     p=await c.new_page();pages.append(p)
     p.on('request',lambda r,s=seat:outgoing(r,s));p.on('response',lambda r,s=seat:task(observe(r,s)))
     p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
@@ -168,6 +175,8 @@ async def run(a):
    report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
    for c in contexts:await c.close()
    for b in browsers:await b.close()
+   review_closed.set()
+   if review_tasks:report['liveReviewStreams']=await asyncio.gather(*review_tasks,return_exceptions=False)
    (a.output/'technical.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
 
 def args():
