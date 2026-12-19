@@ -94,7 +94,7 @@ def build():
         base=120+i*10;IN=F('inside',seat);OUT=F('outside',seat)
         rows[seat]=[b.option(base,5,seat,'STAY','Остаться у человека, в стороне от низкой двери','Здесь рядом со мной человек. От двери отойдём вместе.',when=IN),
          b.option(base+1,5,seat,'RETURN','Самому вернуться к низкому порогу','Я у порога. Вижу твою руку за стеклом.',when=IN),
-         b.option(base+2,5,seat,'HOLD','Остановить очередь, дождаться подтверждения','Остановил очередь. Я здесь, не отключайся.',when=OUT),
+         b.option(base+2,5,seat,'HOLD','Остановить очередь, дождаться подтверждения',('Остановил' if seat=='denis' else 'Остановила')+' очередь. Я здесь, не отключайся.',when=OUT),
          b.option(base+3,5,seat,'MOVE','Продолжить вывод у низкого порога','Продолжаем вывод у нижней двери. Я иду к тебе.',when=OUT)]
     c4=b.dec(s,4,'Как закончить свою часть эвакуации?',rows['denis'],'Как встретить следующую группу?',rows['vera'])
     # These are decisions, not deaths: both really speak and see the attempted help in the following scene.
