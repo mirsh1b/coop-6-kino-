@@ -1,0 +1,4839 @@
+{
+  "schema": 1,
+  "scenes": {
+    "E09.S01": {
+      "id": "E09.S01",
+      "chapter": "E09",
+      "title": "Два поста",
+      "durationMs": 41000,
+      "shots": [
+        {
+          "id": "E09.S01.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 13000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E09.S01.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 13000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E09.S01.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 13000,
+          "durationMs": 18000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E09.S01.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 13000,
+          "durationMs": 18000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E09.S01.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 31000,
+          "durationMs": 10000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E09.S01.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 31000,
+          "durationMs": 10000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S01.Q001",
+          "lineId": "E09.L001",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Ваш первый выезд в этом звании. Решение ваше. Здесь старая типография при насосной. На двух площадках ждут люди.",
+          "bus": "speech"
+        },
+        {
+          "id": "E09.S01.Q002",
+          "lineId": "E09.L002",
+          "atMs": 10300,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "На третьем окне ещё чья-то кружка. Я пересчитаю людей, не кружки. И не закрою площадку одна.",
+          "bus": "speech"
+        },
+        {
+          "id": "E09.S01.Q003",
+          "lineId": "E09.L003",
+          "atMs": 20200,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Помню тот мокрый двор. Отпустили — ушёл ногами. Поэтому звоню сам: обе площадки ещё ждут. Могу остаться на связи с обеими.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E09.S01.Q004",
+          "lineId": "E09.L004",
+          "atMs": 20200,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Помню тот мокрый двор. Увезли меня, не запись. У меня один лист с отметкой, могу отдать его лично тому, кто сюда придёт.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E09.S01.Q005",
+          "lineId": "E09.L005",
+          "atMs": 32500,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Кто восстанавливается после навеса, получает штабной микрофон. Это такой же командный пост.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "any": [
+              {
+                "eq": [
+                  "state.vera",
+                  "wounded"
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "not": {
+                      "eq": [
+                        "state.denis",
+                        "wounded"
+                      ]
+                    }
+                  },
+                  {
+                    "any": [
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              "answer.denis",
+                              "D1"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "answer.vera",
+                              "V1"
+                            ]
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              "answer.denis",
+                              "D1"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "answer.vera",
+                              "V2"
+                            ]
+                          },
+                          {
+                            "not": {
+                              "eq": [
+                                "flag.clearance",
+                                "vera"
+                              ]
+                            }
+                          }
+                        ]
+                      },
+                      {
+                        "all": [
+                          {
+                            "eq": [
+                              "answer.denis",
+                              "D2"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "answer.vera",
+                              "V1"
+                            ]
+                          },
+                          {
+                            "eq": [
+                              "flag.clearance",
+                              "denis"
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "inside": "denis",
+              "outside": "vera"
+            }
+          },
+          "next": "E09.S02D"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "inside": "vera",
+              "outside": "denis"
+            }
+          },
+          "next": "E09.S02V"
+        }
+      ],
+      "decision": {
+        "key": "E09.C01",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Какой пост вы можете принять?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Войти к ожидающему мастеру",
+              "when": {
+                "not": {
+                  "eq": [
+                    "state.denis",
+                    "wounded"
+                  ]
+                }
+              }
+            },
+            {
+              "id": "D2",
+              "label": "Вести внешнюю координацию"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Где принять свою часть операции?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Принять координацию у выхода"
+            },
+            {
+              "id": "V2",
+              "label": "Пойти на разговор внутрь",
+              "when": {
+                "not": {
+                  "eq": [
+                    "state.vera",
+                    "wounded"
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C01.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C01.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C01.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C01.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            18000
+          ],
+          [
+            22000,
+            36000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {
+          "g02": [
+            [
+              12000,
+              41000
+            ]
+          ]
+        }
+      }
+    },
+    "E09.S02D": {
+      "id": "E09.S02D",
+      "chapter": "E09",
+      "title": "С двух сторон двери",
+      "durationMs": 47000,
+      "shots": [
+        {
+          "id": "E09.S02D.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "left",
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S02D.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "right",
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S02D.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 17000,
+          "cameraId": "left",
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S02D.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 17000,
+          "cameraId": "right",
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S02D.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 32000,
+          "durationMs": 15000,
+          "cameraId": "left",
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S02D.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 32000,
+          "durationMs": 15000,
+          "cameraId": "right",
+          "variant": "ID"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S02D.Q001",
+          "lineId": "E09.L006",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я поговорю с мастером, вы меня услышите.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02D.Q002",
+          "lineId": "E09.L007",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Беру связь двух наружных групп. Не закрою вызов без ответа.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02D.Q003",
+          "lineId": "E09.L008",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Буду вести наружные группы. Камеру у выхода оставьте со мной.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02D.Q004",
+          "lineId": "E09.L009",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Войду к мастеру. Не выключайте наружный канал.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02D.Q005",
+          "lineId": "E09.L020",
+          "atMs": 13000,
+          "visibility": "both",
+          "speaker": "older",
+          "text": "Не уходите. Сначала вы услышите меня. В прошлый раз в списке уже всех вывели. А я сидел рядом с тем, кого забыли. Я дверь не открою.",
+          "bus": "speech"
+        },
+        {
+          "id": "E09.S02D.Q006",
+          "lineId": "E09.L021",
+          "atMs": 24300,
+          "visibility": "both",
+          "speaker": "g13",
+          "text": "Время на картинке — это время отправки. В момент съёмки часы над окном стояли. Можно сравнить две отметки, но не заменить одну другой.",
+          "bus": "radio"
+        },
+        {
+          "id": "E09.S02D.Q007",
+          "lineId": "E09.L022",
+          "atMs": 35000,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "По старой метке я дошёл до стекла, не до людей. Держу свой экземпляр. Надо — дождусь ответа с наружной площадки.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E09.S03"
+        }
+      ],
+      "decision": {
+        "key": "E09.C02",
+        "order": "denisFirst",
+        "denis": {
+          "prompt": "Как заговорить снаружи?",
+          "options": [
+            {
+              "id": "S1",
+              "label": "Ты куртку из машины забрал?",
+              "when": {
+                "eq": [
+                  "flag.signal",
+                  1
+                ]
+              },
+              "relay": {
+                "lineId": "E09.L023"
+              }
+            },
+            {
+              "id": "S2",
+              "label": "У нас опять принтер жуёт бумагу.",
+              "when": {
+                "eq": [
+                  "flag.signal",
+                  2
+                ]
+              },
+              "relay": {
+                "lineId": "E09.L024"
+              }
+            },
+            {
+              "id": "S3",
+              "label": "Не забудь вернуть термос.",
+              "when": {
+                "eq": [
+                  "flag.signal",
+                  3
+                ]
+              },
+              "relay": {
+                "lineId": "E09.L025"
+              }
+            },
+            {
+              "id": "P",
+              "label": "Сказать, что видите",
+              "relay": {
+                "lineId": "E09.L026"
+              }
+            },
+            {
+              "id": "W",
+              "label": "Попросить минуту тишины",
+              "relay": {
+                "lineId": "E09.L027"
+              }
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Что предпринять после услышанного?",
+          "options": [
+            {
+              "id": "READ",
+              "label": "Принять обращение как просьбу о помощи"
+            },
+            {
+              "id": "ASK",
+              "label": "Переспросить, что происходит"
+            },
+            {
+              "id": "LITERAL",
+              "label": "Не менять обычный порядок"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "S1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "S1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "S2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "S2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "S3"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "S3"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "P"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "P"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "W"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "W"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "READ"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "READ"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "ASK"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "ASK"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "LITERAL"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "LITERAL"
+            }
+          }
+        },
+        {
+          "when": {
+            "any": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "S1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "S2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "S3"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "signal.sent": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "S1"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "S2"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "S3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "READ"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "signal.recognised": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "answer.denis",
+                          "S1"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "answer.denis",
+                          "S2"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "answer.denis",
+                          "S3"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "P"
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "ASK"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "channel.checked": true
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            44000
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              3000,
+              47000
+            ]
+          ]
+        }
+      }
+    },
+    "E09.S02V": {
+      "id": "E09.S02V",
+      "chapter": "E09",
+      "title": "С двух сторон двери",
+      "durationMs": 47000,
+      "shots": [
+        {
+          "id": "E09.S02V.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "left",
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S02V.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 15000,
+          "cameraId": "right",
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S02V.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 17000,
+          "cameraId": "left",
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S02V.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 15000,
+          "durationMs": 17000,
+          "cameraId": "right",
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S02V.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 32000,
+          "durationMs": 15000,
+          "cameraId": "left",
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S02V.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 32000,
+          "durationMs": 15000,
+          "cameraId": "right",
+          "variant": "IV"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S02V.Q001",
+          "lineId": "E09.L006",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я поговорю с мастером, вы меня услышите.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02V.Q002",
+          "lineId": "E09.L007",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Беру связь двух наружных групп. Не закрою вызов без ответа.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02V.Q003",
+          "lineId": "E09.L008",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Буду вести наружные группы. Камеру у выхода оставьте со мной.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02V.Q004",
+          "lineId": "E09.L009",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Войду к мастеру. Не выключайте наружный канал.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C01.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E09.S02V.Q005",
+          "lineId": "E09.L050",
+          "atMs": 13000,
+          "visibility": "both",
+          "speaker": "older",
+          "text": "Не уходите. Сначала вы услышите меня. В прошлый раз в списке уже всех вывели. А я сидел рядом с тем, кого забыли. Я дверь не открою.",
+          "bus": "speech"
+        },
+        {
+          "id": "E09.S02V.Q006",
+          "lineId": "E09.L051",
+          "atMs": 24300,
+          "visibility": "both",
+          "speaker": "g13",
+          "text": "Время на картинке — это время отправки. В момент съёмки часы над окном стояли. Можно сравнить две отметки, но не заменить одну другой.",
+          "bus": "radio"
+        },
+        {
+          "id": "E09.S02V.Q007",
+          "lineId": "E09.L052",
+          "atMs": 35000,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "По старой метке я дошёл до стекла, не до людей. Держу свой экземпляр. Надо — дождусь ответа с наружной площадки.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E09.S03"
+        }
+      ],
+      "decision": {
+        "key": "E09.C02",
+        "order": "veraFirst",
+        "denis": {
+          "prompt": "Что предпринять после услышанного?",
+          "options": [
+            {
+              "id": "READ",
+              "label": "Принять обращение как просьбу о помощи"
+            },
+            {
+              "id": "ASK",
+              "label": "Переспросить, что происходит"
+            },
+            {
+              "id": "LITERAL",
+              "label": "Не менять обычный порядок"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Как заговорить снаружи?",
+          "options": [
+            {
+              "id": "S1",
+              "label": "Ты куртку из машины забрал?",
+              "when": {
+                "eq": [
+                  "flag.signal",
+                  1
+                ]
+              },
+              "relay": {
+                "lineId": "E09.L053"
+              }
+            },
+            {
+              "id": "S2",
+              "label": "У нас опять принтер жуёт бумагу.",
+              "when": {
+                "eq": [
+                  "flag.signal",
+                  2
+                ]
+              },
+              "relay": {
+                "lineId": "E09.L054"
+              }
+            },
+            {
+              "id": "S3",
+              "label": "Не забудь вернуть термос.",
+              "when": {
+                "eq": [
+                  "flag.signal",
+                  3
+                ]
+              },
+              "relay": {
+                "lineId": "E09.L055"
+              }
+            },
+            {
+              "id": "P",
+              "label": "Сказать, что видите",
+              "relay": {
+                "lineId": "E09.L056"
+              }
+            },
+            {
+              "id": "W",
+              "label": "Попросить минуту тишины",
+              "relay": {
+                "lineId": "E09.L057"
+              }
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "READ"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "READ"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "ASK"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "ASK"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "LITERAL"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.denis": "LITERAL"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "S1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "S1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "S2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "S2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "S3"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "S3"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "P"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "P"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "W"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C02.vera": "W"
+            }
+          }
+        },
+        {
+          "when": {
+            "any": [
+              {
+                "eq": [
+                  "answer.vera",
+                  "S1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "S2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "S3"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "signal.sent": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "S1"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "S2"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "S3"
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "READ"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "signal.recognised": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "any": [
+                  {
+                    "any": [
+                      {
+                        "eq": [
+                          "answer.vera",
+                          "S1"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "answer.vera",
+                          "S2"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "answer.vera",
+                          "S3"
+                        ]
+                      }
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "P"
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "ASK"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "channel.checked": true
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            44000
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              3000,
+              47000
+            ]
+          ]
+        }
+      }
+    },
+    "E09.S03": {
+      "id": "E09.S03",
+      "chapter": "E09",
+      "title": "Два списка",
+      "durationMs": 50000,
+      "shots": [
+        {
+          "id": "E09.S03.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 18000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S03.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 18000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S03.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 18000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S03.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 18000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S03.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 18000,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S03.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 18000,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S03.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 18000,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S03.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 18000,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S03.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 12000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S03.P10",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 12000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S03.P11",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 12000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S03.P12",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 12000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S03.Q001",
+          "lineId": "E09.L028",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Принято. Оставляю помощь поблизости, без объявления по залу.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.E09.C02.vera",
+                  "READ"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q002",
+          "lineId": "E09.L029",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Подтверди, кто рядом. Ничего не буду додумывать за тебя.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.E09.C02.vera",
+                  "ASK"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q003",
+          "lineId": "E09.L030",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Принято. Оставляю обычный порядок, пока ждём следующий доклад.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.E09.C02.vera",
+                  "LITERAL"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q004",
+          "lineId": "E09.L058",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Принято. Оставляю помощь поблизости, без объявления по залу.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.E09.C02.denis",
+                  "READ"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q005",
+          "lineId": "E09.L059",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Подтверди, кто рядом. Ничего не буду додумывать за тебя.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.E09.C02.denis",
+                  "ASK"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q006",
+          "lineId": "E09.L060",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Принято. Оставляю обычный порядок, пока ждём следующий доклад.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.E09.C02.denis",
+                  "LITERAL"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q007",
+          "lineId": "E09.L080",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "older",
+          "text": "Знаете, почему я встал у двери? Вы бы ушли с этим красивым числом. Теперь мне стыдно и всё ещё страшно. Рядом со мной человек.",
+          "bus": "speech"
+        },
+        {
+          "id": "E09.S03.Q008",
+          "lineId": "E09.L081",
+          "atMs": 18600,
+          "visibility": "both",
+          "speaker": "marina",
+          "text": "Семнадцатый здесь. Вы тогда назвали нашу работу нашей. Свою отметку оставили, на вторую площадку вышли вместе.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.crew17",
+              "ally"
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q009",
+          "lineId": "E09.L082",
+          "atMs": 18600,
+          "visibility": "both",
+          "speaker": "gleb",
+          "text": "Семнадцатый слышит. Тогда вы забрали весь отчёт себе; я останусь на своём участке. Не отмечайте нас как прибывших ко второму.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.crew17",
+              "betray"
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q010",
+          "lineId": "E09.L083",
+          "atMs": 18600,
+          "visibility": "both",
+          "speaker": "marina",
+          "text": "Семнадцатый на своём участке. Мы спорили об отчёте. Назовите конкретное место, не будем ждать отдельной славы.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.crew17",
+              "rival"
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q011",
+          "lineId": "E09.L084",
+          "atMs": 30000,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "У меня оба конца линии. Тогда вы меня не развернули у машины. Сейчас, если прикажете, две разные группы получат мои два времени сразу.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pap.release",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q012",
+          "lineId": "E09.L085",
+          "atMs": 30000,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "За поправку спасибо. Но тогда меня всё-таки увезли. Приду с листом к одному человеку. Пусть он сверит сам, прежде чем передаст другим.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.pap.release",
+                  false
+                ]
+              },
+              {
+                "eq": [
+                  "flag.pap.corrected",
+                  true
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q013",
+          "lineId": "E09.L086",
+          "atMs": 30000,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Тогда в машине я спорил даже не с вами, а с готовым бланком. Дам свою отметку при встрече. Второй лист ищите отдельно.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.pap.release",
+                  false
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.pap.corrected",
+                    true
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "E09.S03.Q014",
+          "lineId": "E09.L087",
+          "atMs": 41500,
+          "visibility": "both",
+          "speaker": "g13",
+          "text": "На одном листе размыт край шрифта. Не две одинаковые копии: то, что исчезло на втором, уцелело у очевидца.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E09.S04"
+        }
+      ],
+      "decision": {
+        "key": "E09.C03",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Что сделать со своего поста?",
+          "options": [
+            {
+              "id": "LISTEN",
+              "label": "Дать мастеру договорить",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "HELP",
+              "label": "Помочь человеку рядом",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "SIGN",
+              "label": "Самому проверить список",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "TWO",
+              "label": "Связать одновременно две группы",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.outside",
+                      "denis"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.pap.release",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "CHECK",
+              "label": "Лично сверить один лист и отправить второго",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "CREW",
+              "label": "Передать проверку экипажу 17",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "denis"
+                ]
+              }
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Чему довериться на своём посту?",
+          "options": [
+            {
+              "id": "LISTEN",
+              "label": "Дать мастеру договорить",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "HELP",
+              "label": "Помочь человеку рядом",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "SIGN",
+              "label": "Самому проверить список",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "TWO",
+              "label": "Связать одновременно две группы",
+              "when": {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.outside",
+                      "vera"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.pap.release",
+                      true
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "id": "CHECK",
+              "label": "Лично сверить один лист и отправить второго",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "CREW",
+              "label": "Передать проверку экипажу 17",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "vera"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "LISTEN"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.denis": "LISTEN"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "HELP"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.denis": "HELP"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "SIGN"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.denis": "SIGN"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "TWO"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.denis": "TWO"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "CHECK"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.denis": "CHECK"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "CREW"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.denis": "CREW"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "LISTEN"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.vera": "LISTEN"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "HELP"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.vera": "HELP"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "SIGN"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.vera": "SIGN"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "TWO"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.vera": "TWO"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "CHECK"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.vera": "CHECK"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "CREW"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C03.vera": "CREW"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "TWO"
+            ]
+          },
+          "effects": {
+            "set": {
+              "rescue.support": true,
+              "asya.relieved": true,
+              "teams.double": true
+            },
+            "events": [
+              {
+                "id": "E09.COM.denis",
+                "kind": "command",
+                "seat": "denis",
+                "subject": "two"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "CHECK"
+            ]
+          },
+          "effects": {
+            "set": {
+              "manual.check": true,
+              "rescue.support": true
+            },
+            "events": [
+              {
+                "id": "E09.CHK.denis",
+                "kind": "humane",
+                "seat": "denis",
+                "subject": "check"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "CHECK"
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.clock.ok",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.reserve.verified",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.pap.corrected",
+                      true
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.relieved": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "CREW"
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.crew17",
+                      "ally"
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          "flag.crew17",
+                          "rival"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.signal.recognised",
+                          true
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "rescue.support": true,
+              "asya.relieved": true
+            }
+          }
+        },
+        {
+          "when": {
+            "any": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "HELP"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "LISTEN"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "master.heard": true
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "TWO"
+            ]
+          },
+          "effects": {
+            "set": {
+              "rescue.support": true,
+              "asya.relieved": true,
+              "teams.double": true
+            },
+            "events": [
+              {
+                "id": "E09.COM.vera",
+                "kind": "command",
+                "seat": "vera",
+                "subject": "two"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "CHECK"
+            ]
+          },
+          "effects": {
+            "set": {
+              "manual.check": true,
+              "rescue.support": true
+            },
+            "events": [
+              {
+                "id": "E09.CHK.vera",
+                "kind": "humane",
+                "seat": "vera",
+                "subject": "check"
+              }
+            ]
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.vera",
+                  "CHECK"
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.clock.ok",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.reserve.verified",
+                      true
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.pap.corrected",
+                      true
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.relieved": true
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.vera",
+                  "CREW"
+                ]
+              },
+              {
+                "any": [
+                  {
+                    "eq": [
+                      "flag.crew17",
+                      "ally"
+                    ]
+                  },
+                  {
+                    "all": [
+                      {
+                        "eq": [
+                          "flag.crew17",
+                          "rival"
+                        ]
+                      },
+                      {
+                        "eq": [
+                          "flag.signal.recognised",
+                          true
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "rescue.support": true,
+              "asya.relieved": true
+            }
+          }
+        },
+        {
+          "when": {
+            "any": [
+              {
+                "eq": [
+                  "answer.vera",
+                  "HELP"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "LISTEN"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "master.heard": true
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            47000
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              5000,
+              50000
+            ]
+          ]
+        }
+      }
+    },
+    "E09.S04": {
+      "id": "E09.S04",
+      "chapter": "E09",
+      "title": "Голос у стекла",
+      "durationMs": 52000,
+      "shots": [
+        {
+          "id": "E09.S04.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S04.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S04.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S04.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S04.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.teams.double",
+              true
+            ]
+          },
+          "variant": "A"
+        },
+        {
+          "id": "E09.S04.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.teams.double",
+              true
+            ]
+          },
+          "variant": "A"
+        },
+        {
+          "id": "E09.S04.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "flag.manual.check",
+                  true
+                ]
+              }
+            ]
+          },
+          "variant": "B"
+        },
+        {
+          "id": "E09.S04.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "flag.manual.check",
+                  true
+                ]
+              }
+            ]
+          },
+          "variant": "B"
+        },
+        {
+          "id": "E09.S04.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.manual.check",
+                    true
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "flag.rescue.support",
+                  true
+                ]
+              }
+            ]
+          },
+          "variant": "C"
+        },
+        {
+          "id": "E09.S04.P10",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.manual.check",
+                    true
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "flag.rescue.support",
+                  true
+                ]
+              }
+            ]
+          },
+          "variant": "C"
+        },
+        {
+          "id": "E09.S04.P11",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.manual.check",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.rescue.support",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "variant": "D"
+        },
+        {
+          "id": "E09.S04.P12",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.manual.check",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.rescue.support",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "variant": "D"
+        },
+        {
+          "id": "E09.S04.P13",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 36000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S04.P14",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 36000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S04.P15",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 36000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S04.P16",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 36000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S04.Q001",
+          "lineId": "E09.L090",
+          "atMs": 150,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я останусь, пока вы не назовёте всех. Начните с того, кто сидит рядом.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C03.denis",
+              "LISTEN"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q002",
+          "lineId": "E09.L091",
+          "atMs": 150,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Сперва побуду с человеком у стола. Вы сами расскажете, я услышу.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C03.denis",
+              "HELP"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q003",
+          "lineId": "E09.L092",
+          "atMs": 150,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Мне нужен список без готовой строки. Вы напишете сами, а я подпишу, что услышал.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C03.denis",
+              "SIGN"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q004",
+          "lineId": "E09.L093",
+          "atMs": 150,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Передайте оба времени двум площадкам сразу. Свободного человека отправьте к Асе.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E09.C03.denis",
+              "TWO"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q005",
+          "lineId": "E09.L094",
+          "atMs": 150,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Сверяю первый лист лично. Другому посту перезвоню сам, пусть не остаётся без человека.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E09.C03.denis",
+              "CHECK"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q006",
+          "lineId": "E09.L095",
+          "atMs": 150,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Семнадцатый, сверьте обе площадки. Моей группе ждать у прежнего входа.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E09.C03.denis",
+              "CREW"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q007",
+          "lineId": "E09.L100",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Я останусь, пока вы не назовёте всех. Начните с того, кто сидит рядом.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C03.vera",
+              "LISTEN"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q008",
+          "lineId": "E09.L101",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Сперва побуду с человеком у стола. Вы сами расскажете, я услышу.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C03.vera",
+              "HELP"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q009",
+          "lineId": "E09.L102",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Мне нужен список без готовой строки. Вы напишете сами, а я подпишу, что услышал.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C03.vera",
+              "SIGN"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q010",
+          "lineId": "E09.L103",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Передайте оба времени двум площадкам сразу. Свободного человека отправьте к Асе.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E09.C03.vera",
+              "TWO"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q011",
+          "lineId": "E09.L104",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Сверяю первый лист лично. Другому посту перезвоню сам, пусть не остаётся без человека.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E09.C03.vera",
+              "CHECK"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q012",
+          "lineId": "E09.L105",
+          "atMs": 7000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Семнадцатый, сверьте обе площадки. Моей группе ждать у прежнего входа.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E09.C03.vera",
+              "CREW"
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q013",
+          "lineId": "E09.L110",
+          "atMs": 15000,
+          "visibility": "both",
+          "speaker": "older",
+          "text": "Открываю. Вы не должны остаться здесь из-за меня. У самой низкой двери вода забирает пол под ногами.",
+          "bus": "speech"
+        },
+        {
+          "id": "E09.S04.Q014",
+          "lineId": "E09.L111",
+          "atMs": 23800,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Две отметки получил обратно из разных рук. Передаю лично, ни одного ожидающего не посчитал второй раз.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.teams.double",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q015",
+          "lineId": "E09.L112",
+          "atMs": 23800,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Эта одна отметка моя. Вторая пока другой рукой не подтверждена. Скажу ещё раз, если исчезнет связь.",
+          "bus": "radio",
+          "when": {
+            "not": {
+              "eq": [
+                "flag.teams.double",
+                true
+              ]
+            }
+          }
+        },
+        {
+          "id": "E09.S04.Q016",
+          "lineId": "E09.L113",
+          "atMs": 32600,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Со мной уже человек, я отхожу от проседающего края. Держите со мной связь до самой двери.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.asya.relieved",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E09.S04.Q017",
+          "lineId": "E09.L114",
+          "atMs": 32600,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "У меня ещё нет смены. Мы у проседающего края. Если уйдёте дальше, с моей стороны никого больше не будет.",
+          "bus": "radio",
+          "when": {
+            "not": {
+              "eq": [
+                "flag.asya.relieved",
+                true
+              ]
+            }
+          }
+        },
+        {
+          "id": "E09.S04.Q018",
+          "lineId": "E09.L115",
+          "atMs": 43000,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Порог на камере ниже воды. Можно остаться с людьми либо ждать тех, кто действительно дошёл. Готовый список не заменит рук.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E09.S05"
+        }
+      ],
+      "decision": {
+        "key": "E09.C04",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Как закончить свою часть эвакуации?",
+          "options": [
+            {
+              "id": "STAY",
+              "label": "Остаться у человека, в стороне от низкой двери",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "RETURN",
+              "label": "Самому вернуться к низкому порогу",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "HOLD",
+              "label": "Остановить очередь, дождаться подтверждения",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "denis"
+                ]
+              }
+            },
+            {
+              "id": "MOVE",
+              "label": "Продолжить вывод у низкого порога",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "denis"
+                ]
+              }
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Как встретить следующую группу?",
+          "options": [
+            {
+              "id": "STAY",
+              "label": "Остаться у человека, в стороне от низкой двери",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "RETURN",
+              "label": "Самому вернуться к низкому порогу",
+              "when": {
+                "eq": [
+                  "flag.inside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "HOLD",
+              "label": "Остановить очередь, дождаться подтверждения",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "vera"
+                ]
+              }
+            },
+            {
+              "id": "MOVE",
+              "label": "Продолжить вывод у низкого порога",
+              "when": {
+                "eq": [
+                  "flag.outside",
+                  "vera"
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "STAY"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.denis": "STAY"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "RETURN"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.denis": "RETURN"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "HOLD"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.denis": "HOLD"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "MOVE"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.denis": "MOVE"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "STAY"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.vera": "STAY"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "RETURN"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.vera": "RETURN"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "HOLD"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.vera": "HOLD"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "MOVE"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E09.C04.vera": "MOVE"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "RETURN"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "MOVE"
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.rescue.support",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "lead.result": "loss",
+              "lead.subject": "denis"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "RETURN"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "MOVE"
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  "flag.rescue.support",
+                  true
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "lead.result": "wound",
+              "lead.subject": "denis"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "MOVE"
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.asya.relieved",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.cause": "loss"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "MOVE"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.asya.relieved",
+                  true
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.cause": "wound"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "RETURN"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "MOVE"
+                    ]
+                  }
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.rescue.support",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "lead.result": "loss",
+              "lead.subject": "vera"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "all": [
+                  {
+                    "eq": [
+                      "answer.vera",
+                      "RETURN"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "answer.denis",
+                      "MOVE"
+                    ]
+                  }
+                ]
+              },
+              {
+                "eq": [
+                  "flag.rescue.support",
+                  true
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "lead.result": "wound",
+              "lead.subject": "vera"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.vera",
+                  "MOVE"
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.asya.relieved",
+                    true
+                  ]
+                }
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.cause": "loss"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.vera",
+                  "MOVE"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.asya.relieved",
+                  true
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.cause": "wound"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            50000
+          ]
+        ],
+        "decisionAction": true,
+        "participation": {
+          "g02": [
+            [
+              6000,
+              52000
+            ]
+          ]
+        }
+      }
+    },
+    "E09.S05": {
+      "id": "E09.S05",
+      "chapter": "E09",
+      "title": "На пороге",
+      "durationMs": 18000,
+      "shots": [
+        {
+          "id": "E09.S05.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 8000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S05.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 8000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "denis"
+            ]
+          },
+          "variant": "ID"
+        },
+        {
+          "id": "E09.S05.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 8000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S05.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 8000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.inside",
+              "vera"
+            ]
+          },
+          "variant": "IV"
+        },
+        {
+          "id": "E09.S05.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 8000,
+          "durationMs": 10000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.lead.result",
+              "loss"
+            ]
+          },
+          "variant": "L"
+        },
+        {
+          "id": "E09.S05.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 8000,
+          "durationMs": 10000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.lead.result",
+              "loss"
+            ]
+          },
+          "variant": "L"
+        },
+        {
+          "id": "E09.S05.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 8000,
+          "durationMs": 10000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.lead.result",
+              "wound"
+            ]
+          },
+          "variant": "W"
+        },
+        {
+          "id": "E09.S05.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 8000,
+          "durationMs": 10000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.lead.result",
+              "wound"
+            ]
+          },
+          "variant": "W"
+        },
+        {
+          "id": "E09.S05.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 8000,
+          "durationMs": 10000,
+          "cameraId": "left",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "loss"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "wound"
+                  ]
+                }
+              ]
+            }
+          },
+          "variant": "S"
+        },
+        {
+          "id": "E09.S05.P10",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 8000,
+          "durationMs": 10000,
+          "cameraId": "right",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "loss"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "wound"
+                  ]
+                }
+              ]
+            }
+          },
+          "variant": "S"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S05.Q001",
+          "lineId": "E09.L120",
+          "atMs": 100,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Здесь рядом со мной человек. От двери отойдём вместе.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.denis",
+              "STAY"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q002",
+          "lineId": "E09.L121",
+          "atMs": 100,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Я у порога. Вижу твою руку за стеклом.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.denis",
+              "RETURN"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q003",
+          "lineId": "E09.L122",
+          "atMs": 100,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Остановил очередь. Я здесь, не отключайся.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.denis",
+              "HOLD"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q004",
+          "lineId": "E09.L123",
+          "atMs": 100,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Продолжаем вывод у нижней двери. Я иду к тебе.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.denis",
+              "MOVE"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q005",
+          "lineId": "E09.L130",
+          "atMs": 4400,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Здесь рядом со мной человек. От двери отойдём вместе.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.vera",
+              "STAY"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q006",
+          "lineId": "E09.L131",
+          "atMs": 4400,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Я у порога. Вижу твою руку за стеклом.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.vera",
+              "RETURN"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q007",
+          "lineId": "E09.L132",
+          "atMs": 4400,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Остановил очередь. Я здесь, не отключайся.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.vera",
+              "HOLD"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q008",
+          "lineId": "E09.L133",
+          "atMs": 4400,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Продолжаем вывод у нижней двери. Я иду к тебе.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E09.C04.vera",
+              "MOVE"
+            ]
+          }
+        },
+        {
+          "id": "E09.S05.Q009",
+          "lineId": "E09.L140",
+          "atMs": 10500,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Со мной остался один. Не закрывай журнал.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.lead.subject",
+                  "denis"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "last.denis": "E09.L121",
+              "handoff.seat": "denis"
+            },
+            "events": [
+              {
+                "id": "E09.MAIN",
+                "kind": "loss",
+                "seat": "both",
+                "subject": "denis"
+              }
+            ],
+            "status": {
+              "denis": "dead"
+            },
+            "assign": {
+              "denis": "available"
+            }
+          },
+          "next": "E09.S06"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.lead.subject",
+                  "denis"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "hospital": "denis"
+            },
+            "events": [
+              {
+                "id": "E09.MAIN",
+                "kind": "rescue",
+                "seat": "both",
+                "subject": "denis"
+              }
+            ],
+            "status": {
+              "denis": "wounded"
+            }
+          },
+          "next": "E09.S06"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.lead.subject",
+                  "vera"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "last.vera": "E09.L131",
+              "handoff.seat": "vera"
+            },
+            "events": [
+              {
+                "id": "E09.MAIN",
+                "kind": "loss",
+                "seat": "both",
+                "subject": "vera"
+              }
+            ],
+            "status": {
+              "vera": "dead"
+            },
+            "assign": {
+              "vera": "available"
+            }
+          },
+          "next": "E09.S06"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.lead.subject",
+                  "vera"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "hospital": "vera"
+            },
+            "events": [
+              {
+                "id": "E09.MAIN",
+                "kind": "rescue",
+                "seat": "both",
+                "subject": "vera"
+              }
+            ],
+            "status": {
+              "vera": "wounded"
+            }
+          },
+          "next": "E09.S06"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "lead.result": "safe"
+            },
+            "events": [
+              {
+                "id": "E09.MAIN",
+                "kind": "rescue",
+                "seat": "both",
+                "subject": "pump.occupant"
+              }
+            ]
+          },
+          "next": "E09.S06"
+        }
+      ],
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "flag.asya.cause",
+              "loss"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pump.asya": "loss",
+              "last.asya": "E09.L140"
+            },
+            "events": [
+              {
+                "id": "E09.A",
+                "kind": "loss",
+                "seat": "both",
+                "subject": "asya"
+              }
+            ],
+            "status": {
+              "asya": "dead"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "flag.asya.cause",
+              "wound"
+            ]
+          },
+          "effects": {
+            "set": {
+              "pump.asya": "wound"
+            },
+            "events": [
+              {
+                "id": "E09.A",
+                "kind": "rescue",
+                "seat": "both",
+                "subject": "asya"
+              }
+            ],
+            "status": {
+              "asya": "wounded"
+            }
+          }
+        },
+        {
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.asya.cause",
+                    "loss"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.asya.cause",
+                    "wound"
+                  ]
+                }
+              ]
+            }
+          },
+          "effects": {
+            "set": {
+              "pump.asya": "safe"
+            },
+            "events": [
+              {
+                "id": "E09.A",
+                "kind": "rescue",
+                "seat": "both",
+                "subject": "asya"
+              }
+            ]
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            18000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {
+          "g02": [
+            [
+              0,
+              10000
+            ]
+          ]
+        }
+      }
+    },
+    "E09.S06": {
+      "id": "E09.S06",
+      "chapter": "E09",
+      "title": "Кому остаётся линия",
+      "durationMs": 32000,
+      "shots": [
+        {
+          "id": "E09.S06.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 10000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "safe"
+            ]
+          },
+          "variant": "S"
+        },
+        {
+          "id": "E09.S06.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 10000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "safe"
+            ]
+          },
+          "variant": "S"
+        },
+        {
+          "id": "E09.S06.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 10000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "wound"
+            ]
+          },
+          "variant": "W"
+        },
+        {
+          "id": "E09.S06.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 10000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "wound"
+            ]
+          },
+          "variant": "W"
+        },
+        {
+          "id": "E09.S06.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 10000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "loss"
+            ]
+          },
+          "variant": "L"
+        },
+        {
+          "id": "E09.S06.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 10000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "loss"
+            ]
+          },
+          "variant": "L"
+        },
+        {
+          "id": "E09.S06.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "variant": "DT"
+        },
+        {
+          "id": "E09.S06.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "variant": "DT"
+        },
+        {
+          "id": "E09.S06.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "variant": "DA"
+        },
+        {
+          "id": "E09.S06.P10",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "variant": "DA"
+        },
+        {
+          "id": "E09.S06.P11",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "variant": "DL"
+        },
+        {
+          "id": "E09.S06.P12",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "variant": "DL"
+        },
+        {
+          "id": "E09.S06.P13",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "variant": "VT"
+        },
+        {
+          "id": "E09.S06.P14",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "variant": "VT"
+        },
+        {
+          "id": "E09.S06.P15",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "variant": "VA"
+        },
+        {
+          "id": "E09.S06.P16",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "variant": "VA"
+        },
+        {
+          "id": "E09.S06.P17",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "variant": "VL"
+        },
+        {
+          "id": "E09.S06.P18",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "variant": "VL"
+        },
+        {
+          "id": "E09.S06.P19",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "left",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.handoff.seat",
+                    "denis"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.handoff.seat",
+                    "vera"
+                  ]
+                }
+              ]
+            }
+          },
+          "variant": "B"
+        },
+        {
+          "id": "E09.S06.P20",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 22000,
+          "cameraId": "right",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.handoff.seat",
+                    "denis"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.handoff.seat",
+                    "vera"
+                  ]
+                }
+              ]
+            }
+          },
+          "variant": "B"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E09.S06.Q001",
+          "lineId": "E09.L141",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "marina",
+          "text": "Врач подтвердил: Ася погибла. Я принесу её матери чехол; последнее сообщение записано без повтора.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "loss"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q002",
+          "lineId": "E09.L142",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "marina",
+          "text": "Ася с медиком. Я получила её чехол; оставлю под рукой, пока сама не попросит.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "wound"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q003",
+          "lineId": "E09.L143",
+          "atMs": 400,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Последний вышел. Удивительно, чехол сухой. Мама спросит с меня пластинку раньше, чем я сниму куртку.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.pump.asya",
+              "safe"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q004",
+          "lineId": "E09.L144",
+          "atMs": 10000,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Врач подтвердил гибель Дениса. Оставьте его микрофон на столе. Открываю другой рабочий канал.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "state.denis",
+              "dead"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q005",
+          "lineId": "E09.L145",
+          "atMs": 10000,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Врач подтвердил гибель Веры. Её позывной закрываю. Другому сотруднику отдаю его собственную связь.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "state.vera",
+              "dead"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q006",
+          "lineId": "E09.L146",
+          "atMs": 10000,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Врач увозит раненого командира в госпиталь. Связь с рабочим столом оставляем; решение всё ещё за вами.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.lead.result",
+              "wound"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q007",
+          "lineId": "E09.L147",
+          "atMs": 10000,
+          "visibility": "both",
+          "speaker": "older",
+          "text": "Я теперь сам скажу тем людям, что сделал у двери. Вы не обязаны делать это за меня. А за то, что выслушали, спасибо.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.lead.result",
+              "safe"
+            ]
+          }
+        },
+        {
+          "id": "E09.S06.Q008",
+          "lineId": "E09.L150",
+          "atMs": 21500,
+          "visibility": "denis",
+          "speaker": "timur",
+          "text": "Это Маяк. У меня другая камера и свой список. Вызов не закрываю.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "timur"
+        },
+        {
+          "id": "E09.S06.Q009",
+          "lineId": "E09.L151",
+          "atMs": 21500,
+          "visibility": "denis",
+          "speaker": "asya",
+          "text": "Это Рысь. Здесь мой список площадки. Я отвечаю за собственный канал.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "asya"
+        },
+        {
+          "id": "E09.S06.Q010",
+          "lineId": "E09.L152",
+          "atMs": 21500,
+          "visibility": "denis",
+          "speaker": "lida",
+          "text": "Это диспетчерская. Полевую камеру не изображаю: у меня сводка и два ответа с места.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "lida"
+        },
+        {
+          "id": "E09.S06.Q011",
+          "lineId": "E09.L153",
+          "atMs": 21500,
+          "visibility": "vera",
+          "speaker": "timur",
+          "text": "Это Маяк. У меня другая камера и свой список. Вызов не закрываю.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "timur"
+        },
+        {
+          "id": "E09.S06.Q012",
+          "lineId": "E09.L154",
+          "atMs": 21500,
+          "visibility": "vera",
+          "speaker": "asya",
+          "text": "Это Рысь. Здесь мой список площадки. Я отвечаю за собственный канал.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "asya"
+        },
+        {
+          "id": "E09.S06.Q013",
+          "lineId": "E09.L155",
+          "atMs": 21500,
+          "visibility": "vera",
+          "speaker": "lida",
+          "text": "Это диспетчерская. Полевую камеру не изображаю: у меня сводка и два ответа с места.",
+          "bus": "radio",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "lida"
+        },
+        {
+          "id": "E09.S06.Q014",
+          "lineId": "E09.L156",
+          "atMs": 21500,
+          "visibility": "both",
+          "speaker": "g02",
+          "text": "Второй лист на столе. Номер один не означает, что человека вывели первым. Проверьте копирку под исходным нарядом.",
+          "bus": "radio",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "state.denis",
+                    "dead"
+                  ]
+                },
+                {
+                  "eq": [
+                    "state.vera",
+                    "dead"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            19000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {
+          "g02": [
+            [
+              10000,
+              31000
+            ]
+          ]
+        }
+      }
+    }
+  }
+}

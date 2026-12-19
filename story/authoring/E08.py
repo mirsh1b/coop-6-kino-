@@ -130,6 +130,6 @@ def build():
     b.reply(s,c,.25,6.1)
     b.say(s,15,44,'lida','Восемь минут назад в готовой бумаге уже стояла строка «все вернулись». Я оставлю эту бумагу отдельно. Звонить будем живым людям, не строкам.','both','radio')
     b.say(s,25.6,45,'vera','И не зачитывать заранее написанное.')
-    s['outcomes']=[route(None)];s['edit']={'action':[[0,500]],'decisionAction':False}
+    s['outcomes']=[route('E09.S01')];s['edit']={'action':[[0,500]],'decisionAction':False}
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)
