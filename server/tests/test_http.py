@@ -1,6 +1,7 @@
 import concurrent.futures
 import contextlib
 import http.cookiejar
+import http.client
 import json
 import tempfile
 import threading
@@ -226,3 +227,17 @@ class Transport(unittest.TestCase):
         end=d.call("/api/state?seen="+new["sceneTag"])[1]
         self.assertEqual(end["phase"],"finished");self.assertIsNone(end["scene"])
         self.assertNotIn("sceneUnchanged",end);self.assertNotIn("sceneTag",end)
+
+    def test_persistent_peer_can_send_next_valid_post_after_rejection(self):
+        d,_=self.start()
+        p=http.client.HTTPConnection("127.0.0.1",self.s.server_port,timeout=3)
+        self.addCleanup(p.close)
+        headers={"Cookie":"; ".join(c.name+"="+c.value for c in d.jar),
+                 "Origin":self.base,"Content-Type":"application/json"}
+        p.request("POST","/api/action",json.dumps({"type":"loaded","rev":self.rev-1}),headers)
+        rejection=p.getresponse();rejection.read()
+        self.assertEqual(rejection.status,409)
+        self.assertEqual(rejection.getheader("Connection","").lower(),"close")
+        p.request("POST","/api/action",json.dumps({"type":"pause","value":True}),headers)
+        success=p.getresponse();payload=json.loads(success.read())
+        self.assertEqual(success.status,200);self.assertTrue(payload["self"]["manualPause"])
