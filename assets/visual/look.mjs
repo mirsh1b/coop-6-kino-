@@ -1,0 +1,54 @@
+// Original cinematography: painted light sources and metre-space surface character.
+// No sequence, role data, downloaded texture or silhouette is stored in this module.
+import * as T from './vendor/three.mjs';
+const sat=x=>Math.max(0,Math.min(1,x));
+export function qualityChoice(setting,software){return ['auto','compat','high'].includes(setting)?(setting==='auto'?(software?'compat':'high'):setting):(software?'compat':'high');}
+// A studio negative / two long windows / strip softbox. Values are linear
+// radiance, not an image pasted behind the actors. Reflection varies by normal.
+export function lightProbe(renderer,exterior){
+ const w=256,h=128,data=new Float32Array(w*h*4);
+ const box=(x,y,cx,cy,dx,dy,k)=>Math.exp(-Math.pow(Math.abs(x-cx)/dx,k)-Math.pow(Math.abs(y-cy)/dy,k));
+ for(let j=0;j<h;j++){const v=(j+.5)/h,lat=(v-.5)*Math.PI;
+ for(let i=0;i<w;i++){const u=(i+.5)/w,phi=(u-.5)*Math.PI*2,sky=sat(Math.sin(lat)*.65+.54),horizon=Math.exp(-Math.pow(lat/.24,2));
+ let c=exterior?[.16+.38*sky,.18+.44*sky,.20+.54*sky]:[.075+.13*sky,.082+.16*sky,.088+.17*sky];const mix=(s,a)=>{for(let k=0;k<3;k++)c[k]+=a[k]*s;};
+ if(exterior){mix(horizon*.25,[1.25,1.02,.66]);mix(box(phi,lat,-1.62,.50,.23,.17,2),[5.6,4.35,2.88]);}
+ else{mix(box(phi,lat,-.86,.32,.54,.31,12),[2.26,2.94,3.55]);mix(box(phi,lat,2.09,.42,.29,.12,8),[2.69,1.87,1.26]);mix(box(phi,lat,1.05,1.09,.92,.075,8),[1.45,1.58,1.45]);mix(horizon*.04,[.77,1.10,1.18]);}
+ const idx=(j*w+i)*4;data[idx]=c[0];data[idx+1]=c[1];data[idx+2]=c[2];data[idx+3]=1;}}
+ const t=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType);t.colorSpace=T.LinearSRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;
+ const gen=new T.PMREMGenerator(renderer),rt=gen.fromEquirectangular(t);t.dispose();gen.dispose();return rt;
+}
+const meterMaterials={oak:1,veneer:1,plaster:2,lower:2,wall:2,tile:3,tilelight:3,tarmac:4,asphalt2:4,steel:5,darkmetal:5,seat:6,upholstery:6,wet:4,puddle:7};
+const common=`varying vec3 vStageMeters;
+float h52(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);}
+float n52(vec2 p){vec2 q=floor(p),u=fract(p);u*=u*(3.-2.*u);return mix(mix(h52(q),h52(q+vec2(1.,0.)),u.x),mix(h52(q+vec2(0.,1.)),h52(q+1.),u.x),u.y);}
+float f52(vec2 p){return .57*n52(p)+.275*n52(p*2.03+6.11)+.155*n52(p*4.12-2.85);}
+`;
+// Apply physical scale to the consolidated environment geometry even where a
+// bevel and a letter share UV coordinates. Untextured keys/labels remain crisp.
+function grainMaterial(m,kind){const cache='p52-material-'+kind;
+ m.customProgramCacheKey=()=>cache;
+ m.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec3 vStageMeters;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vStageMeters=(modelMatrix*vec4(transformed,1.)).xyz;');
+ shader.fragmentShader=common+shader.fragmentShader;let pattern='';
+ if(kind===1)pattern=`vec2 ux=vStageMeters.xz*vec2(2.1,17.);float g=f52(ux+vec2(vStageMeters.y*.7,1.4));float grain=.5+.5*sin(ux.y*13.+vStageMeters.y*72.+3.7*g+2.6*f52(vStageMeters.xz*2.));float rings=smoothstep(.57,.98,grain);float strength=1.-smoothstep(.17,.55,max(fwidth(ux.x),fwidth(ux.y)));float stain=f52(vStageMeters.xz*2.9+23.8);diffuseColor.rgb*=mix(vec3(.74,.67,.59),vec3(1.20,1.19,1.15),stain*.63+(g*.54+rings*.22)*strength);p52R=.04+.14*(1.-grain)*strength;`;
+ else if(kind===2)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y);float sm=f52(ux*2.9);float pores=f52(ux*94.);float grit=(pores-.5)*(1.-smoothstep(.003,.032,max(fwidth(ux.x),fwidth(ux.y))));diffuseColor.rgb*=.91+.14*sm+.135*grit;p52R=.11*(sm-.5);`;
+ else if(kind===3||kind===4)pattern=`vec2 ux=vStageMeters.xz;float broad=f52(ux*2.3);vec2 cells=ux*${kind===3?'123.':'71.'};float chips=smoothstep(.68,.92,n52(cells));float keep=1.-smoothstep(.24,1.05,max(fwidth(cells.x),fwidth(cells.y)));float tinted=(chips-.19)*keep;diffuseColor.rgb*=.88+.20*broad;${kind===3?'diffuseColor.rgb+=vec3(.068,.056,.043)*tinted;':'diffuseColor.rgb+=vec3(.025,.025,.023)*tinted;'}p52R=(broad-.5)*.24+chips*.12*keep;`;
+ else if(kind===5)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y);float br=n52(ux*vec2(18.,355.));float usegrain=1.-smoothstep(.001,.010,fwidth(ux.y));diffuseColor.rgb*=.95+.10*br*usegrain;p52R=.10*br*usegrain;`;
+ else if(kind===6)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y+vStageMeters.z*.62);float v=n52(ux*150.);float seams=f52(ux*12.);diffuseColor.rgb*=.89+.15*seams+.055*v;p52R=v*.09;`;
+ else pattern=`float v=f52(vStageMeters.xz*5.);diffuseColor.rgb*=.94+.10*v;p52R=(v-.5)*.13;`;
+ shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat p52R=0.;\n'+pattern).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+p52R,.075,1.);');
+ };m.needsUpdate=true;
+}
+export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;const key=(m.name||'').toLowerCase();
+ if(key==='clear_glass'){m.transparent=true;m.opacity=.13;m.depthWrite=false;m.alphaTest=0;m.side=T.DoubleSide;m.roughness=.16;return m;}
+ if(!isHigh)return m;
+ if(meterMaterials[key])grainMaterial(m,meterMaterials[key]);
+ if(/_skin$/.test(key)){m.roughness=.63;m.metalness=0;m.envMapIntensity=.49;}
+ else if(/low.poly/.test(key)){m.roughness=.23;m.metalness=0;m.envMapIntensity=.76;}
+ else if(/ponytail|short0|braid|hair|eyebrow/.test(key)){m.roughness=.76;m.envMapIntensity=.50;}
+ else if(/weave|suit|coat|tape|vest/.test(key)){m.roughness=.84;m.envMapIntensity=.42;}
+ else if(/steel|alloy|foil|chrome/.test(key))m.envMapIntensity=1.15;
+ else if(key==='glass'){m.roughness=.21;m.envMapIntensity=.91;}
+ else m.envMapIntensity=.68;
+ return m;
+}

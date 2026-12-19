@@ -25,7 +25,7 @@ for(const f of defaultTargets){
  out.skins?.forEach(sk=>{if(sk.inverseBindMatrices!==undefined){const a=j.accessors[sk.inverseBindMatrices];sk.inverseBindMatrices=acc(read(sk.inverseBindMatrices),a.type,a.componentType,undefined);}});
  if(out.animations?.length)throw Error('Use baked time-track GLBs (no unidentified animation buffers).');
  const isSet=/^set/.test(path.basename(f)),inputTri=j.meshes.flatMap(m=>m.primitives).reduce((a,p)=>a+j.accessors[p.indices].count/3,0);
- const staticNodes=isSet?new Set(j.nodes.map((n,i)=>n.name?.startsWith('set_')?i:-1).filter(x=>x>=0)):new Set(),batch={p:[],c:[],idx:[]};
+ const staticNodes=isSet?new Set(j.nodes.map((n,i)=>n.name?.startsWith('set_')&&n.name!=='set_clear_glass'?i:-1).filter(x=>x>=0)):new Set(),batch={p:[],c:[],idx:[]};
  // Static solid-colour geometry is batched across materials and prelit in its
  // real transformed coordinate system. Moving nodes and cloth morphs remain separate.
  const bakedMaterial=out.materials.length;if(isSet){out.materials.push({name:'set_baked',pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:1},doubleSided:true,extensions:{KHR_materials_unlit:{}}});

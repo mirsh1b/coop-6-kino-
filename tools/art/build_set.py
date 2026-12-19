@@ -75,6 +75,26 @@ def office():
  cube('Hall floor',(2.4,5.1,-.005),(2.6,2.8,.025),'tilelight')
  cube('Hall terminus',(2.4,6.45,1.5),(2.6,.15,3),'lower');cube('Hall ceiling',(2.4,5.05,2.45),(2.5,2.6,.11),'cream')
  cube('Hall light',(2.3,6.31,1.93),(.8,.08,.23),'cold',.018)
+ # The rear room is not a blank card: parallel floor joints, a return wall,
+ # large illuminated number, side jamb and two pools of light provide parallax.
+ for j in range(5):
+  for i in range(4):
+   cube('Hall nosing',(1.54+i*.56,3.97+j*.53,.015),(.549,.52,.014),'tilelight' if (i+j)%3==0 else 'tile')
+ for xx in (1.14,3.75):
+  cube('Corridor side',(xx,5.10,1.27),(.13,2.77,2.54),'plaster')
+  cube('Corridor skirting',(xx,5.10,.10),(.16,2.78,.18),'darkmetal')
+  cube('Corridor band',(xx,5.10,.75),(.151,2.78,.12),'lower')
+ cube('Rear inner door',(2.43,6.32,1.00),(.82,.13,1.96),'veneer',.016)
+ cube('Inner door wired glass',(2.43,6.245,1.42),(.55,.018,.53),'glass',.009)
+ cube('Inner door hinge edge',(2.0,6.23,1.0),(.055,.078,2.02),'cream',.005)
+ cube('Lit rear number',(2.08,6.230,1.94),(.53,.052,.25),'blue',.011)
+ letter('Hall department','02',(2.08,6.196,1.94),.204,'white')
+ for yy in (4.39,5.56):
+  cube('Corridor overhead',(2.38,yy,2.412),(.68,.24,.048),'cream',.010)
+  cube('Hall diffuser',(2.38,yy,2.38),(.60,.17,.025),'cold',.004)
+  cube('Wall guide stripe',(3.653,yy,1.40),(.024,.55,.033),'ochre')
+ cube('Wall side sign',(3.65,4.62,1.61),(.038,.42,.25),'blue',.009)
+ letter('Stair number','02',(3.625,4.62,1.61),.155,'white','left')
  # Door model in closed pose; origin anchored on right-hand hinge.
  cube('Door leaf',(2.41,3.67,1.075),(1.22,.068,2.15),'veneer',.016,g='door')
  cube('Kick plate',(2.41,3.624,.20),(1.12,.022,.28),'steel',.009,g='door')
@@ -150,13 +170,13 @@ def office():
   bar('Hour mark',(.64+.168*sin(a),3.549,2.31+.168*cos(a)),(.64+.187*sin(a),3.549,2.31+.187*cos(a)),.004,'ink')
  for a,ln in ((pi*1.033,.095),(pi*.40,.151)):
   bar('Hand',(.64,3.54,2.31),(.64+ln*sin(a),3.54,2.31+ln*cos(a)),.007,'ink')
- cube('Wall sign',(.66,3.56,1.65),(1.27,.065,.51),'blue',.018)
+ cube('Wall sign',(.66,3.56,1.65),(1.40,.065,.54),'blue',.018)
  letter('Wall ID','ПАТРУЛЬ  52',(.66,3.515,1.72),.18,'paper')
- letter('Wall dept','ДЕЖУРНАЯ ЧАСТЬ',(.66,3.515,1.52),.08,'trim')
+ letter('Wall dept','ДЕЖУРНАЯ ЧАСТЬ',(.66,3.515,1.50),.100,'paper')
  for x in (-2.47,.34,2.75):
   cube('Lamp housing',(x,-.55,2.91),(1.43,.30,.080),'ink',.013)
   cube('Diffuser',(x,-.55,2.865),(1.29,.236,.032),'cold',.008)
-def square():
+def square(animated_van=False):
  cube('Dry asphalt',(0,1,-.155),(45,38,.3),'tarmac')
  # Mixed concrete kerbs, painted traffic marks, catch basin and structure.
  for k in range(11):
@@ -181,7 +201,7 @@ def square():
  cube('Service door',(6.2,7.85,1.28),(2.59,.18,2.56),'darkmetal')
  for k in range(14):cube('Door seam',(6.2,7.745,.15+k*.165),(2.48,.025,.02),'steel')
  # Simplified recognisable delivery van with bevelled body, windscreen, panels and tread.
- vx,vy=3.72,3.35
+ vehicle_start=len(static);vx,vy=3.72,3.35
  cube('Frame',(vx,vy,.64),(1.73,3.91,.54),'yellow',.18)
  cube('Cargo',(vx,vy+.55,1.31),(1.72,2.55,1.17),'yellow',.14)
  cube('Cab',(vx,vy-1.11,1.20),(1.63,1.03,.98),'yellow',.14)
@@ -194,6 +214,8 @@ def square():
    cylinder('Wheel hub',(vx+side*.963,vy+yo,.39),.207,.034,'steel','x',v=20)
   cube('Headlamp',(vx+side*.59,vy-1.966,.82),(.32,.048,.125),'white',.018)
  cube('Bumper',(vx,vy-2.0,.53),(1.73,.11,.14),'black',.025)
+ if animated_van:
+  live['delivery']=static[vehicle_start:];del static[vehicle_start:];extra_pivots['delivery']=(vx,vy,0)
  # Segmented tarp grid with two named shape states, no random rigid body simulation.
  nx,ny=19,11;verts=[];faces=[]
  for j in range(ny):
@@ -267,13 +289,18 @@ def join(parts,name,pivot=None):
  if pivot is not None:
   bpy.context.scene.cursor.location=pivot;bpy.ops.object.origin_set(type='ORIGIN_CURSOR',center='MEDIAN')
  return a
+extra_pivots={}
 if which=='set01':office()
 elif which=='set02':square()
 elif which=='set03':square();serviceRig()
+elif which in ('set04','set05'):
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ from locations import build
+ build(which,globals())
 else:raise SystemExit('unknown set '+which)
 by={}
 for o in static:by.setdefault(o.data.materials[0].name,[]).append(o)
 for m,parts in by.items():join(parts,'set_'+m,(0,0,0))
-for name,parts in live.items():join(parts,name,{'door':(3.02,3.67,0),'sheet':(-1.85,.127,.938),'rail':(-2.86,.11,1.81),'brace':(-1.24,.13,0),'wedge':(-.76,-.07,.016),'coupler':(.26,.11,1.79),'rag':(.60,.55,.72),'phone':(-.48,.43,1.02)}[name])
+for name,parts in live.items():join(parts,name,{'door':(3.02,3.67,0),'sheet':(-1.85,.127,.938),'rail':(-2.86,.11,1.81),'brace':(-1.24,.13,0),'wedge':(-.76,-.07,.016),'coupler':(.26,.11,1.79),'rag':(.60,.55,.72),'phone':(-.48,.43,1.02),**extra_pivots}[name])
 bpy.ops.export_scene.gltf(filepath=str(output/(which+'.glb')),export_format='GLB',export_animations=False,export_morph=True,export_morph_normal=False,export_extras=False,export_lights=False,export_cameras=False)
 print('OUTPUT SET',which,(output/(which+'.glb')).stat().st_size)
