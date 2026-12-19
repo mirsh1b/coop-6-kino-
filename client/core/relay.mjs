@@ -1,3 +1,4 @@
+import {hasSpeechAt} from './speech-window.mjs';
 import {localMedia,envelope} from './mixer.mjs';
 // Ordered radio exchanges use their own clock: the world (and other client)
 // remain stopped at the decision. Reload stores only an offset for this seat,
@@ -22,7 +23,7 @@ export class PrivateRelay {
    if(!(buffer.duration>0))throw Error('Пустая входящая реплика.');this.buffer=buffer;this.curve=Array.isArray(cue.envelope)||!buffer.getChannelData?null:envelope(buffer);this.duration=buffer.duration*1000;this.elapsed=Math.min(this.readMark(rev,role),this.duration);this.done=this.elapsed>=this.duration-20;this.loading=false;
   }catch(e){if(run!==this.run||e.name==='AbortError')return;this.error=e;this.loading=false;throw e;}
  }
- expression(){if(!this.source||!this.cue)return {speaker:null,mouth:0};const cue=this.cue,pos=this.position();let a,h,scale;
+ expression(){if(!this.source||!this.cue)return {speaker:null,mouth:0};const cue=this.cue,pos=this.position();if(!hasSpeechAt(cue,pos))return {speaker:null,mouth:0};let a,h,scale;
   if(Array.isArray(cue.envelope)&&cue.envelopeHz>0){a=cue.envelope;h=1000/cue.envelopeHz;scale=255;}else if(this.curve){a=this.curve.bins;h=this.curve.stepMs;scale=1;}else return {speaker:cue.speaker||null,mouth:0};
   const x=pos/h,i=Math.floor(x),f=x-i;return {speaker:cue.speaker||null,mouth:Math.min(1,Math.max(0,((a[i]||0)*(1-f)+(a[i+1]||0)*f)/scale))};}
  update(allowed){if(!allowed||!this.mixer.ready||this.mixer.context?.state!=='running'){this.hold();return;}

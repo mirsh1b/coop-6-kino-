@@ -1,3 +1,4 @@
+import {hasSpeechAt} from './speech-window.mjs';
 import {TakeBed,scopedBed} from './take-bed.mjs';
 // Speech, radio and room tone share a sample-accurate Web Audio clock. Audio is
 // attached to scene events (not camera changes) and is never synthesized online.
@@ -136,7 +137,7 @@ export class SceneMixer {
   }
   expression(t) {
     // Driven by the current utterance's recorded amplitude, not a talk loop.
-    for(const c of this.cues){if(c.bus==='ambience'||t<c.atMs||t>=c.atMs+c.durationMs) continue;
+    for(const c of this.cues){if(c.bus==='ambience'||!hasSpeechAt(c,t-c.atMs))continue;
       if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=(t-c.atMs)*c.envelopeHz/1000,k=Math.floor(ix),f=ix-k;
         return {speaker:c.speaker||null,mouth:clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1)};}
       const f=this.cache.get(c.url);if(!f)continue;const ix=(t-c.atMs)/f.stepMs,k=Math.floor(ix);

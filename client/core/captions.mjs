@@ -1,3 +1,4 @@
+import {speechWindow,spokenAt} from './speech-window.mjs';
 // Split at words, using the actual browser font. Each page contains at most two
 // lines, including its speaker prefix. No dropped text or length-based trimming.
 export function captionPages(text, prefix, width, measure=s=>[...s].length) {
@@ -23,13 +24,12 @@ export class Captions{
  constructor(el, speaker, text){this.el=el;this.who=speaker;this.body=text;this.measure=document.createElement('canvas').getContext('2d');this.cache=new Map();this.enabled=true;this.last=null;this.lastDisplay='';}
  clear(){this.el.hidden=true;this.lastDisplay='';this.cache.clear();this.last=null;this.who.textContent='';this.body.textContent='';}
  show(cues,time,{suppress=false}={}){
-  const spoken=(cues||[]).filter(c=>c.text && c.bus!=='ambience' && c.atMs<=time);
-  const cue=spoken.at(-1); if(cue)this.last=cue;
-  if(!this.enabled||suppress||!cue||time>=cue.atMs+cue.durationMs){this.el.hidden=true;this.lastDisplay='';return;}
+  const {last,active:cue}=spokenAt(cues,time);if(last)this.last=last;
+  if(!this.enabled||suppress||!cue){this.el.hidden=true;this.lastDisplay='';return;}
   const offset=time-cue.atMs, segments=Array.isArray(cue.segments)?cue.segments:[];
   const segment=segments.find(v=>typeof v.text==='string'&&v.atMs<=offset&&offset<v.endMs);
   if(segments.length&&!segment){this.el.hidden=true;this.lastDisplay='';return;}
-  const line=segment?.text||cue.text,from=segment?.atMs??0,to=segment?.endMs??cue.durationMs;
+  const w=speechWindow(cue),line=segment?.text||cue.text,from=Math.max(w.start,segment?.atMs??0),to=Math.min(w.end,segment?.endMs??cue.durationMs);
   const label=cue.speakerLabel||'Голос';const prefix=label+':';const frame=this.el.parentElement;const width=Math.floor(frame.clientWidth*.78)-24;
   const stamp=cue.id+'@'+cue.atMs+'@'+from+'@'+width;let pages=this.cache.get(stamp);
   if(!pages){const cs=getComputedStyle(this.el);this.measure.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;pages=captionPages(line,prefix,width,w=>this.measure.measureText(w).width);this.cache.set(stamp,pages);}
