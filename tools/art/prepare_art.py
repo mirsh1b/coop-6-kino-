@@ -50,4 +50,16 @@ process(source('clothes/male_casualsuit01'),'male_casualsuit01.jpg',1024,recolor
 process(source('clothes/male_worksuit01'),'male_worksuit01.jpg',1024)
 process(source('clothes/shoes03'),'boots.jpg',512)
 process(source('teeth/teeth_base'),'teeth.jpg',512)
+from cast_profiles import CAST,COATS
+for key,v in CAST.items():
+ name=v['skin'];dest=T/(name+'.jpg')
+ if not dest.exists():process(source('skins/'+name),name+'.jpg',1536)
+ name=v['eyes'];dest=T/('eye_'+name+'.jpg')
+ if not dest.exists():process(source('eyes/materials',name+'.mhmat'),'eye_'+name+'.jpg',512)
+ name=v['brow'];dest=T/(name+'.png')
+ if not dest.exists():process(source('eyebrows/'+name),name+'.png',512)
+ name=v['hair'];tag=v.get('hairtex',name);dest=T/(tag+'.png')
+ if not dest.exists():process(source('hair/'+name),tag+'.png',768,recolor=('#414146','#b4b1a6') if tag.startswith('silver') else (('#353333','#99958c') if tag.startswith('grey') else ('#201d1b','#8e765d')))
+ name=v['clothes'];tag=v.get('coat',name);dest=T/(tag+'.jpg')
+ if not dest.exists():process(source('clothes/'+name),tag+'.jpg',1024,recolor=COATS.get(tag))
 print('verified inputs; prepared',len(list(T.iterdir())),'local texture maps')

@@ -11,6 +11,9 @@ table={
  'actor02': dict(gender=0.,height=.52,age=.40,muscle=.48,weight=.46,clothes='male_casualsuit01',hair='ponytail01',brow='eyebrow005',eyes='bluegreen',skin='young_caucasian_female',details={'head/head-oval':.35,'chin/chin-height-decr':.15,'nose/nose-point-up':.12,'eyebrows/eyebrows-angle-up':.14}),
  'actor03': dict(gender=1.,height=.57,age=.57,muscle=.54,weight=.57,clothes='male_worksuit01',hair='short02',brow='eyebrow011',eyes='brownlight',skin='middleage_caucasian_male',details={'head/head-round':.35,'nose/nose-flaring-incr':.22,'chin/chin-width-incr':.2}),
 }
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from cast_profiles import CAST
+table.update(CAST)
 info=table[actor];base=cache/'assets';prep=cache/'tex'
 r=next(r for r in bpy.context.preferences.extensions.repos if r.module=='user_default')
 Path(r.directory).mkdir(exist_ok=True,parents=True);link=Path(r.directory)/'mpfb'
@@ -22,7 +25,7 @@ from bl_ext.user_default.mpfb.services.targetservice import TargetService as T
 from bl_ext.user_default.mpfb.services.locationservice import LocationService as L
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete()
 target=Path(L.get_mpfb_data('targets'))
-macro=T.get_default_macro_info_dict();macro.update({k:info[k] for k in ('gender','height','age','muscle','weight')});macro['race']={'caucasian':.93,'asian':.05,'african':.02}
+macro=T.get_default_macro_info_dict();macro.update({k:info[k] for k in ('gender','height','age','muscle','weight')});macro['race']=info.get('race',{'caucasian':.93,'asian':.05,'african':.02})
 h=H.create_human(macro_detail_dict=macro);h.name=actor+'_face'
 for shape,w in info['details'].items():
  p=target/(shape+'.target.gz')
@@ -52,9 +55,9 @@ assert 'CC0' in skin_mh.read_text(errors='replace')[:2000]
 texmat(h,actor+'_skin',info['skin']+'.jpg',.74)
 eyes=dress('eyes','low-poly','Eyes','eye_'+info['eyes']+'.jpg',.25)
 brow=dress('eyebrows',info['brow'],'Eyebrows',info['brow']+(('_slit.png') if actor=='actor02' else '.png'),.9,True)
-hair=dress('hair',info['hair'],'Hair',info['hair']+'.png',.85,True)
+hair=dress('hair',info['hair'],'Hair',info.get('hairtex',info['hair'])+'.png',.85,True)
 teeth=dress('teeth','teeth_base','Teeth','teeth.jpg',.52)
-clothes=dress('clothes',info['clothes'],'Clothes',info['clothes']+'.jpg',.88)
+clothes=dress('clothes',info['clothes'],'Clothes',info.get('coat',info['clothes'])+'.jpg',.88)
 boots=dress('clothes','shoes03','Clothes','boots.jpg',.71)
 # Freeze anatomical identity once. Preserve original topology IDs until masked skin is removed.
 bpy.context.view_layer.update()
@@ -95,7 +98,7 @@ def acc(name,bone_name,delta,size,mat,bevel=.004,kind='box'):
     return o
 bpy.context.view_layer.update()
 print('JOINTS',[(n,tuple(round(c,3) for c in rig.matrix_world@rig.data.bones[n].head_local)) for n in ('pelvis','spine_03','head','neck_01','hand_l','foot_l')])
-if actor!='actor03':
+if actor in ('actor01','actor02') or info.get('duty'):
     for side in (-1,1):
         acc('Webbing_'+str(side),'spine_03',(.108*side,-.079,.054),(.038,.023,.228),ink,.008)
     acc('Radio_shell','spine_03',(.108,-.109,.089),(.059,.025,.079),binding,.007)
@@ -109,6 +112,10 @@ if actor=='actor01':
     acc('Watch_face','hand_l',(.029,-.004,.017),(.007,.032,.029),steel,.004)
 elif actor=='actor02':
     acc('Red_carabiner','spine_03',(-.11,-.115,-.024),(.019,.003,0),red,kind='ring')
+# Adult co-workers have a working badge/lanyard rather than patrol carrier or real insignia.
+if actor=='actor04':
+    acc('Service_ID','spine_03',(-.075,-.12,.10),(.061,.012,.082),reflect,.004)
+    acc('Woven_harness','spine_03',(-.072,-.113,.17),(.018,.012,.083),tan,.002)
 bpy.ops.object.select_all(action='DESELECT')
 for ob in [rig,*rig.children_recursive]:ob.select_set(True)
 bpy.context.view_layer.objects.active=rig

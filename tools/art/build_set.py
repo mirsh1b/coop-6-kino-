@@ -225,6 +225,38 @@ def square():
   for q in range(3):sphr('Tree crown',(x+(q-1)*.52,y,2.6*s+.15*(q%2)),(.97,.86,1.23*s),'leafhi' if q==1 else 'leaf',seg=10)
  for x,y in ((-6,5),(6,2),(-7,-3)):
   cylinder('Light pole',(x,y,2.7),.064,5.4,'darkmetal');bar('Arm',(x,y,5.32),(x+.64,y,5.32),.036,'darkmetal');cube('Head',(x+.65,y,5.27),(.51,.24,.1),'steel',.033)
+def serviceRig():
+ # Stand positions are the surveyed authored metres used in numerically baked tracks.
+ # Darker pads/stitching make the release readable without captions or audio.
+ for x in (-.77,.68):
+  cube('Wet chalk patch',(x,.13,.017),(.75,.49,.014),'asphalt2',.004)
+  for yy in (-.18,.40):floor_line(x,yy,.65,.025,'mark')
+ # Portable triangular stabilizer. Lateral travel is authored; all parts share its pivot.
+ x,y=-1.24,.13
+ for xx,yy in ((-.23,-.16),(.23,-.16),(0,.22)):
+  bar('Folding steel tube',(x+xx,y+yy,.04),(x,y,1.58),.028,'steel','brace')
+  cube('Folding foot',(x+xx,y+yy,.034),(.16,.095,.055),'rubber',.012,g='brace')
+ for z in (.64,1.06):cube('Hazard sleeve',(x,y,z),(.066,.065,.13),'danger',.014,g='brace')
+ cube('Brace shelf',(x,y,1.62),(.22,.15,.07),'ochre',.017,g='brace')
+ # Bevelled wooden stop with an actual inclined top and a pale wear surface.
+ x,y=-.76,-.07
+ vv=[(-.19,-.09,.0),(.19,-.09,.0),(.19,.09,.0),(-.19,.09,.0),(-.19,-.09,.025),(.19,-.09,.139),(.19,.09,.139),(-.19,.09,.025)]
+ mm=bpy.data.meshes.new('Wedge section');mm.from_pydata([(x+a,y+b,c+.016) for a,b,c in vv],[],[(0,3,2,1),(4,5,6,7),(0,1,5,4),(1,2,6,5),(2,3,7,6),(3,0,4,7)]);mm.update();oo=bpy.data.objects.new('Wedge',mm);bpy.context.collection.objects.link(oo);tuck(oo,'Wedge','oak','wedge')
+ # Movable inspected bracket and the separate striped receiver box.
+ cube('Rail coupler',(.26,.11,1.79),(.22,.095,.13),'darkmetal',.019,g='coupler')
+ cube('Chalk line',(.27,.055,1.79),(.085,.012,.024),'pool2',.002,g='coupler')
+ cylinder('Coupler pin',(.30,.044,1.82),.018,.021,'ochre','y','coupler')
+ bx,by=.81,-.29
+ cube('Storage case floor',(bx,by,.28),(.61,.36,.065),'blue',.018)
+ for sy in (-1,1):cube('Storage case wall',(bx,by+sy*.165,.355),(.61,.028,.16),'blue',.008)
+ for sx in (-1,1):cube('Storage case wall',(bx+sx*.29,by,.355),(.028,.33,.16),'blue',.008)
+ for sx in (-1,1):
+  for sy in (-1,1):cube('Case riser',(bx+sx*.22,by+sy*.12,.13),(.04,.04,.26),'steel',.004)
+ for j in range(3):cube('Folded towel',(.60+j*.004,.55,.72+j*.016),(.20,.17,.025),'cream',.012,g='rag')
+ # Number-free phone for the optical reaction; no prose, archive or hidden mission.
+ cube('Phone body',(-.48,.43,1.02),(.066,.016,.132),'ink',.009,g='phone')
+ cube('Phone screen',(-.48,.419,1.02),(.057,.003,.108),'mint',.003,g='phone')
+ for i in range(4):cube('Phone strip',(-.485,.417,1.055-i*.018),(.033,.002,.003),'blue',g='phone')
 def join(parts,name,pivot=None):
  if not parts:return
  bpy.ops.object.select_all(action='DESELECT');a=parts[0]
@@ -237,10 +269,11 @@ def join(parts,name,pivot=None):
  return a
 if which=='set01':office()
 elif which=='set02':square()
+elif which=='set03':square();serviceRig()
 else:raise SystemExit('unknown set '+which)
 by={}
 for o in static:by.setdefault(o.data.materials[0].name,[]).append(o)
 for m,parts in by.items():join(parts,'set_'+m,(0,0,0))
-for name,parts in live.items():join(parts,name,{'door':(3.02,3.67,0),'sheet':(-1.85,.127,.938),'rail':(-2.86,.11,1.81)}[name])
+for name,parts in live.items():join(parts,name,{'door':(3.02,3.67,0),'sheet':(-1.85,.127,.938),'rail':(-2.86,.11,1.81),'brace':(-1.24,.13,0),'wedge':(-.76,-.07,.016),'coupler':(.26,.11,1.79),'rag':(.60,.55,.72),'phone':(-.48,.43,1.02)}[name])
 bpy.ops.export_scene.gltf(filepath=str(output/(which+'.glb')),export_format='GLB',export_animations=False,export_morph=True,export_morph_normal=False,export_extras=False,export_lights=False,export_cameras=False)
 print('OUTPUT SET',which,(output/(which+'.glb')).stat().st_size)
