@@ -2105,7 +2105,14 @@
           "kind": "stage",
           "atMs": 30000,
           "durationMs": 4000,
-          "cameraId": "left"
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              true
+            ]
+          },
+          "variant": "R1"
         },
         {
           "id": "E01.S06.P10",
@@ -2113,7 +2120,44 @@
           "kind": "stage",
           "atMs": 30000,
           "durationMs": 4000,
-          "cameraId": "right"
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E01.S06.P11",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 4000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E01.S06.P12",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 4000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              false
+            ]
+          },
+          "variant": "R2"
         }
       ],
       "cues": [
