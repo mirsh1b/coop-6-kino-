@@ -340,9 +340,14 @@ class Game:
                                                         lambda path: self.media.issue(role, path),
                                                         lambda path: self.media.cache_key(role, path))
             scene = self.projections[cache]
-            if s["phase"] == "choice" and not me["submitted"]:
-                decision = self.c.options(sid, role, s["world"], s["answers"],
-                                          lambda path: self.media.issue(role, path))
+            if s["phase"] == "choice":
+                grant = lambda path: self.media.issue(role, path)
+                if not me["submitted"]:
+                    decision = self.c.options(sid, role, s["world"], s["answers"], grant)
+                else:
+                    cue = self.c.committed_relay(sid, role, s["world"], s["answers"], grant, own=True)
+                    if cue is not None:
+                        me["relay"] = cue
         reasons = self._reasons(now)
         out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
                "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],

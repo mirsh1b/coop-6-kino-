@@ -99,15 +99,28 @@ class Campaign:
         if not options:
             raise StoryError("no valid decision options")
         result = {"key": decision["key"], "prompt": side.get("prompt", ""), "options": options}
-        if first and first != role and first in answers and grant is not None:
-            chosen = next((o for o in decision[first]["options"] if o["id"] == answers[first]
-                           and matches(o.get("when"), world, {first:answers[first]})), None)
-            if chosen and chosen.get("relay"):
-                raw = {**chosen["relay"], "atMs": 0, "id": decision["key"] + ".relay"}
-                cue = self._cue(raw, world, grant, 0)
-                if cue:
-                    result["relay"] = cue
+        if first and first != role and grant is not None:
+            cue = self.committed_relay(scene_id, role, world, answers, grant)
+            if cue is not None:
+                result["relay"] = cue
         return result
+
+    def committed_relay(self, scene_id, role, world, answers, grant, *, own=False):
+        decision = self.scenes[scene_id].get("decision")
+        if not decision:
+            return None
+        first = {"denisFirst":"denis", "veraFirst":"vera"}.get(decision.get("order"))
+        if not first or first not in answers or own != (first == role):
+            return None
+        allowed = {first:answers[first]}
+        chosen = next((o for o in decision[first]["options"] if o["id"] == answers[first]
+                       and matches(o.get("when"), world, allowed)), None)
+        if not chosen or not chosen.get("relay"):
+            return None
+        raw = {"visibility":"both", **chosen["relay"], "atMs":0, "id":decision["key"] + ".relay"}
+        if not visible(raw, role, world, allowed):
+            return None
+        return self._cue(raw, world, grant, 0)
 
     def transition(self, scene_id, world, answers):
         scene = self.scenes[scene_id]

@@ -183,3 +183,34 @@ class TwoSeats(unittest.TestCase):
         s = self.game.state(self.t)
         self.assertEqual((s["self"]["role"],s["self"]["character"]),("denis","lida"))
         self.assertEqual(self.game.state(self.v)["partner"]["character"], "lida")
+
+    def test_committed_utterance_visible_once_per_key_not_other_options(self):
+        d=self.fixture["scenes"][self.fixture["start"]]["decision"]
+        d["order"]="denisFirst"
+        d["denis"]["options"][0]["relay"]={"lineId":"TEST.L01"}
+        d["denis"]["options"][1]["relay"]={"lineId":"TEST.L02"}
+        self.c.audio={"TEST.L01":{"url":"/assets/audio/first.ogg","text":"Одно","durationMs":95},
+                      "TEST.L02":{"url":"/assets/audio/other.ogg","text":"Другое","durationMs":96}}
+        self.start();self.both(3000)
+        self.assertNotIn("relay", self.game.state(self.t)["self"])
+        self.assertIsNone(self.game.state(self.v)["decision"])
+        a=self.vote(self.t,"a"); b=self.game.state(self.v)
+        self.assertIsNone(a["decision"]);self.assertNotIn("relay",a["partner"]);self.assertNotIn("relay",b["partner"])
+        self.assertNotIn("relay",b["self"]);self.assertNotIn("TEST.L02",str(b))
+        sender=a["self"]["relay"]; hearer=b["decision"]["relay"]
+        self.assertEqual(sender["id"],hearer["id"]);self.assertEqual(sender["lineId"],"TEST.L01")
+        self.assertNotEqual(sender["url"],hearer["url"])
+        self.assertEqual(self.vote(self.t,"a")["self"]["relay"],sender)
+        self.game=self.make()
+        a=self.game.state(self.t);self.assertEqual(a["self"]["relay"]["id"],sender["id"])
+        pending=self.game.state(self.v)
+        self.assertEqual(pending["decision"]["relay"]["id"],sender["id"])
+        for t in (self.t,self.v):
+            self.send(t,"loaded",rev=self.rev)
+        self.vote(self.v,"a")
+        self.assertNotIn("relay",self.game.state(self.t)["self"])
+    def test_private_parallel_commits_have_no_self_or_partner_relay(self):
+        self.fixture["scenes"][self.fixture["start"]]["decision"]["denis"]["options"][0]["relay"]={"lineId":"TEST.L01"}
+        self.start();self.both(3000)
+        self.assertNotIn("relay",str(self.vote(self.t,"a")))
+        self.assertNotIn("relay",str(self.game.state(self.v)))
