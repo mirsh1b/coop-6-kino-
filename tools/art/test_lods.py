@@ -8,8 +8,12 @@ class LOD(unittest.TestCase):
  def test_actor_facial_bindings_and_retained_ranges(self):
   for key in ('actor01','actor02','actor03','actor04'):
    hi,lo=(unpack(d/(key+'.glb')) for d in (ROOT,ROOT/'lod'))
-   self.assertLess(triangles(lo),.24*triangles(hi));self.assertEqual(len(lo['skins'][0]['joints']),len(hi['skins'][0]['joints']))
+   self.assertLess(triangles(lo),.79*triangles(hi));self.assertEqual(len(lo['skins'][0]['joints']),len(hi['skins'][0]['joints']))
    self.assertEqual(len(lo['images']),len(hi['images']));body=next(m for m in lo['meshes'] if 'targetNames' in m.get('extras',{}));self.assertEqual(len(body['extras']['targetNames']),5)
+   for nm in ('_face','_hair','_eyes','_eyebrows'):
+    def ni(j):
+     n=next(n for n in j['nodes'] if n['name'].endswith(nm));return sum(j['accessors'][p['indices']]['count'] for p in j['meshes'][n['mesh']]['primitives'])
+    self.assertEqual(ni(hi),ni(lo))
    for p in body['primitives']:
     q=lo['accessors'][p['attributes']['POSITION']]['count'];self.assertGreater(q,300)
     self.assertTrue(all(lo['accessors'][t['POSITION']]['count']==q for t in p['targets']))

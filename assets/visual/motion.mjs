@@ -1,0 +1,37 @@
+// Numerical, per-ticket cinematic tracks only. No campaign graph, media lookup
+// or network access. Coordinates in authored tracks are Blender metres, Z-up.
+const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),rads=x=>x*Math.PI/180;
+function validate(arr,width,name){if(!Array.isArray(arr)||!arr.length||arr.length>192)throw Error('Пустой/слишком длинный трек: '+name);
+ let last=-Infinity;for(const k of arr){if(k.length!==width||k.some(x=>!Number.isFinite(x)||Math.abs(x)>20000)||k[0]<last)throw Error('Повреждены отметки '+name);last=k[0];}return arr;}
+function part(arr,sec){let i=0;while(i<arr.length-1&&arr[i+1][0]<=sec)i++;let j=Math.min(arr.length-1,i+1),len=arr[j][0]-arr[i][0];let f=len?clamp((sec-arr[i][0])/len):0;f=f*f*(3-2*f);return [i,j,f];}
+export function sample(arr,sec){const [i,j,f]=part(arr,sec);return arr[i].slice(1).map((a,k)=>a+(arr[j][k+1]-a)*f);}
+export function readClip(raw,makeCurve){
+ if(raw?.version!==1||!['shot','scene','take'].includes(raw.clock)||!Number.isFinite(raw.duration)||raw.duration<=0)throw Error('Повреждена постановочная запись.');
+ const actors=new Map(),props=new Map();validate(raw.camera,8,'объектив');
+ if(Object.keys(raw.actors||{}).length>20||Object.keys(raw.props||{}).length>55)throw Error('Слишком много объектов в записи.');
+ for(const [id,a] of Object.entries(raw.actors||{})){
+  if(!/^[a-z][a-z0-9_]{0,30}$/.test(id))throw Error('Неизвестный актёр.');
+  validate(a.root,4,id);const seg=[];for(let i=0;i<a.root.length-1;i++){const A=a.root[i],B=a.root[i+1];seg.push(Math.hypot(B[1]-A[1],B[2]-A[2])>.025?makeCurve([[A[1],A[2]],[B[1],B[2]]]):null);}
+  for(const name of ['spine','neck'])if(a[name])validate(a[name],4,name);
+  if(a.drop)validate(a.drop,2,'опора');for(const h of Object.values(a.hands||{})){if(!['local','world'].includes(h.space))throw Error('Система кисти.');validate(h.keys,5,'кисть');}
+  actors.set(id,{...a,seg});}
+ for(const [id,p] of Object.entries(raw.props||{})){if(!/^[a-z][a-z0-9_]{0,32}$/.test(id))throw Error('Неизвестный реквизит.');
+ if(p.transform)validate(p.transform,8,id);if(p.visible)validate(p.visible,2,id);for(const q of Object.values(p.morph||{}))validate(q,2,id); props.set(id,p);}
+ return {clock:raw.clock,duration:raw.duration,camera:raw.camera,actors,props};
+}
+export function trackTime(c,ms,ctx){return clamp((c.clock==='take'?ctx.takeTimeMs:c.clock==='scene'?ctx.sceneTimeMs:ms)/1000||0,0,c.duration);}
+export function block(c,role,t,footing,still){const a=c.actors.get(role);if(!a)return null;
+ const [i,j,f]=part(a.root,t),A=a.root[i],D=a.root[j],path=a.seg[i];
+ const yaw=rads(A[3]+((((D[3]-A[3]+540)%360)-180)||0)*f);
+ const m=path?footing(path,f):still(A[1],A[2],yaw);m.yaw=yaw;
+ const get=(k,z)=>a[k]?sample(a[k],t):z;m.drop=get('drop',[0])[0];m.spine=get('spine',[0,0,0]).map(rads);m.neck=get('neck',[0,0,0]).map(rads);
+ m.hands={};for(const [id,h] of Object.entries(a.hands||{})){m.hands[id]={space:h.space,values:sample(h.keys,t)};}
+ return m;
+}
+export function applyProps(w,c,t,T,B){for(const [id,p] of c.props){
+ let entry=w.n[id];if(!entry){let o=w.scenery.getObjectByName(id);if(!o)throw Error('В декорации нет обязательного подвижного узла.');entry=w.n[id]={o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()};}
+ const o=entry.o;if(p.transform){const [x,y,z,rx,ry,rz,k]=sample(p.transform,t);o.position.copy(entry.p).add(B(x,y,z));o.quaternion.setFromEuler(new T.Euler(rads(rx),rads(rz),-rads(ry),'YZX')).multiply(entry.q);if(k!==1)o.scale.copy(entry.s||new T.Vector3(1,1,1)).multiplyScalar(k);else if(entry.s)o.scale.copy(entry.s);}
+ if(p.visible)o.visible=sample(p.visible,t)[0]>.5;
+ for(const [key,track] of Object.entries(p.morph||{})){let seen=false;const val=sample(track,t)[0];o.traverse(ch=>{const ix=ch.morphTargetDictionary?.[key];if(ix!==undefined){ch.morphTargetInfluences[ix]=val;seen=true;}});if(!seen)throw Error('В декорации нет обязательной формы.');}
+}}
+export function frameCamera(cam,c,t,T,B){const [x,y,z,a,b,h,lens]=sample(c.camera,t);cam.position.copy(B(x,y,z));cam.fov=T.MathUtils.radToDeg(2*Math.atan((36/(16/9))/(2*lens)));cam.lookAt(B(a,b,h));cam.updateProjectionMatrix();}

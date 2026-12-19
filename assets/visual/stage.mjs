@@ -3,6 +3,7 @@
 import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
+import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const H=(t,a,b)=>{let v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
@@ -129,13 +130,15 @@ function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;group.position.copy(m.pos);group.rotation.y=m.yaw;group.updateMatrixWorld(true);
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
  const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
- mesh.position.y=(m.pelvis||0)+.0018*Math.sin(1.7*clock+ph);
+ mesh.position.y=(m.pelvis||0)+(m.drop||0)+.0018*Math.sin(1.7*clock+ph);
  b.spine_02.rotateX(breathing);b.head.rotateY(.044*Math.sin(clock*.41+ph));
  b.neck_01.rotateX(.035*Math.sin(clock*.47+ph));b.head.rotateZ(.019*Math.sin(clock*.62+ph));
  // Look before the reaching hand moves.
  if(role==='denis' && ['record','partner','radio','printer'].includes(setup)){
   b.neck_01.rotateX(.13*H(st,3.4,6));b.head.rotateX(.15*(1-H(st,18.3,20)));b.head.rotateY(-.21*H(st,15.2,18.1));
  }else if(role==='vera' && ['record','partner','radio','printer'].includes(setup)){b.head.rotateY(.27*H(st,6.1,8.4)-.47*H(st,14.7,17.1));}
+ if(m.spine){b.spine_02.rotateX(m.spine[0]);b.spine_02.rotateY(m.spine[1]);b.spine_02.rotateZ(m.spine[2]);}
+ if(m.neck){b.neck_01.rotateX(m.neck[0]);b.head.rotateY(m.neck[1]);b.head.rotateZ(m.neck[2]);}
  const upper=(role==='anton'&&['A','B','D'].includes(variant));if(upper)b.spine_02.rotateX(.17*H(t,.2,2.4));
  mesh.updateWorldMatrix(true,true);
  const local=(x,y,z)=>group.localToWorld(V(x,y,z));
@@ -164,6 +167,7 @@ function perform(a,m,ctx,t,st,setup,variant){
   }
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
+  if(m.hands?.[s]){const hand=m.hands[s],v=hand.values,q=hand.space==='world'?B(v[0],v[1],v[2]):local(v[0],v[2],-v[1]);target.lerp(q,clamp(v[3]));}
   solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
   // Relax finger knuckles slightly rather than leaving an outstretched star pose.
   for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
@@ -193,8 +197,8 @@ function setupWorld(setSource,sources,d,shadowTex,portable){
 }
 function paperAndProps(w,d,t,st){
  const o=w.n;if(o.door){let opening=d.setup==='exit'?H(t,1.6,3.6)*(1-H(t,9.45,10.6)):0;o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(opening*1.47);}
- if(o.rail){o.rail.o.quaternion.copy(o.rail.q);if(d.setup==='hazard')o.rail.o.rotateZ(H(t,1.6,2.8)*(d.variant==='fall'?.21:.045));}
- if(o.pool_cover){let m=o.pool_cover.o,map=m.morphTargetDictionary;if(map){const amount=H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(['B','D'].includes(d.variant)?.83:.28);m.morphTargetInfluences[map.loose]=H(t,5,8)*(['D','C'].includes(d.variant)?.59:.15);}}
+ if(o.rail){o.rail.o.quaternion.copy(o.rail.q);}
+ if(o.pool_cover){o.pool_cover.o.traverse(m=>{const map=m.morphTargetDictionary;if(map?.lift!==undefined){const amount=H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(['B','D'].includes(d.variant)?.83:.28);m.morphTargetInfluences[map.loose]=H(t,5,8)*(['D','C'].includes(d.variant)?.59:.15);}});}
  const office=d.set==='office',handover=st>=7.8&&d.setup!=='exit',kept=['A','B'].includes(d.variant),transfer=d.setup==='exit'&&(kept||t<1.6);
  if(o.sheet){o.sheet.o.position.copy(o.sheet.p);o.sheet.o.position.z+=.124*H(st,.3,4.35);o.sheet.o.visible=!(handover||transfer||d.setup==='exit');
   if(d.setup==='exit'&&!kept&&t>=1.6){o.sheet.o.visible=true;o.sheet.o.position.copy(B(-.78,.29,.834));}}
@@ -239,9 +243,9 @@ export async function createStage(canvas){
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.02;
  renderer.shadowMap.enabled=!portable;renderer.shadowMap.type=T.PCFSoftShadowMap;
  let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
- const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map();
+ const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map(),clips=new Map();
  let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null,pixels=portable?800:Infinity,frameCount=0,prevInterval=0,lastAdapt=0,sampleN=0;
- canvas.dataset.stageBackend=portable?'software':'hardware';
+ canvas.dataset.stageBackend=portable?'software':'hardware';const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
  function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h+','+pixels;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(Math.min(1,pixels/w));renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
   const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
@@ -254,15 +258,18 @@ export async function createStage(canvas){
   g.scene.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(material):material(n.material);});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
   assets.set(k,promise);} return assets.get(k);}
  async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
+ async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
  async function load(d){if(closed)throw Error('Постановка закрыта.');if(!d?.modelUrl||!d.cast?.length)throw Error('Не опубликована геометрия для выбранного плана.');
  const key=sameGate(d);
+ const setURL=portable&&d.liteUrl?d.liteUrl:d.modelUrl,setKey=portable&&d.liteUrl?d.liteKey:d.modelKey;
+ const actorAsset=x=>portable&&x.liteUrl?asset(x.liteUrl,x.liteKey):asset(x.modelUrl,x.modelKey);
  if(!worlds.has(key)){
-  const promise=Promise.all([asset(d.modelUrl,d.modelKey),...d.cast.map(x=>asset(x.modelUrl,x.modelKey))]).then(([sc,...objs])=>{
+  const promise=Promise.all([asset(setURL,setKey),...d.cast.map(actorAsset)]).then(([sc,...objs])=>{
     const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,portable);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
- const [w,c]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null]);return [w,c];}
- function draw(ms,ctx={}){if(!active||closed)return false;const {w,d,cardMap}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;
+ const [w,c,clip]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null]);return [w,c,clip];}
+ function draw(ms,ctx={}){if(!active||closed)return false;const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
  // The hardware path preserves native pixels. Software partners render the same
  // authored key times/positions at a bounded internal resolution; menus stay native.
  const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
@@ -273,9 +280,9 @@ export async function createStage(canvas){
   if(wall-lastAdapt>1800&&sampleN>8){lastAdapt=wall;if(prevInterval>44&&pixels>544)pixels=Math.max(544,pixels-128);else if(prevInterval<36&&pixels<896)pixels=Math.min(896,pixels+64);}}
  
  previousClip=d;lastPose=stamp;previousWall=wall;
- resize();for(const a of Object.values(w.actors)){const m=motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
+ const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
- paperAndProps(w,d,t,st);cameraFor(camera,w,d,t,st);renderer.render(w.scene,camera);frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
- return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap]=await load(d);if(token!==serial||closed)return;active={w,d,cardMap};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();shadowTex.dispose();renderer.dispose();}}
+ paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
+ return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip]=await load(d);if(token!==serial||closed)return;active={w,d,cardMap,clip};},draw,
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();shadowTex.dispose();renderer.dispose();}}
 }

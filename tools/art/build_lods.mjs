@@ -37,16 +37,19 @@ for(const f of defaultTargets){
   const fresh={...structuredClone(m),primitives:[]};if(!collect){out.nodes[oi].mesh=out.meshes.length;out.meshes.push(fresh);}else delete out.nodes[oi].mesh;
   for(const p of m.primitives){
    let ix=Uint32Array.from(read(p.indices));const pos=read(p.attributes.POSITION),normal=p.attributes.NORMAL!==undefined?read(p.attributes.NORMAL):null,uv=p.attributes.TEXCOORD_0!==undefined?read(p.attributes.TEXCOORD_0):null,vertexCount=pos.length/3,subject=node.name||'';
-   let ratio=isSet?.30:subject.includes('_face')?.095:subject.includes('_teeth')?.047:subject.includes('_hair')?.18:subject.includes('_shoes')?.12:.095;
+   let ratio=isSet?.30:subject.includes('_face')?.095:subject.includes('_teeth')?.047:subject.includes('_hair')?.18:subject.includes('_shoes')?.21:.25;
    const minimum=isSet?36:subject.includes('_face')?950:subject.includes('_hair')?270:subject.includes('_teeth')?130:subject.includes('_shoes')?150:120;
-   if(ix.length/3>minimum*1.5){
+   const exact=isSet||subject.includes('_face')||subject.includes('_hair')||subject.includes('_eyebrows')||subject.includes('_eyes');
+   // The full skinned face (including fingers), hair cards and outlined letters
+   // are lossless: a low error measured in body units erases tiny glyphs/lids.
+   if(!exact&&ix.length/3>minimum*1.5){
     const attrs=new Float32Array(vertexCount*5),locks=new Uint8Array(vertexCount);
     for(let i=0;i<vertexCount;i++){if(normal)attrs.set(normal.subarray(i*3,i*3+3),i*5);if(uv)attrs.set(uv.subarray(i*2,i*2+2),i*5+3);}
     // Preserve the critical moving lips, lids and eyebrows; full skinned vertex
     // maps survive, rather than a static decimated head pasted onto the body.
     if(p.targets)for(const ta of p.targets){if(ta.POSITION!==undefined){const v=read(ta.POSITION);for(let i=0;i<vertexCount;i++)if(Math.hypot(v[3*i],v[3*i+1],v[3*i+2])>.005)locks[i]=1;}}
     const goal=Math.min(ix.length,Math.max(minimum,Math.floor(ix.length/3*ratio))*3);
-    [ix]=opt.simplifyWithAttributes(ix,Float32Array.from(pos),3,attrs,5,[.025,.025,.025,.042,.042],locks,goal,.09);
+    [ix]=opt.simplifyWithAttributes(ix,Float32Array.from(pos),3,attrs,5,[.025,.025,.025,.042,.042],locks,goal,subject.includes('_teeth')?.018:.012);
    }
    const used=[],lookup=new Map(),newIx=[];for(const old of ix){if(!lookup.has(old)){lookup.set(old,used.length);used.push(old);}newIx.push(lookup.get(old));}
    total+=newIx.length/3;if(collect){const off=batch.p.length/3,mat=j.materials[p.material],rgb=mat.pbrMetallicRoughness?.baseColorFactor||[1,1,1],em=mat.emissiveFactor||[0,0,0],vp=new T.Vector3(),vn=new T.Vector3(),light=new T.Vector3(-.70,.96,-.42).normalize(),fill=new T.Vector3(.31,.67,1).normalize();
