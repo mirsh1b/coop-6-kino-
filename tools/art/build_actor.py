@@ -36,7 +36,16 @@ def texmat(obj,key,src,rough=.78,alpha=False):
     bs.inputs['Roughness'].default_value=rough;bs.inputs['Specular IOR Level'].default_value=.28
     ni=nt.nodes.new('ShaderNodeTexImage'); png=prep/src
     if not png.exists():raise FileNotFoundError(png)
+    hero=actor in ('actor01','actor02')
+    skin=hero and key.endswith('_skin');eye=hero and key.endswith('_low-poly')
+    if skin:png=prep/(actor+'-skin-albedo.jpg')
+    if eye:png=prep/(actor+'-eyes.jpg')
     ni.image=bpy.data.images.load(str(png),check_existing=True)
+    if skin:
+        normal=nt.nodes.new('ShaderNodeTexImage');normal.image=bpy.data.images.load(str(prep/(actor+'-skin-normal.jpg')),check_existing=True);normal.image.colorspace_settings.name='Non-Color'
+        nm=nt.nodes.new('ShaderNodeNormalMap');nm.inputs['Strength'].default_value=.44;nt.links.new(normal.outputs['Color'],nm.inputs['Color']);nt.links.new(nm.outputs['Normal'],bs.inputs['Normal'])
+        rt=nt.nodes.new('ShaderNodeTexImage');rt.image=bpy.data.images.load(str(prep/(actor+'-skin-rough.jpg')),check_existing=True);rt.image.colorspace_settings.name='Non-Color';nt.links.new(rt.outputs['Color'],bs.inputs['Roughness'])
+
     nt.links.new(ni.outputs['Color'],bs.inputs['Base Color'])
     if alpha:
         nt.links.new(ni.outputs['Alpha'],bs.inputs['Alpha'])
@@ -54,6 +63,18 @@ skin_mh=base/'skins'/info['skin']/(info['skin']+'.mhmat')
 assert 'CC0' in skin_mh.read_text(errors='replace')[:2000]
 texmat(h,actor+'_skin',info['skin']+'.jpg',.74)
 eyes=dress('eyes','low-poly','Eyes','eye_'+info['eyes']+'.jpg',.25)
+if actor in ('actor01','actor02'):
+    # Separate binocular gaze geometry. Each optical globe turns around its own
+    # centre; using the head origin would make the iris slide out of its lid.
+    from mathutils import Quaternion
+    g=eyes.data;orig=[v.co.copy() for v in g.vertices];centre=sum((p.x for p in orig),0.)/len(orig)
+    groups=[[i for i,p in enumerate(orig) if (p.x>=centre)==side] for side in (False,True)]
+    eyes.shape_key_add(name='Basis')
+    for key,axis,angle in [('lookLeft',(0,0,1),.20),('lookRight',(0,0,1),-.20),('lookDown',(1,0,0),.145),('lookUp',(1,0,0),-.115)]:
+        sh=eyes.shape_key_add(name=key,from_mix=False);q=Quaternion(axis,angle)
+        for group in groups:
+            cloud=[orig[i] for i in group];c=Vector(tuple((max(p[d] for p in cloud)+min(p[d] for p in cloud))*.5 for d in range(3)))
+            for i in group:sh.data[i].co=c+q@(orig[i]-c)
 brow=dress('eyebrows',info['brow'],'Eyebrows',info['brow']+(('_slit.png') if actor=='actor02' else '.png'),.9,True)
 hair=dress('hair',info['hair'],'Hair',info.get('hairtex',info['hair'])+'.png',.85,True)
 teeth=dress('teeth','teeth_base','Teeth','teeth.jpg',.52)
@@ -74,7 +95,7 @@ ids=[d.value for d in h.data.attributes['source_vertex_id'].data];ix={old:new fo
 h.data.attributes.remove(h.data.attributes['source_vertex_id'])
 for p in h.data.polygons:p.use_smooth=True
 h.shape_key_add(name='Basis')
-for dst,src in (('jawOpen','mouth-open'),('lipRound','mouth-pursing'),('blinkL','eye-left-closure'),('blinkR','eye-right-closure'),('brow','eyebrows-left-inner-up')):
+for dst,src in (('jawOpen','mouth-open'),('lipRound','mouth-pursing'),('blinkL','eye-left-closure'),('blinkR','eye-right-closure'),('brow','eyebrows-left-inner-up'))+( (('outerBrow','eyebrows-right-extern-up'),('lipPress','mouth-compression'),('corner','mouth-corner-puller')) if actor in ('actor01','actor02') else () ):
     key=h.shape_key_add(name=dst,from_mix=False)
     for ln in gzip.open(target/'expression/units/caucasian'/(src+'.target.gz'),'rt'):
         ls=ln.split()

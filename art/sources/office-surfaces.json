@@ -1,0 +1,56 @@
+[
+  {
+    "file": "painted_plaster_wall_diff_1k.jpg",
+    "bytes": 686726,
+    "sha256": "440310f05af089f2c93353167573403cbc3f805948203237b5d26431eeb9e19c",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+    "asset": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "https://polyhaven.com/license",
+    "credit": "Poly Haven; CC0 1.0"
+  },
+  {
+    "file": "painted_plaster_wall_rough_1k.jpg",
+    "bytes": 354762,
+    "sha256": "e0564c297b22ab1cf4ef02a82157b84ce3b92eb4fd49d9c64b7256a8b300af82",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_rough_1k.jpg",
+    "asset": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "https://polyhaven.com/license",
+    "credit": "Poly Haven; CC0 1.0"
+  },
+  {
+    "file": "painted_plaster_wall_nor_gl_1k.jpg",
+    "bytes": 900461,
+    "sha256": "8eb01647d126eb5341e2c325821ad48c8ca11349dbef53447c95422c5d91cc9d",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+    "asset": "https://polyhaven.com/a/painted_plaster_wall",
+    "license": "https://polyhaven.com/license",
+    "credit": "Poly Haven; CC0 1.0"
+  },
+  {
+    "file": "wood_table_diff_1k.jpg",
+    "bytes": 987969,
+    "sha256": "f81642ae141958feac6c5acac03e2aeb6cfe049dff301d0627e3c17f2dc5c7a5",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table/wood_table_diff_1k.jpg",
+    "asset": "https://polyhaven.com/a/wood_table",
+    "license": "https://polyhaven.com/license",
+    "credit": "Poly Haven; CC0 1.0"
+  },
+  {
+    "file": "wood_table_rough_1k.jpg",
+    "bytes": 618983,
+    "sha256": "5b98d4d6b22960c781050ba622cebe67d8710c7a7ba0060b24cb6752d50fde32",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table/wood_table_rough_1k.jpg",
+    "asset": "https://polyhaven.com/a/wood_table",
+    "license": "https://polyhaven.com/license",
+    "credit": "Poly Haven; CC0 1.0"
+  },
+  {
+    "file": "wood_table_nor_gl_1k.jpg",
+    "bytes": 625535,
+    "sha256": "88ecc8e54c30314f4662696ddf8c05b031976e3cbc68e399daa5ebddfb4cec71",
+    "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/wood_table/wood_table_nor_gl_1k.jpg",
+    "asset": "https://polyhaven.com/a/wood_table",
+    "license": "https://polyhaven.com/license",
+    "credit": "Poly Haven; CC0 1.0"
+  }
+]

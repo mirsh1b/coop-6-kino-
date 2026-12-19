@@ -42,9 +42,9 @@ function grainMaterial(m,kind){const cache='p52-material-'+kind;
 export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;const key=(m.name||'').toLowerCase();
  if(key==='clear_glass'){m.transparent=true;m.opacity=.13;m.depthWrite=false;m.alphaTest=0;m.side=T.DoubleSide;m.roughness=.16;return m;}
  if(!isHigh)return m;
- if(meterMaterials[key])grainMaterial(m,meterMaterials[key]);
- if(/_skin$/.test(key)){m.roughness=.63;m.metalness=0;m.envMapIntensity=.49;}
- else if(/low.poly/.test(key)){m.roughness=.23;m.metalness=0;m.envMapIntensity=.76;}
+ if(meterMaterials[key]&&!m.map)grainMaterial(m,meterMaterials[key]);
+ if(/_skin$/.test(key)){m.roughness=m.roughnessMap?1:.64;m.metalness=0;m.envMapIntensity=.36;}
+ else if(/low.poly/.test(key)){m.roughness=.165;m.metalness=0;m.envMapIntensity=1.;}
  else if(/ponytail|short0|braid|hair|eyebrow/.test(key)){m.roughness=.76;m.envMapIntensity=.50;}
  else if(/weave|suit|coat|tape|vest/.test(key)){m.roughness=.84;m.envMapIntensity=.42;}
  else if(/steel|alloy|foil|chrome/.test(key))m.envMapIntensity=1.15;

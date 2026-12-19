@@ -25,3 +25,13 @@ DejaVu Sans Condensed Bold is used for outlined set signage and rasterised priva
 Hardware clients keep the full GLBs. For software rasterizers the separately granted LOD file is an ordinary local GLB. The cloth and body are simplified using the same surviving-vertex map for positions, UVs, weights and all five facial shapes. Static architecture is prelit and batched, whereas active objects retain their separate origins and shapes.
 
 The production-only simplifier is meshoptimizer 0.22, official archive `https://codeload.github.com/zeux/meshoptimizer/tar.gz/refs/tags/v0.22`, SHA-256 `e296cf0685b6421f84bd8a44d0a3cca82a219500f11c793dfbb6087ec86bb1a3`. Verify this digest before extracting. Point `MESHOPT_SIMPLIFIER` at its `js/meshopt_simplifier.js`, then run `node tools/art/build_lods.mjs assets/visual/actor*.glb assets/visual/set*.glb`; `python3 tools/art/test_lods.py -v` checks the resulting files. The simplifier and its WASM do not ship to players.
+
+
+## Office material and optical pass
+After prepare_art.py run tools/art/film_textures.py with the same PATROL_ART_CACHE.
+PATROL_PBR_SOURCE can point to the six pinned offline originals listed in
+art/sources/office-surfaces.json (otherwise the production script fetches and verifies each).
+It prepares tiled, metric plaster and lightly finished veneer, separately graded albedo,
+microrelief and specular roughness for both original leads; Blender packs everything into
+the GLBs. These steps need NumPy/SciPy/Pillow on the production workstation, not in the game.
+The four eye morphs rotate around separate anatomical centres rather than sliding a texture.

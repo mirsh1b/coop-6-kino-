@@ -68,7 +68,14 @@ def office():
   cube('Plaster',(x,y,1.52),(w,d,3.04),'plaster');cube('Enamel',(x,y-.024 if d<.3 else y,.62),(w+.012,d+.012,1.26),'lower')
   cube('Baseboard',(x,y-.03 if d<.3 else y,.077),(w+.028,d+.035,.144),'darkmetal')
   cube('Chair rail',(x,y-.039 if d<.3 else y,1.27),(w+.024,d+.024,.035),'trim')
- wall(-1.22,3.75,5.96,.14);wall(3.63,3.75,1.12,.14);wall(-4.18,-.21,.14,7.88);wall(4.18,-.21,.14,7.88)
+ # Real aperture. Near jamb, glazing, blind and distant facades now occupy
+ # different depths; the parallax must also survive the last chapter return.
+ wall(-3.85,3.75,.70,.14);wall(.88,3.75,1.76,.14)
+ cube('Window breast wall',(-1.75,3.75,.66),(3.50,.14,1.36),'lower')
+ cube('Window left return',(-3.49,3.66,2.1),(.055,.20,1.47),'cream',.011)
+ cube('Window right return',(-.01,3.66,2.1),(.055,.20,1.47),'cream',.011)
+ cube('Window header',(-1.75,3.75,2.925),(3.5,.14,.245),'plaster')
+ wall(3.63,3.75,1.12,.14);wall(-4.18,-.21,.14,7.88);wall(4.18,-.21,.14,7.88)
  cube('Door header',(2.41,3.75,2.65),(1.35,.16,.79),'plaster')
  for x in (1.76,3.06):cube('Door jamb',(x,3.68,1.11),(.07,.2,2.22),'trim',.009)
  cube('Lintel',(2.41,3.68,2.21),(1.39,.2,.08),'trim',.008)
@@ -103,12 +110,32 @@ def office():
  cube('Door lever',(1.95,3.592,.96),(.15,.06,.02),'steel',.009,g='door')
  # Window, attenuating blind slats, mullions and radiator.
  cube('Window sill',(-1.75,3.49,1.38),(3.55,.43,.075),'cream',.011)
- cube('Window frame',(-1.75,3.58,2.09),(3.5,.19,1.36),'trim',.014)
+ for xx in (-3.48,-2.31,-1.19,-.02):cube('Real frame post',(xx,3.58,2.09),(.062,.12,1.35),'trim',.012)
+ for zz in (1.43,2.75):cube('Frame head',(-1.75,3.58,zz),(3.52,.13,.065),'trim',.01)
  for i in range(3):
   x=-2.87+1.12*i
-  cube('Daylight',(x,3.45,2.10),(1.06,.025,1.22),'pane')
-  for k in range(4):cube('Apartments',(x-.39+k*.21,3.429,1.61+k%2*.035),(.13,.01,.16+k%3*.045),'horizon')
+  for yy in (3.40,3.56):cube('Casement side gasket',(x-.546,yy,2.09),(.018,.021,1.23),'rubber',.003)
+  cube('Casement release',(x+.489,3.382,1.63),(.025,.034,.105),'steel',.008)
   for k in range(12):cube('Venetian',(x,3.38,2.65-k*.064),(1.04,.045,.025),'trim',.002,(-.30,0,0))
+ # Residential blocks beyond the station. Grouped windows rather than flat
+ # rectangles on the indoor glass; repeated units are an actual facade.
+ cube('Distant sky',(-2.2,29.,6.0),(46,.12,19.),'pane')
+ for block,(bx,by,width,h,m) in enumerate([(-6.3,17.1,6.45,4.76,'wall'),(1.05,19.5,6.15,6.48,'horizon'),(7.7,21.7,6.15,5.51,'wall')]):
+  cube('Exterior wing',(bx,by,h/2),(width,3.6,h),m,.055);fy=by-1.82
+  cube('Concrete parapet',(bx,fy,h-.032),(width+.08,.22,.17),'trim',.019)
+  for row in range(3):
+   zz=.86+row*1.52
+   for col in range(5):
+    xx=bx+(col-2)*1.12
+    cube('Outside window recess',(xx,fy-.015,zz),(.75,.11,.86),'darkmetal',.016)
+    cube('Reflected window',(xx,fy-.08,zz),(.65,.028,.75),('glass' if (row+col+block)%4 else 'horizon'),.006)
+    cube('Revealed exterior sill',(xx,fy-.105,zz-.445),(.84,.24,.055),'cream',.005)
+    cube('Window transom',(xx-.082,fy-.112,zz),(.033,.016,.751),'trim')
+ for x0,y0,z0 in [(-3.9,8.35,3.15),(-4.46,9.3,2.7)]:
+  bar('Courtyard tree trunk',(x0+.2,y0,.0),(x0,y0,z0),.060,'bark')
+  for kk in range(6):
+   dx=(-1 if kk%2 else 1)*(.35+kk*.095);zz=z0-.86+.235*kk
+   bar('Leafless branch',(x0,y0,zz-.60),(x0+dx,y0+.11,zz+.16),.017,'bark');bar('Slender raised twig',(x0+dx*.74,y0+.08,zz-.04),(x0+dx*1.19,y0-.04,zz+.43),.008,'bark')
  for j in range(19):cube('Cast iron fin',(-3.04+j*.127,3.37,.64),(.088,.17,.86),'cream',.027)
  for z in (.36,.94):bar('Heat pipe',(-3.8,3.45,z),(-.49,3.45,z),.02,'steel')
  # Actual desk and equipment silhouette; not billboards. Timber strata visible in closeups.
@@ -124,6 +151,17 @@ def office():
  cube('Printer face',(x,y-.204,z+.13),(.57,.050,.185),'trim',.026)
  cube('Printer saddle',(x,y+.018,z+.259),(.58,.42,.078),'cream',.023)
  cube('ADF',(x-.024,y+.06,z+.317),(.46,.29,.047),'black',.015)
+ # The back is the side visible in the repeated 40 mm shot. Real service-panel
+ # breaks, plastic lips, rubber feet and shallow ventilation provide scale.
+ cube('Rear service skin',(x,y+.225,z+.128),(.507,.011,.147),'darkmetal',.012)
+ for a in range(13):
+  cube('Shallow rear louvre',(x-.160+.027*a,y+.234,z+.149),(.015,.006,.047),'black',.002)
+ for xx in (-.208,.208):
+  for zz in (.098,.181):cylinder('Recess screw',(x+xx,y+.237,z+zz),.007,.004,'steel','y',v=10)
+ for xx in (-.21,.21):
+  for yy in (-.152,.152):cylinder('Rubber foot',(x+xx,y+yy,z+.008),.028,.016,'rubber',v=12)
+ cube('Scanner lip',(x-.022,y+.056,z+.341),(.438,.278,.009),'darkmetal',.004)
+ cube('Registration mark',(x+.176,y+.133,z+.346),(.052,.009,.0015),'foil')
  cube('Control',(x+.225,y-.155,z+.313),(.096,.085,.029),'screen',.005)
  cube('OLED',(x+.225,y-.166,z+.331),(.062,.035,.005),'mint')
  for i in range(4):cube('Sheet guides',(x-.23+i*.15,y-.24,z+.11),(.037,.042,.005),'steel')
@@ -338,7 +376,9 @@ def join(parts,name,pivot=None):
   bpy.context.scene.cursor.location=pivot;bpy.ops.object.origin_set(type='ORIGIN_CURSOR',center='MEDIAN')
  return a
 extra_pivots={}
-if which=='set01':office()
+if which=='set01':
+ office();bpy.context.view_layer.update();sys.path.insert(0,str(Path(__file__).resolve().parent));from finish_office import prepare
+ prepare(M,static+sum(live.values(),[]))
 elif which=='set02':square()
 elif which=='set03':square();serviceRig()
 elif which=='set06':

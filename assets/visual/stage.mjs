@@ -22,14 +22,14 @@ function addLight(parent,kind,color,intensity,pos,target){
 }
 function sceneLights(scene,ext,portable,environment){
  scene.background=new T.Color(ext?'#a8b8ba':'#556362');scene.fog=ext?new T.FogExp2('#bdc4bd',.018):null;
- if(environment){scene.environment=environment;scene.environmentIntensity=ext?.58:.62;}
+ if(environment){scene.environment=environment;scene.environmentIntensity=ext?.58:.45;}
  // Distinct soft sources: amber front key, cold upper window, warm practical and
  // a long cool rim. Enough fill to see dark cloth without flattening eyelids.
- const sky=new T.HemisphereLight(ext?0xbcd8ea:0xc9dce6,ext?0x8c7968:0x695a4d,portable?(ext?1.39:1.15):(ext?.84:.72));scene.add(sky);
- const key=addLight(scene,'dir',ext?0xffdcaf:0xffe0c3,portable?(ext?2.16:2.08):(ext?2.35:2.32),ext?[-5.8,-2.5,6.1]:[-3.2,-2.7,3.8],[0,1.52,1.06]);
+ const sky=new T.HemisphereLight(ext?0xbcd8ea:0xc9dce6,ext?0x8c7968:0x695a4d,portable?(ext?1.39:1.15):(ext?.84:.46));scene.add(sky);
+ const key=addLight(scene,'dir',ext?0xffdcaf:0xf7e9dd,portable?(ext?2.16:2.08):(ext?2.35:1.88),ext?[-5.8,-2.5,6.1]:[-3.52,-.72,3.18],[0,1.52,1.06]);
  if(!portable){key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4.8,right:4.8,top:4.5,bottom:-4.5,near:.15,far:23});key.shadow.normalBias=.009;key.shadow.bias=-.00016;key.shadow.radius=2.;}
- addLight(scene,'dir',ext?0xd4e7ef:0xcce7ff,ext?.76:.96,ext?[3.5,3.1,4.7]:[-.65,3.45,3.12],[0,1.28,1.18]);
- if(!ext){addLight(scene,'point',0xffcc95,portable?7.4:10.1,[2.52,5.63,2.1]);addLight(scene,'point',0xffe7c7,portable?3.7:5.7,[1.95,-.53,2.73]);}
+ addLight(scene,'dir',ext?0xd4e7ef:0xcce7ff,ext?.76:1.02,ext?[3.5,3.1,4.7]:[-.65,3.45,3.12],[0,1.28,1.18]);
+ if(!ext){addLight(scene,'point',0xffcc95,portable?6.6:8.25,[2.52,5.63,2.1]);addLight(scene,'point',0xffe7c7,portable?2.9:3.85,[1.95,-.53,2.73]);}
 }
 function sameGate(s){return [(s.modelKey||s.modelUrl),...(s.cast||[]).map(x=>x.role+':'+(x.modelKey||x.modelUrl))].join('|');}
 function aim(parent,child,dir){let boneDir=world(child).sub(world(parent)).normalize();
@@ -49,7 +49,7 @@ function solve(a,k,e,target,pole){
 }
 function actorFrom(source,role,shadowTexture){
  const group=new T.Group();group.name='performer-'+role;const mesh=skinClone(source);group.add(mesh);
- const bones={},rests={},shape=[],mounted=[],uniforms={},carrier=[],tips={},skinGroups=new Map();
+ const bones={},rests={},shape=[],optics=[],mounted=[],uniforms={},carrier=[],tips={},skinGroups=new Map();
  mesh.traverse(o=>{if(o.isMesh){const sel=/^Kit_(trainee|patrol|elite)_/.exec(o.name);if(sel)(uniforms[sel[1]]??=[]).push(o);else if(/^(Carrier_|Webbing_)/.test(o.name))carrier.push(o);}
  if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(role==='vera'&&o.isMesh&&/^Radio_/.test(o.name))mounted.push(o);if(o.isSkinnedMesh){
   // SkeletonUtils duplicates a complete 53-matrix texture for EVERY hat/button/coat.
@@ -57,7 +57,7 @@ function actorFrom(source,role,shadowTexture){
   // palette among the primitives of that exact cloned performer, never across actors.
   const key=o.skeleton.bones.map(b=>b.uuid).join(':'),prior=skinGroups.get(key);
   if(prior&&prior.boneInverses.every((m,i)=>m.equals(o.skeleton.boneInverses[i])))o.skeleton=prior;else skinGroups.set(key,o.skeleton);
- }if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary?.jawOpen!==undefined)shape.push(o);}});
+ }if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary?.jawOpen!==undefined)shape.push(o);if(o.morphTargetDictionary?.lookLeft!==undefined)optics.push(o);}});
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
  for(const side of ['l','r'])for(const finger of ['index','middle','ring','pinky','thumb']){const k=finger+'_03_'+side,b=bones[k],parent=bones[finger+'_02_'+side];if(b&&parent)tips[k]=world(b).sub(world(parent)).normalize().applyQuaternion(frame(b).invert());}
@@ -74,7 +74,7 @@ function actorFrom(source,role,shadowTexture){
  if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.028,.092,.057),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
  const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(0,.068,-.018);radio.add(antenna);
  const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
- return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips};
+ return {role,group,mesh,bones,rests,shape,optics,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips};
 }
 function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
  for(const [k,meshes] of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===name;
@@ -269,7 +269,14 @@ function perform(a,m,ctx,t,st,setup,variant){
    a.radio.rotation.set(-.05*ratio,.17+.16*ratio,-.055*ratio);
  }
  for(const o of a.shape){const ids=o.morphTargetDictionary,x=o.morphTargetInfluences,val=ctx.speaker===role?clamp(ctx.mouth||0):0;
-   x[ids.jawOpen]=.48*val;x[ids.lipRound]=.24*val*(.5+.5*Math.sin(st*21+ph));x[ids.blinkL]=clamp(.21+.79*blink(clock,ph));x[ids.blinkR]=clamp(.205+.795*blink(clock+.013,ph));x[ids.brow]=.06+.19*val;}
+   x[ids.jawOpen]=.48*val;x[ids.lipRound]=.24*val*(.5+.5*Math.sin(st*21+ph));const attention=role==='vera'?.045*H(st,6.1,10.2):0;
+   x[ids.blinkL]=clamp(.295+attention+.69*blink(clock,ph));x[ids.blinkR]=clamp(.265+attention+.73*blink(clock+.014,ph));x[ids.brow]=.024+.13*val;
+   if(ids.lipPress!==undefined){x[ids.lipPress]=(.09+.065*(1+Math.sin(clock*.49+ph)))*(1-val);x[ids.corner]=.042+.025*Math.sin(clock*.91+ph);x[ids.outerBrow]=.048+.073*(1+Math.sin(clock*.52+ph))+.09*val;}}
+ // The eye shifts happen ahead of a turn, then hold instead of following a sine.
+ if(a.optics?.length){const v=role==='vera',work=['record','printer','partner','radio'].includes(setup);
+  const sx=work?(v?-.22+.88*H(st,6.10,6.30)-.43*H(st,10.0,10.21)-.86*H(st,14.46,14.65):.16-.48*H(st,5.48,5.69)+.62*H(st,14.26,14.48)+.22*H(st,18.3,18.51)):(v?-.26:.21);
+  const sy=work?(v?.06+.32*H(st,6.05,6.25)-.48*H(st,13.4,13.6):.19+.65*H(st,5.56,5.79)-.86*H(st,14.36,14.57)):.07;
+  for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;e[j.lookLeft]=Math.max(0,sx);e[j.lookRight]=Math.max(0,-sx);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
  mesh.updateWorldMatrix(true,true);soleContact(a); 
 }
 function setupWorld(setSource,sources,d,shadowTex,portable,environment){
@@ -306,7 +313,7 @@ function cameraFor(cam,w,d,t,st){
  const head=id=>w.actors[id]?world(w.actors[id].bones.head).add(V(0,.075,.024)):B(0,1,1.6);
  const ease=H(t,0,Math.max(1,(d.shotDurationMs||7000)/1000));
  if(d.setup==='printer'){
-  pos=B(-2.66,-1.68,1.13);target=B(-1.26,1.01,1.05);lens=40;
+  pos=B(-3.06,-2.47,1.16);target=B(-.93,1.34,1.10);lens=40;
  }else if(d.setup==='record'){
   const f=sheetFrame(st);pos=B(-.92-.105*H(t,1.8,6.5),1.27+.16*H(t,1.8,6.5),1.91-.27*H(t,1.8,6.5));target=f.origin.clone().addScaledVector(f.v,.018);lens=52;
  }else if(d.setup==='partner'){
