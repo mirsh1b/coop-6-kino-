@@ -1,0 +1,49 @@
+{
+  "schema": 1,
+  "seats": [
+    "denis",
+    "vera"
+  ],
+  "episodes": {
+    "E01": {
+      "rank": "trainee",
+      "kit": "trainee"
+    },
+    "E02": {
+      "rank": "trainee",
+      "kit": "trainee"
+    },
+    "E03": {
+      "rank": "junior",
+      "kit": "trainee"
+    },
+    "E04": {
+      "rank": "junior",
+      "kit": "trainee"
+    },
+    "E05": {
+      "rank": "sergeant",
+      "kit": "trainee"
+    },
+    "E06": {
+      "rank": "senior",
+      "kit": "patrol"
+    },
+    "E07": {
+      "rank": "officer",
+      "kit": "patrol"
+    },
+    "E08": {
+      "rank": "officer",
+      "kit": "patrol"
+    },
+    "E09": {
+      "rank": "elite",
+      "kit": "elite"
+    },
+    "E10": {
+      "rank": "elite",
+      "kit": "elite"
+    }
+  }
+}

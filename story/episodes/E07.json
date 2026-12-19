@@ -22,6 +22,7 @@
           },
           "variant": "A",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -46,6 +47,7 @@
           },
           "variant": "A",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -70,6 +72,7 @@
           },
           "variant": "A",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -94,6 +97,7 @@
           },
           "variant": "A",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "id": "E07.FREEZE",
             "kind": "archive",
@@ -116,6 +120,7 @@
           },
           "variant": "B",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -140,6 +145,7 @@
           },
           "variant": "B",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -164,6 +170,7 @@
           },
           "variant": "B",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -188,6 +195,7 @@
           },
           "variant": "B",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "id": "E07.FREEZE",
             "kind": "archive",
@@ -210,6 +218,7 @@
           },
           "variant": "C",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -234,6 +243,7 @@
           },
           "variant": "C",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -258,6 +268,7 @@
           },
           "variant": "C",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -282,6 +293,7 @@
           },
           "variant": "C",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "id": "E07.FREEZE",
             "kind": "archive",
@@ -304,6 +316,7 @@
           },
           "variant": "D",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -328,6 +341,7 @@
           },
           "variant": "D",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -352,6 +366,7 @@
           },
           "variant": "D",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "kind": "archive",
             "id": "E07.TRAIN",
@@ -376,6 +391,7 @@
           },
           "variant": "D",
           "frame": "archive",
+          "sourceChapter": "E01",
           "insert": {
             "id": "E07.FREEZE",
             "kind": "archive",

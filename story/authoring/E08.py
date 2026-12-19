@@ -106,7 +106,7 @@ def build():
                 for tv in ('safe','wound','loss'):
                     cond=allof(F('take.'+other,char),F('dark.nina',nv),F('dark.timur',tv))
                     b.shot(s,0,12,30,seat,'take-'+letter,'blackout','Восемнадцать секунд уже случившегося с другой камеры. Откуда взялась помощь или почему не успела, видно с обратной стороны. Никакого отката мира.','Архив с метками прошлой операции; порог, руки и свет в том же положении.','Возврат к теперешнему двору, никого заново не регистрируют.',cond,'N'+nv+'_T'+tv,id='E08.T01.'+letter)
-                    s['shots'][-1].update(frame='archive',callSign=tag,sourceTakeId='E08.T01',sourceOffsetMs=109000,insert={'id':'E08.ARCH','kind':'archive','title':'АРХИВ • ДРУГОЙ КАНАЛ','lines':['Запись. Эфир не повторять.']})
+                    s['shots'][-1].update(frame='archive',sourceChapter='E08',callSign=tag,sourceTakeId='E08.T01',sourceOffsetMs=109000,insert={'id':'E08.ARCH','kind':'archive','title':'АРХИВ • ДРУГОЙ КАНАЛ','lines':['Запись. Эфир не повторять.']})
     # 109–127 s, i.e. 19–37 of S04. Reuse actual completed line at 22.3; deliberately no new line from a lost person.
     for n,cond in [(35,F('dark.timur','loss')),(36,off(F('dark.timur','loss')))]:
         b.cue(s,f'E08.L{n:03}',15.3,cond,archive=True)
