@@ -7,6 +7,7 @@ import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest.mock import patch
 from pathlib import Path
 
 from server.campaign import Campaign
@@ -129,3 +130,12 @@ class Transport(unittest.TestCase):
             with self.assertRaises(SaveError):
                 with host_lock(self.root / "data"):
                     pass
+
+
+    def test_socket_bind_never_reverse_resolves_or_fixes_port_zero(self):
+        with patch("socket.getfqdn",side_effect=AssertionError("reverse DNS was queried")), \
+                patch("server.main.discover_links",return_value=[]):
+            with LANServer(("127.0.0.1",0),self.root,self.game) as ls:
+                self.assertEqual(ls.server_name,"127.0.0.1")
+                self.assertGreater(ls.server_port,0)
+                self.assertEqual(ls.server_port,ls.socket.getsockname()[1])

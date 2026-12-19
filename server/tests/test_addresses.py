@@ -1,6 +1,7 @@
 import unittest
+from unittest.mock import patch
 
-from server.addresses import ranked_links
+from server.addresses import discover_links, ranked_links
 
 
 class AdapterSelection(unittest.TestCase):
@@ -21,3 +22,10 @@ class AdapterSelection(unittest.TestCase):
         self.assertEqual(ranked_links([("Wi-Fi", "10.0.2.10")], 4001)[0]["label"], "Локальная сеть")
         with self.assertRaises(ValueError):
             ranked_links([], 65536)
+
+
+    def test_windows_named_adapter_does_not_require_dns(self):
+        with patch("server.addresses.os.name","nt"), \
+                patch("server.addresses._windows_records",return_value=[("Radmin VPN","26.10.0.4")]), \
+                patch("server.addresses.socket.getaddrinfo",side_effect=AssertionError("DNS was queried")):
+            self.assertEqual(discover_links(3852)[0]["url"],"http://26.10.0.4:3852/")

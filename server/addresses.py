@@ -65,6 +65,10 @@ def _windows_records() -> list[tuple[str, str]]:
 
 def discover_links(port: int) -> list[dict]:
     records = _windows_records() if os.name == "nt" else []
+    if records:
+        known = ranked_links(records, port)
+        if known:
+            return known  # no hostname/DNS query for an available Windows adapter
     try:
         for entry in socket.getaddrinfo(socket.gethostname(), 0, socket.AF_INET, socket.SOCK_STREAM):
             records.append(("", entry[4][0]))

@@ -9,6 +9,7 @@ import mimetypes
 import os
 import re
 import socket
+import socketserver
 import sys
 import threading
 import webbrowser
@@ -47,6 +48,12 @@ class LANServer(ThreadingHTTPServer):
         self.root, self.game = Path(root).resolve(), game
         super().__init__(addr, Handler)
         self.links = discover_links(self.server_address[1])
+
+    def server_bind(self):
+        # HTTPServer normally resolves a fully-qualified host name here. Our
+        # lobby intentionally uses IP literals and never needs a DNS reverse lookup.
+        socketserver.TCPServer.server_bind(self)
+        self.server_name, self.server_port = self.server_address[:2]
 
     def handle_error(self, request, client_address):
         # No request paths, tokens, nicknames or internal network addresses in logs.
@@ -276,6 +283,11 @@ def host_lock(data_dir):
 
 
 def main(argv=None):
+    # Native Windows terminals support Unicode; redirected/QA streams may
+    # otherwise default to a code page unable to represent Russian text.
+    for stream in (sys.stdout, sys.stderr):
+        if not stream.isatty() and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="backslashreplace")
     cli = argparse.ArgumentParser(description="Патруль 52: кооперативный LAN-хост")
     cli.add_argument("--bind", default="0.0.0.0", help="IPv4 адрес адаптера (по умолчанию все)")
     cli.add_argument("--port", type=int, default=3852)
