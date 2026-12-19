@@ -98,3 +98,20 @@ class PresentationRights(unittest.TestCase):
                         "assets/visual/lod/nested/file.glb", "assets/audio/line.ogg",False):
             src["lite"]=invalid
             with self.assertRaises(StoryError): self.proj("denis")
+
+    def test_archive_source_only_a_continuous_already_experienced_interval(self):
+        take="E08.T01"; first=self.sid; other=first+".B"; now=first+".C"
+        self.row.update(durationMs=45000,take={"id":take,"offsetMs":0,"totalMs":90000})
+        self.c.scenes[other]={**self.row,"id":other,"take":{"id":take,"offsetMs":45000,"totalMs":90000}}
+        src={"id":now+".P01","visibility":"denis","frame":"archive","atMs":0,"durationMs":18000,
+             "sourceTakeId":take,"sourceOffsetMs":40000}
+        self.c.scenes[now]={"id":now,"chapter":"E08","durationMs":18000,"shots":[src],"cues":[]}
+        arch=lambda role:self.c.project(now,role,self.world,{},lambda p:"opaque")["shots"]
+        self.world["visited"]=[first,now]
+        self.assertNotIn("sourceTakeId",arch("denis")[0])
+        self.world["visited"]=[first,other,now]
+        self.assertEqual(arch("denis")[0]["sourceOffsetMs"],40000)
+        self.assertEqual(arch("denis")[0]["sourceTakeId"],take);self.assertEqual(arch("vera"),[])
+        src["frame"]="cinema";self.assertNotIn("sourceTakeId",arch("denis")[0])
+        src["frame"]="archive";src["sourceOffsetMs"]=79000
+        self.assertNotIn("sourceTakeId",arch("denis")[0])

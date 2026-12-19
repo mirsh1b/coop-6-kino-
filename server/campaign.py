@@ -201,6 +201,33 @@ class Campaign:
                     card["pseudonym"] = label
         return card
 
+    def _archive_source(self, raw, world, here):
+        if raw.get("frame") != "archive" or "sourceTakeId" not in raw:
+            return {}
+        take_id = key(raw["sourceTakeId"])
+        start, duration = raw.get("sourceOffsetMs"), raw["durationMs"]
+        if type(start) is not int or start < 0:
+            raise StoryError("invalid archive source offset")
+        # A replay can cite only film time actually visited on this route, not
+        # an unaired branch or a forthcoming angle. A single take can span
+        # several authored scenes. Nothing here changes the world or its clock.
+        pieces = []
+        for sid in world.get("visited", []):
+            if sid == here:
+                break
+            scene = self.scenes.get(sid, {})
+            t = scene.get("take", {})
+            if t.get("id") == take_id:
+                left = t["offsetMs"]
+                pieces.append((left, min(t["totalMs"],left+scene["durationMs"])))
+        end = start
+        for lo, hi in sorted(pieces):
+            if lo <= end < hi:
+                end = hi
+            if end >= start+duration:
+                return {"sourceTakeId":take_id,"sourceOffsetMs":start}
+        return {}
+
     @staticmethod
     def _models(item, target, grant, stable):
         model = item.get("model") or item.get("modelUrl")
@@ -236,6 +263,7 @@ class Campaign:
                 continue
             shot = _pick(raw, ("id", "atMs", "durationMs", "kind", "cameraId", "variant",
                                "frame", "callSign", "cameraLabel"))
+            shot.update(self._archive_source(raw, world, scene_id))
             if raw.get("insert"):
                 insert = self._insert(raw["insert"], raw, scene.get("chapter"), role, world)
                 if insert is not None:
