@@ -5,8 +5,39 @@ from __future__ import annotations
 import argparse, hashlib, json, os, re, subprocess, sys
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[2];sys.path.insert(0,str(ROOT))
-from server.campaign import Campaign
+def sound_cues(node):
+ # A sequential proposal/response can carry a private voice under option.relay.
+ # Also account for archived and sustained sources inside authored objects.
+ if isinstance(node,dict):
+  for key in ('lineId','fxId'):
+   if isinstance(node.get(key),str):yield key,node[key],node
+  for value in node.values():
+   if isinstance(value,(list,dict)):yield from sound_cues(value)
+ elif isinstance(node,list):
+  for value in node:yield from sound_cues(value)
+
+def casting_guard(voices, cast, baseline, auditions, audio):
+ """Compare source-speaker identities, not pitch or preset nicknames.
+ An exact source ID match is necessary, never evidence of perceptual distinction.
+ """
+ problems={}
+ def fail(k,i):problems.setdefault(k,set()).add(i)
+ seen={}
+ for who in set(cast)|set(voices)|{v.get('speaker') for v in audio.values() if v.get('speaker')}:
+  v=voices.get(who)
+  if not isinstance(v,str) or not re.fullmatch(r'[A-Za-z0-9_-]+:[A-Za-z0-9_-]+',v):fail('missingStableSpeakerSource',who);continue
+  normalized=v.strip().casefold()
+  if normalized in seen:fail('reusedActorVoice',who);fail('reusedActorVoice',seen[normalized])
+  seen[normalized]=who
+  if baseline.get(who)!=v:fail('speakerChangedFromCastingBaseline',who)
+  if auditions.get(who,{}).get('voiceId')!=v:fail('sourceDiffersFromAudition',who)
+ for ident,rec in audio.items():
+  if not rec.get('speaker') or rec.get('voiceId')!=voices.get(rec.get('speaker')):fail('lineSourceDiffersFromActor',ident)
+ return problems
+
 def audit(root,scope,decode=False):
+ root=Path(root).resolve();sys.path.insert(0,str(root))
+ from server.campaign import Campaign
  campaign=Campaign.from_disk(root)
  voiceFile=root/'audio/voices.json';voices=json.loads(voiceFile.read_text()) if voiceFile.is_file() else {}
  original=list(campaign.scenes.values());cut=original
@@ -50,17 +81,29 @@ def audit(root,scope,decode=False):
     if not v:bad('missingStage',sid);continue
     for desc in [v,*v.get('cast',[])]:
      ref=desc.get('model') or desc.get('modelUrl')
-     if ref:path(ref,sid)
+     if not ref:bad('missingStageModel',sid)
+     else:path(ref,sid)
+     if 'lite' in desc:path(desc['lite'],sid)
+    for k in ('card','clip'):
+     if v.get(k):
+      f=path(v[k],sid)
+      if f and k=='clip':
+       try:
+        if not isinstance(json.loads(f.read_text(encoding='utf-8')),dict):raise ValueError()
+       except (UnicodeError,ValueError,OSError):bad('invalidMotionClip',sid)
    elif sh.get('url'):path(sh['url'],sid)
    else:bad('unresolvedShot',sid)
-  for cue in sc.get('cues',[]):
-   if 'lineId'in cue:track_lid(cue['lineId'],campaign.audio,True,cue['id'])
-   elif 'fxId'in cue:track_lid(cue['fxId'],campaign.foley,False,cue['id'])
-  if sc.get('decision'):
-   for role in ('denis','vera'):
-    for o in sc['decision'][role].get('options',[]):
-     if 'lineId'in o:track_lid(o['lineId'],campaign.audio,True,sc['id'])
- if len(set(voices.values()))!=len(voices):bad('reusedActorVoice','cast')
+  for k,lid,cue in sound_cues(sc):
+   speech=k=='lineId';track_lid(lid,campaign.audio if speech else campaign.foley,speech,sc['id'])
+   if speech and cue.get('speaker') and campaign.audio.get(lid,{}).get('speaker') not in (None,cue['speaker']):bad('speakerMismatch',lid)
+ production_cast=(root/'story/cast.json')
+ auditions=(root/'audio/casting/manifest.json')
+ anchor=ROOT/'tools/qa/casting-baseline.json'
+ casting=casting_guard(voices,json.loads(production_cast.read_text()) if production_cast.is_file() else {},json.loads(anchor.read_text())['actorSource'] if anchor.is_file() else {},json.loads(auditions.read_text()) if auditions.is_file() else {},campaign.audio)
+ for key,ids in casting.items():
+  for ident in ids:bad(key,ident)
+ report['declaredDistinctSpeakerSources']=len(set(voices.values()))
+ report['castingAuditoryApproval']=False
  if not (root/'assets/visual/stage.mjs').is_file():bad('missingStagePlayer','stage')
  for k in ('shots','speech','foley','files'):report[k]=len(report[k])
  report['defects']={k:sorted(v) for k,v in sorted(report['defects'].items())};report['measuredDecodedFiles']=len(decoded)
