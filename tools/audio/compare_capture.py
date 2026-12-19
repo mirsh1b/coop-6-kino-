@@ -36,7 +36,7 @@ def anchors(y):
     if not count and len(q)>=L:
         a=(len(q)-L)//2;yield a,q[a:a+L]
 def analyze(args):
-    folder=args.capture.resolve();info=json.loads((folder/'technical.json').read_text());build=info['build'];assert re.fullmatch('[a-fA-F0-9]{7,40}',build),'capture needs a concrete clean Git sha';
+    folder=args.capture.resolve();info=json.loads((folder/'technical.json').read_text());build=info.get('build') or info.get('revision');assert isinstance(build,str) and re.fullmatch('[a-fA-F0-9]{7,40}',build),'capture needs a concrete clean Git sha';
     cat=json.loads(git(args.repo,build,'audio/catalog.json'));keys=[i for i in cat if any(i.startswith(k) for k in args.prefix)];assert keys
     sources={};results={};L=round(FOOT*SR)
     with tempfile.TemporaryDirectory() as t:
@@ -72,7 +72,7 @@ def analyze(args):
                     if len(aa)>=2:rep.append({'sourceMs':a['sourceMs'],'inFileMs':sorted(z['inFileMs'] for z in aa)})
                 lines[k]={'confirmedBySequence':bool(qualified),'firstStableOffsetMs':min(qualified) if qualified else None,'duplicateWindowCandidates':rep,'strongAnchors':len(offsets),'availableAnchors':len(rows),'maxCorr':round(float(best),4),'firstSourceMs':next((r['sourceMs'] for r in rows if r['matches']),None),'lastSourceMs':next((r['sourceMs']+round(FOOT*1000) for r in reversed(rows) if r['matches']),None),'inferredOffsetMs':round(float(np.median(offsets))) if offsets else None,'offsetSpanMs':max(offsets)-min(offsets) if offsets else None,'anchors':rows}
             results[seat]=dict(startEpochMs=start,endEpochMs=stop,wallSpanMs=round(stop-start),rawDecodedMs=round(len(pcm)/48),clockDecodedMs=round(len(x)/8),largestPacketGapMs=max(gaps) if gaps else 0,gapsOver50ms=sum(v>50 for v in gaps),maxTruePeakPerChannel=[round(v,5) for v in tps],samplesAboveFullScalePerChannel=[int(v) for v in np.sum(np.abs(pcm)>1,axis=0)],lines=lines)
-    return dict(build=build,actualTwoMixes=bool(info['twoIndependentSeats']),sampleRate=SR,threshold=MIN_SCORE,anchorMs=round(FOOT*1000),caution='Signal evidence only. Distinguish recorder pauses/clock stalls from game playback and from human-perceived delay.',seats=results)
+    return dict(build=build,actualTwoMixes=len(results)==2,seatIsolationReported=info.get('twoIndependentSeats'),perSeatCaptureReported=sorted((info.get('audioCapture') or info.get('capturedAudio') or {}).keys())==['denis','vera'],sampleRate=SR,threshold=MIN_SCORE,anchorMs=round(FOOT*1000),caution='Signal evidence only. Distinguish recorder pauses/clock stalls from game playback and from human-perceived delay.',seats=results)
 if __name__=='__main__':
     a=argparse.ArgumentParser(description=__doc__);a.add_argument('capture',type=Path);a.add_argument('--repo',type=Path,default=ROOT);a.add_argument('--prefix',nargs='+',required=True);a.add_argument('--out',type=Path,required=True);args=a.parse_args();d=analyze(args);args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(d,indent=2)+'\n');
     for k,s in d['seats'].items():

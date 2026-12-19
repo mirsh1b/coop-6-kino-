@@ -1,0 +1,562 @@
+{
+  "scope": "separately recorded E01.S06 save starts, not the fresh game-opening branch",
+  "warning": "not_identified is not proof of truncation. Source RMS and local LEFT-channel mix RMS are band-limited (180–3300 Hz), estimated at the first stable recording offset. A strong match is a detected source fragment, not speaker lip-sync. Stamped video time was read from its actual frame by M4; the clock can freeze between captured frames. No continuous PTS extrapolation.",
+  "subjectivelyHeard": false,
+  "variants": {
+    "R1": {
+      "build": "6779eab090d6391c3019423feecf45548785b912",
+      "openingCue": "E01.L048",
+      "laterCommonCue": "E01.L054",
+      "seats": {
+        "denis": {
+          "captureSHA256": "447afad66d785de29a782256c055943157c2361507c63a77807030d31d0d8f88",
+          "recorderStartEpochMs": 1797678940177.8,
+          "expectedOpeningAtStoryMs": 350,
+          "firstWaveformSequence": [
+            {
+              "sourceMs": 595,
+              "actualEpochMs": 1797678941967.1,
+              "corr": 0.8422
+            },
+            {
+              "sourceMs": 630,
+              "actualEpochMs": 1797678942002.1,
+              "corr": 0.8784
+            },
+            {
+              "sourceMs": 665,
+              "actualEpochMs": 1797678942037.1,
+              "corr": 0.9338
+            }
+          ],
+          "openingSourceWindows": [
+            {
+              "sourceMs": 198,
+              "sourceBandRmsDbfs": -22.46,
+              "expectedMixEpochMs": 1797678941569.8,
+              "mixBandRmsDbfsAtExpected": -160.0,
+              "bestLocalCorr": 0.105,
+              "bestHitEpochMs": null,
+              "band": "not_identified"
+            },
+            {
+              "sourceMs": 642,
+              "sourceBandRmsDbfs": -19.6,
+              "expectedMixEpochMs": 1797678942013.8,
+              "mixBandRmsDbfsAtExpected": -21.77,
+              "bestLocalCorr": 0.9549,
+              "bestHitEpochMs": 1797678942014.1,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 1086,
+              "sourceBandRmsDbfs": -20.68,
+              "expectedMixEpochMs": 1797678942457.8,
+              "mixBandRmsDbfsAtExpected": -22.65,
+              "bestLocalCorr": 0.9759,
+              "bestHitEpochMs": 1797678942458.1,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 1440,
+              "sourceBandRmsDbfs": -38.32,
+              "expectedMixEpochMs": 1797678942811.8,
+              "mixBandRmsDbfsAtExpected": -40.38,
+              "bestLocalCorr": 0.9853,
+              "bestHitEpochMs": 1797678942812.1,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 2118,
+              "sourceBandRmsDbfs": -22.73,
+              "expectedMixEpochMs": 1797678943489.8,
+              "mixBandRmsDbfsAtExpected": -25.01,
+              "bestLocalCorr": 0.9859,
+              "bestHitEpochMs": 1797678943500.1,
+              "band": "confirmed"
+            }
+          ],
+          "lateSameSourceWindows": [
+            {
+              "sourceMs": 162,
+              "actualEpochMs": 1797678967345.8,
+              "corr": 0.9897
+            },
+            {
+              "sourceMs": 480,
+              "actualEpochMs": 1797678967663.8,
+              "corr": 0.9985
+            },
+            {
+              "sourceMs": 1158,
+              "actualEpochMs": 1797678968341.8,
+              "corr": 0.9955
+            },
+            {
+              "sourceMs": 1476,
+              "actualEpochMs": 1797678968659.8,
+              "corr": 0.8428
+            },
+            {
+              "sourceMs": 2118,
+              "actualEpochMs": 1797678969291.8,
+              "corr": 0.9978
+            },
+            {
+              "sourceMs": 2400,
+              "actualEpochMs": 1797678969573.8,
+              "corr": 0.9979
+            },
+            {
+              "sourceMs": 3486,
+              "actualEpochMs": 1797678970659.8,
+              "corr": 0.9936
+            },
+            {
+              "sourceMs": 3930,
+              "actualEpochMs": 1797678971103.8,
+              "corr": 0.9974
+            },
+            {
+              "sourceMs": 4320,
+              "actualEpochMs": 1797678971493.8,
+              "corr": 0.9743
+            }
+          ],
+          "visualAnchor": [
+            {
+              "kind": "first_partly_visible_3D_under_card",
+              "frame": 53,
+              "ptsSec": 2.12,
+              "stampMs": 1743,
+              "epochMs": 1797678940739
+            },
+            {
+              "kind": "first_fully_unobstructed_3D",
+              "frame": 59,
+              "ptsSec": 2.36,
+              "stampMs": 3052,
+              "epochMs": 1797678942048
+            }
+          ],
+          "failedOpeningWindows": [
+            198
+          ],
+          "sampleRate": 8000,
+          "firstPlayingPoll": {
+            "captureRefElapsedMs": 3045,
+            "reportedStoryElapsedMs": 1035,
+            "meaning": "first sampled transport state, NOT the first displayed frame or heard sample"
+          }
+        },
+        "vera": {
+          "captureSHA256": "787fcacfc54f94befc807a7476a9d684a4e8070e78408b8172fb3baad88dd778",
+          "recorderStartEpochMs": 1797678940333.9001,
+          "expectedOpeningAtStoryMs": 350,
+          "firstWaveformSequence": [
+            {
+              "sourceMs": 560,
+              "actualEpochMs": 1797678942149.8,
+              "corr": 0.9116
+            },
+            {
+              "sourceMs": 595,
+              "actualEpochMs": 1797678942184.8,
+              "corr": 0.9657
+            },
+            {
+              "sourceMs": 630,
+              "actualEpochMs": 1797678942219.8,
+              "corr": 0.9938
+            }
+          ],
+          "openingSourceWindows": [
+            {
+              "sourceMs": 198,
+              "sourceBandRmsDbfs": -22.46,
+              "expectedMixEpochMs": 1797678941787.9,
+              "mixBandRmsDbfsAtExpected": -160.0,
+              "bestLocalCorr": 0.0989,
+              "bestHitEpochMs": null,
+              "band": "not_identified"
+            },
+            {
+              "sourceMs": 642,
+              "sourceBandRmsDbfs": -19.6,
+              "expectedMixEpochMs": 1797678942231.9,
+              "mixBandRmsDbfsAtExpected": -21.59,
+              "bestLocalCorr": 0.9951,
+              "bestHitEpochMs": 1797678942231.8,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 1086,
+              "sourceBandRmsDbfs": -20.68,
+              "expectedMixEpochMs": 1797678942675.9,
+              "mixBandRmsDbfsAtExpected": -22.59,
+              "bestLocalCorr": 0.992,
+              "bestHitEpochMs": 1797678942675.8,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 1440,
+              "sourceBandRmsDbfs": -38.32,
+              "expectedMixEpochMs": 1797678943029.9,
+              "mixBandRmsDbfsAtExpected": -39.98,
+              "bestLocalCorr": 0.9954,
+              "bestHitEpochMs": 1797678943029.8,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 2118,
+              "sourceBandRmsDbfs": -22.73,
+              "expectedMixEpochMs": 1797678943707.9,
+              "mixBandRmsDbfsAtExpected": -24.73,
+              "bestLocalCorr": 0.9956,
+              "bestHitEpochMs": 1797678943707.8,
+              "band": "confirmed"
+            }
+          ],
+          "lateSameSourceWindows": [
+            {
+              "sourceMs": 162,
+              "actualEpochMs": 1797678967474.9,
+              "corr": 0.9905
+            },
+            {
+              "sourceMs": 480,
+              "actualEpochMs": 1797678967792.9,
+              "corr": 0.9901
+            },
+            {
+              "sourceMs": 1158,
+              "actualEpochMs": 1797678968450.9,
+              "corr": 0.9303
+            },
+            {
+              "sourceMs": 1476,
+              "actualEpochMs": 1797678968768.9,
+              "corr": 0.9873
+            },
+            {
+              "sourceMs": 2400,
+              "actualEpochMs": 1797678969753.9,
+              "corr": 0.976
+            },
+            {
+              "sourceMs": 3486,
+              "actualEpochMs": 1797678970829.9,
+              "corr": 0.944
+            },
+            {
+              "sourceMs": 3930,
+              "actualEpochMs": 1797678971273.9,
+              "corr": 0.9836
+            }
+          ],
+          "visualAnchor": [
+            {
+              "kind": "first_partly_visible_3D_under_card",
+              "frame": 51,
+              "ptsSec": 2.04,
+              "stampMs": 1901,
+              "epochMs": 1797678940897
+            },
+            {
+              "kind": "first_fully_unobstructed_3D",
+              "frame": 57,
+              "ptsSec": 2.28,
+              "stampMs": 3219,
+              "epochMs": 1797678942215
+            }
+          ],
+          "failedOpeningWindows": [
+            198
+          ],
+          "sampleRate": 8000,
+          "firstPlayingPoll": {
+            "captureRefElapsedMs": 3334,
+            "reportedStoryElapsedMs": 0,
+            "meaning": "first sampled transport state, NOT the first displayed frame or heard sample"
+          }
+        }
+      }
+    },
+    "R2": {
+      "build": "6779eab090d6391c3019423feecf45548785b912",
+      "openingCue": "E01.L049",
+      "laterCommonCue": "E01.L054",
+      "seats": {
+        "denis": {
+          "captureSHA256": "390cab199aa0c26a53cb1a3f11dbce1ddfce9c7cdc305019a72016ee19e7d206",
+          "recorderStartEpochMs": 1797678978775,
+          "expectedOpeningAtStoryMs": 350,
+          "firstWaveformSequence": [
+            {
+              "sourceMs": 875,
+              "actualEpochMs": 1797678981147.5,
+              "corr": 0.9079
+            },
+            {
+              "sourceMs": 910,
+              "actualEpochMs": 1797678981182.5,
+              "corr": 0.9057
+            },
+            {
+              "sourceMs": 980,
+              "actualEpochMs": 1797678981252.5,
+              "corr": 0.9542
+            }
+          ],
+          "openingSourceWindows": [
+            {
+              "sourceMs": 180,
+              "sourceBandRmsDbfs": -17.71,
+              "expectedMixEpochMs": 1797678980452,
+              "mixBandRmsDbfsAtExpected": -160.0,
+              "bestLocalCorr": 0.0,
+              "bestHitEpochMs": null,
+              "band": "not_identified"
+            },
+            {
+              "sourceMs": 534,
+              "sourceBandRmsDbfs": -18.57,
+              "expectedMixEpochMs": 1797678980806,
+              "mixBandRmsDbfsAtExpected": -38.36,
+              "bestLocalCorr": 0.28,
+              "bestHitEpochMs": null,
+              "band": "not_identified"
+            },
+            {
+              "sourceMs": 1104,
+              "sourceBandRmsDbfs": -19.57,
+              "expectedMixEpochMs": 1797678981376,
+              "mixBandRmsDbfsAtExpected": -21.56,
+              "bestLocalCorr": 0.9271,
+              "bestHitEpochMs": 1797678981376.5,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 1440,
+              "sourceBandRmsDbfs": -20.63,
+              "expectedMixEpochMs": 1797678981712,
+              "mixBandRmsDbfsAtExpected": -22.64,
+              "bestLocalCorr": 0.9679,
+              "bestHitEpochMs": 1797678981712.5,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 2118,
+              "sourceBandRmsDbfs": -21.08,
+              "expectedMixEpochMs": 1797678982390,
+              "mixBandRmsDbfsAtExpected": -22.98,
+              "bestLocalCorr": 0.9104,
+              "bestHitEpochMs": 1797678982390.5,
+              "band": "confirmed"
+            }
+          ],
+          "lateSameSourceWindows": [
+            {
+              "sourceMs": 162,
+              "actualEpochMs": 1797679006265,
+              "corr": 0.9823
+            },
+            {
+              "sourceMs": 480,
+              "actualEpochMs": 1797679006583,
+              "corr": 0.9991
+            },
+            {
+              "sourceMs": 1158,
+              "actualEpochMs": 1797679007261,
+              "corr": 0.9977
+            },
+            {
+              "sourceMs": 1476,
+              "actualEpochMs": 1797679007579,
+              "corr": 0.999
+            },
+            {
+              "sourceMs": 2118,
+              "actualEpochMs": 1797679008221,
+              "corr": 0.9988
+            },
+            {
+              "sourceMs": 2400,
+              "actualEpochMs": 1797679008503,
+              "corr": 0.9984
+            },
+            {
+              "sourceMs": 3486,
+              "actualEpochMs": 1797679009589,
+              "corr": 0.997
+            },
+            {
+              "sourceMs": 3930,
+              "actualEpochMs": 1797679010033,
+              "corr": 0.9988
+            },
+            {
+              "sourceMs": 4320,
+              "actualEpochMs": 1797679010423,
+              "corr": 0.9896
+            }
+          ],
+          "visualAnchor": [
+            {
+              "kind": "first_partly_visible_3D_under_card",
+              "frame": 67,
+              "ptsSec": 2.68,
+              "stampMs": 1891,
+              "epochMs": 1797678979534
+            },
+            {
+              "kind": "first_fully_unobstructed_3D",
+              "frame": 75,
+              "ptsSec": 3.0,
+              "stampMs": 3459,
+              "epochMs": 1797678981102
+            }
+          ],
+          "failedOpeningWindows": [
+            180,
+            534
+          ],
+          "sampleRate": 8000,
+          "firstPlayingPoll": {
+            "captureRefElapsedMs": 3626,
+            "reportedStoryElapsedMs": 1201,
+            "meaning": "first sampled transport state, NOT the first displayed frame or heard sample"
+          }
+        },
+        "vera": {
+          "captureSHA256": "cada989e6c7e6c0a07b0aa56ae5b78962b3aed1a5bb6206e557ee4c04cdf8c5e",
+          "recorderStartEpochMs": 1797678978922.4,
+          "expectedOpeningAtStoryMs": 350,
+          "firstWaveformSequence": [
+            {
+              "sourceMs": 980,
+              "actualEpochMs": 1797678981353.8,
+              "corr": 0.9642
+            },
+            {
+              "sourceMs": 1015,
+              "actualEpochMs": 1797678981388.8,
+              "corr": 0.9613
+            },
+            {
+              "sourceMs": 1050,
+              "actualEpochMs": 1797678981423.8,
+              "corr": 0.9561
+            }
+          ],
+          "openingSourceWindows": [
+            {
+              "sourceMs": 180,
+              "sourceBandRmsDbfs": -17.71,
+              "expectedMixEpochMs": 1797678980553.4,
+              "mixBandRmsDbfsAtExpected": -160.0,
+              "bestLocalCorr": 0.0,
+              "bestHitEpochMs": null,
+              "band": "not_identified"
+            },
+            {
+              "sourceMs": 534,
+              "sourceBandRmsDbfs": -18.57,
+              "expectedMixEpochMs": 1797678980907.4,
+              "mixBandRmsDbfsAtExpected": -160.0,
+              "bestLocalCorr": 0.1669,
+              "bestHitEpochMs": null,
+              "band": "not_identified"
+            },
+            {
+              "sourceMs": 1104,
+              "sourceBandRmsDbfs": -19.57,
+              "expectedMixEpochMs": 1797678981477.4,
+              "mixBandRmsDbfsAtExpected": -21.55,
+              "bestLocalCorr": 0.941,
+              "bestHitEpochMs": 1797678981477.8,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 1440,
+              "sourceBandRmsDbfs": -20.63,
+              "expectedMixEpochMs": 1797678981813.4,
+              "mixBandRmsDbfsAtExpected": -22.65,
+              "bestLocalCorr": 0.9738,
+              "bestHitEpochMs": 1797678981813.8,
+              "band": "confirmed"
+            },
+            {
+              "sourceMs": 2118,
+              "sourceBandRmsDbfs": -21.08,
+              "expectedMixEpochMs": 1797678982491.4,
+              "mixBandRmsDbfsAtExpected": -23.12,
+              "bestLocalCorr": 0.9263,
+              "bestHitEpochMs": 1797678982491.8,
+              "band": "confirmed"
+            }
+          ],
+          "lateSameSourceWindows": [
+            {
+              "sourceMs": 162,
+              "actualEpochMs": 1797679006142.4,
+              "corr": 0.9964
+            },
+            {
+              "sourceMs": 480,
+              "actualEpochMs": 1797679006460.4,
+              "corr": 0.9971
+            },
+            {
+              "sourceMs": 2118,
+              "actualEpochMs": 1797679008138.4,
+              "corr": 0.996
+            },
+            {
+              "sourceMs": 2400,
+              "actualEpochMs": 1797679008420.4,
+              "corr": 0.9959
+            },
+            {
+              "sourceMs": 3930,
+              "actualEpochMs": 1797679009980.4,
+              "corr": 0.9954
+            },
+            {
+              "sourceMs": 4320,
+              "actualEpochMs": 1797679010370.4,
+              "corr": 0.9332
+            }
+          ],
+          "visualAnchor": [
+            {
+              "kind": "first_partly_visible_3D_under_card",
+              "frame": 68,
+              "ptsSec": 2.72,
+              "stampMs": 2130,
+              "epochMs": 1797678979773
+            },
+            {
+              "kind": "first_fully_unobstructed_3D",
+              "frame": 74,
+              "ptsSec": 2.96,
+              "stampMs": 3654,
+              "epochMs": 1797678981297
+            }
+          ],
+          "failedOpeningWindows": [
+            180,
+            534
+          ],
+          "sampleRate": 8000,
+          "firstPlayingPoll": {
+            "captureRefElapsedMs": 3648,
+            "reportedStoryElapsedMs": 0,
+            "meaning": "first sampled transport state, NOT the first displayed frame or heard sample"
+          }
+        }
+      }
+    }
+  }
+}
