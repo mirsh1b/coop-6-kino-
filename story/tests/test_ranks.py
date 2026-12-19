@@ -11,6 +11,6 @@ class Ranks(unittest.TestCase):
   _,s=load()
   for scene in s.values():
    for p in scene.get('shots',[]):
-    if p.get('frame')=='archive':self.assertEqual(p['sourceChapter'],{'E07':'E01','E08':'E08','E10':'E01'}[scene['chapter']])
+    if p.get('frame')=='archive':self.assertEqual(p['sourceChapter'],{'E07':'E01','E08':'E08','E09':'E08','E10':'E01'}[scene['chapter']])
     else:self.assertNotIn('sourceChapter',p)
 if __name__=='__main__':unittest.main()
