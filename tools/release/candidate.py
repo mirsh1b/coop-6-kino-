@@ -37,6 +37,55 @@ def soundtrack_members(catalogs):
             acc[path]=digest
     return acc
 
+def published_visual_media(art,episodes):
+    """Only final productions referenced by the host reach the portable copy.
+    In particular an artist's source JPG, rejected still, or face turntable must
+    not leak just because it temporarily exists beneath the visual directory.
+    """
+    refs=set();portraits=set()
+    def add(path,portrait=False):
+        if not isinstance(path,str) or not path:return
+        p=path.lstrip('/')
+        if not re.fullmatch(r'assets/visual/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_.-]+',p) or '..' in PurePosixPath(p).parts:
+            raise ValueError('unexpected visual asset reference')
+        if portrait:
+            if not re.fullmatch(r'assets/visual/portraits/[A-Za-z0-9_-]+\.webp',p):raise ValueError('guest artwork must be a fixed local WebP')
+            portraits.add(p)
+        refs.add(p)
+    def visual(v):
+        if not isinstance(v,dict):return
+        for key in ('model','modelUrl','lite','clip','card'):
+            if v.get(key):add(v[key])
+        for a in v.get('cast',[]):visual(a)
+        for row in v.get('portraits',[]):add(row.get('photo'),True)
+        for o in v.get('performances',{}).values():
+            if o.get('clip'):add(o['clip'])
+            for row in o.get('portraits',[]):add(row.get('photo'),True)
+    for v in art.get('shots',{}).values():visual(v)
+    for ep in episodes:
+        for scene in ep.get('scenes',{}).values():
+            for shot in scene.get('shots',[]):
+                if shot.get('url'):add(shot['url'])
+                visual(shot.get('visual'))
+    return refs,portraits
+
+def assert_still_webp(data):
+    # A looping WebP is not a static original guest portrait. Reject annotations,
+    # embedded source-camera metadata and malformed or ambiguous image streams.
+    if len(data)<20 or data[:4]!=b'RIFF' or data[8:12]!=b'WEBP' or int.from_bytes(data[4:8],'little')+8!=len(data):
+        raise ValueError('invalid fixed WebP container')
+    i=12;images=0
+    while i<len(data):
+        if i+8>len(data):raise ValueError('invalid fixed WebP chunk')
+        tag=data[i:i+4];size=int.from_bytes(data[i+4:i+8],'little');end=i+8+size
+        if end>len(data) or tag in (b'ANIM',b'ANMF',b'EXIF',b'XMP '):raise ValueError('animated, annotated or truncated guest still')
+        if tag==b'VP8X' and (size<10 or data[i+8]&2):raise ValueError('animated guest still')
+        if tag in (b'VP8 ',b'VP8L'):
+            if not size:raise ValueError('empty guest still')
+            images+=1
+        i=end+(size&1)
+    if i!=len(data) or images!=1:raise ValueError('guest still must contain just one image')
+
 def runtime(spec, cache):
     name=spec['url'].rsplit('/',1)[1]; location=cache/name
     if not location.exists():
@@ -68,6 +117,9 @@ def pack(rev,out,cache):
     soundtrack=soundtrack_members(catalogs)
     if not set(soundtrack)<=set(files):raise ValueError('missing referenced sound asset')
     files=[f for f in files if not f.startswith('assets/audio/') or f in soundtrack]
+    visual,portraits=published_visual_media(json.loads(read('art/catalog.json')) if 'art/catalog.json' in files else {},[json.loads(read(f)) for f in files if re.fullmatch(r'story/episodes/E\d{2}\.json',f)])
+    if not visual<=set(files):raise ValueError('missing current catalog visual')
+    files=[f for f in files if not f.startswith('assets/visual/') or f in visual or PurePosixPath(f).suffix=='.mjs' or f=='assets/visual/vendor/three.LICENSE.txt']
     required={'START.bat','server/main.py','client/index.html','story/campaign.json'}
     if not required<=set(files):raise ValueError('candidate missing required entrypoints: '+', '.join(sorted(required-set(files))))
     spec=json.loads(read('tools/release/windows-runtime.json'))
@@ -86,9 +138,10 @@ def pack(rev,out,cache):
             for p in sorted(files):
                 data=read(p)
                 if p in soundtrack and hashlib.sha256(data).hexdigest()!=soundtrack[p]:raise ValueError('sound asset contents do not match catalog')
+                if p in portraits:assert_still_webp(data)
                 add(p,data)
             add('КАК_ЗАПУСТИТЬ.txt',read('tools/release/launch-ru.txt'))
-            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt'),('art/DejaVu-LICENSE.txt','licenses/DejaVu-LICENSE.txt')]:
+            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt'),('art/DejaVu-LICENSE.txt','licenses/DejaVu-LICENSE.txt'),('art/sources/office-surfaces.json','licenses/sources/office-surfaces.json')]:
                 if git('ls-tree','--name-only',commit,'--',source).strip():add(dest,read(source))
             with zipfile.ZipFile(io.BytesIO(dependency)) as z:
                 if not {'python.exe',spec['library'],'LICENSE.txt',spec['path_file']}<=set(z.namelist()):raise ValueError('incomplete runtime')
