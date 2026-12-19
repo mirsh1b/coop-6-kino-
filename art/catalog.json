@@ -142,6 +142,7 @@
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -164,13 +165,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a001.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a001.json"
     },
     "E01.S06.P02": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -193,13 +194,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a002.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a002.json"
     },
     "E01.S06.P03": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -222,13 +223,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a003.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a003.json"
     },
     "E01.S06.P04": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -251,13 +252,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a004.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a004.json"
     },
     "E01.S06.P05": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -280,13 +281,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a005.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a005.json"
     },
     "E01.S06.P06": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -309,13 +310,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a006.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a006.json"
     },
     "E01.S06.P07": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -338,13 +339,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a007.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a007.json"
     },
     "E01.S06.P08": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -367,13 +368,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a008.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a008.json"
     },
     "E01.S06.P09": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -396,13 +397,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a009.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a009.json"
     },
     "E01.S06.P10": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -425,13 +426,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a010.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a010.json"
     },
     "E01.S06.P11": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -454,13 +455,13 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a011.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a011.json"
     },
     "E01.S06.P12": {
       "set": "square",
       "setup": "measured",
       "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
       "cast": [
         {
           "role": "denis",
@@ -483,8 +484,7 @@
           "lite": "assets/visual/lod/actor04.glb"
         }
       ],
-      "clip": "assets/visual/clips/a012.json",
-      "lite": "assets/visual/lod/set03.glb"
+      "clip": "assets/visual/clips/a012.json"
     }
   }
 }

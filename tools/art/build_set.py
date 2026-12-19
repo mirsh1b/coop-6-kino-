@@ -221,6 +221,17 @@ def square(animated_van=False):
    cylinder('Wheel hub',(vx+side*.963,vy+yo,.39),.207,.034,'steel','x',v=20)
   cube('Headlamp',(vx+side*.59,vy-1.966,.82),(.32,.048,.125),'white',.018)
  cube('Bumper',(vx,vy-2.0,.53),(1.73,.11,.14),'black',.025)
+ if which=='set02':
+  for dx in (-.39,.29):
+   bar('Wiper lever',(vx+dx-.20,vy-1.715,1.265),(vx+dx+.10,vy-1.724,1.413),.010,'darkmetal')
+   bar('Wiper blade',(vx+dx-.01,vy-1.731,1.345),(vx+dx+.25,vy-1.732,1.486),.010,'rubber')
+  # Its original carbon copy, not a screen overlay or a generic held sheet.
+  px,py,pz=3.40,1.601,1.409
+  cube('Blue carbon form',(px,py,pz),(.196,.0028,.132),'pool2',.001,g='bluecopy')
+  for j in range(4):cube('Carbon fields',(px-.010,py-.002,pz+.042-j*.019),(.148 if j%2==0 else .109,.001,.002),'blue',g='bluecopy')
+  letter('Carbon label','031',(px+.043,py-.003,pz-.045),.024,'ink',g='bluecopy')
+  extra_pivots['bluecopy']=(px,py,pz)
+
  if animated_van:
   live['delivery']=static[vehicle_start:];del static[vehicle_start:];extra_pivots['delivery']=(vx,vy,0)
  # Segmented tarp grid with two named shape states, no random rigid body simulation.
@@ -245,8 +256,20 @@ def square(animated_van=False):
   for z in (.46,1.26):cube('Paint stripe',(x,.11,z),(.089,.087,.15),'danger')
  bar('Cross rail',(-2.86,.11,1.81),(1.88,.11,1.81),.037,'steel','rail')
  cylinder('Cover roll',(-1.36,1.95,.22),.19,1.24,'pool','x',v=24)
- for x in (-3.15,-2.62):cylinder('Reel sides',(x,2.6,.40),.405,.08,'veneer','x',v=24)
- cylinder('Hose coil',(-2.885,2.6,.40),.314,.50,'ink','x',v=24)
+ if which=='set02':
+  cx,cy=-2.885,2.60
+  for yy in (cy-.219,cy+.219):
+   cylinder('Reel disc',(cx,yy,.40),.405,.074,'veneer','y',g='reel',v=32)
+   cylinder('Axle cup',(cx,yy+(.039 if yy>cy else -.039),.40),.079,.016,'steel','y',g='reel',v=16)
+  for q in range(7):
+   ang=q*2*pi/7;bar('Empty wooden spindle',(cx+.122*cos(ang),cy-.216,.40+.122*sin(ang)),(cx+.122*cos(ang),cy+.216,.40+.122*sin(ang)),.024,'oak','reel')
+  bar('Independent carrier arm',(cx,cy-.269,.40),(cx+.31,cy-.313,.718),.023,'steel','reelhandle')
+  bar('Pull handle',(cx+.30,cy-.313,.718),(cx+.43,cy-.313,.718),.025,'darkmetal','reelhandle')
+  cylinder('Hose coil',(cx,cy,.40),.314,.426,'ink','y',g='reelfill',v=24)
+  extra_pivots['reel']=(cx,cy,.40);extra_pivots['reelfill']=(cx,cy,.40);extra_pivots['reelhandle']=(cx,cy,.40)
+ else:
+  for x in (-3.15,-2.62):cylinder('Reel sides',(x,2.6,.40),.405,.08,'veneer','x',v=24)
+  cylinder('Hose coil',(-2.885,2.6,.40),.314,.50,'ink','x',v=24)
  # Far banks, green silhouettes and clouds as visible geography in reverse angles.
  for k in range(14):
   x=-17+k*2.7;y=11.4+rng.random()*3;s=1+rng.random()*.4
@@ -285,6 +308,24 @@ def serviceRig():
  # Number-free phone for the optical reaction; no prose, archive or hidden mission.
  cube('Phone body',(-.48,.43,1.02),(.066,.016,.132),'ink',.009,g='phone')
  cube('Phone screen',(-.48,.419,1.02),(.057,.003,.108),'mint',.003,g='phone')
+ if which=='set03':
+  # A separate replacement collar has TWO legible blue marks. The old one in
+  # the receiver case and the single marked temporary remedy are not the same.
+  cube('Replacement collar',(.26,.11,1.79),(.258,.116,.147),'darkmetal',.019,g='replacement')
+  for xx in (.222,.290):cube('Double mark',(xx,.042,1.795),(.022,.014,.078),'pool2',.002,g='replacement')
+  extra_pivots['replacement']=(.26,.11,1.79)
+  cx,cy=-.91,2.25
+  cube('Folding cart bed',(cx,cy,.31),(.98,.51,.084),'ochre',.026,g='cart')
+  for xx in (-.44,.44):
+   for yy in (-.21,.21):bar('Folding frame',(cx+xx,cy+yy,.222),(cx+xx*.78,cy+yy,.314),.019,'steel','cart')
+  for yy in (-.21,.21):bar('Folded handle upright',(cx-.42,cy+yy,.33),(cx-.55,cy+yy,.92),.025,'darkmetal','cart')
+  bar('Horizontal push handle',(cx-.55,cy-.21,.92),(cx-.55,cy+.21,.92),.026,'steel','cart')
+  for i,(xx,yy) in enumerate([(-.35,-.223),(.35,-.223),(-.35,.223),(.35,.223)]):
+   name='cartwheel_'+str(i);pa=(cx+xx,cy+yy,.125);cylinder('Rubber wheel',pa,.125,.076,'rubber','y',name,v=22)
+   off=.044*(-1 if yy<0 else 1);cylinder('Spoked hub',(pa[0],pa[1]+off,pa[2]),.072,.013,'steel','y',name,v=16)
+   bar('Wheel spoke',(pa[0]-.058,pa[1]+off*1.22,pa[2]),(pa[0]+.058,pa[1]+off*1.22,pa[2]),.010,'ochre',name);extra_pivots[name]=pa
+  extra_pivots['cart']=(cx,cy,.31)
+
  for i in range(4):cube('Phone strip',(-.485,.417,1.055-i*.018),(.033,.002,.003),'blue',g='phone')
 def join(parts,name,pivot=None):
  if not parts:return
@@ -300,6 +341,10 @@ extra_pivots={}
 if which=='set01':office()
 elif which=='set02':square()
 elif which=='set03':square();serviceRig()
+elif which=='set06':
+ sys.path.insert(0,str(Path(__file__).resolve().parent))
+ from wet_yard import build
+ build(globals())
 elif which in ('set04','set05'):
  sys.path.insert(0,str(Path(__file__).resolve().parent))
  from locations import build

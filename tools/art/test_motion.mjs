@@ -12,3 +12,5 @@ test('the two outcomes are geometrically distinct and retain consequences until 
  for(const [first,last] of [[1,9],[3,11]]){let a=fixture(first),b=fixture(last);assert.deepEqual(a.props,b.props);assert.deepEqual(a.actors,b.actors);}});
 test('scene and continuous-take clocks never follow the number of submitted frames',()=>{
  assert.equal(trackTime({clock:'scene',duration:34},1050,{sceneTimeMs:23050}),23.05);assert.equal(trackTime({clock:'take',duration:135},7000,{takeTimeMs:97000}),97);assert.equal(trackTime({clock:'shot',duration:9},15000,{}),9);});
+
+test('physical held device, two distinct repair pieces, and a wheeled exit stay in the exposed performance',()=>{for(const n of [1,3,7,9,12]){const c=readClip(fixture(n),curve);assert.equal(c.props.get('phone').held.actor,'vera');assert.equal(sample(c.props.get('phone').held.weight,26)[0],1);assert.equal(sample(c.actors.get('vera').hands.r.grip,26)[0],1);assert(sample(c.props.get('cart').transform,34)[0]-sample(c.props.get('cart').transform,30)[0]>2.0);assert.equal(sample(c.props.get('replacement').visible,32)[0],[1,9].includes(n)?1:0);for(let i=0;i<4;i++)assert(c.props.has('cartwheel_'+i));}});

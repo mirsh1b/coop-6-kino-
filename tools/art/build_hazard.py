@@ -4,12 +4,12 @@ Usage: python tools/art/build_hazard.py [--stage-dir DIR] [--catalog PATH].
 """
 from __future__ import annotations
 from pathlib import Path
-import argparse,json
+import argparse,json,math
 ROOT=Path(__file__).resolve().parents[2]; parser=argparse.ArgumentParser()
 parser.add_argument('--stage-dir',type=Path,default=ROOT/'assets/visual/clips')
 parser.add_argument('--catalog',type=Path,default=ROOT/'art/catalog.json');args=parser.parse_args()
 args.stage_dir.mkdir(parents=True,exist_ok=True)
-cat=json.loads(args.catalog.read_text());cast=[dict(role=r,model='assets/visual/'+a+'.glb') for r,a in [('denis','actor01'),('vera','actor02'),('anton','actor03'),('worker','actor04')]]
+cat=json.loads(args.catalog.read_text());cast=[dict(role=r,model='assets/visual/'+a+'.glb',lite='assets/visual/lod/'+a+'.glb') for r,a in [('denis','actor01'),('vera','actor02'),('anton','actor03'),('worker','actor04')]]
 def hold(*v,t=0):return [[t,*v]]
 def hand(a):return {'space':'world','keys':a}
 def traj(*v):return {'transform':[list(k)+[1] for k in v]}
@@ -64,13 +64,25 @@ def write(number,outcome):
   if L and r1:cam=camera((0,-1.91,-2.87,1.43,.04,.43,1.14,32),(7,-1.64,-2.43,1.39,-.06,.31,1.12,35),(16,-1.45,-2.32,1.28,.31,.16,.89,35),(23,-1.49,-2.36,1.36,.40,.48,1.02,36))
   elif L:cam=camera((0,-1.87,-2.76,1.46,.04,.39,1.12,34),(6,-1.65,-2.35,.96,-.24,.32,.72,35),(13,-1.33,-1.85,.64,-.22,.22,.46,37),(23,-1.70,-2.43,1.27,.20,.44,.98,35))
   else:cam=camera((0,3.13,-2.59,1.37,-.21,.40,1.03,32),(8,3.03,-2.41,1.31,-.12,.45,.96,31),(16,2.99,-2.45,1.26,.04,.40,.91,32),(23,3.01,-2.53,1.37,.17,.55,1.03,33))
- if not L and not r1 and not closing and not final:
-  # Elevated reverse sees both the worker's ground contact and the line below,
-  # rather than across, the standing colleague's eyes.
-  for row in cam: row[3]+=.63;row[6]+=.06
+ # The late insert is physically bound to the performer's actual hand and
+ # never left hanging off the extended fingers by an independent pose spline.
+ actors['vera']['hands']['r']['grip']=[[0,0],[19.85,0],[21.5,1],[29.1,1],[30.9,0]]
+ props['phone']['held']={'actor':'vera','hand':'r','weight':[[0,0],[19.90,0],[20.03,1],[30.99,1],[31.00,0]]}
+ props['replacement']={'visible':[[0,0],[14.20,0],[15.2,1 if r1 else 0],[34,1 if r1 else 0]]}
+ marks=[(0,0),(29.98,0),(30.9,.28),(32.4,1.31),(34,2.67)]
+ props['cart']=traj(*[(sec,dx,.05*dx,0,0,0,0) for sec,dx in marks])
+ for wno in range(4):props['cartwheel_'+str(wno)]=traj(*[(sec,dx,.05*dx,0,0,math.degrees(dx/.125),0) for sec,dx in marks])
+ if final:
+  if L:cam=camera((0,-2.61,-1.62,.87,.16,.89,1.02,30),(30,-2.61,-1.62,.87,.16,.89,1.02,30),(34,-2.31,-1.52,.88,.53,1.10,.99,31))
+  else:cam=camera((0,1.57,-1.05,.74,-.34,.84,1.04,30),(30,1.57,-1.05,.74,-.34,.84,1.04,30),(34,1.63,-1.16,.83,.09,1.02,1.03,30))
+ if not L and not r1 and not final:
+  # Unlike the prior elevated reverse (which was still collinear with the rail),
+  # clear faces from below its physical sweep without putting the lens in the van.
+  if closing:cam=camera((0,2.03,.37,1.45,1.10,.61,1.29,47),(24,2.01,.31,1.47,1.11,.60,1.28,48),(34,2.09,.39,1.45,1.11,.60,1.27,47))
+  else:cam=camera((0,1.26,-1.11,.79,-.08,.40,1.06,29),(8,1.38,-1.25,.64,-.26,.27,.87,31),(16,1.49,-1.25,.65,-.13,.31,.89,31),(23,1.54,-1.31,.78,.15,.51,1.02,31))
  return {'version':1,'clock':'scene','duration':34,'actors':actors,'props':props,'camera':cam}
 for i in range(1,13):
  outcome='R1' if i in (1,2,5,6,9,10) else 'R2';key=f'E01.S06.P{i:02}';filename=f'a{i:03}.json'
  (args.stage_dir/filename).write_text(json.dumps(write(i,outcome),separators=(',',':'))+'\n')
- cat['shots'][key]={'set':'square','setup':'measured','model':'assets/visual/set03.glb','cast':cast,'clip':'assets/visual/clips/'+filename}
+ cat['shots'][key]={'set':'square','setup':'measured','model':'assets/visual/set03.glb','lite':'assets/visual/lod/set03.glb','cast':cast,'clip':'assets/visual/clips/'+filename}
 args.catalog.write_text(json.dumps(cat,ensure_ascii=False,indent=2)+'\n')

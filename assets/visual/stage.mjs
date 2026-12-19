@@ -89,7 +89,7 @@ const paths={
  exitD:curve([[-1.69,1.11],[-1.14,.99],[-.05,.94],[.85,1.44],[1.75,2.36],[2.30,3.55],[2.35,4.18]]),
  exitV:curve([[.30,2.35],[.65,2.66],[.98,2.91],[1.25,3.16]]),
  passV:curve([[1.25,3.16],[1.55,3.27],[1.98,3.32],[2.40,3.67],[2.60,4.30]]),
- yardA:curve([[-.10,2.14],[-.30,1.97],[-.44,1.80]]),yardC:curve([[-.44,1.80],[.50,2.16],[1.65,2.63],[2.54,2.68]]),
+ yardA:curve([[-.10,2.14],[-.30,1.97],[-.44,1.80]]),yardC:curve([[-.44,1.80],[.38,2.04],[1.35,2.10],[2.24,1.91],[2.67,1.41],[3.02,1.17]]),yardD:curve([[-.84,1.46],[-1.40,1.62],[-2.11,1.70],[-2.37,1.94]]),dragD:curve([[-2.37,1.94],[-2.65,1.96],[-3.02,1.98]]),
 };
 function footing(path,p){
  const s=clamp(p)*path.len,pos=path.at(s),forward=path.forward(s);let yaw=Math.atan2(forward.x,forward.z);
@@ -118,10 +118,13 @@ function motion(role,set,setup,t,st,variant){
   if(role==='vera')return still(.30,2.35,-.63);
  }else{
   const west=['A','C'].includes(variant);
-  if(role==='denis')return still(west?.37:1.10,west?1.87:1.62,west?-.68:.52);
-  if(role==='vera')return still(west?1.1:-1.22,west?2.73:.68,west?-1.31:1.09);
+  if(role==='denis')return still(west?.37:.16,west?1.87:1.91,west?-.68:-.15);
+  if(role==='vera')return still(west?1.1:.88,west?2.73:1.88,west?-1.31:-.22);
   if(role==='anton'){
-    if(variant==='C')return footing(paths.yardC,H(t,2.3,9.0));return still(west?-.49:-.84,west?1.66:1.46,west?.65:-.22);
+    if(variant==='C'){const m=footing(paths.yardC,H(t,.45,6.20));m.yaw=mix(mix(m.yaw,2.90,H(t,4.2,6.85)),5.11,H(t,9.25,12.25));return m;}
+    if(variant==='D'){const m=footing(t<7.05?paths.yardD:paths.dragD,t<7.05?H(t,.35,6.6):H(t,8.35,12.95));m.yaw=mix(m.yaw,2.85,H(t,3.9,6.5));if(t>=7.05){const foot=(side,a,b)=>{const shift=.325*a+.325*b;return B(-2.37+(side==='l'?-.135:.135)-shift,1.94+(side==='l'?.045:-.035)+.04*shift/.65,.074+.043*(Math.sin(PI*a)+Math.sin(PI*b)));};m.feet={l:foot('l',H(t,8.31,9.75),H(t,10.95,12.12)),r:foot('r',H(t,9.61,10.94),H(t,12.06,13.07))};}
+    m.drop=-.205*H(t,4.6,6.95);m.spine=[.20*H(t,4.6,6.95),0,0];return m;}
+    return still(west?-.37:-.56,west?1.45:1.90,west?.54:-.15);
   }
  }
  return still(0,0,0);
@@ -155,23 +158,50 @@ function sheetFrame(st){
 }
 function turnTip(a,n,dir,w=1){const bone=a.bones[n],axis=a.tips[n];if(!bone||!axis)return;const q=frame(bone),now=axis.clone().applyQuaternion(q),target=now.clone().lerp(dir.clone().normalize(),w).normalize();
  const result=new T.Quaternion().setFromUnitVectors(now,target).multiply(q);bone.quaternion.copy(frame(bone.parent).invert().multiply(result));bone.updateWorldMatrix(true,true);}
-function paperGrip(a,p,w){
- if(w<=0)return;const b=a.bones,h=b.hand_l;
- const current=basis(world(b.middle_01_l).sub(world(h)),world(b.index_01_l).sub(world(b.pinky_01_l)));
+function paperGrip(a,p,w,handSide='l'){
+ if(w<=0)return;const b=a.bones,sideSuffix='_'+handSide,h=b['hand'+sideSuffix];
+ const current=basis(world(b['middle_01'+sideSuffix]).sub(world(h)),world(b['index_01'+sideSuffix]).sub(world(b['pinky_01'+sideSuffix])));
  const desired=basis(p.u.clone().addScaledVector(p.v,.23),p.v.clone().addScaledVector(p.n,-.37));
  const currQ=frame(h),next=currQ.clone().slerp(desired.multiply(current.invert()).multiply(currQ),w);
  h.quaternion.copy(frame(h.parent).invert().multiply(next));h.updateWorldMatrix(true,true);
  for(const [name,side] of [['index',1],['thumb',-1]]){
-  const one=b[name+'_01_l'],two=b[name+'_02_l'],three=b[name+'_03_l'];if(!one||!two||!three)continue;
+  const one=b[name+'_01'+sideSuffix],two=b[name+'_02'+sideSuffix],three=b[name+'_03'+sideSuffix];if(!one||!two||!three)continue;
   const knuckleTarget=p.contact.clone().addScaledVector(p.n,side*.008).addScaledVector(p.u,-.011).addScaledVector(p.v,side*.003);
   const target=world(three).lerp(knuckleTarget,w),pole=world(one).addScaledVector(p.n,side*.078).addScaledVector(p.v,side*.023);
-  solve(one,two,three,target,pole);turnTip(a,name+'_03_l',p.u.clone().multiplyScalar(.53).addScaledVector(p.n,-side*.82).addScaledVector(p.v,.14),w);
+  solve(one,two,three,target,pole);turnTip(a,name+'_03'+sideSuffix,p.u.clone().multiplyScalar(.53).addScaledVector(p.n,-side*.82).addScaledVector(p.v,.14),w);
  }
  for(const [i,name] of ['middle','ring','pinky'].entries()){
-  const a1=b[name+'_01_l'],a2=b[name+'_02_l'],a3=b[name+'_03_l'];if(!a1||!a2||!a3)continue;
+  const a1=b[name+'_01'+sideSuffix],a2=b[name+'_02'+sideSuffix],a3=b[name+'_03'+sideSuffix];if(!a1||!a2||!a3)continue;
   const kn=world(a1),d=p.u.clone().multiplyScalar(.015-i*.003).addScaledVector(p.n,-.031-i*.003).addScaledVector(p.v,-.004-i*.002);
-  solve(a1,a2,a3,world(a3).lerp(kn.clone().add(d),w),kn.clone().addScaledVector(p.n,-.080).addScaledVector(p.v,-.035));turnTip(a,name+'_03_l',p.u.clone().multiplyScalar(-.79).addScaledVector(p.n,.50),w);
+  solve(a1,a2,a3,world(a3).lerp(kn.clone().add(d),w),kn.clone().addScaledVector(p.n,-.080).addScaledVector(p.v,-.035));turnTip(a,name+'_03'+sideSuffix,p.u.clone().multiplyScalar(-.79).addScaledVector(p.n,.50),w);
  }
+}
+function blueFrame(t){
+ const release=H(t,7.79,9.09),show=H(t,9.10,11.86),start=B(3.40,1.601,1.409),pulled=B(3.28,1.39,1.50),end=B(2.71,.89,1.36);
+ const origin=start.lerp(pulled,release).lerp(end,show),q=basis(B(1,0,0),B(0,0,1)).slerp(basis(B(.96,.22,.02),B(.05,-.21,.97)),show);
+ const u=V(1,0,0).applyQuaternion(q),v=V(0,1,0).applyQuaternion(q),n=V(0,0,1).applyQuaternion(q),contact=origin.clone().addScaledVector(u,-.089).addScaledVector(v,-.025);
+ const wrist=contact.clone().addScaledVector(u,-.115).addScaledVector(v,-.025).addScaledVector(n,.025);return {origin,q,u,v,n,contact,wrist};}
+function yardHands(role,variant,t,s){
+ if(variant==='C'&&role==='anton'&&s==='r')return [blueFrame(t).wrist,H(t,5.75,7.65)];
+ if(variant==='D'&&role==='anton'&&s==='l'){const m=H(t,8.35,12.95);return [B(-2.53-.65*m,2.29+.04*m,.724),H(t,5,7.9)];}
+ if((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role))){
+  const x={denis:.22,vera:.88,anton:-.41}[role]+(s==='l'?.13:-.13),hl=H(t,.15,2.15),lift=.83*H(t,2.40,8.05),loose=(variant==='D'?.59:.15)*H(t,8.2,12.7);
+  let u=(x+1.15)/3.1;for(let i=0;i<3;i++){const w=Math.pow(Math.max(0,Math.sin(PI*u)),.65);u=clamp((x+1.15-.13*w*(lift-.52*loose))/3.1);}
+  const w=Math.pow(Math.max(0,Math.sin(PI*u)),.65),base=.045+.03*Math.sin(u*PI*5+1),top=base+w*(.48+.34*Math.sin(2.4*PI))*(lift+.52*loose);
+  return [B(x,1.728,top+.035),hl];}
+ return null;}
+function handsetGrip(a,s,w){
+ const b=a.bones,su='_'+s,hand=b['hand'+su],sgn=s==='r'?1:-1,g=frame(a.group),hq=frame(hand);
+ const cur=basis(world(b['middle_01'+su]).sub(world(hand)),world(b['index_01'+su]).sub(world(b['pinky_01'+su])));
+ const desired=basis(V(.91*sgn,.31,.12).applyQuaternion(g),V(-.10*sgn,.96,.08).applyQuaternion(g));
+ hand.quaternion.copy(frame(hand.parent).invert().multiply(hq.clone().slerp(desired.multiply(cur.invert()).multiply(hq),w)));hand.updateWorldMatrix(true,true);
+ for(const [i,n] of ['index','middle','ring','pinky'].entries()){
+  const a1=b[n+'_01'+su],a2=b[n+'_02'+su],a3=b[n+'_03'+su],p=world(a1);
+  const target=p.clone().add(V((.029-i*.002)*sgn,.003-i*.003,-.032).applyQuaternion(g));
+  solve(a1,a2,a3,world(a3).lerp(target,w),p.clone().add(V(.06*sgn,.01,.02).applyQuaternion(g)));turnTip(a,n+'_03'+su,V(-.88*sgn,.08,-.32).applyQuaternion(g),w);
+ }
+ const thumb=b['thumb_01'+su],mid=b['thumb_02'+su],last=b['thumb_03'+su],p=world(hand).lerp(world(b['middle_01'+su]),.75).add(V(.016*sgn,.051,-.015).applyQuaternion(g));
+ solve(thumb,mid,last,world(last).lerp(p,w),world(thumb).add(V(.02*sgn,.07,-.04).applyQuaternion(g)));turnTip(a,'thumb_03'+su,V(.70*sgn,.5,0).applyQuaternion(g),w);
 }
 function soleContact(a){const geom=a.shadow.geometry,pos=geom.attributes.position,col=geom.attributes.color;
  const write=(slot,x,z,sx,sz,opacity,y)=>{const axy=[[-sx,-sz],[sx,-sz],[sx,sz],[-sx,sz]];for(let i=0;i<4;i++){const j=slot*4+i;pos.setXYZ(j,x+axy[i][0],y,z+axy[i][1]);col.setW(j,opacity);}};
@@ -181,7 +211,8 @@ function soleContact(a){const geom=a.shadow.geometry,pos=geom.attributes.positio
  pos.needsUpdate=true;col.needsUpdate=true;}
 function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
 function perform(a,m,ctx,t,st,setup,variant){
- const {bones:b,rests:r,mesh,group,role,height}=a;group.position.copy(m.pos);group.rotation.y=m.yaw;group.updateMatrixWorld(true);
+ const {bones:b,rests:r,mesh,group,role,height}=a;const inYard=setup==='square-left'||setup==='square-right',fabric=inYard&&((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role)));if(fabric){m.drop=-.28*H(t,.35,2.3)+.19*H(t,3.9,8.9);m.spine=[.32*H(t,.3,2.4)-.15*H(t,5,9),0,0];}
+ group.position.copy(m.pos);group.rotation.y=m.yaw;group.updateMatrixWorld(true);
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
  const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
  mesh.position.y=(m.pelvis||0)+(m.drop||0)+.0018*Math.sin(1.7*clock+ph);
@@ -219,12 +250,15 @@ function perform(a,m,ctx,t,st,setup,variant){
   }
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
+  const contact=inYard?yardHands(role,variant,t,s):null;if(contact)target.lerp(contact[0],contact[1]);
   if(m.hands?.[s]){const hand=m.hands[s],v=hand.values,q=hand.space==='world'?B(v[0],v[1],v[2]):local(v[0],v[2],-v[1]);target.lerp(q,clamp(v[3]));}
   solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
   // Relax finger knuckles slightly rather than leaving an outstretched star pose.
   for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
     const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
  }
+ for(const side of ['l','r'])if(m.hands?.[side]?.grip)handsetGrip(a,side,m.hands[side].grip);
+ if(inYard&&variant==='C'&&role==='anton')paperGrip(a,blueFrame(t),H(t,6.95,7.90),'r');
  if(usePaper)paperGrip(a,recordFrame,H(st,6.55,7.70));
  a.radio.visible=useRadio;for(const m of a.mounted)m.visible=!useRadio;
  if(useRadio){
@@ -243,16 +277,20 @@ function setupWorld(setSource,sources,d,shadowTex,portable,environment){
  sceneLights(scene,ext,portable,environment);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!portable;}});
  scene.add(scenery);
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
- const n={};for(const k of ['door','sheet','rail','pool_cover']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
+ const n={};for(const k of ['door','sheet','rail','pool_cover','bluecopy','reel','reelfill','reelhandle']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
  const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
  paper.visible=false;paper.castShadow=true;scene.add(paper);
  return {scene,scenery,actors,n,paper,d};
 }
 function paperAndProps(w,d,t,st){
- const o=w.n;if(o.door){let opening=d.setup==='exit'?H(t,1.6,3.6)*(1-H(t,9.45,10.6)):0;o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(opening*1.47);}
+ const o=w.n;
+ if(o.bluecopy){o.bluecopy.o.visible=d.variant==='C';if(o.bluecopy.o.visible){const f=blueFrame(t);o.bluecopy.o.position.copy(f.origin);o.bluecopy.o.quaternion.copy(f.q).multiply(o.bluecopy.q);}}
+ if(o.reel){const v=d.variant==='D'?H(t,8.35,12.95):0;o.reel.o.position.copy(o.reel.p).add(B(-.65*v,.04*v,0));o.reel.o.quaternion.setFromAxisAngle(B(0,1,0),-1.60*v).multiply(o.reel.q);if(o.reelhandle)o.reelhandle.o.position.copy(o.reelhandle.p).add(B(-.65*v,.04*v,0));}
+ if(o.reelfill)o.reelfill.o.visible=d.variant!=='D';
+ if(o.door){let opening=d.setup==='exit'?H(t,1.6,3.6)*(1-H(t,9.45,10.6)):0;o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(opening*1.47);}
  if(o.rail){o.rail.o.quaternion.copy(o.rail.q);}
- if(o.pool_cover){o.pool_cover.o.traverse(m=>{const map=m.morphTargetDictionary;if(map?.lift!==undefined){const amount=H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(['B','D'].includes(d.variant)?.83:.28);m.morphTargetInfluences[map.loose]=H(t,5,8)*(['D','C'].includes(d.variant)?.59:.15);}});}
+ if(o.pool_cover){o.pool_cover.o.traverse(m=>{const map=m.morphTargetDictionary;if(map?.lift!==undefined){const held=['B','D'].includes(d.variant),amount=held?H(t,2.40,8.05):H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(held?.83:.28);m.morphTargetInfluences[map.loose]=(held?H(t,8.2,12.7):H(t,5,8))*(['D','C'].includes(d.variant)?.59:.15);}});}
  const office=d.set==='office',handover=st>=7.8&&d.setup!=='exit',kept=['A','B'].includes(d.variant),transfer=d.setup==='exit'&&(kept||t<1.6);
  if(o.sheet){o.sheet.o.position.copy(o.sheet.p);o.sheet.o.position.addScaledVector(printFeed,.134*H(st,.3,4.35));o.sheet.o.visible=!(handover||transfer||d.setup==='exit');
   if(d.setup==='exit'&&!kept&&t>=1.6){o.sheet.o.visible=true;o.sheet.o.position.copy(B(-.78,.29,.834));}}
@@ -279,9 +317,17 @@ function cameraFor(cam,w,d,t,st){
   pos=role==='denis'?B(-1.36,-.45,1.57):B(3.00,-.41,1.53);
   target=B(mix(.09,2.35,H(t,.4,7.6)),mix(1.84,3.71,H(t,.8,8.0)),1.18);lens=role==='denis'?32:27;
  }else if(ext){
-  let A=w.actors.anton?head('anton'):B(.3,1.1,1.56);target=A.clone().lerp(B(.18,.62,.48),.41);
+  if(d.variant==='C'){
+   const f=blueFrame(t),worker=head('anton'),close=H(t,4.6,7.8),late=H(t,9.35,12.55);
+   if(role==='denis'){pos=B(-1.72,.87,1.47).lerp(B(2.04,1.69,1.79),H(t,.2,6.75));target=worker.clone().lerp(f.origin,.18+.65*close-.26*late);lens=mix(38,51,close);}
+   else{pos=B(.37,-.84,1.47).lerp(B(3.87,.35,1.66),H(t,.35,6.75));target=worker.clone().lerp(f.origin,.19+.56*close-.20*late);lens=mix(36,47,close);}
+  }else if(d.variant==='D'){
+   const worker=head('anton'),pull=H(t,3.5,8.6);
+   pos=role==='denis'?B(-.88,-1.20,1.43).lerp(B(-4.34,.13,1.21),pull):B(1.41,-.24,1.54).lerp(B(.68,.57,1.58),pull);
+   target=role==='denis'?B(.29,1.58,.95).lerp(B(-2.77-.65*H(t,8.35,12.95),2.33,.80),pull):B(.37,1.58,.95).lerp(B(-.75,1.93,.89),pull*.63);lens=role==='denis'?32:32;
+  }else{let A=w.actors.anton?head('anton'):B(.3,1.1,1.56);target=A.clone().lerp(B(.18,.62,.48),.41);
   pos=role==='denis'?B(-2.91,-2.14,1.55):B(2.42,-.75,1.54);lens=role==='denis'?38:35;
-  pos.x+=mix(0,.13,ease);target.y+=.035*ease;
+  pos.x+=mix(0,.13,ease);target.y+=.035*ease;}
  }else{throw Error('Для плана не задана постановка.');}
  cam.position.copy(pos);cam.fov=T.MathUtils.radToDeg(2*Math.atan((36/(16/9))/(2*lens)));cam.lookAt(target);cam.updateProjectionMatrix(); 
 }
