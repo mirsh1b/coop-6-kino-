@@ -66,6 +66,14 @@ def produce(root):
     old=variants[var][0][role].get('feet');actor.pop('feet',None);bake(actor,36,{k:tuple(v[-1][1:]) for k,v in old.items()} if old else None)
   else:a,p=shared
   lens=lenses[sid];lens=lens.get('variantTracks',{}).get(var,lens);add(reels,chapter,sid,var,a,p,lens['camera'],start,end)
+ from e04_third import plate,indoors
+ branches={'R1':plate(True),'R2':plate(False)};common_a,common_p=indoors()
+ for acts,pr in (*branches.values(),(common_a,common_p)):
+  for actor in acts.values():bake(actor,16 if acts is not common_a else 52)
+ for sh in data['scenes']['E04.S03']['shots']:
+  sid=sh['id'];start=sh['atMs']/1000;end=start+sh['durationMs']/1000;var=sh.get('variant') or '';a,p=branches[var] if var else (common_a,common_p)
+  if not var and sh['visibility']==DE:a={k:v for k,v in a.items() if k!=VE};p={k:v for k,v in p.items() if k not in ('e04_vest_radio','e04_volume')}
+  add(reels,chapter,sid,var,a,p,lenses[sid]['camera'],start,end)
  return chapter,reels
 if __name__=='__main__':
  cli=argparse.ArgumentParser();cli.add_argument('--root',type=Path,default=ROOT);cli.add_argument('--activate',action='store_true');o=cli.parse_args();chapter,reels=produce(o.root)
