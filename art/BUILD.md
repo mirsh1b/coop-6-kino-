@@ -19,3 +19,9 @@ All external inputs are hash-pinned by the preparation script. For each applied 
 Static and moving pieces are authored in metres; the set exporter batches immobile pieces while retaining named door, cover, collar and prop origins. Rebuild the three current locations with `blender -b --factory-startup --python-exit-code 1 --python tools/art/build_set.py -- set01` (also set02, set03). The fourth, different adult performer uses `build_actor.py -- actor04` with the same cache and output.
 
 DejaVu Sans Condensed Bold is used for outlined set signage and rasterised private props. Its source font is not distributed as an installable font. The visual ledger includes its notice.
+
+## Low-compute render geometry
+
+Hardware clients keep the full GLBs. For software rasterizers the separately granted LOD file is an ordinary local GLB. The cloth and body are simplified using the same surviving-vertex map for positions, UVs, weights and all five facial shapes. Static architecture is prelit and batched, whereas active objects retain their separate origins and shapes.
+
+The production-only simplifier is meshoptimizer 0.22, official archive `https://codeload.github.com/zeux/meshoptimizer/tar.gz/refs/tags/v0.22`, SHA-256 `e296cf0685b6421f84bd8a44d0a3cca82a219500f11c793dfbb6087ec86bb1a3`. Verify this digest before extracting. Point `MESHOPT_SIMPLIFIER` at its `js/meshopt_simplifier.js`, then run `node tools/art/build_lods.mjs assets/visual/actor*.glb assets/visual/set*.glb`; `python3 tools/art/test_lods.py -v` checks the resulting files. The simplifier and its WASM do not ship to players.

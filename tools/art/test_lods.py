@@ -1,0 +1,21 @@
+"""Structural tests, not frame-rate acceptance."""
+import sys,unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).parent))
+from test_meshes import unpack,ROOT
+def triangles(j):return sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'])
+class LOD(unittest.TestCase):
+ def test_actor_facial_bindings_and_retained_ranges(self):
+  for key in ('actor01','actor02','actor03','actor04'):
+   hi,lo=(unpack(d/(key+'.glb')) for d in (ROOT,ROOT/'lod'))
+   self.assertLess(triangles(lo),.24*triangles(hi));self.assertEqual(len(lo['skins'][0]['joints']),len(hi['skins'][0]['joints']))
+   self.assertEqual(len(lo['images']),len(hi['images']));body=next(m for m in lo['meshes'] if 'targetNames' in m.get('extras',{}));self.assertEqual(len(body['extras']['targetNames']),5)
+   for p in body['primitives']:
+    q=lo['accessors'][p['attributes']['POSITION']]['count'];self.assertGreater(q,300)
+    self.assertTrue(all(lo['accessors'][t['POSITION']]['count']==q for t in p['targets']))
+ def test_locations_keep_pivots_and_bake_only_static(self):
+  for key,names in [('set01',{'sheet','door'}),('set02',{'pool_cover','rail'}),('set03',{'pool_cover','rail','brace','coupler','wedge','rag','phone'})]:
+   hi,lo=(unpack(d/(key+'.glb')) for d in (ROOT,ROOT/'lod'));low={n['name']:n for n in lo['nodes']};high={n['name']:n for n in hi['nodes']}
+   self.assertIn('mesh',low['location_surface']);self.assertTrue(all('mesh'in low[t] and low[t].get('translation')==high[t].get('translation') for t in names))
+   self.assertLess(sum(len(m['primitives']) for m in lo['meshes']),sum(len(m['primitives']) for m in hi['meshes']))
+if __name__=='__main__':unittest.main()
