@@ -77,6 +77,8 @@ class Audit:
                 self.decision_actors[decision["key"]]=dict(w.actor)
         self.after,self.sequence=play(route,world=AuditWorld(),root=story,snapshot=snap)
         self.archive_views=set();self.credits_cards=set();self.nicknames=set();self.dead_filtered=set();self.character_private=set()
+        self.prior_shots={r:{} for r in SEATS}; self.takes={r:[] for r in SEATS}
+        self.matched_training=set(); self.matched_take=set()
         self.switches={sid:[r for r in SEATS if self.by_scene[sid].actor[r]!=self.by_scene[nxt].actor[r]]
                        for sid,nxt in zip(self.sequence,self.sequence[1:])}
     def view(self,camp,sid,role,packet):
@@ -100,10 +102,24 @@ class Audit:
             if raw.get("archive"):assert got.get("archive") is True
         for raw,got in zip(exp_shots,dto["shots"]):
             if raw.get("ownerCharacter"):self.character_private.add((sid,role,raw["id"]))
-            if got.get("frame")=="archive":
+            key=(got["id"],got.get("variant"),got.get("cameraId"))
+            if got.get("frame")!="archive":
+                self.prior_shots[role][key]=max(got["durationMs"],self.prior_shots[role].get(key,0))
+                if take:=dto.get("take"):
+                    begin=take["offsetMs"]+got["atMs"]
+                    self.takes[role].append((take["id"],begin,begin+got["durationMs"],key))
+            else:
                 self.archive_views.add((sid,role,raw["id"]))
+                if sid.startswith("E07.") and got["id"].startswith("E01."):
+                    assert self.prior_shots[role].get(key,-1)>=got["durationMs"],(sid,role,"training cited unaired shot/variant")
+                    self.matched_training.add((sid,role,got["id"]))
                 if raw.get("sourceTakeId"):
-                    assert got.get("sourceTakeId")==raw["sourceTakeId"] and got.get("sourceOffsetMs")==raw["sourceOffsetMs"],(sid,role,"archive hold")
+                    take=got.get("sourceTakeId");at=got.get("sourceOffsetMs")
+                    assert take==raw["sourceTakeId"] and at==raw["sourceOffsetMs"],(sid,role,"archive hold")
+                    other=next(r for r in SEATS if r!=role)
+                    assert any(t==take and lo<=at and at+got["durationMs"]<=hi and k==key
+                               for t,lo,hi,k in self.takes[other]),(sid,role,"opposite angle/time/variant was not recorded")
+                    self.matched_take.add((sid,role,got["id"]))
             card=got.get("insert",{})
             if card.get("kind")!="credits" or got.get("frame")!="credits":continue
             pg=card["page"];want=metric(world,role,self.decision_actors)

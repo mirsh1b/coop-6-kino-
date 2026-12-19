@@ -71,7 +71,7 @@ def run(root,route,choice_ms=15000):
     camp=Campaign.from_disk(root)
     now=[100000]
     count={"scenes":0,"perspectives":0,"privateCuePairs":0,"decisions":0,"retries":0,"resumeChecks":0,
-           "roleSwitches":0,"wireDropsAtReassignment":0,"shippingCheckpointReopens":0,"oldAssetRevocations":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
+           "roleSwitches":0,"wireDropsAtReassignment":0,"shippingCheckpointReopens":0,"oldAssetRevocations":0,"newOwnerOnlyMedia":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
     with tempfile.TemporaryDirectory(prefix="p52-packet-") as tmp:
         def make():
             return Game(camp,SaveStore(Path(tmp)),root/"assets",lambda:now[0],lambda:now[0])
@@ -128,6 +128,11 @@ def run(root,route,choice_ms=15000):
             assert re["self"]["character"]==actors[changed] and re["self"]["role"]==changed
             if prior:
                 assert head(p[changed],prior)==404;count["oldAssetRevocations"]+=1
+            owned={c["id"] for c in camp.scenes[next_sid]["cues"] if c.get("ownerCharacter")==actors[changed]}
+            for cue in re["scene"]["cues"]:
+                if cue["id"] in owned and cue.get("url") and head(p[changed],cue["url"])==200:
+                    assert head(p[other],cue["url"])==404
+                    count["newOwnerOnlyMedia"]+=1
             assert g.s["world"]["events"]==old_events
             count["wireDropsAtReassignment"]+=1
 
@@ -154,6 +159,14 @@ def run(root,route,choice_ms=15000):
                 count["privateCuePairs"]+=int(bool(cs["denis"]^cs["vera"]))
                 for r in SEATS:
                     if states[r]["self"]["needsLoad"]:p[r].act("loaded",rev=rev)
+                if sid in {"E07.S01","E08.S05"}:
+                    # Reopening an archive may reissue tickets but never changes
+                    # the witnessed take, its private projection or event counts.
+                    before_store=json.dumps(g.s["world"],sort_keys=True)
+                    resume_all(); repeated=both()
+                    assert json.dumps(g.s["world"],sort_keys=True)==before_store
+                    for r in SEATS:
+                        audit.view(camp,sid,r,repeated[r])
                 old_ticket=old_readable(p[switched[0]],states[switched[0]]["scene"]) if switched else None
                 dur=camp.scenes[sid]["durationMs"]
                 if take:=camp.scenes[sid].get("take"):
@@ -222,6 +235,9 @@ def run(root,route,choice_ms=15000):
                     assert end[seat]["statistics"]["afterTransferDecisions"]>=2,(seat,"successor needs two choices")
             count.update(archiveViewsChecked=len(audit.archive_views),stagedCreditCardsChecked=len(audit.credits_cards),
                          earnedCitationsChecked=len(audit.nicknames),endingActors=dict(expected.actor),
+                         endingCode=g.s["world"]["flags"].get("ending"),
+                         trainingClipsMatchedToOwnHistory=len(audit.matched_training),
+                         archiveClipsMatchedToPartnerRecordedTime=len(audit.matched_take),
                          ownerScopedRowsMatched=len(audit.character_private),suppressedDeadLiveLines=len(audit.dead_filtered),
                          terminalCreditSheets=2, successorChoices=end["denis"]["statistics"]["afterTransferDecisions"]+
                          end["vera"]["statistics"]["afterTransferDecisions"])
@@ -266,13 +282,19 @@ if __name__=="__main__":
     group=parser.add_mutually_exclusive_group()
     group.add_argument("--route",type=Path,help="JSON map choice ID to per-seat option IDs")
     group.add_argument("--transfer-case",choices=("field","reserve","dispatch"),help="Reproducible role transfer and checkpoint audit")
+    group.add_argument("--ending-case",choices=tuple("ABCD"),help="Reconcile a complete outcome against both personalized credit projections")
     parser.add_argument("--discussion-ms",type=int,default=15000)
     args=parser.parse_args()
     if not 0<=args.discussion_ms<=300000:parser.error("--discussion-ms out of bounds")
     route=json.loads(args.route.read_text(encoding="utf-8-sig")) if args.route else {}
     if args.transfer_case:
         route=json.loads(Path(__file__).with_name("transfer_cases.json").read_text(encoding="utf-8"))[args.transfer_case]
+    if args.ending_case:
+        route=json.loads(Path(__file__).with_name("ending_cases.json").read_text(encoding="utf-8"))[args.ending_case]
     result=run(args.root,route,args.discussion_ms)
+    if args.ending_case:
+        assert result["endingCode"]==args.ending_case, "published route did not reach its target ending"
+        assert result["stagedCreditCardsChecked"]==8 and result["earnedCitationsChecked"]==2
     if args.transfer_case:
         assert result["wireDropsAtReassignment"]==result["shippingCheckpointReopens"]==1, "transfer not actually exercised"
         wanted={"field":{"denis":"timur","vera":"vera"},"reserve":{"denis":"denis","vera":"asya"},
