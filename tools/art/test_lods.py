@@ -18,8 +18,9 @@ class LOD(unittest.TestCase):
     q=lo['accessors'][p['attributes']['POSITION']]['count'];self.assertGreater(q,300)
     self.assertTrue(all(lo['accessors'][t['POSITION']]['count']==q for t in p['targets']))
  def test_locations_keep_pivots_and_bake_only_static(self):
-  for key,names in [('set01',{'sheet','door'}),('set02',{'pool_cover','rail'}),('set03',{'pool_cover','rail','brace','coupler','wedge','rag','phone'})]:
+  for key,names in [('set01',{'sheet','door'}),('set02',{'pool_cover','rail'}),('set03',{'pool_cover','rail','brace','coupler','wedge','rag','phone'}),('set04',{'leftdoor','rightdoor','flask','foilcloth','logbook'}),('set05',{'prize','pair','chair','flask','board','gate','delivery'})]:
    hi,lo=(unpack(d/(key+'.glb')) for d in (ROOT,ROOT/'lod'));low={n['name']:n for n in lo['nodes']};high={n['name']:n for n in hi['nodes']}
+   if key=='set04':self.assertIn('mesh',low['set_clear_glass'])
    self.assertIn('mesh',low['location_surface']);self.assertTrue(all('mesh'in low[t] and low[t].get('translation')==high[t].get('translation') for t in names))
    self.assertLess(sum(len(m['primitives']) for m in lo['meshes']),sum(len(m['primitives']) for m in hi['meshes']))
 if __name__=='__main__':unittest.main()
