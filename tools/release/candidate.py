@@ -20,7 +20,7 @@ def include(p):
             or (p.startswith('assets/visual/') and q.suffix.lower() in {'.mjs','.glb','.webp','.ktx2','.png','.jpg','.mp4','.webm','.txt','.bin'})
             or re.fullmatch(r'assets/visual/clips/[A-Za-z0-9._-]+\.json',p) is not None
             or (p.startswith('assets/audio/') and q.suffix.lower() in {'.ogg','.wav','.mp3','.opus'})
-            or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json','story/cast.json'}
+            or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json','story/cast.json','story/ranks.json'}
             or re.fullmatch(r'story/episodes/E\d{2}\.json',p) is not None)
 
 def soundtrack_members(catalogs):
