@@ -1,0 +1,28 @@
+// A single *authorized* non-verbal bed can span cuts within a locked take.
+// Story time stops at choices, while sound has a separate active-time phase
+// supplied by the host. No private dialogue, other POV bytes or plot data live here.
+const pos=(n,d)=>((n%d)+d)%d;
+export function scopedBed(take,cues){if(!take?.id||!Number.isFinite(take.totalMs)||take.totalMs<=0)return null;
+ const a=(cues||[]).filter(c=>c.holdBed===true&&c.loop===true&&c.bus==='ambience'&&typeof c.fxId==='string'&&c.url&&!c.lineId&&!c.text);
+ return a.length===1?a[0]:null;}
+export class TakeBed {
+ constructor(mixer){this.mixer=mixer;this.clear();}
+ get phase(){return this.at+(this.source?Math.max(0,this.mixer.context.currentTime-this.anchor)*1000:0);}
+ stop(){if(!this.source)return;this.at=this.phase;const old=this.source;this.source=null;try{old.stop();old.disconnect();}catch{};}
+ clear(){this.stop();this.id=null;this.owner=null;this.fx=null;this.buffer=null;this.at=0;this.anchor=0;this.bound=false;}
+ grant(take,cue,owner){
+  if(!take||!cue||!owner){this.clear();return false;}
+  if(this.id!==take.id||this.owner!==owner){this.clear();this.id=take.id;this.owner=owner;this.at=take.offsetMs||0;}
+  if(this.fx!==cue.fxId){this.stop();this.buffer=null;this.fx=cue.fxId;}
+  return true;
+ }
+ charge(buffer,expectedMs){if(!buffer||Math.abs(buffer.duration*1000-expectedMs)>120)throw Error('Длина фоновой дорожки не совпадает с непрерывным дублем.');this.buffer=buffer;}
+ align(sample){if(!this.id||!sample||sample.id!==this.id||!Number.isFinite(sample.activeMs)||sample.activeMs<0)return;
+  // New/restarted sockets align to host phase. Normal tiny poll jitter never
+  // reschedules a live source. Common pause freezes the exact local sample.
+  if(!this.source){this.at=sample.activeMs;this.bound=true;}}
+ run(allowed){if(!allowed||!this.mixer.ready||this.mixer.context?.state!=='running'){this.stop();return;}
+  if(this.source||!this.buffer||!this.id)return;const ctx=this.mixer.context,src=ctx.createBufferSource();src.buffer=this.buffer;src.loop=true;src.connect(this.mixer.sends.ambience);
+  this.anchor=ctx.currentTime;this.source=src;try{src.start(this.anchor,pos(this.at/1000,this.buffer.duration));}catch(e){this.source=null;try{src.disconnect();}catch{}throw e;}
+ }
+}
