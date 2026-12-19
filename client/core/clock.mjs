@@ -50,7 +50,7 @@ export class SceneClock {
     const running = s.phase === 'playing' && !s.paused;
     const before = this.position(received);
     this.end = Math.max(0, Number(s.scene?.durationMs) || 0);
-    const age=this.age.estimate(remoteTime,sent,received);
+    const age=this.age.estimate(remoteTime,sent,received);this.sampleAgeMs=age;
     const target = clamp(s.elapsedMs + (running ? age : 0), 0, this.end);
     const changed = revision !== this.revision;
     this.revision = revision;
