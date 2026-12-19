@@ -9,6 +9,13 @@ def surf(name,v,m,g,k):
  return add_faces(name,v,[tuple(range(len(v)))],m,g,k)
 def pivot(k,name,xyz):
  k['extra_pivots'][name]=xyz
+def photo_plane(k,node,c,w,h):
+ x,y,z=c
+ vv=[(x-w/2,y,z-h/2),(x+w/2,y,z-h/2),(x+w/2,y,z+h/2),(x-w/2,y,z+h/2)]
+ o=surf(node,vv,'screen',node,k);uv=o.data.uv_layers.new(name='local screen 0-1')
+ for p in o.data.polygons:
+  for i,q in zip(p.loop_indices,[(0,0),(1,0),(1,1),(0,1)]):uv.data[i].uv=q
+ pivot(k,node,c)
 def surface_mats(k):
  extra=[('dash','28353b',.59,.08,0),('upholstery','4c6267',.90,0,0),('stitch','788884',.83,0,0),('midnight','1c2a38',.8,.05,0),('body','375d67',.31,.48,0),
  ('signal','f0a563',.50,.10,.55),('markerblue','78b7ca',.40,.16,.50),('wet','494e53',.26,.15,0),('puddle','576c73',.14,.28,0),('purplebrick','8a7679',.84,0,0),
@@ -129,7 +136,7 @@ def car(k):
  for j in range(8):cu('Log line',(.34,-.099+j*.025,.521),(.19,.0015,.001),'blue',g='logbook')
  pivot(k,'logbook',(.34,.02,.512))
 def booth(k):
- surface_mats(k);k['square'](animated_van=True);k['serviceRig']()
+ surface_mats(k);k['square'](animated_van=True)
  cu,cy,ba,sp,le=k['cube'],k['cylinder'],k['bar'],k['sphr'],k['letter']
  # Foldable booth with readable front/back, a chair and counter that have
  # separate roots for putting the stool in the cage versus in front of camera.
@@ -141,6 +148,9 @@ def booth(k):
  for y in (3.69,4.55):ba('Counter leg',(-2.83,y,.02),(-2.83,y,.845),.025,'darkmetal')
  cu('Monitor case',(-2.84,4.32,1.19),(.475,.066,.320),'midnight',.018)
  cu('Monitor aperture',(-2.84,4.279,1.19),(.434,.016,.276),'screen',.007)
+ # Isolated mapped front panel. The same physical screen stays dark if the
+ # current seat is not actually entitled to a portrait; no public image baked.
+ photo_plane(k,'monitor_face',(-2.84,4.267,1.19),.403,.253)
  ba('Monitor riser',(-2.84,4.32,.89),(-2.84,4.32,1.06),.023,'steel')
  for x in (-1.78,-.60):
   cu('Panel shoe',(x,3.41,.048),(.26,.26,.092),'rubber',.014)
@@ -164,6 +174,10 @@ def booth(k):
   for dy in (-.32,.28):sp('Soft wheel',(.46+dx,1.05+dy,.25),(.12,.13,.15),'blue',g='prize')
  sp('Inflatable hull',(.46,1.05,.34),(.38,.57,.21),'glossBlue',g='prize');sp('Soft cabin',(.46,1.15,.50),(.31,.28,.20),'pool2',g='prize')
  for i in range(5):cu('Heat-sealed stitch',(.46-.21+i*.108,.61,.35),(.051,.013,.012),'white',.003,g='prize')
+ for xx in (.105,.815):
+  ba('Left and right transport strap',(xx,1.02,.47),(xx,1.00,.535),.015,'cord','prize')
+  ba('Carrier loop crossbar',(xx,1.00,.535),(xx,1.14,.535),.015,'cord','prize')
+  ba('Carrier loop return',(xx,1.14,.535),(xx,1.16,.47),.015,'cord','prize')
  ba('Carry handle',(.38,1.51,.43),(.53,1.51,.43),.022,'cord','prize');pivot(k,'prize',(.46,1.05,.16))
  for yy in (-.07,.04):cy('Rolled spare sock',(.71,.64+yy,.425),.035,.13,'greycloth','x','pair',v=16)
  pivot(k,'pair',(.71,.64,.43))
