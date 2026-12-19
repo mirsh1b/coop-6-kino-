@@ -1,0 +1,119 @@
+{
+  "scope": "real_local_two_client_game_audio",
+  "cueAnchorsMs": 320,
+  "method": "Match minimum two appropriately spaced high-correlation waveform portions at the exact source SHA. Single similar syllables do not prove a cue. Repeat observations separately compare identical source fragments. Do not equate packet delivery with decoding or perception.",
+  "auditoryListening": false,
+  "visualSynchronizationApproved": false,
+  "runs": [
+    {
+      "stage": "before",
+      "build": "701d10f",
+      "seats": {
+        "denis": {
+          "captureSHA256": "ab7d39d1afe12ba15bb5153d6b4bdccd19118f5c04ced0f65e8e6b956b499c7d",
+          "capturedBytes": 415175,
+          "reportedLostChunks": 0,
+          "overFullScalePerChannel": [
+            1,
+            1
+          ],
+          "maxDBTPPerChannel": [
+            0.44,
+            0.44
+          ],
+          "packetGapsOver50Ms": 7,
+          "clockDecodedMs": 67368,
+          "videoClockSpanMs": 104,
+          "sequenceConfirmedCueCount": 5
+        },
+        "vera": {
+          "captureSHA256": "d3e59065b8e05906fe3c100be19c945cb4cb3daf168b1e8bc5a506f54225cdbf",
+          "capturedBytes": 524317,
+          "reportedLostChunks": 0,
+          "overFullScalePerChannel": [
+            0,
+            0
+          ],
+          "maxDBTPPerChannel": [
+            0.22,
+            0.22
+          ],
+          "packetGapsOver50Ms": 28,
+          "clockDecodedMs": 83810,
+          "videoClockSpanMs": 1101,
+          "sequenceConfirmedCueCount": 6
+        }
+      },
+      "renderedScope": "opening and one resolution",
+      "approvedAsFullScene": false,
+      "privacy": "two different authorized private streams found; neither private stream sequence-confirmed in the other seat",
+      "identicalTailReplayedMs": {
+        "denis": 2230,
+        "vera": 4425
+      },
+      "limitations": "packet gaps and drift hold; the second seat continued longer. The root cause cannot be attributed from audio alone."
+    },
+    {
+      "stage": "after",
+      "build": "da9ed8b",
+      "seats": {
+        "denis": {
+          "captureSHA256": "dd97f8d04107a83f960fa5c8fb6461cf8e88df113099de64a138e96e871fda8a",
+          "capturedBytes": 517249,
+          "reportedLostChunks": 0,
+          "overFullScalePerChannel": [
+            0,
+            0
+          ],
+          "maxDBTPPerChannel": [
+            -1.89,
+            -1.89
+          ],
+          "packetGapsOver50Ms": 0,
+          "clockDecodedMs": 54780,
+          "videoClockSpanMs": 440,
+          "sequenceConfirmedCueCount": 7
+        },
+        "vera": {
+          "captureSHA256": "98654989539772d6b0df3298e1271b8e821591a0dc5ad9b5f0bb87fa0c7a5e70",
+          "capturedBytes": 497470,
+          "reportedLostChunks": 0,
+          "overFullScalePerChannel": [
+            0,
+            0
+          ],
+          "maxDBTPPerChannel": [
+            -2.28,
+            -2.28
+          ],
+          "packetGapsOver50Ms": 0,
+          "clockDecodedMs": 54420,
+          "videoClockSpanMs": 1257,
+          "sequenceConfirmedCueCount": 7
+        }
+      },
+      "renderedScope": "opening and one resolution",
+      "approvedAsFullScene": false,
+      "privacy": "two different authorized private streams found; neither sequence-confirmed in the other seat",
+      "expectedCuesPerSeat": 7,
+      "expectedAnchors": {
+        "denis": 56,
+        "vera": 54
+      },
+      "observedAnchors": {
+        "denis": 56,
+        "vera": 54
+      },
+      "duplicateExpectedCueAnchors": 0,
+      "commonOnsetDifferenceMs": [
+        40,
+        18,
+        65,
+        37,
+        10,
+        5
+      ],
+      "limitations": "different selected resolution from the before case; compare shared opening directly. This recording does not certify every route or lips against video."
+    }
+  ]
+}
