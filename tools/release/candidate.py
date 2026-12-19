@@ -21,7 +21,7 @@ def include(p):
             or re.fullmatch(r'assets/visual/clips/[A-Za-z0-9._-]+\.json',p) is not None
             or (p.startswith('assets/audio/') and q.suffix.lower() in {'.ogg','.wav','.mp3','.opus'})
             or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json','story/cast.json','story/ranks.json'}
-            or re.fullmatch(r'story/episodes/E\d{2}\.json',p) is not None)
+            or re.fullmatch(r'(?:story/episodes|art/units)/E\d{2}\.json',p) is not None)
 
 def soundtrack_members(catalogs):
     """Only final catalog entries, never a draft, audition or retired mix."""
@@ -117,7 +117,13 @@ def pack(rev,out,cache):
     soundtrack=soundtrack_members(catalogs)
     if not set(soundtrack)<=set(files):raise ValueError('missing referenced sound asset')
     files=[f for f in files if not f.startswith('assets/audio/') or f in soundtrack]
-    visual,portraits=published_visual_media(json.loads(read('art/catalog.json')) if 'art/catalog.json' in files else {},[json.loads(read(f)) for f in files if re.fullmatch(r'story/episodes/E\d{2}\.json',f)])
+    art=json.loads(read('art/catalog.json')) if 'art/catalog.json' in files else {'shots':{}}
+    for path in sorted(f for f in files if re.fullmatch(r'art/units/E\d{2}\.json',f)):
+        group=json.loads(read(path));unit=PurePosixPath(path).stem
+        if group.get('schema')!=1 or not isinstance(group.get('shots'),dict):raise ValueError('bad private art unit')
+        if any(not key.startswith(unit+'.') or key in art['shots'] for key in group['shots']):raise ValueError('conflicting private art unit')
+        art['shots'].update(group['shots'])
+    visual,portraits=published_visual_media(art,[json.loads(read(f)) for f in files if re.fullmatch(r'story/episodes/E\d{2}\.json',f)])
     if not visual<=set(files):raise ValueError('missing current catalog visual')
     files=[f for f in files if not f.startswith('assets/visual/') or f in visual or PurePosixPath(f).suffix=='.mjs' or f=='assets/visual/vendor/three.LICENSE.txt']
     required={'START.bat','server/main.py','client/index.html','story/campaign.json'}
