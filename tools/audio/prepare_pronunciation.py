@@ -4,8 +4,8 @@ Disambiguation overrides apply before the reference dictionary. Unknowns demand 
 """
 from pathlib import Path
 import argparse,csv,gzip,hashlib,json,re
-VOWELS=set('аеёиоуыэюя');WORD=re.compile(r'[а-яёА-ЯЁ]+')
-NAMES={'климов':'кл+имов','климова':'кл+имова','зорина':'з+орина','папич':'п+апич','папича':'п+апича','лида':'л+ида',
+VOWELS=set('аеёиоуыэюя');WORD=re.compile(r'(?:\+?[а-яёА-ЯЁ]\u0301?)+')
+NAMES={'лиды':'л+иды','лиде':'л+иде','климов':'кл+имов','климова':'кл+имова','зорина':'з+орина','папич':'п+апич','папича':'п+апича','лида':'л+ида',
        'приму':'прим+у','после':'п+осле','пойму':'пойм+у','видеометки':'видеом+етки','горина':'г+орина','руднев':'р+уднев','тимур':'тим+ур','асю':'+асю','ася':'+ася','асе':'+асе'}
 MANUAL={
 ('E01.L020','замка'):'замк+а',('E01.L033','про'):'про',('E01.L017','седьмого'):'седьм+ого',
@@ -32,19 +32,22 @@ def main():
         out=csv.writer(f,delimiter='\t',lineterminator='\n');out.writerow(['id','spoken','sourceSHA256'])
         for row in rows:
             text=row.get('spoken') or row['text'];key=row['id']
-            if '+' not in text:
-                def mod(m):
-                    w=m.group(0);low=w.lower()
-                    if sum(c in VOWELS for c in low)<2:return w
-                    if (key,low) in MANUAL:d=MANUAL[key,low]
-                    elif low in NAMES:d=NAMES[low]
-                    elif 'ё' in low:d=low.replace('ё','+ё',1)
-                    elif low in forms:d=forms[low]
-                    else:unknown.add(low);return w
-                    if w.isupper():return d.upper()
-                    if w[0].isupper():return re.sub(r'[а-яё]',lambda m:m.group(0).upper(),d,count=1)
-                    return d
-                text=WORD.sub(mod,text)
+            def mod(m):
+                w=m.group(0)
+                # Preserve author stress on this word, not by skipping all other words of the line.
+                if '+' in w or '\u0301' in w:
+                    return re.sub(r'([аеёиоуыэюяАЕЁИОУЫЭЮЯ])\u0301',r'+\1',w)
+                low=w.lower()
+                if sum(c in VOWELS for c in low)<2:return w
+                if (key,low) in MANUAL:d=MANUAL[key,low]
+                elif low in NAMES:d=NAMES[low]
+                elif 'ё' in low:d=low.replace('ё','+ё',1)
+                elif low in forms:d=forms[low]
+                else:unknown.add(low);return w
+                if w.isupper():return d.upper()
+                if w[0].isupper():return re.sub(r'[а-яё]',lambda m:m.group(0).upper(),d,count=1)
+                return d
+            text=WORD.sub(mod,text)
             # Punctuation is part of the reading; a separate room-sized silence is added just once.
             # Do not cut through quotations ending in internal punctuation.
             text=re.sub(r'([.!?…][»”]?)\s+(?=[А-ЯЁ+«])',r'\1 |140| ',text)
