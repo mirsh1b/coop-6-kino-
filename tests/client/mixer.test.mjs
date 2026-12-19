@@ -47,3 +47,5 @@ test('changing signed URLs in contiguous take projections retains the exact allo
  const other={...fx,fxId:'FX.10',url:'/media/common'};m.transition({take:take2,cues:[other]},'seat-A');assert.equal(m.longBed.source,null);assert.equal(m.longBed.buffer,null);await m.prepare(5,[other],null,{take:take2,owner:'seat-A'});m.alignTake({id:take.id,activeMs:57250});m.update(6000,true);assert.equal(ctx.starts.at(-1)[1],57.25);
  m.transition({cues:[]},'seat-A');assert.equal(m.longBed.id,null);assert.equal(m.longBed.buffer,null);
 });
+
+test('arming schedules from sample zero before a cold opening; withdrawing the offer cannot mark future samples as heard',async()=>{const ctx=fake(),m=new SceneMixer({context:ctx,base:root,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(4)})});await m.unlock();await m.prepare(12,[{id:'early',atMs:350,durationMs:1000,bus:'radio',url:'/m/abc'}]);m.update(0,true,1,{leadMs:1500});assert.deepEqual(ctx.starts.at(-1),[4.85,0,1]);ctx.currentTime=4.2;m.stop();assert.equal(m.heard.size,0);m.update(0,true,1,{leadMs:1300});assert.ok(Math.abs(ctx.starts.at(-1)[0]-5.85)<1e-8);m.update(180,true);assert.equal(ctx.starts.length,2);});

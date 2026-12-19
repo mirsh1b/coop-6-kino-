@@ -102,10 +102,10 @@ export class SceneMixer {
     if(long&&!this.longBed.buffer){const url=localMedia(issued.url,this.base);this.longBed.charge(this.cache.get(url)?.buffer,take.totalMs);this.cache.delete(url);}
     this.cues=tracks.filter(c=>!long||c!==issued).map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
   }
-  update(t, playing, speed=1, {waiting=false,idleMs=0}={}) {
+  update(t, playing, speed=1, {waiting=false,idleMs=0,leadMs=0}={}) {
     this.lastPosition=t;
     if(!this.ready||this.context?.state!=='running'){this.stop();return;}
-    this.longBed.run(playing||waiting);
+    const pre=Math.max(0,Math.min(5000,Number(leadMs)||0))/1000;this.longBed.run(playing||waiting,pre);
     if(!playing){if(this.nodes.size||this.ducked)this.stopVoices();if(waiting)this.waitBed(t,idleMs);else this.stopBed();return;}
     this.stopBed();
     const now=this.context.currentTime; let talk=false;
@@ -128,10 +128,10 @@ export class SceneMixer {
       if(delay>1.5)continue;
       const source=this.context.createBufferSource(); source.buffer=file.buffer; source.connect(this.sends[c.bus]);
       source.playbackRate.value=audioRate;
-      const n={source,speed:audioRate,offset,when:now+delay,limit:limit/1000,once}; this.nodes.set(key,n);
+      const n={source,speed:audioRate,offset,when:now+pre+delay,limit:limit/1000,once}; this.nodes.set(key,n);
       source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n){n.source=null;this.remember(key,n,this.context.currentTime,true);}};
-      if(looping){source.loop=true;source.start(now+delay,offset%file.buffer.duration);source.stop(now+delay+Math.max(0,limit/1000-offset)/audioRate);}
-      else source.start(now+delay,offset,Math.max(0,limit/1000-offset));
+      if(looping){source.loop=true;source.start(now+pre+delay,offset%file.buffer.duration);source.stop(now+pre+delay+Math.max(0,limit/1000-offset)/audioRate);}
+      else source.start(now+pre+delay,offset,Math.max(0,limit/1000-offset));
     }
     if(this.ducked!==talk){this.ducked=talk;this.applyGain('ambience',talk?.035:.22);}
   }

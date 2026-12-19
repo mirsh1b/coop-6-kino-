@@ -21,8 +21,8 @@ export class TakeBed {
   // New/restarted sockets align to host phase. Normal tiny poll jitter never
   // reschedules a live source. Common pause freezes the exact local sample.
   if(!this.source){this.at=sample.activeMs;this.bound=true;}}
- run(allowed){if(!allowed||!this.mixer.ready||this.mixer.context?.state!=='running'){this.stop();return;}
+ run(allowed,leadSeconds=0){if(!allowed||!this.mixer.ready||this.mixer.context?.state!=='running'){this.stop();return;}
   if(this.source||!this.buffer||!this.id)return;const ctx=this.mixer.context,src=ctx.createBufferSource();src.buffer=this.buffer;src.loop=true;src.connect(this.mixer.sends.ambience);
-  this.anchor=ctx.currentTime;this.source=src;try{src.start(this.anchor,pos(this.at/1000,this.buffer.duration));}catch(e){this.source=null;try{src.disconnect();}catch{}throw e;}
+  this.anchor=ctx.currentTime+Math.max(0,leadSeconds);this.source=src;try{src.start(this.anchor,pos(this.at/1000,this.buffer.duration));}catch(e){this.source=null;try{src.disconnect();}catch{}throw e;}
  }
 }
