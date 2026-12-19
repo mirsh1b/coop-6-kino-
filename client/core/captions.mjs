@@ -30,7 +30,7 @@ export class Captions{
   const segment=segments.find(v=>typeof v.text==='string'&&v.atMs<=offset&&offset<v.endMs);
   if(segments.length&&!segment){this.el.hidden=true;this.lastDisplay='';return;}
   const w=speechWindow(cue),line=segment?.text||cue.text,from=Math.max(w.start,segment?.atMs??0),to=Math.min(w.end,segment?.endMs??cue.durationMs);
-  const label=cue.speakerLabel||'Голос';const prefix=label+':';const frame=this.el.parentElement;const width=Math.floor(frame.clientWidth*.78)-24;
+  const label=cue.speakerLabel||'Голос';const prefix=label+':';const frame=this.el.parentElement;const width=Math.floor((frame.dataset.insertLayout==='rail'?(frame.querySelector('.picture')?.clientWidth||frame.clientWidth):frame.clientWidth)*.78)-24;
   const stamp=cue.id+'@'+cue.atMs+'@'+from+'@'+width;let pages=this.cache.get(stamp);
   if(!pages){const cs=getComputedStyle(this.el);this.measure.font=`${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;pages=captionPages(line,prefix,width,w=>this.measure.measureText(w).width);this.cache.set(stamp,pages);}
   const str=captionPage(pages,(offset-from)/Math.max(1,to-from)),display=prefix+' '+str;

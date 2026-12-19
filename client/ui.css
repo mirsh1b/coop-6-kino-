@@ -14,3 +14,23 @@
 .sync-pill{position:absolute;z-index:3;top:3.3%;left:50%;transform:translateX(-50%);max-width:45%;background:#10201aea;color:#e3ecde;border:1px solid #6c837180;border-radius:20px;padding:.35em .8em;line-height:1.2;font:550 clamp(11px,calc(var(--unit)*.9),16px)/1.2 system-ui,sans-serif;pointer-events:none;white-space:nowrap}.sync-pill::before{content:'';display:inline-block;width:.44em;height:.44em;margin-right:.55em;border-radius:50%;vertical-align:.12em;background:#d6e5ad}
 
 .graphics-detail small{display:block;color:var(--muted);margin:7px 0 0;line-height:1.35}.prefs .quality-row select{max-width:70%;height:2.6em;min-height:0;padding:4px 8px;font-size:.88em}.prefs #quality-note{display:block;font-size:.77em;line-height:1.3;margin:-2px 0 15px}.prefs:focus-visible{outline-offset:3px}
+
+/* A projected phone page is allowed to occupy only measured negative space.
+   Outside that space it gets its own editorial matte; the source image is
+   contained as an intact 16:9 rectangle, never stretched, cropped or hidden. */
+.frame[data-insert-layout]{--picture-share:70%;--reader-left:72%}
+.frame[data-insert-layout] .scene-insert[data-kind=phone]{box-sizing:border-box;right:auto;max-width:none;box-shadow:none;border:1px solid #536464;border-left:3px solid #c4de9b;border-radius:4px;padding:clamp(7px,.82vw,16px) clamp(8px,.86vw,17px);font-size:clamp(11px,1.02vw,21px);line-height:1.28;overflow-wrap:anywhere;letter-spacing:normal}
+.frame[data-insert-layout] .scene-insert[data-kind=phone] .insert-label{font-size:.72em;letter-spacing:.07em;margin-bottom:.3em}
+.frame[data-insert-layout] .scene-insert[data-kind=phone] strong{font-size:1.12em;margin-bottom:.28em}
+.frame[data-insert-layout] .scene-insert[data-kind=phone] p{margin:.28em 0}
+.frame[data-insert-layout=zone] .scene-insert[data-kind=phone]{left:var(--card-x);top:var(--card-y);width:var(--card-w);background:#15201ff2}
+.frame[data-insert-layout=rail]{background:linear-gradient(90deg,#0b1112 0%,#10191a 70%,#1b2828 100%)}
+.frame[data-insert-layout=rail] .picture{inset:auto;left:0;top:50%;width:var(--picture-share);height:auto;aspect-ratio:16/9;transform:translateY(-50%)}
+.frame[data-insert-layout=rail] .scene-insert[data-kind=phone]{left:var(--reader-left);width:calc(98% - var(--reader-left));top:50%;transform:translateY(-50%);background:transparent;border:0;border-left:2px solid #91ab83;border-radius:0}
+.frame[data-insert-layout=rail] .subtitles{left:calc(var(--picture-share)/2);max-width:calc(var(--picture-share)*.92);bottom:4.5%}
+@media(max-aspect-ratio:1/1){
+ .frame[data-insert-layout=rail]{height:min(98svh,calc(56.25vw + 245px));aspect-ratio:auto}
+ .frame[data-insert-layout=rail] .picture{top:0;width:100%;height:auto;transform:none}
+ .frame[data-insert-layout=rail] .scene-insert[data-kind=phone]{left:6%;width:88%;top:calc(56.25vw + 3.9em);transform:none;padding:.25em .9em;max-height:calc(100% - 56.25vw - 4.1em);overflow:auto}
+ .frame[data-insert-layout=rail] .subtitles{left:50%;max-width:90%;top:calc(56.25vw + .25em);bottom:auto}
+}

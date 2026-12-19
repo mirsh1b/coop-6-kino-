@@ -165,7 +165,7 @@ export class Screen{
   const activeRelay=this.relay.cue&&!this.relay.done&&canRelay;
   if(activeRelay){this.captions.show([{...this.relay.cue,atMs:0}],this.relay.position(),{suppress:this.relay.loading});}
   else this.captions.show(s.scene.cues||[],tscene,{suppress:!playing});
-  this.inserts.draw(shot,!playing&&!waiting);const cams=this.picture.cameras(tscene);$('camera').hidden=!cams.length;
+  this.inserts.draw(shot,!playing&&!waiting&&(!this.hasPicture||this.offline||s.self.needsLoad||!!this.localError));const cams=this.picture.cameras(tscene);$('camera').hidden=!cams.length;
   if(cams.length)$('camera').textContent=(cams.find(c=>c.id===shot?.cameraId)?.label||'Камера')+' ›';
   const body=(shot?.frame==='bodycam'||s.scene.take||s.scene.takeId);$('view-stamp').hidden=!body;if(body){$('call-sign').textContent=shot?.callSign||'НАГРУДНАЯ КАМЕРА';$('timecode').textContent=fmt((s.scene.take?.offsetMs??s.scene.takeOffsetMs??0)+tscene);}
  }

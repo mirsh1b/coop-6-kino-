@@ -16,21 +16,32 @@ export function creditGrid(item){
  return {columns:['После передачи связи','Ваш вклад'],rows:[['Принято решений',String(d.afterTransferDecisions)],...facts.filter(([k])=>Number(d.afterTransfer?.[k])>0).map(([k,label])=>[label,count(d.afterTransfer,k)])],note:''};
  default:return null;}
 }
+// Normalized free space measured in this lens, not in an alternate seat.
+export function safeZone(value){if(!Array.isArray(value)||value.length!==4||!value.every(Number.isFinite))return null;
+ const [x,y,w,h]=value;return x>=0&&y>=.045&&w>=.13&&h>=.12&&x+w<=1.00001&&y+h<=.80?[x,y,w,h]:null;}
 export function presentation(shot){const item=shot?.insert;if(!item||!Array.isArray(item.lines)||!kinds.has(item.kind||shot.frame))return null;
  const kind=item.kind||shot.frame,title=typeof item.title==='string'?item.title:'';
  const x={kind,title,lines:item.lines.filter(x=>typeof x==='string'&&x.trim()).slice(0,8)};
+ if(kind==='phone'){const z=safeZone(item.safeZone);if(z)x.safeZone=z;}
  if(shot.frame==='credits'&&item.kind==='credits'){const grid=creditGrid(item);if(grid)x.grid=grid;}return x;
 }
 const badges={phone:'ГОРОДСКАЯ ЛЕНТА',archive:'АРХИВНАЯ ЗАПИСЬ',credits:'ЛИЧНОЕ ДЕЛО',hospital:'СЛУЖЕБНАЯ СВЯЗЬ',handoff:'ПЕРЕДАЧА КАНАЛА',briefing:'СЛУЖЕБНЫЙ МАТЕРИАЛ'};
 export class Inserts{
- constructor(frame){this.el=document.createElement('aside');this.el.className='scene-insert';this.el.hidden=true;this.el.setAttribute('aria-label','Вставка в сцене');frame.insertBefore(this.el,frame.querySelector('.screen-tools'));this.key='';}
- clear(){this.key='';this.el.replaceChildren();this.el.hidden=true;}
+ constructor(frame){this.frame=frame;this.zone=null;this.el=document.createElement('aside');this.el.className='scene-insert';this.el.hidden=true;this.el.setAttribute('aria-label','Вставка в сцене');frame.insertBefore(this.el,frame.querySelector('.screen-tools'));this.key='';this.resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>this.layout()):null;this.resize?.observe(frame);document.fonts?.ready?.then(()=>this.layout());}
+ layout(){const f=this.frame,e=this.el;if(e.hidden||e.dataset.kind!=='phone'){delete f.dataset.insertLayout;return;}
+  const z=this.zone;if(z){const [x,y,w,h]=z;e.style.setProperty('--card-x',x*100+'%');e.style.setProperty('--card-y',y*100+'%');e.style.setProperty('--card-w',w*100+'%');f.dataset.insertLayout='zone';
+   // If the actual font/viewport makes this longer than the measured negative
+   // space, never put text on a face: preserve the entire image in its own matte.
+   if(e.offsetHeight>0&&e.offsetHeight<=f.clientHeight*h-1&&e.scrollWidth<=e.clientWidth+1)return;}
+  f.dataset.insertLayout='rail';
+ }
+ clear(){this.zone=null;delete this.frame.dataset.insertLayout;this.key='';this.el.replaceChildren();this.el.hidden=true;}
  draw(shot,suppress){const item=shot&&!suppress?presentation(shot):null;if(!item){if(this.key)this.clear();return;}const key=JSON.stringify(item);if(this.key===key)return;this.key=key;this.el.replaceChildren();this.el.dataset.kind=item.kind;
   const badge=document.createElement('div');badge.className='insert-label';badge.textContent=badges[item.kind];this.el.append(badge);
   if(item.title){const h=document.createElement('strong');h.textContent=item.title;this.el.append(h);}
   for(const text of item.lines){const p=document.createElement('p');p.textContent=text;this.el.append(p);}
   if(item.grid){const {columns,rows,note}=item.grid;if(note){const p=document.createElement('p');p.className='credit-name';p.textContent=note;this.el.append(p);}
    const table=document.createElement('table');table.setAttribute('aria-label','Итоги вашей смены');const head=table.createTHead().insertRow();for(const t of columns){const h=document.createElement('th');h.scope='col';h.textContent=t;head.append(h);}
-   const body=table.createTBody();for(const values of rows){const row=body.insertRow();for(const [i,t] of values.entries()){const cell=i===0?document.createElement('th'):document.createElement('td');if(!i)cell.scope='row';cell.textContent=t;row.append(cell);}}this.el.append(table);}this.el.hidden=false;
+   const body=table.createTBody();for(const values of rows){const row=body.insertRow();for(const [i,t] of values.entries()){const cell=i===0?document.createElement('th'):document.createElement('td');if(!i)cell.scope='row';cell.textContent=t;row.append(cell);}}this.el.append(table);}this.el.hidden=false;this.zone=item.safeZone||null;this.layout();
  }
 }

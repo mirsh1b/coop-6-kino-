@@ -8,3 +8,10 @@ test('current credit page distinguishes personal, joint and total events and nev
  assert.equal(get('team').grid.rows.length,2);assert.deepEqual(get('team').grid.rows[0],['Спасено людей','18','1']);assert.deepEqual(get('merit').grid.rows,[['Человечность','Оба напарника'],['Командование','Вера']]);
  assert.deepEqual(get('after').grid.rows,[['Принято решений','6'],['Нарушено приказов','2']]);assert.ok(!get('after',{afterTransferDecisions:0}).grid);assert.ok(!get('merit',s,'phone').grid);assert.ok(!get('unplayed').grid);assert.ok(!JSON.stringify(get('personal')).includes('unreleasedSecret'));
 });
+
+test('phone receives only four bounded lens-local coordinates; other views and malformed boxes have no permission',async()=>{
+ const {safeZone}=await import('../../client/core/inserts.mjs');const z=[.04,.17,.22,.38];assert.deepEqual(safeZone(z),z);
+ for(const s of [null,[],[0,.1,.2,9],[.9,.2,.3,.2],[0,0,.4,.4],['.04',.17,.2,.3],[0,.1,NaN,.2],[0,.1,.2,.3,1]])assert.equal(safeZone(s),null);
+ assert.deepEqual(presentation({frame:'phone',insert:{kind:'phone',lines:[],safeZone:z}}).safeZone,z);
+ assert.equal(presentation({frame:'credits',insert:{kind:'credits',lines:[],safeZone:z}}).safeZone,undefined);
+});
