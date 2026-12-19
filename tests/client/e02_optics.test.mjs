@@ -1,7 +1,7 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {fileURLToPath} from 'node:url';
 import * as T from '../../assets/visual/vendor/three.mjs';import {frameCamera,readClip,sample} from '../../assets/visual/motion.mjs';
 const base=path.dirname(fileURLToPath(import.meta.url)),B=(x,y,z)=>new T.Vector3(x,z,-y),dir=path.join(base,'authoring');
-const files=fs.readdirSync(dir).filter(x=>/^e02_s[0-9][0-9]_cameras\.json$/.test(x)),all=Object.assign({},...files.map(f=>JSON.parse(fs.readFileSync(path.join(dir,f))).tracks));
+const files=fs.readdirSync(dir).filter(x=>/^e02_s[0-9][0-9](?:_variants)?_cameras\.json$/.test(x)),all=Object.assign({},...files.map(f=>JSON.parse(fs.readFileSync(path.join(dir,f))).tracks));
 const table=fs.readFileSync(path.join(base,'../../story/production/staging-E02.tsv'),'utf8').trim().split(/\r?\n/).slice(1).map(x=>x.split('\t'));
 test('each authored take samples its entire editorial interval, honors the seat and keeps plausible camera conditions',()=>{
  for(const [id,s] of Object.entries(all)){const row=table.find(x=>x[0]===id);assert.ok(row,id);const n=(+row[3]-+row[2])/1000;
@@ -18,3 +18,5 @@ test('paired points of view are authored from different physical positions, not 
  for(const part of [.1,.4,.7,.95]){const n=l.camera.at(-1)[0],a=sample(l.camera,n*part),b=sample(r.camera,n*part);separation+=Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);}assert.ok(separation/4>.65,table[i][0]);
  }
 });
+
+test('all 34 projected views and every variant have a dedicated camera track',()=>{assert.equal(table.length,34);assert.deepEqual(Object.keys(all).sort(),table.map(r=>r[0]).sort());});
