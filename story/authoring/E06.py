@@ -125,6 +125,6 @@ def build():
     b.say(s,19.5,54,'lida','Есть поправка Нины к прежнему плану. Новый вход отмечен карандашом, проверяла его вместе с Верой.','both','radio',when=F('map.checked',True))
     b.say(s,19.5,55,'lida','Новая калитка есть на фотографии, не в проверенном плане. В темноте никто не должен считать её известной.','both','radio',when=F('map.checked',False))
     b.say(s,30,56,'vera','Сохрани оба канала. То, что не вошло в мой кадр, не перестало от этого происходить.')
-    s['outcomes']=[route(None)];s['edit']={'action':[[15000,39000]],'decisionAction':False}
+    s['outcomes']=[route('E07.S01')];s['edit']={'action':[[15000,39000]],'decisionAction':False}
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)
