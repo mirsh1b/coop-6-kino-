@@ -1,4 +1,5 @@
 import unittest
+from server.campaign import Campaign
 
 from server.rules import apply_effects, initial_world, personal_statistics
 
@@ -39,3 +40,37 @@ class CreditsPrivacy(unittest.TestCase):
         self.assertEqual(val["afterTransfer"],{"rescue":1})
         self.assertEqual(val["afterTransferDecisions"],1)
         self.assertEqual(personal_statistics(w,"vera")["afterTransfer"],{})
+
+
+class StagedTitles(unittest.TestCase):
+    def setUp(self):
+        self.w=initial_world()
+        apply_effects(self.w,{"events":[{"id":"H","kind":"humane","seat":"vera"},
+                                  {"id":"P","kind":"secret.accepted","seat":"denis"}]},{},3,False)
+        self.sh={"id":"E10.S01.P01","visibility":"both","frame":"credits","kind":"stage","atMs":0,"durationMs":999,
+                 "insert":{"kind":"credits","page":"personal",
+                 "pseudonyms":{"humane":"Первый отклик","balanced":"Мера","command":"Линия"},
+                 "lines":["Проверенный факт",{"text":"Чужое поручение","visibility":"denis"},
+                          {"text":"Не случалось","when":{"eq":["flag.impossible",True]}}]}}
+        self.row={"id":"E10.S01","chapter":"E10","durationMs":999,"shots":[self.sh],"cues":[]}
+        self.c=Campaign({"schema":1,"start":"E10.S01","scenes":{"E10.S01":self.row}})
+    def card(self,r):
+        return self.c.project("E10.S01",r,self.w,{},lambda p:"opaque")["shots"][0]["insert"]
+    def test_only_one_earned_nickname_and_visible_lines(self):
+        v=self.card("vera");d=self.card("denis")
+        self.assertEqual(v["pseudonym"],"Первый отклик")
+        self.assertEqual(d["pseudonym"],"Мера")
+        self.assertEqual(v["lines"],["Проверенный факт"])
+        self.assertEqual(d["lines"],["Проверенный факт","Чужое поручение"])
+        self.assertNotIn("pseudonyms",v);self.assertNotIn("when",str(v))
+        self.assertNotIn("secret",str(d["statistics"]))
+        self.assertEqual(set(v["statistics"]),{"self","both"})
+    def test_no_statistics_before_credits_and_each_page_distinct(self):
+        for page, required in [("team",{"total","both"}),("merit",{"commendations"}),("after",{"afterTransfer","afterTransferDecisions"})]:
+            self.sh["insert"]["page"]=page
+            self.assertEqual(set(self.card("denis")["statistics"]),required)
+            self.assertNotIn("pseudonym",self.card("denis"))
+        self.row["chapter"]="E09"
+        self.assertNotIn("statistics",self.card("denis"))
+        self.row["chapter"]="E10";self.sh["frame"]="phone"
+        self.assertNotIn("statistics",self.card("vera"))

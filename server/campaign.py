@@ -5,7 +5,7 @@ import json
 import re
 from pathlib import Path
 
-from .rules import ROLES, StoryError, apply_effects, key, matches
+from .rules import ROLES, StoryError, apply_effects, credit_style, key, matches, personal_statistics
 
 
 def _object_file(path):
@@ -100,7 +100,8 @@ class Campaign:
             raise StoryError("no valid decision options")
         result = {"key": decision["key"], "prompt": side.get("prompt", ""), "options": options}
         if first and first != role and first in answers and grant is not None:
-            chosen = next((o for o in decision[first]["options"] if o["id"] == answers[first]), None)
+            chosen = next((o for o in decision[first]["options"] if o["id"] == answers[first]
+                           and matches(o.get("when"), world, {first:answers[first]})), None)
             if chosen and chosen.get("relay"):
                 raw = {**chosen["relay"], "atMs": 0, "id": decision["key"] + ".relay"}
                 cue = self._cue(raw, world, grant, 0)
@@ -153,6 +154,40 @@ class Campaign:
             cue["missingAudio"] = True
         return cue
 
+    def _insert(self, item, shot, chapter, role, world):
+        if (item.get("visibility", role) not in ("both", role)
+                or item.get("ownerCharacter", world["actors"][role]) != world["actors"][role]
+                or not matches(item.get("when"), world, {})):
+            return None
+        card = _pick(item, ("kind", "title", "id"))
+        lines = []
+        for ln in item.get("lines", []):
+            if isinstance(ln, str):
+                lines.append(ln)
+            elif (isinstance(ln, dict) and isinstance(ln.get("text"), str)
+                    and ln.get("visibility", role) in ("both", role)
+                    and ln.get("ownerCharacter", world["actors"][role]) == world["actors"][role]
+                    and matches(ln.get("when"), world, {})):
+                lines.append(ln["text"])
+        card["lines"] = lines
+        if chapter != "E10" or shot.get("frame") != "credits" or item.get("kind") != "credits":
+            return card
+        page = item.get("page", "personal")
+        allowed = {"personal":("self","both"), "team":("total","both"), "merit":("commendations",),
+                   "after":("afterTransfer","afterTransferDecisions")}
+        if page not in allowed:
+            raise StoryError("unknown credit card page")
+        stats = personal_statistics(world, role)
+        card["page"] = page
+        card["statistics"] = _pick(stats, allowed[page])
+        if page == "personal":
+            names = item.get("pseudonyms", {})
+            if isinstance(names,dict):
+                label = names.get(credit_style(world, role, stats), names.get("balanced"))
+                if isinstance(label,str) and label.strip():
+                    card["pseudonym"] = label
+        return card
+
     def project(self, scene_id, role, world, answers, grant, stable=None):
         scene = self.scenes[scene_id]
         # Never pass live answers to playback cues for simultaneous choices.
@@ -170,9 +205,9 @@ class Campaign:
             shot = _pick(raw, ("id", "atMs", "durationMs", "kind", "cameraId", "variant",
                                "frame", "callSign", "cameraLabel"))
             if raw.get("insert"):
-                item = raw["insert"]
-                if item.get("visibility", role) in ("both", role) and matches(item.get("when"), world, allowed):
-                    shot["insert"] = _pick(item, ("kind", "title", "lines", "id"))
+                insert = self._insert(raw["insert"], raw, scene.get("chapter"), role, world)
+                if insert is not None:
+                    shot["insert"] = insert
             # Optional pre-rendered shot or object URL. Paths always become
             # per-seat capabilities, never point to a complete source directory.
             if raw.get("url"):

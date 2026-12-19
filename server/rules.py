@@ -181,3 +181,20 @@ def personal_statistics(world, seat):
     out["afterTransferDecisions"] = sum(1 for entry in world.get("history",{}).values()
           if entry.get("actors",{}).get(seat,seat) != seat and seat in entry.get("answers",{}))
     return out
+
+
+def credit_style(world, seat, stats=None):
+    """Select one director-authored nickname key from witnessed service acts only."""
+    summary = stats if stats is not None else personal_statistics(world, seat)
+    own, both = summary["self"], summary["both"]
+    scores = {
+        "humane": own.get("humane", 0) + own.get("rescue", 0) + both.get("humane", 0),
+        "command": own.get("command", 0) + both.get("command", 0),
+        "cover": own.get("cover", 0) + both.get("cover", 0),
+        "independent": own.get("breach", 0),
+        "careful": sum(1 for e in world.get("events", {}).values()
+                       if e.get("kind") in ("inspection", "matched") and e.get("seat") in (seat,"both")),
+    }
+    top = max(scores.values(), default=0)
+    leaders = [k for k,v in scores.items() if v == top]
+    return leaders[0] if top and len(leaders) == 1 else "balanced"
