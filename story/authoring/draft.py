@@ -86,6 +86,18 @@ class Episode:
         return (id,label,lid,{"when":when,"relay":relay})
     def write(self,root,write_episode=True):
         root=Path(root); ep=self.ep
+        # Editorial cut points were conformed to decoded masters; alternate seats/recordings are not summed.
+        edits_path=Path(__file__).with_name('timing-cut.json')
+        if edits_path.is_file():
+            cuts=json.loads(edits_path.read_text(encoding='utf8')).get('cuts',{}).get(ep,{})
+            found=set()
+            for scene in self.scenes.values():
+                for cue in scene.get('cues',[]):
+                    k=cue['id']
+                    if k not in cuts:continue
+                    fix=cuts[k];assert cue.get('lineId')==fix['lineId'] and cue['atMs'] in (fix['originalMs'],fix['atMs']),('stale measured cut',k)
+                    cue['atMs']=fix['atMs'];found.add(k)
+            assert found==set(cuts),('orphaned editorial cues',set(cuts)-found)
         ds={f'episodes/{ep}.json':json.dumps(dict(schema=1,scenes=self.scenes),indent=2,ensure_ascii=False)+'\n'} if write_episode else {}
         if self.lines:ds[f'production/lines-{ep}.tsv']=tab(self.lines.values(),['id','scene','speaker','audience','bus','text','spoken','direction'])
         if self.staging:ds[f'production/staging-{ep}.tsv']=tab(self.staging,['id','scene','fromMs','toMs','seat','camera','space','blocking','visible','last','variant'])
