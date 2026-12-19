@@ -173,6 +173,9 @@ if actor in ('actor01','actor02') or info.get('duty'):
     vest=kmat('Municipal vest | worn navy',(.055,.078,.084),.91)
     nt=vest.node_tree;tex=nt.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(prep/'vest-weave.jpg'),check_existing=True);nt.links.new(tex.outputs['Color'],nt.nodes.get('Principled BSDF').inputs['Base Color'])
     fitted_front('Carrier_left',1,vest);fitted_front('Carrier_right',-1,vest)
+if actor in ('actor01','actor02'):
+ from uniforms import make
+ make(rig,clothes,h,actor,kmat,acc,prep)
 bpy.ops.object.select_all(action='DESELECT')
 for ob in [rig,*rig.children_recursive]:ob.select_set(True)
 bpy.context.view_layer.objects.active=rig

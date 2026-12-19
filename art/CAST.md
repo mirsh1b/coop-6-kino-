@@ -19,3 +19,5 @@ An entry is an already-built model, not an assertion that all of its appearances
 | actor13 | archivist | 1.66 | Older adult, silver bob and structured burgundy cardigan. |
 
 The full and simplified meshes retain the same joints and all five facial controls. A game camera does not animate an actor until the host authorizes that actor for the projected shot.
+
+Original principals: three fitted uniform states per skeleton. `trainee` uses blue-grey canvas, flat chest pockets and woven wrist tabs; `patrol` uses a tailored command jacket, altered shoulder profile/contrast lapels, pass window, cuff bands and radio carrier; `elite` uses a longer waxed technical shell, raised collar, storm yoke, diagonal closure and separately skinned fingerless gloves. Visible outfit is selected on prepare from each authorised actor’s uniformTier, including when a prior pose or earlier recording reuses the same model. Surface tabs are fitted to each wearer's actual front rather than placed inside the garment. These are wardrobe states, not gameplay modifiers.

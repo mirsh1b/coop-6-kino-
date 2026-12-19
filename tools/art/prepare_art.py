@@ -50,6 +50,13 @@ process(source('clothes/male_casualsuit01'),'male_casualsuit01.jpg',1024,recolor
 process(source('clothes/male_worksuit01'),'male_worksuit01.jpg',1024)
 process(source('clothes/shoes03'),'boots.jpg',512)
 process(source('teeth/teeth_base'),'teeth.jpg',512)
+# Original uniform palettes, using the licensed source weave/creases; the
+# same garment's explicitly named CC0 tangent normal supplies stitched relief.
+for key,palette in {'trainee':('#2e414a','#8ca3a4'),'patrol':('#1e323d','#7a92a2'),'elite':('#1d2c31','#626f70')}.items():
+ process(source('clothes/male_casualsuit01'),'uniform-'+key+'.jpg',1024,recolor=palette)
+clothDef=(A/'clothes/male_casualsuit01/male_casualsuit01.mhmat').read_text();assert 'CC0' in clothDef[:1600]
+normalname=next(l.split(maxsplit=1)[1] for l in clothDef.splitlines() if l.startswith('normalmapTexture '))
+process(A/'clothes/male_casualsuit01'/normalname,'uniform-normal.jpg',1024)
 # Original closely woven fabric, chalked edges, horizontal pockets and seam pairs.
 import random
 rng=random.Random(52);w,h=352,512

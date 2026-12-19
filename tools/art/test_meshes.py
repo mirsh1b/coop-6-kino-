@@ -20,7 +20,10 @@ class TestActors(unittest.TestCase):
     self.assertTrue({'head','hand_l','hand_r','foot_l','foot_r','spine_03','calf_l','calf_r'}<=labels)
     self.assertGreaterEqual(len(j['skins'][0]['joints']),50)
     duty=key in ('actor01','actor02','actor05','actor06','actor07','actor08','actor10','actor11')
-    self.assertEqual(len(j['images']),8 if duty else 7)
+    self.assertEqual(len(j['images']),12 if key in ('actor01','actor02') else 8 if duty else 7)
+    if key in ('actor01','actor02'):
+     for tier in ('trainee','patrol','elite'):self.assertGreaterEqual(sum(o.startswith('Kit_'+tier+'_') for o in labels),6)
+     for name in ('Kit_elite_Glove_l','Kit_elite_Glove_r','Kit_elite_Collar','Kit_patrol_Coach_yoke','Kit_trainee_Shirt'):self.assertIn(name,labels)
     if duty:self.assertTrue({'Carrier_left','Carrier_right'}<=labels)
     if key=='actor02':self.assertIn('Nape_coil',labels)
     body=next(m for m in j['meshes'] if 'targetNames' in m.get('extras',{}));self.assertEqual(body['extras']['targetNames'],['jawOpen','lipRound','blinkL','blinkR','brow'])

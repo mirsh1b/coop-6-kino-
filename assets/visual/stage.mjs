@@ -49,8 +49,9 @@ function solve(a,k,e,target,pole){
 }
 function actorFrom(source,role,shadowTexture){
  const group=new T.Group();group.name='performer-'+role;const mesh=skinClone(source);group.add(mesh);
- const bones={},rests={},shape=[],mounted=[],skinGroups=new Map();
- mesh.traverse(o=>{if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(role==='vera'&&o.isMesh&&/^Radio_/.test(o.name))mounted.push(o);if(o.isSkinnedMesh){
+ const bones={},rests={},shape=[],mounted=[],uniforms={},carrier=[],skinGroups=new Map();
+ mesh.traverse(o=>{if(o.isMesh){const sel=/^Kit_(trainee|patrol|elite)_/.exec(o.name);if(sel)(uniforms[sel[1]]??=[]).push(o);else if(/^(Carrier_|Webbing_)/.test(o.name))carrier.push(o);}
+ if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(role==='vera'&&o.isMesh&&/^Radio_/.test(o.name))mounted.push(o);if(o.isSkinnedMesh){
   // SkeletonUtils duplicates a complete 53-matrix texture for EVERY hat/button/coat.
   // Our exporter emits a single bound skin. Preserve bindTransform while sharing one
   // palette among the primitives of that exact cloned performer, never across actors.
@@ -72,8 +73,11 @@ function actorFrom(source,role,shadowTexture){
  if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.028,.092,.057),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
  const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(0,.068,-.018);radio.add(antenna);
  const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
- return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio,mounted};
+ return {role,group,mesh,bones,rests,shape,height,scale:k,shadow,radio,mounted,uniforms,carrier};
 }
+function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
+ for(const [k,meshes] of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===name;
+ for(const o of a.carrier)o.visible=name==='patrol';}
 const legNames=['l','r']; 
 function curve(points){
  const pts=points.map(p=>B(p[0],p[1],0)),c=new T.CatmullRomCurve3(pts,false,'centripetal');const len=c.getLength();
@@ -203,7 +207,7 @@ function setupWorld(setSource,sources,d,shadowTex,portable,environment){
  const scene=new T.Scene(),ext=d.set!=='office';
  sceneLights(scene,ext,portable,environment);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!portable;}});
  scene.add(scenery);
- const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);scene.add(actors[role].group);}
+ const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
  const n={};for(const k of ['door','sheet','rail','pool_cover']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.DoubleSide}));
  paper.visible=false;paper.castShadow=true;scene.add(paper);
@@ -299,6 +303,6 @@ export async function createStage(canvas){
  const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
- return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip]=await load(d);if(token!==serial||closed)return;active={w,d,cardMap,clip};},draw,
+ return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip]=await load(d);if(token!==serial||closed)return;for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],c.uniformTier);active={w,d,cardMap,clip};},draw,
  dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }
