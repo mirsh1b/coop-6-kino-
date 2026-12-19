@@ -111,7 +111,7 @@ def build():
     b.say(s,23,43,'lida','В штатной форме больше свободного движения. После осмотра отметка о прежней травме остаётся: нельзя стереть её вместе с бинтом.','both','radio')
     b.say(s,31.6,44,'vera','Не буду стирать. И чужую поправку тоже.')
     s['rules'] = [rule(state('denis','wounded'),effect({'scar.denis':True},status={'denis':'healthy'})),rule(state('vera','wounded'),effect({'scar.vera':True},status={'vera':'healthy'}))]
-    s['outcomes']=[route(None)];s['edit']={'action':[[0,14000],[15800,29400],[31000,32600]],'decisionAction':False,'participation':{'g02':[[10000,26000]]}}
+    s['outcomes']=[route('E08.S01')];s['edit']={'action':[[0,14000],[15800,29400],[31000,32600]],'decisionAction':False,'participation':{'g02':[[10000,26000]]}}
     # A wounded lead is never mounted into a field camera. Both seats still receive their own
     # evidence and decisions; the subordinate's physical source is different from the other seat's.
     for n in (2,4):

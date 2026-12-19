@@ -1,0 +1,5213 @@
+{
+  "schema": 1,
+  "scenes": {
+    "E08.S01": {
+      "id": "E08.S01",
+      "chapter": "E08",
+      "title": "Двор без света",
+      "durationMs": 35000,
+      "shots": [
+        {
+          "id": "E08.S01.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 13000,
+          "cameraId": "denis",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Моя камера"
+        },
+        {
+          "id": "E08.S01.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 13000,
+          "cameraId": "vera",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Моя камера"
+        },
+        {
+          "id": "E08.S01.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 13000,
+          "durationMs": 22000,
+          "cameraId": "denis",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Моя камера"
+        },
+        {
+          "id": "E08.S01.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 13000,
+          "durationMs": 22000,
+          "cameraId": "vera",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Моя камера"
+        },
+        {
+          "id": "E08.S01.P90",
+          "visibility": "both",
+          "kind": "stage",
+          "atMs": 13000,
+          "durationMs": 22000,
+          "cameraId": "cam-asya",
+          "when": {
+            "eq": [
+              "state.asya",
+              "healthy"
+            ]
+          },
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ",
+          "alternate": true
+        }
+      ],
+      "cues": [
+        {
+          "id": "E08.S01.Q001",
+          "lineId": "E08.L001",
+          "atMs": 300,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Свет погас в двух домах. В бумаге стоит «выведены все». Запись составили до вызова. Считаем только тех, кого видим.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S01.Q002",
+          "lineId": "E08.L002",
+          "atMs": 8700,
+          "visibility": "both",
+          "speaker": "nina",
+          "text": "Тут ещё двое, взрослые. Не вычёркивайте их, пока они сами не окажутся с нами. Дайте мне ровный свет у стены.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S01.Q003",
+          "lineId": "E08.L003",
+          "atMs": 17100,
+          "visibility": "denis",
+          "speaker": "timur",
+          "text": "На одном подъезде старая литера. С моей камеры будет видно лестницу, но не арку. Скажите, хотите этот канал или сами останетесь у навеса.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S01.Q004",
+          "lineId": "E08.L004",
+          "atMs": 17100,
+          "visibility": "vera",
+          "speaker": "asya",
+          "text": "У калитки отражается фонарь на старой цепочке. Мою камеру можно взять до входа. Потом будем держать ракурс, пока не выйдут люди.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E08.S02"
+        }
+      ],
+      "decision": {
+        "key": "E08.C01",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Как наблюдать лестницу и левую сторону?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Принять камеру Маяка у лестницы",
+              "when": {
+                "eq": [
+                  "state.timur",
+                  "healthy"
+                ]
+              }
+            },
+            {
+              "id": "D2",
+              "label": "Лично смотреть со стороны навеса"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Кто держит правый канал у калитки?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Принять камеру Рыси у калитки",
+              "when": {
+                "eq": [
+                  "state.asya",
+                  "healthy"
+                ]
+              }
+            },
+            {
+              "id": "V2",
+              "label": "Самой наблюдать правую сторону"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C01.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C01.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C01.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C01.vera": "V2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "take.denis": "timur"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "take.denis": "denis"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "take.vera": "asya"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "take.vera": "vera"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            12000
+          ],
+          [
+            13500,
+            26500
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E08.S02": {
+      "id": "E08.S02",
+      "chapter": "E08",
+      "title": "Непрерывная связь",
+      "durationMs": 45000,
+      "shots": [
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {},
+              {}
+            ]
+          },
+          "variant": "Npre_Tpre",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {},
+              {}
+            ]
+          },
+          "variant": "Npre_Tpre",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {},
+              {}
+            ]
+          },
+          "variant": "Npre_Tpre",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {},
+              {}
+            ]
+          },
+          "variant": "Npre_Tpre",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E08.S02.F001",
+          "fxId": "FX.11",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.denis",
+              "timur"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S02.F002",
+          "fxId": "FX.11",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.denis",
+              "denis"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S02.F003",
+          "fxId": "FX.12",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.vera",
+              "asya"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S02.F004",
+          "fxId": "FX.12",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.vera",
+              "vera"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S02.Q005",
+          "lineId": "E08.L005",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Маяк, принимаю твою камеру. Останусь на связи у навеса.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C01.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S02.Q006",
+          "lineId": "E08.L006",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Останусь у навеса со своей камерой. Левую сторону вижу лично.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C01.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S02.Q007",
+          "lineId": "E08.L007",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Рысь, принимаю твою камеру. Отмечу каждого вышедшего.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C01.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S02.Q008",
+          "lineId": "E08.L008",
+          "atMs": 6000,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Правую сторону возьму собственным каналом. Останусь у таблички.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C01.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S02.Q009",
+          "lineId": "E08.L009",
+          "atMs": 12500,
+          "visibility": "denis",
+          "speaker": "lida",
+          "text": "Новая калитка сверена. На плане Нины две короткие черты, дальше до навеса пять окон.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E08.S02.Q010",
+          "lineId": "E08.L010",
+          "atMs": 12500,
+          "visibility": "denis",
+          "speaker": "lida",
+          "text": "Новая калитка не сверена. На плане старый тупик. Не отправляйте Нину по одному снимку двери.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E08.S02.Q011",
+          "lineId": "E08.L011",
+          "atMs": 12500,
+          "visibility": "vera",
+          "speaker": "asya",
+          "text": "Свет по стене не достаёт до дальнего края. Когда его уведём, Нине сначала придётся искать ступень рукой.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S02.Q012",
+          "lineId": "E08.L012",
+          "atMs": 22300,
+          "visibility": "both",
+          "speaker": "nina",
+          "text": "Я слышу людей через стену. Они продвигаются, если я остаюсь им видна. Если шагну одна, им станет не за кем идти.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S02.Q013",
+          "lineId": "E08.L013",
+          "atMs": 32200,
+          "visibility": "both",
+          "speaker": "timur",
+          "text": "Внизу свободен маленький участок. Но если верхняя дверь закроется, Нина останется по другую сторону с незнакомой ступенью.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S02.Q014",
+          "lineId": "E08.L014",
+          "atMs": 40000,
+          "visibility": "both",
+          "speaker": "nina",
+          "text": "Карандаш у меня. Скажи, где будешь ждать.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.map.checked",
+                  false
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "D3"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "dark.nina": "loss",
+              "last.nina": "E08.L014"
+            },
+            "events": [
+              {
+                "id": "E08.N",
+                "kind": "loss",
+                "seat": "both",
+                "subject": "nina"
+              }
+            ],
+            "status": {
+              "nina": "dead"
+            }
+          },
+          "next": "E08.S03"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.map.checked",
+                  false
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "D3"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "dark.nina": "wound"
+            },
+            "events": [
+              {
+                "id": "E08.N",
+                "kind": "rescue",
+                "seat": "vera",
+                "subject": "nina"
+              }
+            ],
+            "status": {
+              "nina": "wounded"
+            }
+          },
+          "next": "E08.S03"
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "dark.nina": "safe"
+            },
+            "events": [
+              {
+                "id": "E08.N",
+                "kind": "rescue",
+                "seat": "denis",
+                "subject": "nina"
+              }
+            ]
+          },
+          "next": "E08.S03"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "dark.nina": "safe"
+            },
+            "events": [
+              {
+                "id": "E08.N",
+                "kind": "rescue",
+                "seat": "both",
+                "subject": "nina"
+              }
+            ]
+          },
+          "next": "E08.S03"
+        }
+      ],
+      "cameraLock": true,
+      "take": {
+        "id": "E08.T01",
+        "offsetMs": 0,
+        "totalMs": 135000
+      },
+      "decision": {
+        "key": "E08.C02",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Куда направить первую группу?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Вести к отмеченной калитке",
+              "when": {
+                "eq": [
+                  "flag.map.checked",
+                  true
+                ]
+              }
+            },
+            {
+              "id": "D2",
+              "label": "Встретить Нину лично у прохода"
+            },
+            {
+              "id": "D3",
+              "label": "Оставить группу на основном проходе"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Где оставлять свет?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Держать свет у двери Нины"
+            },
+            {
+              "id": "V2",
+              "label": "Увести свет к внешним людям"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C02.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C02.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D3"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C02.denis": "D3"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C02.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C02.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            45000
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E08.S03": {
+      "id": "E08.S03",
+      "chapter": "E08",
+      "title": "Непрерывная связь",
+      "durationMs": 45000,
+      "shots": [
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nsafe_Tpre",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nloss_Tpre",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nsafe_Tpre",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nloss_Tpre",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nsafe_Tpre",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nloss_Tpre",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nsafe_Tpre",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {}
+            ]
+          },
+          "variant": "Nloss_Tpre",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E08.S03.F001",
+          "fxId": "FX.11",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.denis",
+              "timur"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S03.F002",
+          "fxId": "FX.11",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.denis",
+              "denis"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S03.F003",
+          "fxId": "FX.12",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.vera",
+              "asya"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S03.F004",
+          "fxId": "FX.12",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.vera",
+              "vera"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S03.Q005",
+          "lineId": "E08.L015",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Идите к двум отмеченным чертам. Проход проверен с Ниной.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C02.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q006",
+          "lineId": "E08.L016",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Лично встречу Нину у прохода. Остальным ждать света.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C02.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q007",
+          "lineId": "E08.L017",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Оставляю группу на основном проходе. Нина, укажи свой выход.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C02.denis",
+              "D3"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q008",
+          "lineId": "E08.L018",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Свет оставляю у двери Нины, пока она не окажется в проходе.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C02.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q009",
+          "lineId": "E08.L019",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Свет перевожу на внешнюю группу. Они не видят спуска.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C02.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q010",
+          "lineId": "E08.L020",
+          "atMs": 12000,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Нина вышла. Её карту держит тот человек, которого она вела. Последняя отметка не смылась.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.nina",
+              "safe"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q011",
+          "lineId": "E08.L021",
+          "atMs": 12000,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Нина в сознании. Не может идти сама. Берём её рядом с теми, кого она привела.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.nina",
+              "wound"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q012",
+          "lineId": "E08.L022",
+          "atMs": 12000,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Нина, дай руку. Дай… Слышишь? Лида, медик рядом. Он говорит, что мы не успели. Карандаш остался здесь.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.nina",
+              "loss"
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q013",
+          "lineId": "E08.L023",
+          "atMs": 22500,
+          "visibility": "denis",
+          "speaker": "timur",
+          "text": "Исправляю адрес. Та же литера, как на остановке. Я сейчас у настоящего выхода, даже если в готовом листе его нет.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.timur.heard",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q014",
+          "lineId": "E08.L024",
+          "atMs": 22500,
+          "visibility": "denis",
+          "speaker": "timur",
+          "text": "Мне очень не нравится эта табличка. В прошлый раз я убрал такую букву в карман. Сейчас она опять на стене.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.timur.heard",
+              false
+            ]
+          }
+        },
+        {
+          "id": "E08.S03.Q015",
+          "lineId": "E08.L025",
+          "atMs": 22500,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Табличка видна с моей стороны: под новой краской старая буква, ступень за ней просела. Осторожно с чужой уверенностью.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S03.Q016",
+          "lineId": "E08.L026",
+          "atMs": 34200,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "План и человек не согласны. Можно решить не по бумаге. Для регистрации здесь нет последней команды заранее.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S03.Q017",
+          "lineId": "E08.L027",
+          "atMs": 41000,
+          "visibility": "both",
+          "speaker": "timur",
+          "text": "Я у белой полосы. Слушаю.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.timur.heard",
+                  false
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "dark.timur": "loss",
+              "last.timur": "E08.L027"
+            },
+            "events": [
+              {
+                "id": "E08.T",
+                "kind": "loss",
+                "seat": "both",
+                "subject": "timur"
+              }
+            ],
+            "status": {
+              "timur": "dead"
+            }
+          },
+          "next": "E08.S04"
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.timur.heard",
+                  true
+                ]
+              },
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "dark.timur": "wound"
+            },
+            "events": [
+              {
+                "id": "E08.T",
+                "kind": "rescue",
+                "seat": "denis",
+                "subject": "timur"
+              }
+            ],
+            "status": {
+              "timur": "wounded"
+            }
+          },
+          "next": "E08.S04"
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "dark.timur": "safe"
+            },
+            "events": [
+              {
+                "id": "E08.T",
+                "kind": "rescue",
+                "seat": "vera",
+                "subject": "timur"
+              }
+            ]
+          },
+          "next": "E08.S04"
+        },
+        {
+          "when": {},
+          "effects": {
+            "set": {
+              "dark.timur": "safe"
+            },
+            "events": [
+              {
+                "id": "E08.T",
+                "kind": "rescue",
+                "seat": "denis",
+                "subject": "timur"
+              }
+            ]
+          },
+          "next": "E08.S04"
+        }
+      ],
+      "cameraLock": true,
+      "take": {
+        "id": "E08.T01",
+        "offsetMs": 45000,
+        "totalMs": 135000
+      },
+      "decision": {
+        "key": "E08.C03",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Как ответить Тимуру?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Дать закончить поправку"
+            },
+            {
+              "id": "D2",
+              "label": "Настаивать на прежнем адресе"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Как действовать по видимой ступени?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Остановить движение и проверить лично"
+            },
+            {
+              "id": "V2",
+              "label": "Подтвердить движение по плану"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C03.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C03.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C03.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C03.vera": "V2"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            45000
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E08.S04": {
+      "id": "E08.S04",
+      "chapter": "E08",
+      "title": "Непрерывная связь",
+      "durationMs": 45000,
+      "shots": [
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "bodycam",
+          "callSign": "МАЯК",
+          "cameraLabel": "Камера • МАЯК"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Камера • КЛЁН"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 45000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Камера • ВЕГА"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E08.S04.F001",
+          "fxId": "FX.10",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S04.F002",
+          "fxId": "FX.11",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.dark.timur",
+                    "loss"
+                  ]
+                }
+              }
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S04.F003",
+          "fxId": "FX.11",
+          "atMs": 0,
+          "visibility": "denis",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.denis",
+              "denis"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S04.F004",
+          "fxId": "FX.12",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.vera",
+              "asya"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S04.F005",
+          "fxId": "FX.12",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 45000,
+          "loop": true,
+          "when": {
+            "eq": [
+              "flag.take.vera",
+              "vera"
+            ]
+          },
+          "holdBed": true
+        },
+        {
+          "id": "E08.S04.Q006",
+          "lineId": "E08.L028",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Маяк, договори целиком. До ответа лестницу не проходим.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C03.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q007",
+          "lineId": "E08.L029",
+          "atMs": 200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Оставляю прежний адрес. Подтверди его с места.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C03.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q008",
+          "lineId": "E08.L030",
+          "atMs": 5800,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Прошу остановиться. С моей стороны ступень осела, проверю проход.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C03.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q009",
+          "lineId": "E08.L031",
+          "atMs": 5800,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Подтверждаю прежний план. Останусь у внешней группы.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.E08.C03.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q010",
+          "lineId": "E08.L032",
+          "atMs": 12400,
+          "visibility": "both",
+          "speaker": "timur",
+          "text": "Я у выхода. Чужой голос сзади есть, мой впереди тоже есть. Могу не повторять старый адрес?",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.timur",
+              "safe"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q011",
+          "lineId": "E08.L033",
+          "atMs": 12400,
+          "visibility": "both",
+          "speaker": "timur",
+          "text": "Руку вижу, нога пока не слушает. Возьмите мой канал на связь, я здесь. Не выключайте меня вместе с лестницей.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.timur",
+              "wound"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q012",
+          "lineId": "E08.L034",
+          "atMs": 12400,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Тимур! Я держал его за край куртки, ткань осталась в руке. Ася, с твоей стороны медик дошёл?",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.timur",
+              "loss"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q013",
+          "lineId": "E08.L035",
+          "atMs": 22300,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Приняла сообщение врача. Тимур погиб. Его камера не двигается. Оставлю её запись в журнале, не выдам за живую связь.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.timur",
+              "loss"
+            ]
+          }
+        },
+        {
+          "id": "E08.S04.Q014",
+          "lineId": "E08.L036",
+          "atMs": 22300,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Приняла его канал на своей стороне. Не надо рассказывать за Тимура, он нам сам скажет после.",
+          "bus": "radio",
+          "when": {
+            "not": {
+              "eq": [
+                "flag.dark.timur",
+                "loss"
+              ]
+            }
+          }
+        },
+        {
+          "id": "E08.S04.Q015",
+          "lineId": "E08.L037",
+          "atMs": 37550,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Оставьте лампу на том месте, где люди нас ещё видят. Пока последний не выйдет, ничего здесь не закончено.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E08.S05"
+        }
+      ],
+      "cameraLock": true,
+      "take": {
+        "id": "E08.T01",
+        "offsetMs": 90000,
+        "totalMs": 135000
+      },
+      "edit": {
+        "action": [
+          [
+            0,
+            45000
+          ]
+        ],
+        "decisionAction": false
+      }
+    },
+    "E08.S05": {
+      "id": "E08.S05",
+      "chapter": "E08",
+      "title": "Вторая запись",
+      "durationMs": 40000,
+      "shots": [
+        {
+          "id": "E08.S05.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "denis",
+          "frame": "bodycam",
+          "callSign": "КЛЁН",
+          "cameraLabel": "Моя камера"
+        },
+        {
+          "id": "E08.S05.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "vera",
+          "frame": "bodycam",
+          "callSign": "ВЕГА",
+          "cameraLabel": "Моя камера"
+        },
+        {
+          "id": "E08.S05.P90",
+          "visibility": "both",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "cam-asya",
+          "when": {
+            "eq": [
+              "state.asya",
+              "healthy"
+            ]
+          },
+          "frame": "bodycam",
+          "callSign": "РЫСЬ",
+          "cameraLabel": "Камера • РЫСЬ",
+          "alternate": true
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "archive",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "archive",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "archive",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tsafe",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Twound",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nsafe_Tloss",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tsafe",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Twound",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tloss",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "safe"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tsafe",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Twound",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 18000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.timur",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tloss",
+          "frame": "archive",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 109000,
+          "insert": {
+            "id": "E08.ARCH",
+            "kind": "archive",
+            "title": "АРХИВ • ДРУГОЙ КАНАЛ",
+            "lines": [
+              "Запись. Эфир не повторять."
+            ]
+          }
+        },
+        {
+          "id": "E08.S05.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 10000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E08.S05.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 30000,
+          "durationMs": 10000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E08.S05.Q001",
+          "lineId": "E08.L035",
+          "atMs": 15300,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Приняла сообщение врача. Тимур погиб. Его камера не двигается. Оставлю её запись в журнале, не выдам за живую связь.",
+          "bus": "radio",
+          "when": {
+            "eq": [
+              "flag.dark.timur",
+              "loss"
+            ]
+          },
+          "archive": true
+        },
+        {
+          "id": "E08.S05.Q002",
+          "lineId": "E08.L036",
+          "atMs": 15300,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Приняла его канал на своей стороне. Не надо рассказывать за Тимура, он нам сам скажет после.",
+          "bus": "radio",
+          "when": {
+            "not": {
+              "eq": [
+                "flag.dark.timur",
+                "loss"
+              ]
+            }
+          },
+          "archive": true
+        },
+        {
+          "id": "E08.S05.Q003",
+          "lineId": "E08.L038",
+          "atMs": 1300,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Дубль завершён. Открыла живые каналы. Сейчас один раз покажу ту сторону, которую каждый из вас не видел. Это запись.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S05.Q004",
+          "lineId": "E08.L039",
+          "atMs": 31000,
+          "visibility": "both",
+          "speaker": "asya",
+          "text": "Если пойдёте за списком, не идите по одному. Ткань просела, а у входа до сих пор люди. Я могу остаться с ними.",
+          "bus": "radio"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E08.S06"
+        }
+      ],
+      "decision": {
+        "key": "E08.C04",
+        "order": "parallel",
+        "denis": {
+          "prompt": "Как закончить работу у навеса?",
+          "options": [
+            {
+              "id": "D1",
+              "label": "Остаться с людьми у входа"
+            },
+            {
+              "id": "D2",
+              "label": "Лично вынести оставшийся список"
+            }
+          ]
+        },
+        "vera": {
+          "prompt": "Как поступить со своего края?",
+          "options": [
+            {
+              "id": "V1",
+              "label": "Держать связь с внешней группой"
+            },
+            {
+              "id": "V2",
+              "label": "Лично вынести мокрый чехол"
+            }
+          ]
+        }
+      },
+      "rules": [
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C04.denis": "D1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.denis",
+              "D2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C04.denis": "D2"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V1"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C04.vera": "V1"
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "V2"
+            ]
+          },
+          "effects": {
+            "set": {
+              "E08.C04.vera": "V2"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D2"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V1"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "med.late": "denis"
+            },
+            "status": {
+              "denis": "wounded"
+            }
+          }
+        },
+        {
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "answer.denis",
+                  "D1"
+                ]
+              },
+              {
+                "eq": [
+                  "answer.vera",
+                  "V2"
+                ]
+              }
+            ]
+          },
+          "effects": {
+            "set": {
+              "med.late": "vera"
+            },
+            "status": {
+              "vera": "wounded"
+            }
+          }
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            12000
+          ],
+          [
+            12400,
+            26900
+          ],
+          [
+            31500,
+            39500
+          ]
+        ],
+        "decisionAction": true
+      }
+    },
+    "E08.S06": {
+      "id": "E08.S06",
+      "chapter": "E08",
+      "title": "У порога",
+      "durationMs": 30000,
+      "shots": [
+        {
+          "id": "E08.S06.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.med.late",
+              "denis"
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E08.S06.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.med.late",
+              "denis"
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E08.S06.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.med.late",
+              "vera"
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E08.S06.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.med.late",
+              "vera"
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E08.S06.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.med.late",
+                    "denis"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.med.late",
+                    "vera"
+                  ]
+                }
+              }
+            ]
+          },
+          "variant": "R3"
+        },
+        {
+          "id": "E08.S06.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 20000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.med.late",
+                    "denis"
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.med.late",
+                    "vera"
+                  ]
+                }
+              }
+            ]
+          },
+          "variant": "R3"
+        },
+        {
+          "id": "E08.S06.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 10000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E08.S06.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 10000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E08.S06.Q001",
+          "lineId": "E08.L040",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Останусь у входа с людьми. Чехол подождёт, если рядом с ним никого нет.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E08.C04.denis",
+              "D1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S06.Q002",
+          "lineId": "E08.L041",
+          "atMs": 250,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Зайду за списком лично. Знаю, что опора на одной стороне просела.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E08.C04.denis",
+              "D2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S06.Q003",
+          "lineId": "E08.L042",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Держу связь с внешней группой, не брошу их без голоса.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E08.C04.vera",
+              "V1"
+            ]
+          }
+        },
+        {
+          "id": "E08.S06.Q004",
+          "lineId": "E08.L043",
+          "atMs": 6100,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Пойду за мокрым чехлом лично. Мне виден провисший край.",
+          "bus": "speech",
+          "when": {
+            "eq": [
+              "flag.E08.C04.vera",
+              "V2"
+            ]
+          }
+        },
+        {
+          "id": "E08.S06.Q005",
+          "lineId": "E08.L044",
+          "atMs": 15000,
+          "visibility": "both",
+          "speaker": "lida",
+          "text": "Восемь минут назад в готовой бумаге уже стояла строка «все вернулись». Я оставлю эту бумагу отдельно. Звонить будем живым людям, не строкам.",
+          "bus": "radio"
+        },
+        {
+          "id": "E08.S06.Q006",
+          "lineId": "E08.L045",
+          "atMs": 25600,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "И не зачитывать заранее написанное.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": null
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            500
+          ]
+        ],
+        "decisionAction": false
+      }
+    }
+  }
+}
