@@ -10,6 +10,7 @@ import time
 import unicodedata
 
 from .media import MediaAccess
+from .rendezvous import ColdStart
 from .rules import ROLES, StoryError, initial_world, personal_statistics
 from .store import SaveError
 
@@ -69,6 +70,10 @@ class Game:
         display.setdefault("recoverEnabled", {})
         display.setdefault("recovery", {})
         self.s.setdefault("relayGate", None)
+        at_zero=(restored is not None and self.s["phase"] in ("loading","playing") and self.s["elapsedMs"]==0)
+        self.startup=ColdStart(at_zero)
+        if at_zero:
+            self.s["phase"]="loading"
         self._sync_take_bed(self.s["scene"])
         self.relay_capable = set()  # current browser capability; only active gates must persist
         self.seen = {r: None for r in ROLES}
@@ -105,6 +110,9 @@ class Game:
             self.s["takeBed"] = {"id":take["id"], "start":start}
 
     def _enter(self, sid):
+        # Only a genuinely new film (or a restored, not-yet-advanced cut, at
+        # construction) gets this rendezvous. Ordinary cuts and B13 keep speed.
+        self.startup=ColdStart(sid is not None and self.s["phase"]=="lobby" and self.s["scene"] is None)
         self.s["sceneRev"] += 1
         self.s.update(scene=sid, elapsedMs=0, answers={}, relayGate=None)
         self._sync_take_bed(sid)
@@ -151,18 +159,41 @@ class Game:
         return self._checkpoint(sid, nxt)
 
     def _ephemeral(self):
-        return (set(self.awaiting), {s: set(v) for s,v in self.holds.items()}, dict(self.seen))
+        return (set(self.awaiting), {s: set(v) for s,v in self.holds.items()}, dict(self.seen), copy.deepcopy(self.startup))
 
     def _recover(self, backup, remembered):
         self.s = backup
-        self.awaiting, self.holds, self.seen = remembered
+        self.awaiting, self.holds, self.seen, self.startup = remembered
         self.projections.clear()
+
+    def _start_available(self, now):
+        return (not self.awaiting and not self.s["manual"] and not any(self.holds.values()) and
+                all(self._online(r,now) for r in ROLES))
+
+    def _prepare_cold(self, now):
+        c=self.startup
+        if not c.eligible or c.released or self.s["phase"]!="loading":
+            return False
+        dirty=False
+        for seat in ROLES:
+            if not self._online(seat,now) and (seat in c.ready or c.plan):
+                c.invalidate(seat);self.awaiting.add(seat);dirty=True
+        if not self._start_available(now):
+            return c.invalidate() or dirty
+        return c.propose(self.s["sceneRev"]) or dirty
 
     def _advance(self, now):
         prior, self.last = self.last, now
         s, phase = self.s, self.s["phase"]
         if phase not in ("loading", "playing", "choice"):
             return
+        if phase=="loading" and self.startup.eligible and not self.startup.released:
+            if self._prepare_cold(now):self._changed()
+            c=self.startup
+            if (c.plan and c.plan["stage"]=="go" and now>=c.deadline and self._start_available(now)):
+                # Do not add any offer/arm/lead time to the cinematic clock.
+                self.s["phase"]=phase="playing";c.released=True
+                prior=max(prior,c.deadline);self._changed()
         # Even if the host sleeps for minutes, never advance beyond the first
         # missing heartbeat. Never let a local clock jump skip a decision boundary.
         cutoff = min([now] + [v + self.OFFLINE_MS for v in self.seen.values() if v is not None])
@@ -189,7 +220,7 @@ class Game:
         if self.s["phase"] in ("playing", "choice") and delta and now - self.flushed >= self.FLUSH_MS:
             self._save()
 
-    def _schedule_recovery(self, seat, refresh=False):
+    def _schedule_recovery(self, seat, refresh=False, force=False):
         # The healthy peer keeps its frame and does NOT replay the missed sound.
         # The returning peer catches up from its own last actual presentation, at
         # normal speed, while the PHYSICAL world and all decisions remain frozen.
@@ -202,7 +233,7 @@ class Game:
             if refresh:
                 previous["fromMs"] = max(previous["fromMs"], start)
             return True
-        if to - start < 100:
+        if to <= start or (to - start < 100 and not force):
             return False
         dto["recovery"][seat] = {"sceneRev": s["sceneRev"], "fromMs": start, "toMs": to}
         return True
@@ -252,12 +283,18 @@ class Game:
         if supports_recovery:
             display["recoverEnabled"][role] = True
         display["confirmed"][role] = max(display["confirmed"].get(role, 0), min(pos, self.s["elapsedMs"]))
-        if (role in display["recovery"] and self._can_recover(now) and
-                pos >= display["recovery"][role]["toMs"] - 50):
+        rc=display["recovery"].get(role)
+        margin=min(50,(rc["toMs"]-rc["fromMs"])//4) if rc else 0
+        if rc and self._can_recover(now) and pos >= rc["toMs"] - margin:
             del display["recovery"][role]
             self.holds[role].discard("drift")
             self._changed()
             self._save()
+        if self.startup.released and self.startup.plan and all(display["confirmed"].get(r,0)>0 for r in ROLES):
+            # Both have now actually presented motion; a reconnect later in the
+            # same cut must use the ordinary per-seat recovery, not rerun this GO.
+            self.startup.finished_id=self.startup.plan["id"]
+            self.startup.eligible=False;self.startup.plan=None
         self._try_boundary(now)
 
     def _seat_for(self, token):
@@ -313,6 +350,7 @@ class Game:
         rejoined = self.seen[role] is None or not self._online(role, now)
         self.seen[role] = now
         if (fresh or rejoined) and self.s["phase"] in ("playing", "choice", "loading"):
+            if self.startup.invalidate(role):self._changed()
             self._schedule_recovery(role, refresh=True)
             if role not in self.awaiting:
                 self.awaiting.add(role)
@@ -382,6 +420,8 @@ class Game:
         out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
                "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
                "serverTimeMs": self.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
+        if self.startup.plan is not None and sid:
+            out["startPlan"]=dict(self.startup.plan)
         if tag is not None:
             out["sceneTag"] = tag
             if seen_tag == tag:
@@ -413,7 +453,7 @@ class Game:
             now = self._touch(role)
             s = self.s
             typ, phase = body.get("type"), s["phase"]
-            if typ not in ("ready", "pause", "loaded", "hold", "choice", "leave", "new_campaign", "relay_done"):
+            if typ not in ("ready", "pause", "loaded", "hold", "choice", "leave", "new_campaign", "relay_done", "arm"):
                 raise Reject(400, "bad_action", "Неизвестная команда.")
             if typ in ("ready", "pause", "hold") and type(body.get("value")) is not bool:
                 raise Reject(400, "bad_value", "Некорректное состояние команды.")
@@ -425,7 +465,7 @@ class Game:
                 hist = s["world"]["history"].get(body["key"])
                 if hist and hist["sceneRev"] == body["rev"] and hist.get("spokenRelay") == role:
                     return self._snapshot(role, now)  # acknowledgement response lost after transition
-            if typ in ("choice", "loaded", "hold", "relay_done") and (type(body.get("rev")) is not int or body["rev"] != s["sceneRev"]):
+            if typ in ("choice", "loaded", "hold", "relay_done", "arm") and (type(body.get("rev")) is not int or body["rev"] != s["sceneRev"]):
                 raise Reject(409, "stale_scene", "Сцена уже изменилась. Состояние будет обновлено.")
             checkpoint = None
             backup, temp = copy.deepcopy(s), self._ephemeral()
@@ -447,17 +487,43 @@ class Game:
                     if phase not in ("playing", "loading", "choice"):
                         raise Reject(409, "not_loading", "Нет сцены для загрузки.")
                     self.awaiting.discard(role)
-                    if phase == "loading" and not self.awaiting:
+                    c=self.startup
+                    if c.eligible and not c.released and phase=="loading":
+                        # Only real frame-zero + unlocked/decoded audio is allowed
+                        # to advertise this capability. V1 clients continue normally.
+                        c.ready[role] = c.ready.get(role,False) or body.get("startReady") is True
+                        if c.ready[role]:
+                            s["display"]["enabled"][role]=True
+                            s["display"]["recoverEnabled"][role]=True
+                            s["display"]["confirmed"].setdefault(role,0)
+                        if not self.awaiting and not all(c.ready.get(r,False) for r in ROLES):
+                            c.eligible=False
+                    if phase == "loading" and not self.awaiting and not c.eligible:
                         s["phase"] = "playing"
+                elif typ == "arm":
+                    c=self.startup
+                    if c.released and c.finished_id is not None and body.get("id")==c.finished_id:
+                        return self._snapshot(role,now)
+                    if not c.plan or body.get("id")!=c.plan["id"] or c.plan["rev"]!=s["sceneRev"]:
+                        raise Reject(409,"stale_start","План старта изменился. Обновите состояние.")
+                    if role in c.armed:return self._snapshot(role,now)
+                    if phase!="loading" or not self._start_available(now) or not c.ready.get(role):
+                        raise Reject(409,"not_armed","Сначала дождитесь готовности обоих клиентов.")
+                    c.arm(role,now,self.wall())
                 elif typ == "hold":
                     if body.get("reason") not in ("background", "drift", "media"):
                         raise Reject(400, "bad_reason", "Неизвестная причина паузы.")
                     if phase not in ("playing", "loading", "choice"):
                         raise Reject(409, "not_playing", "Фильм ещё не начался.")
+                    if "startId" in body and (body["reason"]!="drift" or not self.startup.plan or
+                            self.startup.plan["id"]!=body["startId"] or not self.startup.released):
+                        raise Reject(409,"stale_start","План старта изменился. Обновите состояние.")
                     if body["value"]:
                         self.holds[role].add(body["reason"])
                         if body["reason"] == "drift":
-                            self._schedule_recovery(role)
+                            c=self.startup
+                            late=bool(c.released and c.plan and body.get("startId")==c.plan["id"])
+                            self._schedule_recovery(role,force=late)
                     else:
                         self.holds[role].discard(body["reason"])
                 elif typ == "pause":
@@ -514,6 +580,8 @@ class Game:
                         self.awaiting.clear()
                         self.holds = {r:set() for r in ROLES}
                         self.media.by_seat.clear()
+                        self.startup=ColdStart()
+                self._prepare_cold(now)
                 self._changed()
                 self._save(checkpoint)
             except (SaveError, StoryError, Reject):

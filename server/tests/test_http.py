@@ -247,3 +247,28 @@ class Transport(unittest.TestCase):
         for name in ("look.mjs","private.mjs"):(target/name).write_text("export const test = true;")
         self.assertEqual(self.clients["denis"].call("/assets/visual/look.mjs",raw=True)[0],200)
         self.assertEqual(self.clients["vera"].call("/assets/visual/private.mjs")[0],404)
+
+    def test_wire_cold_start_both_ready_before_go_and_delayed_session_recovers(self):
+        d,v=self.clients["denis"],self.clients["vera"]
+        for r,peer in self.clients.items():
+            peer.post("/api/join",protocol=1,role=r,nick="Q "+r)
+            peer.post("/api/action",type="ready",value=True)
+        rev=self.game.s["sceneRev"]
+        a=d.post("/api/action",type="loaded",rev=rev,startReady=True)
+        self.assertNotIn("startPlan",a)
+        plan=v.post("/api/action",type="loaded",rev=rev,startReady=True)["startPlan"]
+        self.assertEqual(d.call("/api/state")[1]["startPlan"],plan)
+        d.post("/api/action",type="arm",rev=rev,id=plan["id"])
+        go=v.post("/api/action",type="arm",rev=rev,id=plan["id"])
+        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+1500)
+        self.now+=1430
+        self.assertEqual(d.call("/api/state")[1]["elapsedMs"],0)
+        self.now+=300
+        first=d.call("/api/state?rev="+str(rev)+"&playedMs=230&recover=1")[1]
+        self.assertEqual(first["elapsedMs"],230);self.assertEqual(first["phase"],"playing")
+        late=v.post("/api/action",type="hold",rev=rev,reason="drift",value=True,startId=plan["id"])
+        self.assertEqual(late["self"]["recovery"]["fromMs"],0);self.assertEqual(late["self"]["recovery"]["toMs"],230)
+        self.assertIsNone(d.call("/api/state")[1]["self"]["recovery"])
+        self.now+=230
+        done=v.call("/api/state?rev="+str(rev)+"&playedMs=230&recover=1")[1]
+        self.assertFalse(done["paused"]);self.assertNotIn("startPlan",done)
