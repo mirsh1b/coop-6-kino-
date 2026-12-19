@@ -1,9 +1,27 @@
 // The LAN state is a clock sample, not an animation frame. Renderers always ask
 // for a continuous local position. No clocks from different PCs are compared.
 const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
+// Estimate how old a snapshot actually is. A busy compositor can defer the
+// response callback by hundreds of ms on one machine; treating that as wire
+// latency (or always adding 100 ms) produces spurious drift and repeated holds.
+// The two wall clocks need not agree. Use an interval of possible epoch offsets
+// for each request and prefer a recent narrow interval; never count negative age.
+export class SnapshotAge {
+ constructor(){this.samples=[];}
+ estimate(epoch,sent,received){const rtt=Math.max(0,received-sent);
+  if(!Number.isFinite(epoch)||!Number.isFinite(rtt))return clamp(rtt/2||0,0,100);
+  this.samples=this.samples.filter(x=>received-x.t<60000);const old=this.samples.reduce((a,b)=>a.rtt<=b.rtt?a:b,{rtt:Infinity});
+  const offset=epoch-(sent+received)/2;
+  if(old.rtt<100&&rtt<100&&Math.abs(offset-old.offset)>1200)this.samples=[]; // host wall clock was adjusted
+  this.samples.push({t:received,rtt,offset});if(this.samples.length>240)this.samples.shift();
+  const best=this.samples.reduce((a,b)=>a.rtt<=b.rtt?a:b);
+  if(best.rtt>350)return clamp(rtt/2,0,200);
+  return clamp(received+best.offset-epoch,0,rtt);
+ }
+}
 export class SceneClock {
   constructor(now = () => performance.now()) {
-    this.now = now; this.revision = null; this.lastSample = -Infinity;
+    this.now = now; this.age=new SnapshotAge(); this.revision = null; this.lastSample = -Infinity;
     this.anchor = 0; this.base = 0; this.end = 0; this.rate = 0;
     this.running = false; this.stalled = false; this.lastServerTime = -Infinity; this.lastSent = -Infinity; this.stateRevision = -Infinity;
   }
@@ -32,7 +50,8 @@ export class SceneClock {
     const running = s.phase === 'playing' && !s.paused;
     const before = this.position(received);
     this.end = Math.max(0, Number(s.scene?.durationMs) || 0);
-    const target = clamp(s.elapsedMs + (running ? clamp((received - sent) / 2, 0, 100) : 0), 0, this.end);
+    const age=this.age.estimate(remoteTime,sent,received);
+    const target = clamp(s.elapsedMs + (running ? age : 0), 0, this.end);
     const changed = revision !== this.revision;
     this.revision = revision;
     if (changed || !running || !this.running) {

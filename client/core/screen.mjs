@@ -5,7 +5,7 @@ function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);r
 function savePref(k,v){try{localStorage.setItem('p52.pref.'+k,String(v));}catch{}}
 export class Screen{
  constructor({mixer,action}){
-  this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
+  this.hasPicture=false;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
   this.rev=null;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.offline=false;this.busy=false;this.key='';this.selected=null;this.holdsInFlight=new Set();this.lastFrame=0;this.choiceAt=0;this.touched=performance.now();this.frames=0;this.tag='';this.showing=false;this.raf=0;this.viewShot=null;this.noticeUntil=0;this.renderAck=null;this.pendingPresent=null;this.continuous=false;
   $('camera').addEventListener('click',()=>this.switchCamera());$('pause').addEventListener('click',()=>this.manual());$('fullscreen').addEventListener('click',()=>this.fullscreen());
   $('preferences').addEventListener('click',()=>{if(!$('prefs').open)$('prefs').showModal();});
@@ -26,10 +26,10 @@ export class Screen{
  switchCamera(){if(!this.s?.scene||!this.prepared||this.s.paused)return;this.picture.nextCamera(this.clock.position());this.touched=performance.now();}
  autoHold(reason,value){const s=this.s;if(!s?.scene||this.offline)return;const present=any(s.self.holds,reason),key=`${s.sceneRev}:${reason}`;
   if(present===value||this.holdsInFlight.has(key))return;this.holdsInFlight.add(key);this.action({type:'hold',reason,value,rev:s.sceneRev}).catch(e=>{if(e.code!=='stale_scene')this.notice(e.message);}).finally(()=>this.holdsInFlight.delete(key));}
- lost(){if(!this.showing||this.offline)return;this.offline=true;this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
- close(){if(!this.showing)return;this.showing=false;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
+ lost(){if(!this.showing||this.offline)return;this.offline=true;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
+ close(){if(!this.showing)return;this.showing=false;this.hasPicture=false;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
-  if(s.phase==='lobby'){this.close();return;}
+  if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   const changed=s.sceneRev!==this.rev; const cmd=this.clock.sample(s,sent,now);
   if(changed){this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
@@ -45,7 +45,10 @@ export class Screen{
   if(!this.mixer.ready||this.mixer.context?.state!=='running'){
    if(s.phase!=='loading'&&s.phase!=='lobby')this.autoHold('media',true);this.updateUI();return;
   }
-  if(cmd==='resync')this.autoHold('drift',true);
+  if(cmd==='resync'){if(this.renderAck?.rev===s.sceneRev)this.clock.holdAt(this.renderAck.ms,now);this.mixer.stop();this.autoHold('drift',true);}
+  // Network transitions can arrive between costly software frames. Schedule
+  // the upcoming sound immediately and stop it as soon as the host holds.
+  if(this.prepared&&!document.hidden&&!this.catchUp.active){if(s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.clock.stalled&&!this.localError)this.mixer.update(this.clock.position(now),true,this.clock.rate||1);else if(s.phase!=='choice'||s.paused)this.mixer.stop();}
   if(!this.prepared&&!this.loading&&!this.localError&&s.scene)this.prepare();
   if(this.prepared){if(s.self.needsLoad&&!this.acked)this.signalLoaded();if(document.hidden)this.autoHold('background',true);else if(any(s.self.holds,'background'))this.autoHold('background',false);
    if(!this.localError&&any(s.self.holds,'media'))this.autoHold('media',false);if(!s.self.recovery&&s.paused&&any(s.self.holds,'drift'))this.autoHold('drift',false);}
@@ -55,7 +58,7 @@ export class Screen{
   try{const cues=s.scene?.cues||[];if(cues.some(c=>c.missingAudio||((c.lineId||c.fxId||c.text)&&(!c.url||!(c.durationMs>0)))))throw Error('Для этой сцены не готова звуковая дорожка.');
    await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(id,cues,signal)]);
    if(signal.aborted||id!==this.rev)return;this.prepared=true;this.loading=false;this.localError='';
-   this.picture.draw(this.catchUp.active?this.catchUp.position(performance.now()):this.clock.position(),{playing:false});if(this.picture.problem)throw this.picture.problem;
+   this.picture.draw(this.catchUp.active?this.catchUp.position(performance.now()):this.clock.position(),{playing:false});if(this.picture.problem)throw this.picture.problem;if(this.picture.presentation)this.hasPicture=true;
    if(this.s.self.needsLoad||this.s.phase==='loading')await this.signalLoaded();
   }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.loading=false;this.prepared=false;this.localError='Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
   this.updateUI();
@@ -75,28 +78,34 @@ export class Screen{
   const key=d.key;try{await this.action({type:'choice',key,option:this.selected,rev:s.sceneRev});}
   catch(e){this.notice(e.message);}finally{this.busy=false;if(this.s)this.renderChoices();}}
  overlay(mode,title='',info='',button=''){
-  this.overlayMode=mode;const node=$('hold');node.hidden=!mode;if(!mode)return;$('hold-title').textContent=title;$('hold-info').textContent=info;
+  $('sync-pill').hidden=true;this.overlayMode=mode;const node=$('hold');node.hidden=!mode;if(!mode)return;$('hold-title').textContent=title;$('hold-info').textContent=info;
   $('hold-button').hidden=!button;$('hold-button').textContent=button;
   const last=mode==='manual'&&this.captions.last;const ln=$('last-line');ln.hidden=!last;ln.textContent=last?(last.speakerLabel?last.speakerLabel+': ':'')+last.text:'';
  }
+ badge(kind,text){this.overlay(null);const n=$('sync-pill');if(n.dataset.reason!==kind||n.textContent!==text){n.dataset.reason=kind;n.textContent=text;}n.hidden=false;}
  async onOverlay(){switch(this.overlayMode){case 'unlock':await this.mixer.unlock();this.prepared=false;this.localError='';this.accept(this.s,performance.now());break;
  case 'manual':this.manual();break;case 'missing':this.localError='';this.loading=false;this.prepared=false;this.picture.problem=null;this.relay.reset(false);this.prepare();break;
  case 'finished':await this.action({type:'new_campaign'});break;}}
  updateUI(){const s=this.s;if(!s||!this.showing)return;this.renderChoices();$('pause').textContent=s.self.manualPause?'Продолжить':'Пауза';$('pause').disabled=!s.scene||s.phase==='finished'||this.offline;
-  if(this.offline){this.overlay('offline','Связь прервана','Кино поставлено на паузу. Оставьте страницу открытой: вернёмся на это место после подключения.');}
+  const connection=this.offline||any(s.pauseReasons,'connection'),now=performance.now();if(connection&&!this.disconnectedAt)this.disconnectedAt=now;if(!connection)this.disconnectedAt=0;
+  if(this.offline&&this.hasPicture&&now-this.disconnectedAt<4500){this.badge('offline','Связь прервана · кадр сохранён');}
+  else if(this.offline){this.overlay('offline','Связь прервана','Кино поставлено на паузу. Оставьте страницу открытой: вернёмся на это место после подключения.');}
   else if(s.phase==='finished'){this.overlay('finished','Конец сеанса',s.self.newConfirmed?'Ждём согласия напарника на новую кампанию.':'Прохождение сохранено. Начать новую историю можно только вдвоём.',s.self.newConfirmed?'':'Начать новую кампанию');}
   else if(!this.mixer.ready||this.mixer.context?.state!=='running'){this.overlay('unlock','Вернуться к просмотру','Нажмите кнопку, чтобы разрешить звук в этом браузере и вернуться на своё место.','Продолжить со звуком');}
   else if(this.localError){this.overlay('missing','Материалы не готовы',this.localError,'Повторить загрузку');}
   else if(s.self.manualPause||any(s.pauseReasons,'manual')){this.overlay('manual','Общая пауза',s.self.manualPause?'Оба клиента стоят на одном моменте.':'Напарник поставил кино на паузу.',s.self.manualPause?'Снять свою паузу':'');}
+  else if(any(s.pauseReasons,'connection')&&this.hasPicture&&now-this.disconnectedAt<4500){this.badge('link','Ждём соединения');}
   else if(any(s.pauseReasons,'connection')){this.overlay('link','Ждём соединения','Когда оба места восстановят связь, кино продолжится с сохранённой позиции.');}
-  else if(any(s.pauseReasons,'background')){this.overlay('background','Окно просмотра неактивно','Верните оба окна на экран, чтобы продолжить синхронно.');}
+  else if(any(s.pauseReasons,'background')){if(this.hasPicture)this.badge('background','Окно напарника неактивно');else this.overlay('background','Окно просмотра неактивно','Верните оба окна на экран, чтобы продолжить синхронно.');}
   else if(s.self.recovery?.ready&&this.prepared&&!s.self.needsLoad){this.overlay(null);}
-  else if(any(s.pauseReasons,'recovery')&&!s.self.recovery){this.overlay('recovery','Восстанавливаем общий кадр','Напарник досматривает пропущенный отрезок. Ваша дорожка не повторится.');}
-  else if(!this.prepared||s.phase==='loading'||s.self.needsLoad||s.paused){const first=this.frames===0,slow=performance.now()-this.preparingAt>1400;
-   if((first||slow)&&!this.continuous)this.overlay('loading','Синхронизация','Подготавливаем изображение и звук на обоих устройствах.');else this.overlay(null);}
+  else if(any(s.pauseReasons,'recovery')&&!s.self.recovery){if(this.hasPicture)this.badge('recovery','Напарник досматривает кадр');else this.overlay('recovery','Восстанавливаем общий кадр','Напарник досматривает пропущенный отрезок. Ваша дорожка не повторится.');}
+  else if(!this.prepared||s.phase==='loading'||s.self.needsLoad||s.paused||this.clock.stalled){
+   if(!this.hasPicture)this.overlay('loading','Синхронизация','Подготавливаем изображение и звук на обоих устройствах.');
+   else if(!this.continuous||s.paused||this.clock.stalled)this.badge('sync',s.paused||this.clock.stalled?'Выравниваем кадр':'Готовим следующий план');else this.overlay(null);}
   else this.overlay(null);
  }
  frame(t){this.raf=0;const s=this.s;if(!this.showing||!s)return;this.raf=requestAnimationFrame(x=>this.frame(x));
+  if(this.disconnectedAt&&t-this.disconnectedAt>=4500&&!$('sync-pill').hidden)this.updateUI();
   if(this.noticeUntil&&t>this.noticeUntil){this.noticeUntil=0;$('screen-status').hidden=true;}
   const showTools=String(t-this.touched<2400||s.phase==='choice'||s.phase==='finished');if($('frame').dataset.tools!==showTools)$('frame').dataset.tools=showTools;
   if(!this.prepared||!s.scene||this.localError||s.phase==='finished'||document.hidden){this.lastFrame=0;this.meter.close();return;}
@@ -121,7 +130,7 @@ export class Screen{
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
   const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError='Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
-  const shown=this.picture.presentation;
+  const shown=this.picture.presentation;if(shown)this.hasPicture=true;
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
    if(playing&&shown.kind!=='still')this.meter.frame(t,{rev:s.sceneRev,kind:shown.kind,width:shown.width,height:shown.height,backend:shown.backend,viewportWidth:innerWidth,viewportHeight:innerHeight,dropped:shown.dropped});}
   const note=$('cut-note');if(resuming){if(note.hidden){note.textContent='ВОССТАНОВЛЕНИЕ СВЯЗИ';note.hidden=false;}}else if(!note.hidden)note.hidden=true;

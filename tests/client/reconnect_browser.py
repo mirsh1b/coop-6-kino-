@@ -23,9 +23,9 @@ with host() as (url,game),sync_playwright() as pw:
         while time.monotonic()<deadline and (not game.s['display']['recoverEnabled'].get(role) or int((late.locator('#stage').get_attribute('data-qa-time') or '0'))<600): late.wait_for_timeout(55)
         assert game.s['display']['recoverEnabled'].get(role),'render capability was not confirmed'
         contexts[1].set_offline(True)
-        lead.wait_for_selector('#hold-title:text("Ждём соединения")');late.wait_for_selector('#hold-title:text("Связь прервана")');
+        lead.wait_for_selector('#sync-pill[data-reason=link]:visible');late.wait_for_selector('#sync-pill[data-reason=offline]:visible');assert lead.locator('#hold').is_hidden() and late.locator('#hold').is_hidden();
         cutoff=game.s['elapsedMs'];before=int(late.locator('#stage').get_attribute('data-qa-time'));assert cutoff-before>600,(cutoff,before)
-        contexts[1].set_offline(False);late.wait_for_selector('#cut-note:visible');lead.wait_for_selector('#hold-title:text("Восстанавливаем общий кадр")');a=int(late.locator('#stage').get_attribute('data-qa-time'));freeze=int(lead.locator('#stage').get_attribute('data-qa-time'));start=time.monotonic()
+        contexts[1].set_offline(False);late.wait_for_selector('#cut-note:visible');lead.wait_for_selector('#sync-pill[data-reason=recovery]:visible');assert lead.locator('#hold').is_hidden();a=int(late.locator('#stage').get_attribute('data-qa-time'));freeze=int(lead.locator('#stage').get_attribute('data-qa-time'));start=time.monotonic()
         late.wait_for_timeout(420);bpos=int(late.locator('#stage').get_attribute('data-qa-time'));wall=(time.monotonic()-start)*1000
         assert 120<bpos-a<=wall+180,(a,bpos,wall);assert abs(int(lead.locator('#stage').get_attribute('data-qa-time'))-freeze)<3
         assert not recovery[0] and any(x['ready'] for x in recovery[1]),recovery

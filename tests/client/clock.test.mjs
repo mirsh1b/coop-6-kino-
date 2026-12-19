@@ -32,3 +32,9 @@ test('subtitle and camera selection use time, with half-open caption boundaries'
  assert.deepEqual(cuesAt([a,b],30),[b]);
  const x={...b,cameraId:'b'}; assert.equal(currentShot([b,x],30,'b'),x); assert.equal(currentShot([b,x],32,'a'),b);
 });
+test('measured callback age prevents a false hold when a 900ms delayed frame alone distorts a poll',()=>{
+ const c=new SceneClock(()=>0),world=1700000000000;c.sample(state(0,{serverTimeMs:world+5}),0,10);
+ // Sent at 500, sampled by LAN host at 505, consumed in JS only at 1400.
+ assert.equal(c.sample(state(500,{serverTimeMs:world+505}),500,1400),'track');assert.ok(Math.abs(c.position(1500)-1495)<5);
+ const second=new SceneClock(()=>0);second.sample(state(0,{serverTimeMs:world+5}),0,10);assert.equal(second.sample(state(125,{serverTimeMs:world+1100}),1090,1110),'resync');
+});
