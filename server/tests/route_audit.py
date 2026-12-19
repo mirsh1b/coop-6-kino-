@@ -1,0 +1,172 @@
+"""Independent presentation/credit and literal wire-disconnect checks for route_probe.
+
+Imports the story author's independent data oracle, not the server's rules or
+credit calculators. Temporary checkpoint copies never reach the release package.
+"""
+from __future__ import annotations
+import copy
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+from queue import Empty, Queue
+from route_oracle import World, play, visible
+SEATS=("denis","vera")
+KINDS={"rescue","loss","breach","cover","lie","humane","command"}
+
+
+class AuditWorld(World):
+    def __init__(self):
+        super().__init__();self.actors_at_event={}
+    def apply(self,e):
+        for row in e.get("events",[]):
+            self.actors_at_event.setdefault(row["id"],dict(self.actor))
+        super().apply(e)
+
+
+def metric(w,role,decision_owners):
+    ids={cat:{} for cat in ("self","both","total","afterTransfer")}
+    merits={kind:{r:set() for r in SEATS} for kind in ("humane","command")}
+    def put(group,kind,ident):ids[group].setdefault(kind,set()).add(ident)
+    for ident,row in w.events.items():
+        kind=row["kind"];seat=row.get("seat")
+        if kind not in KINDS:continue
+        label=row.get("subject",ident) if kind in {"rescue","loss"} else ident
+        if kind in {"rescue","loss"}:put("total",kind,label)
+        if seat==role:put("self",kind,label)
+        if seat=="both":put("both",kind,label)
+        if seat in {role,"both"} and w.actors_at_event[ident][role]!=role:put("afterTransfer",kind,label)
+        if kind in merits:
+            for r in SEATS:
+                if seat in {r,"both"}:merits[kind][r].add(label)
+    totals={g:{k:len(v) for k,v in rows.items()} for g,rows in ids.items()}
+    totals["commendations"]={}
+    for k,scores in merits.items():
+        a,b=[len(scores[r]) for r in SEATS]
+        totals["commendations"][k]=("none" if a==b==0 else "both" if a==b else SEATS[a<b])
+    totals["afterTransferDecisions"]=sum(
+        1 for key,pair in w.choices.items() if role in pair and decision_owners[key][role]!=role)
+    return totals
+
+
+def nickname_key(w,seat,stats):
+    """Derive a single eligible citation from authored events, not from the server output."""
+    own,both=stats["self"],stats["both"]
+    values={
+        "humane":own.get("humane",0)+own.get("rescue",0)+both.get("humane",0),
+        "command":own.get("command",0)+both.get("command",0),
+        "cover":own.get("cover",0)+both.get("cover",0),
+        "independent":own.get("breach",0),
+        "careful":sum(ev.get("kind") in {"inspection","matched"} and ev.get("seat") in {seat,"both"}
+                      for ev in w.events.values())}
+    top=max(values.values())
+    ranked=[k for k,v in values.items() if v==top]
+    return ranked[0] if top and len(ranked)==1 else "balanced"
+
+
+class Audit:
+    def __init__(self,story,route):
+        self.by_scene={};self.decision_actors={}
+        def snap(scene,w):
+            self.by_scene[scene["id"]]=copy.deepcopy(w)
+            if decision:=scene.get("decision"):
+                self.decision_actors[decision["key"]]=dict(w.actor)
+        self.after,self.sequence=play(route,world=AuditWorld(),root=story,snapshot=snap)
+        self.archive_views=set();self.credits_cards=set();self.nicknames=set();self.dead_filtered=set();self.character_private=set()
+        self.switches={sid:[r for r in SEATS if self.by_scene[sid].actor[r]!=self.by_scene[nxt].actor[r]]
+                       for sid,nxt in zip(self.sequence,self.sequence[1:])}
+    def view(self,camp,sid,role,packet):
+        world=self.by_scene[sid];expected=camp.scenes[sid]
+        dto=packet["scene"]
+        assert packet["self"]["character"]==world.actor[role],(sid,role,"actor")
+        exp_shots=[s for s in expected["shots"] if visible(s,world,role)]
+        assert [x["id"] for x in exp_shots]==[x["id"] for x in dto["shots"]],(sid,role,"shot projection")
+        exp_cues=[]
+        for raw in expected["cues"]:
+            if not visible(raw,world,role):continue
+            bank=camp.foley if raw.get("fxId") else camp.audio
+            asset=bank.get(raw.get("fxId") or raw.get("lineId"),{})
+            who=asset.get("speaker",raw.get("speaker"))
+            if world.status.get(who)=="dead" and not raw.get("archive"):
+                self.dead_filtered.add((sid,role,raw["id"])); continue
+            exp_cues.append(raw)
+        assert [x["id"] for x in exp_cues]==[x["id"] for x in dto["cues"]],(sid,role,"cue projection")
+        for raw,got in zip(exp_cues,dto["cues"]):
+            if raw.get("ownerCharacter"): self.character_private.add((sid,role,raw["id"]))
+            if raw.get("archive"):assert got.get("archive") is True
+        for raw,got in zip(exp_shots,dto["shots"]):
+            if raw.get("ownerCharacter"):self.character_private.add((sid,role,raw["id"]))
+            if got.get("frame")=="archive":
+                self.archive_views.add((sid,role,raw["id"]))
+                if raw.get("sourceTakeId"):
+                    assert got.get("sourceTakeId")==raw["sourceTakeId"] and got.get("sourceOffsetMs")==raw["sourceOffsetMs"],(sid,role,"archive hold")
+            card=got.get("insert",{})
+            if card.get("kind")!="credits" or got.get("frame")!="credits":continue
+            pg=card["page"];want=metric(world,role,self.decision_actors)
+            fields={"personal":("self","both"),"team":("total","both"),"merit":("commendations",),"after":("afterTransfer","afterTransferDecisions")}
+            assert card["statistics"]=={k:want[k] for k in fields[pg]},(sid,role,"credit",pg)
+            names=raw.get("insert",{}).get("pseudonyms",{})
+            assert "pseudonyms" not in card
+            if pg=="personal" and names:
+                selected=names.get(nickname_key(world,role,want),names.get("balanced"))
+                assert card.get("pseudonym")==selected,(sid,role,"earned citation")
+                self.nicknames.add((sid,role,raw["id"]))
+            else:assert "pseudonym" not in card
+            self.credits_cards.add((sid,role,raw["id"]))
+
+
+def head(peer,path):
+    peer.http.request("HEAD",path,headers={"Cookie":peer.cookie})
+    r=peer.http.getresponse();r.read();return r.status
+
+
+def drop_response(peer,path,body=None):
+    """Offer the whole request to the socket, then disconnect before reading an acknowledgement."""
+    headers={"Cookie":peer.cookie,"Origin":peer.origin,"Content-Type":"application/json"}
+    peer.http.request("GET" if body is None else "POST",path,headers=headers,
+                      body=None if body is None else json.dumps(body).encode())
+    peer.http.close()
+
+
+def old_readable(peer,scene):
+    # HEAD only, no rendering, not evidence that the asset is artistically ready.
+    paths=[s["url"] for s in scene.get("cues",[]) if s.get("url")]
+    for shot in scene.get("shots",[]):
+        x=shot.get("visual",{})
+        paths += [x[k] for k in ("cardUrl","modelUrl","clipUrl") if k in x]
+        paths += [item["modelUrl"] for item in x.get("cast",[]) if "modelUrl" in item]
+    return next((p for p in paths if head(peer,p)==200),None)
+
+
+def reopen_shipping(root,saved,old_peers,roles,expected_sid,old_path,changed,Peer,verify_view):
+    """An independent OS process (shipping CLI), using a byte-for-byte checkpoint copy."""
+    with tempfile.TemporaryDirectory(prefix="p52-checkpoint-") as scratch:
+        data=Path(scratch)/"Проверка сохранения";shutil.copytree(saved,data)
+        proc=subprocess.Popen([sys.executable,"-u","-B",str(root/"server/main.py"),"--no-browser","--bind","127.0.0.1",
+                               "--port","0","--data-dir",str(data)],stdout=subprocess.PIPE,stderr=subprocess.PIPE)
+        peers={}
+        try:
+            q=Queue()
+            threading.Thread(target=lambda:q.put(proc.stdout.readline()),daemon=True).start()
+            try:line=q.get(timeout=12)
+            except Empty:raise AssertionError("shipping process did not reopen the committed checkpoint") from None
+            if not line:raise AssertionError("shipping process did not start")
+            port=int(line.decode("utf-8").strip().rsplit(":",1)[1].strip("/"))
+            for r in SEATS:
+                peers[r]=Peer(port);peers[r].cookie=old_peers[r].cookie
+                pkt=peers[r].request("/api/state?fresh=1")
+                assert pkt["self"]["role"]==r and pkt["self"]["character"]==roles[r]
+                assert pkt["scene"]["id"]==expected_sid and pkt["self"]["needsLoad"]
+                verify_view(r,pkt)
+            if old_path: assert head(peers[changed],old_path)==404
+            return True
+        finally:
+            for p in peers.values():p.http.close()
+            if proc.poll() is None:proc.terminate()
+            try:proc.wait(3)
+            except subprocess.TimeoutExpired:proc.kill();proc.wait()
+            for pipe in (proc.stdout,proc.stderr):pipe.close()

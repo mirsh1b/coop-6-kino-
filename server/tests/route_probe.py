@@ -21,7 +21,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(SRC))
 sys.path.insert(0,str(SRC/"story/tests"))
-from route_oracle import play as reference_walk
+from route_audit import Audit, metric, head, drop_response, old_readable, reopen_shipping
 from server.campaign import Campaign
 from server.game import Game
 from server.main import LANServer
@@ -67,11 +67,11 @@ def fingerprint(root):
 def run(root,route,choice_ms=15000):
     root=Path(root).resolve()
     digest=fingerprint(root)
-    expected, sequence=reference_walk(route,root=root/"story")
+    audit=Audit(root/"story",route);expected,sequence=audit.after,audit.sequence
     camp=Campaign.from_disk(root)
     now=[100000]
     count={"scenes":0,"perspectives":0,"privateCuePairs":0,"decisions":0,"retries":0,"resumeChecks":0,
-           "roleSwitches":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
+           "roleSwitches":0,"wireDropsAtReassignment":0,"shippingCheckpointReopens":0,"oldAssetRevocations":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
     with tempfile.TemporaryDirectory(prefix="p52-packet-") as tmp:
         def make():
             return Game(camp,SaveStore(Path(tmp)),root/"assets",lambda:now[0],lambda:now[0])
@@ -85,6 +85,7 @@ def run(root,route,choice_ms=15000):
             assert s["self"]["role"]==r and s["scene"]["id"]==sid
             assert not ({"digest","secret","option","answer","votes"} & set(s["partner"]))
             assert not ({"flags","world","knowledge","history","rules","actors"} & set(s))
+            audit.view(camp,sid,r,s)
             view=s["scene"]
             assert not ({"flags","rules","decision","outcomes","next","effects"} & set(view))
             for cue in view.get("cues",[]):
@@ -105,11 +106,39 @@ def run(root,route,choice_ms=15000):
                 assert states[r]["self"]["role"]==r
                 if states[r]["self"]["needsLoad"]:p[r].act("loaded",rev=states[r]["sceneRev"])
             count["resumeChecks"]+=1
+        def transfer_boundary(sid,next_sid,changed,prior):
+            # The replacement client's socket has closed before its first new
+            # packet. Only the surviving peer may observe the initial transition.
+            other=next(r for r in SEATS if r!=changed)
+            deadline=time.monotonic()+2
+            while True:
+                w=p[other].state()
+                if w["scene"]["id"]==next_sid:break
+                if time.monotonic()>=deadline:raise AssertionError("wire-dropped submission was not committed")
+                time.sleep(.005)
+            old_events=dict(g.s["world"]["events"]);actors=dict(audit.by_scene[next_sid].actor)
+            assert w["partner"]["character"]==actors[changed] and w["phase"]=="loading"
+            for step in (800,800,900):
+                now[0]+=step;w=p[other].state()
+            assert w["elapsedMs"]==0 and not w["partner"]["online"] and "connection" in w["pauseReasons"]
+            assert reopen_shipping(root,Path(tmp),p,actors,next_sid,prior,changed,Peer,
+                                   lambda r,x:audit.view(camp,next_sid,r,x))
+            count["shippingCheckpointReopens"]+=1
+            re=p[changed].request("/api/state?fresh=1")
+            assert re["self"]["character"]==actors[changed] and re["self"]["role"]==changed
+            if prior:
+                assert head(p[changed],prior)==404;count["oldAssetRevocations"]+=1
+            assert g.s["world"]["events"]==old_events
+            count["wireDropsAtReassignment"]+=1
+
         try:
             for r in SEATS:p[r].request("/api/join",{"protocol":1,"role":r,"nick":"QA "+r})
             for r in SEATS:p[r].act("ready",value=True)
             last_actors={r:r for r in SEATS}
-            for sid in sequence:
+            for index,sid in enumerate(sequence):
+                switched=audit.switches.get(sid,[])
+                assert len(switched)<=1
+                next_sid=sequence[index+1] if index+1<len(sequence) else None
                 states=both()
                 assert {s["phase"] for s in states.values()}<={"loading","playing"}
                 for r in SEATS:verify_packet(states[r],sid,r)
@@ -125,6 +154,7 @@ def run(root,route,choice_ms=15000):
                 count["privateCuePairs"]+=int(bool(cs["denis"]^cs["vera"]))
                 for r in SEATS:
                     if states[r]["self"]["needsLoad"]:p[r].act("loaded",rev=rev)
+                old_ticket=old_readable(p[switched[0]],states[switched[0]]["scene"]) if switched else None
                 dur=camp.scenes[sid]["durationMs"]
                 if take:=camp.scenes[sid].get("take"):
                     count["takeEditMs"][take["id"]]=count["takeEditMs"].get(take["id"],0)+dur
@@ -134,11 +164,18 @@ def run(root,route,choice_ms=15000):
                 both(f"/api/state?rev={rev}&playedMs=0")
                 while pos<dur:
                     step=min(2100,dur-pos);now[0]+=step;pos+=step
-                    both(f"/api/state?rev={rev}&playedMs={pos}")
+                    target=f"/api/state?rev={rev}&playedMs={pos}"
+                    if pos==dur and switched and not camp.scenes[sid].get("decision"):
+                        lost=switched[0];other=next(r for r in SEATS if r!=lost)
+                        p[other].request(target);drop_response(p[lost],target)
+                        transfer_boundary(sid,next_sid,lost,old_ticket)
+                    else:both(target)
                 if not (dec:=camp.scenes[sid].get("decision")):continue
                 key=dec["key"];want=expected.choices[key]
                 count["decisions"]+=1
                 first="vera" if dec.get("order")=="veraFirst" else "denis"
+                if switched and dec.get("order","parallel")=="parallel":
+                    first=next(r for r in SEATS if r!=switched[0])
                 second="denis" if first=="vera" else "vera"
                 # Give each choice its explicit virtual discussion period. Never
                 # add this to measured wall-clock QA; it is a separate estimate.
@@ -157,7 +194,15 @@ def run(root,route,choice_ms=15000):
                 opt=packet["decision"]
                 assert opt["key"]==key and want[second] in {v["id"] for v in opt["options"]}
                 if opt.get("relay"):count["relayCues"]+=1
-                r=p[second].act("choice",rev=rev,key=key,option=want[second])
+                if switched:
+                    lost=switched[0]
+                    if lost==first:
+                        p[first].http.close()
+                        p[second].act("choice",rev=rev,key=key,option=want[second])
+                    else:
+                        drop_response(p[second],"/api/action",{"type":"choice","rev":rev,"key":key,"option":want[second]})
+                    transfer_boundary(sid,next_sid,lost,old_ticket)
+                else:p[second].act("choice",rev=rev,key=key,option=want[second])
                 p[first].act("choice",rev=rev,key=key,option=want[first]);count["retries"]+=1
                 assert len(g.s["world"]["history"])==count["decisions"]
             end=both()
@@ -171,11 +216,43 @@ def run(root,route,choice_ms=15000):
             assert {k:h["answers"] for k,h in g.s["world"]["history"].items()}==expected.choices
             assert g.s["world"]["visited"]==sequence
             assert fingerprint(root)==digest, "Campaign changed during this run; rerun an immutable revision."
+            for seat in SEATS:
+                assert end[seat]["statistics"]==metric(expected,seat,audit.decision_actors),(seat,"terminal credit reconciliation")
+                if expected.actor[seat]!=seat and any(x.startswith("E10.") for x in sequence):
+                    assert end[seat]["statistics"]["afterTransferDecisions"]>=2,(seat,"successor needs two choices")
+            count.update(archiveViewsChecked=len(audit.archive_views),stagedCreditCardsChecked=len(audit.credits_cards),
+                         earnedCitationsChecked=len(audit.nicknames),endingActors=dict(expected.actor),
+                         ownerScopedRowsMatched=len(audit.character_private),suppressedDeadLiveLines=len(audit.dead_filtered),
+                         terminalCreditSheets=2, successorChoices=end["denis"]["statistics"]["afterTransferDecisions"]+
+                         end["vera"]["statistics"]["afterTransferDecisions"])
+            runtime=dict(g.s["metrics"])
+            # Reopen the result and retry an already sealed answer; neither it
+            # nor the archive/form UI can change the recorded outcome. A new
+            # run requires both votes, and must reset all actor/world state.
+            sealed=json.dumps(g.s["world"],sort_keys=True)
+            saved=SaveStore(Path(tmp)).load()
+            assert json.dumps(saved["world"],sort_keys=True)==sealed
+            if g.s["world"]["history"]:
+                chosen,hist=next(iter(g.s["world"]["history"].items()))
+                for r in SEATS:
+                    p[r].act("choice",rev=hist["sceneRev"],key=chosen,option=hist["answers"][r])
+                    no=p[r].request("/api/action",{"type":"choice","rev":hist["sceneRev"],"key":chosen,
+                                                  "option":"unavailable"},expected=409)
+                    assert "error" in no
+            assert json.dumps(g.s["world"],sort_keys=True)==sealed
+            one=p[SEATS[0]].act("new_campaign");assert one["phase"]=="finished"
+            assert json.dumps(g.s["world"],sort_keys=True)==sealed
+            fresh=p[SEATS[1]].act("new_campaign")
+            cleared=SaveStore(Path(tmp)).load()["world"]
+            assert fresh["phase"]=="lobby" and all(cleared["actors"][r]==r for r in SEATS)
+            assert all(not cleared[k] for k in ("history","events","flags","visited"))
+            assert all(not v for v in cleared["knowledge"].values())
+            count["confirmedCleanNewCampaign"]=True
             count["missingProjectedLines"]=len(count["missingProjectedLines"])
             sampled=sorted(v for peer in p.values() for v in peer.rtts)
             return {**count,"checks":"transport+state vs independent oracle","acceptedScenes":0,
-                    "dataFingerprint":digest,"virtualCinemaMs":g.s["metrics"]["cinemaMs"],
-                    "virtualDecisionMs":g.s["metrics"]["choiceMs"],
+                    "dataFingerprint":digest,"virtualCinemaMs":runtime["cinemaMs"],
+                    "virtualDecisionMs":runtime["choiceMs"],
                     "localPollMedianMs":round(statistics.median(sampled),2),
                     "localPollP95Ms":round(sampled[min(len(sampled)-1,round(len(sampled)*.95))],2)}
         finally:
@@ -186,9 +263,19 @@ def run(root,route,choice_ms=15000):
 if __name__=="__main__":
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root",type=Path,default=SRC)
-    parser.add_argument("--route",type=Path,help="JSON map choice ID to per-seat option IDs")
+    group=parser.add_mutually_exclusive_group()
+    group.add_argument("--route",type=Path,help="JSON map choice ID to per-seat option IDs")
+    group.add_argument("--transfer-case",choices=("field","reserve","dispatch"),help="Reproducible role transfer and checkpoint audit")
     parser.add_argument("--discussion-ms",type=int,default=15000)
     args=parser.parse_args()
     if not 0<=args.discussion_ms<=300000:parser.error("--discussion-ms out of bounds")
-    print(json.dumps(run(args.root,json.loads(args.route.read_text(encoding="utf-8-sig")) if args.route else {},
-                         args.discussion_ms),ensure_ascii=False,sort_keys=True))
+    route=json.loads(args.route.read_text(encoding="utf-8-sig")) if args.route else {}
+    if args.transfer_case:
+        route=json.loads(Path(__file__).with_name("transfer_cases.json").read_text(encoding="utf-8"))[args.transfer_case]
+    result=run(args.root,route,args.discussion_ms)
+    if args.transfer_case:
+        assert result["wireDropsAtReassignment"]==result["shippingCheckpointReopens"]==1, "transfer not actually exercised"
+        wanted={"field":{"denis":"timur","vera":"vera"},"reserve":{"denis":"denis","vera":"asya"},
+                "dispatch":{"denis":"denis","vera":"lida"}}[args.transfer_case]
+        assert result["endingActors"]==wanted, "published route no longer reached its designated replacement"
+    print(json.dumps(result,ensure_ascii=False,sort_keys=True))

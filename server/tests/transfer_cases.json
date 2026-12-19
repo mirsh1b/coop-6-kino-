@@ -1,0 +1,72 @@
+{
+  "field": {
+    "E06.C03": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E09.C01": {
+      "denis": "D1",
+      "vera": "V1"
+    },
+    "E09.C03": {
+      "denis": "LISTEN",
+      "vera": "CREW"
+    },
+    "E09.C04": {
+      "denis": "RETURN",
+      "vera": "MOVE"
+    }
+  },
+  "dispatch": {
+    "E06.C03": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E09.C01": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E09.C03": {
+      "vera": "LISTEN",
+      "denis": "CREW"
+    },
+    "E09.C04": {
+      "vera": "RETURN",
+      "denis": "MOVE"
+    },
+    "E04.C02": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E08.C03": {
+      "denis": "D2",
+      "vera": "V2"
+    }
+  },
+  "reserve": {
+    "E06.C03": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E09.C01": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E09.C03": {
+      "vera": "HELP",
+      "denis": "CREW"
+    },
+    "E09.C04": {
+      "vera": "RETURN",
+      "denis": "MOVE"
+    },
+    "E04.C02": {
+      "denis": "D2",
+      "vera": "V2"
+    },
+    "E08.C03": {
+      "denis": "D2",
+      "vera": "V2"
+    }
+  }
+}
