@@ -51,3 +51,24 @@ class PresentationBarrier(unittest.TestCase):
         for token in self.tokens:self.g.action(token,{"type":"loaded","rev":self.rev})
         self.g.state(a,frame=(self.rev,2999)); self.g.state(b,frame=(self.rev,2999))
         self.assertEqual(self.g.s["phase"],"choice")
+
+    def test_native_24s_report_lagging_167ms_then_submitted_tail(self):
+        a,b=self.tokens;self.g.c.scenes[self.g.s["scene"]]["durationMs"]=24000
+        for pos in range(1000,24000,1000):
+            self.now+=1000
+            for token in self.tokens:self.g.state(token,frame=(self.rev,pos),supports_recovery=True)
+        self.now+=833
+        self.g.state(a,frame=(self.rev,24000),supports_recovery=True)
+        self.g.state(b,frame=(self.rev,23833),supports_recovery=True)
+        self.now+=167
+        for _ in range(170):
+            self.now+=1000
+            self.g.state(a,frame=(self.rev,24000),supports_recovery=True)
+            second=self.g.state(b,frame=(self.rev,23833),supports_recovery=True)
+        self.assertEqual(second["elapsedMs"],24000)
+        self.assertEqual(second["phase"],"playing");self.assertTrue(second["endBarrier"])
+        self.assertEqual(second["pauseReasons"],[])
+        self.assertEqual(self.g.s["display"]["confirmed"],{"denis":24000,"vera":23833})
+        final=self.g.state(b,frame=(self.rev,24000),supports_recovery=True)
+        self.assertEqual(final["phase"],"choice")
+        self.assertFalse(final["endBarrier"])
