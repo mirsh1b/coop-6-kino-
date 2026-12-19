@@ -24,13 +24,22 @@ async def run(a):
  a.output.mkdir(parents=True,exist_ok=True)
  report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
  if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
- contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS}
+ contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS}
  async with async_playwright() as pw:
   async def observe(r,seat):
    if '/api/' not in r.url or r.status!=200:return
    try:data=await r.json()
    except Exception:return
    if 'self' not in data or data['self'].get('role')!=seat:return
+   tag=data.get('sceneTag')
+   if tag:
+    key=(tag,data.get('sceneRev'),data['self'].get('character'));bag=role_scene_cache[seat]
+    if data.get('scene') is not None:
+     if len(bag)>=8 and key not in bag:bag.clear()
+     bag[key]=data['scene']
+    elif data.get('sceneUnchanged'):
+     if key not in bag:return
+     data=dict(data,scene=bag[key])
    prior=last.get(seat,{})
    if (data.get('rev',0),data.get('serverTimeMs',0))<(prior.get('rev',0),prior.get('serverTimeMs',0)):return
    last[seat]=data
@@ -82,8 +91,10 @@ async def run(a):
    if a.mode=='lobby':
     if a.capture:await asyncio.sleep(2.5)
     return report
-   await wait_for(lambda:all(last[s]['phase']=='playing' and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
+   await wait_for(lambda:all(last[s]['phase']=='playing' and last[s].get('scene') and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
    start=time.monotonic();report['initialScene']=last[SEATS[0]]['scene']['id']
+   if getattr(a,'film_driver',None):
+    return await a.film_driver(a,pages,last,report,errors,start)
    for p in pages:await p.evaluate('window.__qaf.running=true')
    await wait_for(lambda:all(last[s]['phase']=='choice' and last[s].get('decision') for s in SEATS),a.scene_timeout,'no first real decision')
    for p in pages:await p.evaluate('window.__qaf.running=false')
