@@ -1,0 +1,15 @@
+{
+  "runtimeSourceSha256": "9f0a1c0414089ab19becc88ded01ab61a962d2e2eb7bcf7169e8604441c33964",
+  "algorithm": "reachable witnesses through the production host; asset-content hashes and per-role projections. Reduced world read sets: this is a lower bound, not an exhaustive coverage proof for credits, camera switching, policy, transition timing or all traces",
+  "states": 113,
+  "reachableProjectionCount": 182,
+  "reachedSceneCount": 26,
+  "declaredSceneCount": 26,
+  "endTransitions": 4,
+  "incomplete": false,
+  "stateLimit": 7000,
+  "inventoryRows": 192,
+  "newRows": 182,
+  "completePlaybackApproval": false,
+  "actualWatchedByThisTool": 0
+}
