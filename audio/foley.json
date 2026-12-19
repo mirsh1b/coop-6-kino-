@@ -97,5 +97,69 @@
     "phaseSet": "room135",
     "sha256": "be85b6bc0a4a10d73b70b484512623974181231b1c24eb007d626f7ed6271c64",
     "url": "/assets/audio/be85b6bc0a4a10d7.ogg"
+  },
+  "FX.13": {
+    "bus": "ambience",
+    "description": "empty-wheel-wet-paving",
+    "durationMs": 2800,
+    "loop": false,
+    "sha256": "1558f9aa07bfad82f7607d599909c2663f988c0408150a2d3c4238c605e0cf9a",
+    "url": "/assets/audio/1558f9aa07bfad82.ogg"
+  },
+  "FX.14": {
+    "bus": "ambience",
+    "description": "loose-certificates-in-breeze",
+    "durationMs": 1620,
+    "loop": false,
+    "sha256": "050f02978229013cb9ea5cb94a991f41124cb09e1ade3a9dbce669845ed0629f",
+    "url": "/assets/audio/050f02978229013c.ogg"
+  },
+  "FX.15": {
+    "bus": "ambience",
+    "description": "little-door-bell-g4",
+    "durationMs": 1950,
+    "loop": false,
+    "sha256": "4e254e06b1f2a42214aaa4a4a14362c47e1bd18bd68335a8b128037faa6658a7",
+    "url": "/assets/audio/4e254e06b1f2a422.ogg"
+  },
+  "FX.16": {
+    "bus": "ambience",
+    "description": "archive-single-sheet-roller",
+    "durationMs": 2700,
+    "loop": false,
+    "sha256": "9877bf22cce2c9d9e675ddea5de23dfde180d1fea4e35ae7d229b413b64fa4c1",
+    "url": "/assets/audio/9877bf22cce2c9d9.ogg"
+  },
+  "FX.17": {
+    "bus": "ambience",
+    "description": "scanner-stop-relay",
+    "durationMs": 900,
+    "loop": false,
+    "sha256": "08d337bfad47f7ca1f8d72bb96407a80bf095bc4a54eca4c60b430137f918d95",
+    "url": "/assets/audio/08d337bfad47f7ca.ogg"
+  },
+  "FX.18": {
+    "bus": "ambience",
+    "description": "handset-connection",
+    "durationMs": 760,
+    "loop": false,
+    "sha256": "5135992a651916673bb4981067c3cb5937c2e6cf525371b0ccac195e2f8169bf",
+    "url": "/assets/audio/5135992a65191667.ogg"
+  },
+  "FX.19": {
+    "bus": "ambience",
+    "description": "quiet-clinic-corridor",
+    "durationMs": 16007,
+    "loop": true,
+    "sha256": "7147e0351d68f3ca550e85e31fadba9f7bab5cab50171bff6a969ed29d2d3100",
+    "url": "/assets/audio/7147e0351d68f3ca.ogg"
+  },
+  "FX.20": {
+    "bus": "ambience",
+    "description": "wet-canopy-and-paving",
+    "durationMs": 17387,
+    "loop": true,
+    "sha256": "b6570f2aca3ee796bd29bee6b38b251a57bc74f81efe23bf0e254d73325a96b6",
+    "url": "/assets/audio/b6570f2aca3ee796.ogg"
   }
 }
