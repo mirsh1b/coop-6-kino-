@@ -70,5 +70,32 @@
     "loop": false,
     "sha256": "0278602860f4e74b3b400895183862674b77cc4fcba525b469f6aedf09dc72da",
     "url": "/assets/audio/0278602860f4e74b.ogg"
+  },
+  "FX.10": {
+    "bus": "ambience",
+    "description": "continuous-cavity-room",
+    "durationMs": 135000,
+    "loop": true,
+    "phaseSet": "room135",
+    "sha256": "5daf0c69c3f9faba8cb32e747d6683024d6a5b70ccc655c484b391ddeb3ee8ca",
+    "url": "/assets/audio/5daf0c69c3f9faba.ogg"
+  },
+  "FX.11": {
+    "bus": "ambience",
+    "description": "continuous-cavity-near-a",
+    "durationMs": 135000,
+    "loop": true,
+    "phaseSet": "room135",
+    "sha256": "978656ab5b5c76dfaeebbf567823fdd9ab725e09cff54233bcfd3fc524589e43",
+    "url": "/assets/audio/978656ab5b5c76df.ogg"
+  },
+  "FX.12": {
+    "bus": "ambience",
+    "description": "continuous-cavity-near-b",
+    "durationMs": 135000,
+    "loop": true,
+    "phaseSet": "room135",
+    "sha256": "be85b6bc0a4a10d73b70b484512623974181231b1c24eb007d626f7ed6271c64",
+    "url": "/assets/audio/be85b6bc0a4a10d7.ogg"
   }
 }
