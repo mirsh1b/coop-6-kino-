@@ -61,7 +61,7 @@ function actorFrom(source,role,shadowTexture){
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
  for(const side of ['l','r'])for(const finger of ['index','middle','ring','pinky','thumb']){const k=finger+'_03_'+side,b=bones[k],parent=bones[finger+'_02_'+side];if(b&&parent)tips[k]=world(b).sub(world(parent)).normalize().applyQuaternion(frame(b).invert());}
- const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66}[role]||1.74,unscaled=world(bones.head).y+.167;
+ const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66,adulta:1.69,adultb:1.58,portera:1.77,porterb:1.75,porterc:1.86,porterd:1.65,portere:1.72}[role]||1.74,unscaled=world(bones.head).y+.167;
  const k=height/unscaled;mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);
  // One cheap transparent draw per actor contains a body penumbra and two
  // sole-shaped contact cores. They track the actual solved feet, including lift.
@@ -212,7 +212,7 @@ function soleContact(a){const geom=a.shadow.geometry,pos=geom.attributes.positio
 function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
 function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;const inYard=setup==='square-left'||setup==='square-right',fabric=inYard&&((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role)));if(fabric){m.drop=-.28*H(t,.35,2.3)+.19*H(t,3.9,8.9);m.spine=[.32*H(t,.3,2.4)-.15*H(t,5,9),0,0];}
- group.visible=m.visible!==false;group.position.copy(m.pos);group.position.y+=m.elevation||0;if(m.elevation&&m.feet){for(const foot of Object.values(m.feet))foot.y+=m.elevation;}group.rotation.y=m.yaw;group.updateMatrixWorld(true);
+ group.visible=m.visible!==false;group.position.copy(m.pos);group.position.y+=m.elevation||0;if(m.elevation&&m.feet&&!m.fixedFeet){for(const foot of Object.values(m.feet))foot.y+=m.elevation;}group.rotation.y=m.yaw;group.updateMatrixWorld(true);
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
  const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
  mesh.position.y=(m.pelvis||0)+(m.drop||0)+.0018*Math.sin(1.7*clock+ph);
@@ -253,6 +253,7 @@ function perform(a,m,ctx,t,st,setup,variant){
   const contact=inYard?yardHands(role,variant,t,s):null;if(contact)target.lerp(contact[0],contact[1]);
   if(m.hands?.[s]){const hand=m.hands[s],v=hand.values,q=hand.space==='world'?B(v[0],v[1],v[2]):local(v[0],v[2],-v[1]);target.lerp(q,clamp(v[3]));}
   solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
+  const hh=m.hands?.[s];if(hh?.pad==='palm'){const bone=b['hand_'+s];const palm=world(bone).lerp(world(b['middle_01_'+s]),.68);const wgt=clamp(hh.values[3]);if(wgt>0)solve(b['upperarm_'+s],b['lowerarm_'+s],bone,target.clone().sub(palm.sub(world(bone)).multiplyScalar(wgt)),pole);}
   // Relax finger knuckles slightly rather than leaving an outstretched star pose.
   for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
     const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
@@ -288,7 +289,7 @@ function setupWorld(setSource,sources,d,shadowTex,portable,environment){
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
  const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
  paper.visible=false;paper.castShadow=true;scene.add(paper);
- return {scene,scenery,actors,n,paper,d};
+ return {scene,scenery,actors,n,paper,d,portraitSurfaces:new Map()};
 }
 function paperAndProps(w,d,t,st){
  const o=w.n;
@@ -378,7 +379,7 @@ export async function createStage(canvas){
     const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,portable,environments.get(outside)?.texture);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
- const [w,c,clip]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null]);return [w,c,clip];}
+ const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl)]))]);return [w,c,clip,portraits];}
  function draw(ms,ctx={}){if(!active||closed)return false;const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
  // The hardware path preserves native pixels. Software partners render the same
  // authored key times/positions at a bounded internal resolution; menus stay native.
@@ -393,6 +394,17 @@ export async function createStage(canvas){
  const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
- return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip]=await load(d);if(token!==serial||closed)return;for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
+ // Shared geometry retains dark display material when a different shot/seat has
+ // no authorisation. Only the selected screen is cloned; cached photo assets do
+ // not themselves attach to world instances or get assigned in preload.
+ for(const item of w.portraitSurfaces.values()){item.mesh.material=item.blank;if(item.frame){item.frame.dispose();item.frame=null;}}
+ for(const [name,map] of portraits){if(!/^[a-z][a-z0-9_]{0,32}$/.test(name))throw Error('Неверная поверхность вставки.');
+  let item=w.portraitSurfaces.get(name);if(!item){const o=w.scenery.getObjectByName(name);if(!o||!o.isMesh||Array.isArray(o.material))throw Error('Нет поверхности разрешённого портрета.');item={mesh:o,blank:o.material,frame:null};w.portraitSurfaces.set(name,item);}
+  const c=document.createElement('canvas'),g=c.getContext('2d');c.width=640;c.height=400;g.fillStyle='#182328';g.fillRect(0,0,c.width,c.height);
+  const a=map.image;const scale=Math.min((c.width-12)/a.width,(c.height-8)/a.height),wi=a.width*scale,hi=a.height*scale;g.drawImage(a,(c.width-wi)/2,(c.height-hi)/2,wi,hi);
+  const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:true});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
+ }
+ for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],c.uniformTier);active={w,d,cardMap,clip};},draw,
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }

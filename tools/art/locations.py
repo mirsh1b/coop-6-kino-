@@ -182,5 +182,18 @@ def booth(k):
  for yy in (-.07,.04):cy('Rolled spare sock',(.71,.64+yy,.425),.035,.13,'greycloth','x','pair',v=16)
  pivot(k,'pair',(.71,.64,.43))
  cy('Steel flask',(-.04,1.91,.131),.048,.25,'steel',g='flask',v=20);cy('Flask lid',(-.04,1.91,.279),.049,.058,'darkmetal',g='flask',v=20);pivot(k,'flask',(-.04,1.91,.12))
+ # The two posts move as objects. Floor graphics are fixed surveying marks.
+ for i,(px,py) in enumerate([(-.39,2.52),(.75,2.62)]):
+  name='post_'+str(i);cy('Cast queue base',(px,py,.055),.15,.095,'rubber',g=name,v=20)
+  cy('Removable queue stem',(px,py,.57),.028,1.06,'steel',g=name,v=16)
+  cy('Post band',(px,py,.92),.033,.125,'ochre',g=name,v=16);sp('Post cap',(px,py,1.112),(.041,.041,.045),'darkmetal',g=name)
+  pivot(k,name,(px,py,.02))
+ # Loose old sign and lashing separate from the underlying hinged gate.
+ cu('Take-down slip',(-1.83,3.836,1.09),(.49,.008,.176),'mail',.004,g='oldboard');le('Old placard','ПУНКТ  2',(-1.83,3.828,1.09),.058,'ink',g='oldboard');pivot(k,'oldboard',(-1.83,3.836,1.09))
+ for i in range(3):cy('Service tie',(-1.77,3.415,1.11+.015*i),.040,.012,'paper',g='gate_tie',v=18)
+ ba('Loose tie end',(-1.77,3.40,1.10),(-1.71,3.40,.98),.009,'paper','gate_tie');pivot(k,'gate_tie',(-1.77,3.415,1.11))
+ # A blank, local document sleeve can be carried without giving the other player
+ # the approved image; the sole mapped photo panel is isolated above.
+ cu('Parcel binding band',(-.04,1.90,.248),(.106,.098,.031),'paper',.008,g='flask_label');pivot(k,'flask_label',(-.04,1.90,.248))
 def build(which,k):
  {'set04':car,'set05':booth}[which](k)
