@@ -10,7 +10,7 @@ function accept(s,sent){if(!isNewer(snapshot,s,sent,lastSent))return;snapshot=s;
  screen.accept(s,sent);
 }
 async function poll(){const sent=performance.now();try{
- const ack=screen.renderAck,tail=ack&&snapshot?.sceneRev===ack.rev?'?rev='+encodeURIComponent(ack.rev)+'&playedMs='+encodeURIComponent(ack.ms)+'&recover=1':'';const s=await request('state'+(fresh?'?fresh=1':tail));fresh=false;accept(s,sent);
+ const ack=screen.renderAck,tail=ack&&snapshot?.sceneRev===ack.rev?'?rev='+encodeURIComponent(ack.rev)+'&playedMs='+encodeURIComponent(ack.ms)+'&recover=1&relay=1':'';const s=await request('state'+(fresh?'?fresh=1':tail));fresh=false;accept(s,sent);
  }catch(e){if(e.status===401){snapshot=null;fresh=false;screen.close();lobby.seat(null);$('lobby').hidden=false;$('screen').hidden=true;}else{lobby.status(false);if(snapshot&&snapshot.phase!=='lobby'){screen.lost();fresh=true;}else if(!snapshot)lobby.error(e.message);}}
  if((!snapshot||snapshot.phase==='lobby')&&(performance.now()>=publicAt||!lobby.online)){
   publicAt=performance.now()+1200;try{const p=await request('lobby');lobby.public(p);lobby.status(true);}catch(e){lobby.status(false);lobby.error(e.message);}

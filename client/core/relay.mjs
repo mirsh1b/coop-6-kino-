@@ -1,7 +1,10 @@
-import {localMedia} from './mixer.mjs';
+import {localMedia,envelope} from './mixer.mjs';
 // Ordered radio exchanges use their own clock: the world (and other client)
 // remain stopped at the decision. Reload stores only an offset for this seat,
 // never the line, option, plot event or media permission.
+export function authorizedRelay(s){if(s?.phase!=='choice')return null;const own=s.self?.submitted?s.self?.relay:null,relay=own||s.decision?.relay;
+ if(!relay)return null;const key=s.decision?.key||relay.key||(typeof relay.id==='string'&&relay.id.endsWith('.relay')?relay.id.slice(0,-6):null);
+ return key?{relay,key,own:!!own}:null;}
 export class PrivateRelay {
  constructor(mixer,{fetcher=globalThis.fetch?.bind(globalThis),storage,base=globalThis.location?.href}={}){this.mixer=mixer;this.fetcher=fetcher;try{this.storage=storage??globalThis.sessionStorage;}catch{this.storage=null;}this.base=base;this.run=0;this.key='';this.cue=null;this.buffer=null;this.source=null;this.elapsed=0;this.anchor=0;this.done=false;this.loading=false;this.error=null;this.lastSave=0;}
  position(){return Math.min(this.duration||0,this.elapsed+Math.max(0,this.source?(this.mixer.context.currentTime-this.anchor)*1000:0));}
@@ -9,16 +12,19 @@ export class PrivateRelay {
  readMark(rev,role){try{const m=JSON.parse(this.storage?.getItem(this.savedKey)||'null');return m&&m.rev===rev&&m.role===role&&Number.isFinite(m.ms)&&m.ms>=0?m.ms:0;}catch{return 0;}}
  saveMark(){if(!this.cue)return;try{this.storage?.setItem(this.savedKey,JSON.stringify({rev:this.rev,role:this.role,ms:Math.round(this.position())}));}catch{}}
  hold(){if(!this.source)return;this.elapsed=this.position();const source=this.source;this.source=null;source.onended=null;try{source.stop();source.disconnect();}catch{}this.saveMark();}
- reset(forget=false){++this.run;this.abort?.abort();this.hold();this.key='';this.cue=null;this.buffer=null;this.elapsed=0;this.done=false;this.loading=false;this.error=null;if(forget){try{this.storage?.removeItem(this.savedKey);}catch{}}}
+ reset(forget=false){++this.run;this.abort?.abort();this.hold();this.key='';this.cue=null;this.buffer=null;this.curve=null;this.elapsed=0;this.lastSave=0;this.done=false;this.loading=false;this.error=null;if(forget){try{this.storage?.removeItem(this.savedKey);}catch{}}}
  async prepare(rev,role,decision){
   const cue=decision?.relay;if(!cue){if(this.cue)this.reset(true);return;}const key=rev+':'+role+':'+decision.key+':'+cue.id;
   if(this.key===key)return;this.reset(false);const run=this.run;this.key=key;this.rev=rev;this.role=role;this.cue=cue;this.loading=true;this.abort=new AbortController();
   try{if(!cue.url||cue.missingAudio||!(cue.durationMs>0))throw Error('Нет звука входящей реплики.');
    const res=await this.fetcher(localMedia(cue.url,this.base),{signal:this.abort.signal,cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('Не удалось получить входящую реплику.');
    const buffer=await this.mixer.context.decodeAudioData(await res.arrayBuffer());if(run!==this.run)return;
-   if(!(buffer.duration>0))throw Error('Пустая входящая реплика.');this.buffer=buffer;this.duration=buffer.duration*1000;this.elapsed=Math.min(this.readMark(rev,role),this.duration);this.done=this.elapsed>=this.duration-20;this.loading=false;
+   if(!(buffer.duration>0))throw Error('Пустая входящая реплика.');this.buffer=buffer;this.curve=Array.isArray(cue.envelope)||!buffer.getChannelData?null:envelope(buffer);this.duration=buffer.duration*1000;this.elapsed=Math.min(this.readMark(rev,role),this.duration);this.done=this.elapsed>=this.duration-20;this.loading=false;
   }catch(e){if(run!==this.run||e.name==='AbortError')return;this.error=e;this.loading=false;throw e;}
  }
+ expression(){if(!this.source||!this.cue)return {speaker:null,mouth:0};const cue=this.cue,pos=this.position();let a,h,scale;
+  if(Array.isArray(cue.envelope)&&cue.envelopeHz>0){a=cue.envelope;h=1000/cue.envelopeHz;scale=255;}else if(this.curve){a=this.curve.bins;h=this.curve.stepMs;scale=1;}else return {speaker:cue.speaker||null,mouth:0};
+  const x=pos/h,i=Math.floor(x),f=x-i;return {speaker:cue.speaker||null,mouth:Math.min(1,Math.max(0,((a[i]||0)*(1-f)+(a[i+1]||0)*f)/scale))};}
  update(allowed){if(!allowed||!this.mixer.ready||this.mixer.context?.state!=='running'){this.hold();return;}
   if(!this.buffer||this.done||this.loading||this.error)return;
   if(!this.source){const source=this.mixer.context.createBufferSource();source.buffer=this.buffer;source.connect(this.mixer.sends[this.cue.bus==='speech'?'speech':'radio']);this.source=source;this.anchor=this.mixer.context.currentTime;

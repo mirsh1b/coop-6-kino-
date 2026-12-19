@@ -18,10 +18,10 @@ def run():
             a,b=pages
             for p in pages:p.wait_for_selector('.scene-insert[data-kind=archive]:visible');assert 'Сохранённое наблюдение.' in p.locator('.scene-insert').inner_text()
             a.wait_for_selector('#choice-sheet:visible');b.wait_for_selector('#choice-wait:visible');assert b.locator('#choice-sheet').is_hidden();assert counts==[0,0],counts
-            a.locator('#answers button').first.click();a.locator('#confirm').click();b.wait_for_selector('#subtitles:visible');assert 'Проверка канала.' in b.locator('#subtitles').inner_text();assert b.locator('#choice-sheet').is_hidden();assert a.locator('#subtitles').is_hidden()
-            b.wait_for_selector('#choice-sheet:visible');assert counts==[0,1],counts;b.locator('#answers button').first.click();b.locator('#confirm').click()
+            a.locator('#answers button').first.click();a.locator('#confirm').click();b.wait_for_selector('#subtitles:visible');assert 'Проверка канала.' in b.locator('#subtitles').inner_text();assert b.locator('#choice-sheet').is_hidden();assert 'Проверка канала.' in a.locator('#subtitles').inner_text();assert a.locator('#choice-wait').is_hidden()
+            b.wait_for_selector('#choice-sheet:visible');assert counts==[1,1],counts;b.locator('#answers button').first.click();b.locator('#confirm').click()
             for p in pages:p.wait_for_selector('#hold-title:text("Конец сеанса")')
-            assert all(x>0 for x in acks),acks;assert not err,err;print('PASS: two drawn-frame ACKs, archived card, first-seat-only prompt, second-seat-only audio and subtitle, second prompt after hearing, one committed resolution; test fixture.')
+            assert all(x>0 for x in acks),acks;assert not err,err;print('PASS: two drawn-frame ACKs, archived card, first-seat-only prompt, one outgoing and one incoming copy with respective subtitles, second prompt after hearing, one committed resolution; test fixture.')
         finally:
             for b in bs:b.close()
 if __name__=='__main__':run()

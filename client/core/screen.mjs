@@ -1,4 +1,4 @@
-import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
+import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
 const $=id=>document.getElementById(id);
 const any=(a,k)=>(a||[]).includes(k);const fmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);return x===null?def:x;}catch{return def;}}
@@ -37,7 +37,7 @@ export class Screen{
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.stop();const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
   this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
   if(old&&!old.self?.needsLoad&&s.self?.needsLoad)this.acked=false;
-  if(s.phase==='choice'&&s.decision?.relay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,s.decision).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
+  const roleRelay=authorizedRelay(s);if(roleRelay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,roleRelay).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
   else if(this.relay.cue)this.relay.reset(true);
   if(old?.phase!=='choice'&&s.phase==='choice')this.choiceAt=now;
   if(!this.raf){this.raf=requestAnimationFrame(t=>this.frame(t));}
@@ -67,14 +67,14 @@ export class Screen{
  catch(e){this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}}
  answersClear(){this.key='';this.selected=null;this.busy=false;$('answers').replaceChildren();$('choice-sheet').hidden=true;$('choice-wait').hidden=true;$('confirm').disabled=true;}
  renderChoices(){const s=this.s,d=s.decision;const open=s.phase==='choice'&&!s.paused&&this.prepared&&!this.offline&&!this.localError;
-  const relaying=!!d?.relay&&!this.relay.done;const waiting=open&&(s.self.submitted||!d);$('choice-wait').hidden=!waiting;if(waiting){$('choice-wait').lastElementChild.textContent=s.self.submitted?'Ваш ответ принят. Ждём напарника.':'Сейчас отвечает напарник.';}
-  if(!open||s.self.submitted||!d||relaying){$('choice-sheet').hidden=true;return;}
+  const relaying=!!authorizedRelay(s)&&!this.relay.done;const waiting=open&&!relaying&&(s.self.submitted||!d||d.waitPeerAudio);$('choice-wait').hidden=!waiting;if(waiting){$('choice-wait').lastElementChild.textContent=d?.waitPeerAudio?'Напарник дослушивает передачу.':s.self.submitted?'Ваш ответ принят. Ждём напарника.':'Сейчас отвечает напарник.';}
+  if(!open||s.self.submitted||!d||relaying||d.waitPeerAudio){$('choice-sheet').hidden=true;return;}
   const sig=JSON.stringify([s.sceneRev,d.key,d.options]);if(sig!==this.key){this.key=sig;this.selected=null;$('choice-prompt').textContent=d.prompt||'Ваше решение';$('answers').replaceChildren();
    for(const option of d.options){const b=document.createElement('button');b.type='button';b.textContent=option.label;b.setAttribute('aria-pressed','false');
     b.addEventListener('click',()=>{if(this.busy||this.s?.self.submitted)return;this.selected=option.id;for(const x of $('answers').children)x.setAttribute('aria-pressed',String(x===b));$('confirm').disabled=false;});$('answers').append(b);} }
   $('confirm').disabled=!this.selected||this.busy;for(const b of $('answers').children)b.disabled=this.busy;$('choice-sheet').hidden=false;
  }
- async choose(){const s=this.s,d=s?.decision;if(this.busy||!d||!this.selected||s.paused||s.self.submitted)return;this.busy=true;this.renderChoices();
+ async choose(){const s=this.s,d=s?.decision;if(this.busy||!d||!this.selected||s.paused||s.self.submitted||d.waitPeerAudio||(d.relay&&!this.relay.done))return;this.busy=true;this.renderChoices();
   const key=d.key;try{await this.action({type:'choice',key,option:this.selected,rev:s.sceneRev});}
   catch(e){this.notice(e.message);}finally{this.busy=false;if(this.s)this.renderChoices();}}
  overlay(mode,title='',info='',button=''){
@@ -126,15 +126,19 @@ export class Screen{
   if(visiblePlayback&&this.pendingPresent?.rev===s.sceneRev&&$('hold').hidden){this.renderAck=this.pendingPresent;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
   this.pendingPresent=null;
   this.mixer.update(tscene,playing,resuming?1:this.clock.rate||1,{waiting,idleMs:idle});
-  const oldDone=this.relay.done;this.relay.update(waiting&&!s.self.submitted&&!this.localError);
+  const activeRoleRelay=authorizedRelay(s),canRelay=!!activeRoleRelay&&waiting&&!this.localError;
+  const oldDone=this.relay.done;this.relay.update(canRelay);
+  if(activeRoleRelay?.own&&this.relay.done&&s.self.relayNeedsAck&&this.relayAck!==this.relay.key&&t>=(this.relayRetryAt||0)){
+   const ackKey=this.relay.key;this.relayAck=ackKey;this.action({type:'relay_done',rev:s.sceneRev,key:activeRoleRelay.key}).catch(e=>{if(this.relayAck===ackKey){this.relayAck=null;this.relayRetryAt=performance.now()+800;}if(e.code!=='connection'&&e.code!=='stale_scene')this.notice(e.message);});}
+
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
-  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
+  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError='Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
   const shown=this.picture.presentation;if(shown)this.hasPicture=true;
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
    if(playing&&shown.kind!=='still')this.meter.frame(t,{rev:s.sceneRev,kind:shown.kind,width:shown.width,height:shown.height,backend:shown.backend,viewportWidth:innerWidth,viewportHeight:innerHeight,dropped:shown.dropped});}
   const note=$('cut-note');if(resuming){if(note.hidden){note.textContent='ВОССТАНОВЛЕНИЕ СВЯЗИ';note.hidden=false;}}else if(!note.hidden)note.hidden=true;
-  const activeRelay=this.relay.cue&&!this.relay.done&&waiting&&!s.self.submitted;
+  const activeRelay=this.relay.cue&&!this.relay.done&&canRelay;
   if(activeRelay){this.captions.show([{...this.relay.cue,atMs:0}],this.relay.position(),{suppress:this.relay.loading});}
   else this.captions.show(s.scene.cues||[],tscene,{suppress:!playing});
   this.inserts.draw(shot,!playing&&!waiting);const cams=this.picture.cameras(tscene);$('camera').hidden=!cams.length;
