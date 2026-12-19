@@ -137,6 +137,6 @@ def build():
         for j,(who,t) in enumerate([('timur','Это Маяк. У меня другая камера и свой список. Вызов не закрываю.'),('asya','Это Рысь. Здесь мой список площадки. Я отвечаю за собственный канал.'),('lida','Это диспетчерская. Полевую камеру не изображаю: у меня сводка и два ответа с места.')]):
             b.say(s,21.5,150+i*3+j,who,t,seat,'radio',when=allof(F('handoff.seat',seat),actor(seat,who)),owner=who)
     b.say(s,21.5,156,'g02','Второй лист на столе. Номер один не означает, что человека вывели первым. Проверьте копирку под исходным нарядом.','both','radio',when=off(anyof(state('denis','dead'),state('vera','dead'))))
-    s['outcomes']=[route(None)];E(s,[(0,19)],False,[(10,31)])
+    s['outcomes']=[route('E10.S01')];E(s,[(0,19)],False,[(10,31)])
     return b
 if __name__=='__main__':build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)
