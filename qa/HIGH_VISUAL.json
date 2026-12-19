@@ -1,0 +1,49 @@
+{
+  "olderBuild": "da9ed8b6fa06263fe8412eb022ec061b5f4af56b",
+  "highBuild": "26b6dbcb3af9cc9382a4bdf13919717edb711db4",
+  "sameSeat": "denis",
+  "sameShot": "E01.S01.P05",
+  "scene": "E01.S02C",
+  "sameSelectionPair": [
+    "D2",
+    "V1"
+  ],
+  "positionsMs": {
+    "before": 5835,
+    "after": 5829
+  },
+  "after": {
+    "submitted": true,
+    "nextCompositorOpportunityObserved": true,
+    "profile": "high",
+    "actualBackend": "software",
+    "viewport": [
+      960,
+      540
+    ],
+    "secondRole": "vera",
+    "secondProfile": "compat"
+  },
+  "sourceLimit": "before extracted from lossy real viewport video; after PNG from actual High framebuffer; cannot attribute every pixel difference to shading",
+  "observations": [
+    "corridor beyond the door is actually lit and visible",
+    "distinct directional shadows and wood/fabric detail",
+    "same-role result at nearly the same position; no overall performance or full-cut approval"
+  ],
+  "pngSha256": {
+    "before": "d7308ecc01fb10ab8f5e643f6b822f66204aeb4502cf94381b6d6736d960fdb7",
+    "after": "c4905a307ed8647f21c977fd14a7703d43086b0b9f9649eec1b845993cf6dc82",
+    "comparison": "30209a970a64495daf36eedd56c42ea52e9c4746f7a89482ee2b2dab915bee1a"
+  },
+  "previousHeavyRecordedAttempt": {
+    "twoRealLastFrameMs": [
+      24000,
+      24000
+    ],
+    "choiceSheetShown": true,
+    "confirmedAnswerRecordedByHost": false,
+    "cause": "unresolved; this attempt is not a successful ordinary first-branch completion",
+    "distinctFromSuccessfulCheckpointScreenshot": true
+  },
+  "perceptualApproval": false
+}
