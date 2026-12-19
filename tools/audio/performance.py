@@ -19,7 +19,17 @@ def inhale(line_id,index,duration_ms,bus):
 
 def validate(d):
     if not d:return
+    if d.get('space') not in (None,'doorway'):raise ValueError('unknown acoustic perspective')
     if not isinstance(d.get('note'),str) or not d['note'].strip():raise ValueError('missing acting motivation')
     for k,v in d.get('beats',{}).items():
         if str(int(k))!=k or int(k)<0 or not isinstance(v,dict):raise ValueError('invalid speech beat')
         if not -6<=v.get('gainDb',0)<=1 or not 0<=v.get('inhaleMs',0)<=480 or not 0<=v.get('holdMs',0)<=850:raise ValueError('invalid acting beat limits')
+
+
+def space(y,setting):
+    # Gentle real obstruction, used only while the same actor is behind a closed door.
+    # Keep intelligible consonants; do not make a new actor by filtering a familiar voice.
+    if not setting:return y
+    if setting!='doorway':raise ValueError('unknown speech environment')
+    low=sosfilt(butter(2,3400,fs=RATE,btype='lowpass',output='sos'),y)
+    return np.asarray(.86*(.73*low+.27*y),dtype=np.float32)

@@ -55,7 +55,7 @@ def parts_of(source):
 def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('sheets',nargs='+',type=Path)
     p.add_argument('--models',type=Path,required=True,help='private model folder, never distributed')
-    p.add_argument('--threads',type=int,default=2);p.add_argument('--only',nargs='+');a=p.parse_args()
+    p.add_argument('--threads',type=int,default=2);p.add_argument('--only',nargs='+');p.add_argument('--reuse-identical',action='store_true',help='share bytes only when actor, text, bus, reading and direction are identical');p.add_argument('--checkpoint',type=Path,help='optional private resumable partial manifest, outside the released game');a=p.parse_args()
     base=ROOT/'audio'; target=base/'catalog.json'; original=json.loads(target.read_text()) if target.exists() else {}
     out=dict(original); voices=json.loads((base/'voices.json').read_text())
     if len(set(voices.values()))!=len(voices): raise ValueError('two characters share a speaker')
@@ -72,15 +72,28 @@ def main():
             validate(d);performances[k]=d
     rows=read_inputs(a.sheets,overrides,voices,set(a.only or [])); studio=Studio(a.models,a.threads)
     studio.words=set(re.findall(r'[а-яё]+',' '.join(x[1] for x in rows.values()).lower()))
-    changed=0
+    restored=0;shared=0;equivalent={}
+    if a.checkpoint:
+        if a.checkpoint.resolve().is_relative_to(Path(__file__).resolve().parents[2]):raise ValueError('private checkpoint must be outside the real game repo')
+        if a.checkpoint.is_file():
+            for k,entry in json.loads(a.checkpoint.read_text()).items():
+                if k in rows and k not in out:out[k]=entry;restored+=1
+    changed=0;identities={}
     for k,(row,spoken,voice) in rows.items():
         direction=performances.get(k,{})
         recipe=[RENDERER,k,row['speaker'],row['bus'],row['text'],spoken,voice]
         if direction:recipe+=['performance1',direction]
         fp=hashlib.sha256(json.dumps(recipe,
                                       ensure_ascii=False).encode()).hexdigest()
+        sameKey=hashlib.sha256(json.dumps([RENDERER,row['speaker'],voice,row['bus'],row['text'],spoken,row.get('direction',''),direction],ensure_ascii=False,sort_keys=True).encode()).hexdigest()
+        identities[k]=sameKey
         prev=out.get(k,{})
         if prev.get('recipe')==fp and (ROOT/prev['url'][1:]).is_file() and sha_file(ROOT/prev['url'][1:])==prev['sha256']:
+            equivalent.setdefault(sameKey,k);continue
+        if a.reuse_identical and sameKey in equivalent:
+            other=equivalent[sameKey];out[k]=dict(out[other],recipe=fp,sameTakeAs=other);shared+=1;changed+=1
+            print(k,row['speaker'],out[k]['durationMs'],out[k]['url'],'same authorized performance',other,flush=True)
+            if a.checkpoint:write_json(a.checkpoint,{i:v for i,v in out.items() if i in rows})
             continue
         chunks=[]; bounds=[];pos=0
         for txt,pause in parts_of(spoken):
@@ -99,7 +112,11 @@ def main():
                                'text':txt.replace('+','')})
             chunks.append(y);pos+=len(y)
         if any(int(b)>=len(bounds) for b in direction.get('beats',{})):raise ValueError('acting beat does not exist in spoken text '+k)
-        y=np.concatenate(chunks); data=pack(y,speech=True)
+        y=np.concatenate(chunks)
+        if direction.get('space'):
+            from performance import space
+            y=space(y,direction['space'])
+        data=pack(y,speech=True)
         if not bounds or data['durationMs']<170: raise ValueError('invalid speech '+k)
         if len(bounds)>1:
             # Give the UI the exact original wording/case/quotes, never synthesis-only spellings.
@@ -110,7 +127,23 @@ def main():
                 pieces.append(dict(b,text=' '.join(tokens[offset:offset+count])));offset+=count
             if offset==len(tokens) and all(t['text'] for t in pieces): data['segments']=pieces
         out[k]=dict(data,recipe=fp,speaker=row['speaker'],voiceId=voice,bus=row['bus'],text=row['text'])
+        equivalent.setdefault(sameKey,k)
         print(k,row['speaker'],data['durationMs'],data['url'],flush=True);changed+=1
-    if changed:write_json(target,out)
-    print(f'{changed} rendered, {len(rows)-changed} reused, {len(out)} catalog entries')
+        if a.checkpoint:write_json(a.checkpoint,{i:v for i,v in out.items() if i in rows})
+    # Deterministic base engines occasionally produce byte-identical independent renders.
+    # Record their one canonical source only when the character, acting, bus and words also agree.
+    paired=0
+    if a.reuse_identical:
+        by_take={}
+        for k,identity in identities.items():by_take.setdefault((identity,out[k]['sha256']),[]).append(k)
+        for group in by_take.values():
+            if len(group)<2:continue
+            base_key=sorted(group,key=lambda k:(bool(out[k].get('sameTakeAs')),k))[0]
+            for k in group:
+                old=out[k].get('sameTakeAs')
+                if k==base_key:
+                    if old:out[k].pop('sameTakeAs');paired+=1
+                elif old!=base_key:out[k]['sameTakeAs']=base_key;paired+=1
+    if changed or restored or paired:write_json(target,out)
+    print(f'{changed-shared} rendered, {shared} identical authorized takes, {len(rows)-changed} present, {len(out)} catalog entries')
 if __name__=='__main__':main()
