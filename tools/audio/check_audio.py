@@ -30,7 +30,9 @@ def run(root,mode,limit=None,complete=False):
         no(re.fullmatch(r'[0-9a-f]{16}\.ogg',name) is not None,key,'invalid content address');no(file.is_file(),key,'missing file')
         if not file.is_file():continue
         blob=file.read_bytes();sha=hashlib.sha256(blob).hexdigest();no(sha==c['sha256'] and name==sha[:16]+'.ogg',key,'digest differs')
-        if sha in digest_seen and mode!='fx':soft.append([key,'byte-identical to '+digest_seen[sha]])
+        if c.get('sameTakeAs'):
+            partner=catalog.get(c['sameTakeAs'],{});no(c['sameTakeAs']!=key and all(c.get(f)==partner.get(f) for f in ('sha256','voiceId','speaker','text','bus','segments','durationMs')),key,'shared take is not identical to its canonical reading')
+        elif sha in digest_seen and mode!='fx' and not catalog[digest_seen[sha]].get('sameTakeAs'):soft.append([key,'byte-identical to '+digest_seen[sha]])
         digest_seen[sha]=key;size+=len(blob)
         try:y=decode(file);p=maximum_peak(file)
         except Exception as e:fail.append([key,'cannot decode: '+str(e)[:160]]);continue
@@ -40,7 +42,12 @@ def run(root,mode,limit=None,complete=False):
         if .97<=p<.999:soft.append([key,f'near headroom {p:.4f}'])
         if mode=='speech':
             no(c.get('voiceId')==voices.get(c.get('speaker')),key,'role or performer mismatch');no(c.get('bus') in ('speech','radio'),key,'invalid dialogue bus');no(bool(c.get('text','').strip()),key,'empty subtitle')
-            no(c.get('envelopeHz')==25 and c.get('envelope')==envelope(y),key,'invalid mouth envelope');no(rms(y[:120])<.009 and rms(y[-240:])<.009,key,'phrase tail or attack interrupted')
+            v=y
+            if c.get('radioFinish'):
+                from radio_finish import speech_mask
+                a,b=c['speechStartMs'],c['speechEndMs'];no(c['bus']=='radio' and 0<=a<b<=c['durationMs'],key,'invalid radio voice support');v=speech_mask(y,a,b)
+                no(bool(c.get('segments')) and c['segments'][0]['atMs']>=a and c['segments'][-1]['endMs']<=b,key,'PTT leaked into subtitles');no(c['radioFinish']['keyInMs']<=a and c['radioFinish']['keyOutMs']<=c['durationMs']-b,key,'PTT overlaps actual speech')
+            no(c.get('envelopeHz')==25 and c.get('envelope')==envelope(v),key,'invalid mouth envelope');no(rms(y[:120])<.009 and rms(y[-240:])<.009,key,'phrase tail or attack interrupted')
             sections=c.get('segments',[]);no(not sections or ' '.join(s['text'] for s in sections)==' '.join(c['text'].split()),key,'segmented subtitle differs from screenplay')
         elif mode=='casting':
             sections=c['sections'];no(len(sections)==3,key,'incomplete audition')
