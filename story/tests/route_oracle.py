@@ -95,7 +95,7 @@ def play(route=None,start=None,world=None,root=BASE,snapshot=None):
         sid=advance(s,w,selection)
     return w,hist
 def active_timeline(scene,world,seat):
-    clips=sorted((sh['atMs'],sh['atMs']+sh['durationMs'],sh['id']) for sh in scene['shots'] if visible(sh,world,seat))
+    clips=sorted((sh['atMs'],sh['atMs']+sh['durationMs'],sh['id']) for sh in scene['shots'] if visible(sh,world,seat) and not sh.get('alternate'))
     cursor=0
     for a,z,ident in clips:
         if a!=cursor or z<=a:raise ValueError(('gap or overlap',scene['id'],seat,cursor,a,z,ident))
