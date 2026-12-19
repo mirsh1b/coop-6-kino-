@@ -27,7 +27,7 @@ foreach ($pass in 0..1) {
     }
     if (-not $live) { throw 'Embedded runtime/launcher failed to open the lobby' }
     $output = Join-Path $clean 'technical'
-    $params = @('tests/integration/duo.py','--origin',$base,'--build',$Revision,'--mode','first','--indices',"$pass","$pass",'--output',$output,'--load-timeout','170','--scene-timeout','170')
+    $params = @('tests/integration/duo.py','--origin',$base,'--build',$Revision,'--mode','first','--native-diagnostics','--indices',"$pass","$pass",'--output',$output,'--load-timeout','170','--scene-timeout','170')
     if ($pass -eq 1) { $params += '--reconnect' }
     # Keep raw engine errors private to this throwaway VM. Public logs carry technical codes only.
     python @params *> (Join-Path $clean 'private-test-log.txt')
@@ -39,12 +39,16 @@ foreach ($pass in 0..1) {
       Write-Output ("pass={0} seatPair={1} phaseA={2} phaseB={3} runtimeErrors={4} outcome={5}" -f $pass,$r.twoIndependentSeats,$r.lastState.denis.phase,$r.lastState.vera.phase,$r.runtimeErrors.Count,$r.outcomeCode)
     }
     if ($r) {
+      Write-Output ("independentStatic={0}" -f ($r.hostLiveness | ConvertTo-Json -Compress -Depth 4))
       foreach ($seat in @('denis','vera')) {
         $tail=$r.lastState.$seat
         $counts=$r.engine.$seat.geometry
         $n=@($r.phaseChanges.$seat).Count
         Write-Output ("seat={0} phase={1} paused={2} elapsedMs={3} holds={4} transitions={5} submittedFrames={6} drawingBuffer={7} adapterKind={8}" -f $seat,$tail.phase,$tail.paused,$tail.elapsedMs,($tail.pauseReasons -join ','),$n,$counts.stageFrameCount,$counts.stageBuffer,$counts.stageBackend)
+        Write-Output ("liveness[{0}]={1}" -f $seat,($r.browserLiveness.$seat | ConvertTo-Json -Compress -Depth 4))
+        Write-Output ("observation[{0}]={1}" -f $seat,($r.callbackLag.$seat | ConvertTo-Json -Compress -Depth 4))
         $claims=@($r.lastSentFrameClaims.$seat);$bounds=@($r.lastBoundaries.$seat);$changes=@($r.phaseChanges.$seat | Select-Object -Last 6)
+        Write-Output ("lastActualClaims[{0}]={1}" -f $seat,(@($r.lastNonemptyFrameClaims.$seat) | ConvertTo-Json -Depth 4 -Compress))
         Write-Output ("lastClaims[{0}]={1}" -f $seat,($claims | ConvertTo-Json -Depth 4 -Compress))
         Write-Output ("lastBoundaries[{0}]={1}" -f $seat,($bounds | ConvertTo-Json -Depth 4 -Compress))
         Write-Output ("lastTechnicalChanges[{0}]={1}" -f $seat,($changes | ConvertTo-Json -Depth 4 -Compress))

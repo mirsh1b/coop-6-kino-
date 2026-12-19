@@ -20,7 +20,7 @@ def frame_receipt(url):
  def number(k):
   v=q.get(k,[''])[0]
   return int(v) if v.isascii() and v.isdigit() and len(v)<=12 else None
- return {'rev':number('rev'),'playedMs':number('playedMs'),'recover':q.get('recover')==['1']}
+ return {'rev':number('rev'),'playedMs':number('playedMs'),'recover':q.get('recover')==['1'],'fresh':q.get('fresh')==['1']}
 def boundary_snapshot(d):
  rec=d.get('self',{}).get('recovery')
  return {'phase':d.get('phase'),'rev':d.get('sceneRev'),'elapsedMs':d.get('elapsedMs'),'endBarrier':bool(d.get('endBarrier')),'paused':bool(d.get('paused')),
@@ -39,17 +39,24 @@ async def run(a):
  report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
  if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
  review_tasks=[];review_closed=asyncio.Event()
- contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
+ host_watch=None;reaction_lag={}
+ if getattr(a,'native_diagnostics',False):
+  from native_liveness import HostHeartbeat,ResponseLag
+  host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
+ contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
  async with async_playwright() as pw:
   def outgoing(req,seat):
    entry=frame_receipt(req.url)
    if entry is not None:
-    sent_ack[seat]=(sent_ack[seat]+[entry])[-6:]
+    entry=dict(entry,observedRequestEpochMs=round(time.time()*1000));sent_ack[seat]=(sent_ack[seat]+[entry])[-6:]
+    if entry['rev'] is not None and entry['playedMs'] is not None:last_true_ack[seat]=(last_true_ack[seat]+[entry])[-6:]
   async def observe(r,seat):
    if '/api/' not in r.url or r.status!=200:return
+   received_epoch=time.time()*1000
    try:data=await r.json()
    except Exception:return
    if 'self' not in data or data['self'].get('role')!=seat:return
+   if host_watch:reaction_lag[seat].observe(data.get('serverTimeMs'),received_epoch,time.time()*1000)
    tag=data.get('sceneTag')
    if tag:
     key=(tag,data.get('sceneRev'),data['self'].get('character'));bag=role_scene_cache[seat]
@@ -80,6 +87,7 @@ async def run(a):
     if a.capture:options.update(record_video_dir=str(a.output/seat),record_video_size={'width':w,'height':h})
     c=await b.new_context(**options);contexts.append(c)
     await c.add_init_script(script=PERF)
+    if host_watch:await c.add_init_script(path=ROOT/'tests/integration/poll_liveness.js')
     if a.capture:
      stamp=(ROOT/'tools/qa/sync_stamp.js').read_text(encoding='utf-8').replace('__EPOCH__',str(report['captureReferenceEpochMs']));await c.add_init_script(script=stamp)
      p=a.output/seat;p.mkdir(parents=True,exist_ok=True)
@@ -162,6 +170,9 @@ async def run(a):
    return report
   finally:
    for p,seat in zip(pages,SEATS):
+    if host_watch:
+     try:report.setdefault('browserLiveness',{})[seat]=await asyncio.wait_for(p.evaluate('window.__nativeLiveness?.()'),6)
+     except Exception:report.setdefault('browserLiveness',{})[seat]={'noTimelyBrowserResponse':True}
     try:
      if a.capture:
       captureState=await p.evaluate('window.__p52StopAudio?.()');report.setdefault('audioCapture',{})[seat]=captureState
@@ -170,8 +181,10 @@ async def run(a):
      raw=await p.evaluate("({geometry:{...document.querySelector('#stage')?.dataset},windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)})")
      report.setdefault('engine',{})[seat]=engine_report(raw)
     except Exception:pass
+   if host_watch:
+    host_watch.__exit__(None,None,None);report['hostLiveness']=host_watch.result();report['callbackLag']={k:v.result() for k,v in reaction_lag.items()}
    if tasks:await asyncio.gather(*list(tasks),return_exceptions=True)
-   report['lastSentFrameClaims']=sent_ack;report['lastBoundaries']=incoming;report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
+   report['lastNonemptyFrameClaims']=last_true_ack;report['lastSentFrameClaims']=sent_ack;report['lastBoundaries']=incoming;report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
    report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
    for c in contexts:await c.close()
    for b in browsers:await b.close()
@@ -181,6 +194,6 @@ async def run(a):
 
 def args():
  p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('lobby','first'),default='first')
- p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
+ p.add_argument('--native-diagnostics',action='store_true');p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
 if __name__=='__main__':
  result=asyncio.run(run(args()));print('two independent game clients:',result.get('twoIndependentSeats'), 'mode:',result['mode'],'outcome:',result.get('outcomeCode','not tested'))

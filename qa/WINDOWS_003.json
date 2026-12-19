@@ -1,0 +1,31 @@
+{
+  "build": "be4942fc7235fe242d62d90500fbc03aafba8868",
+  "run": 50483044744,
+  "job": 155769066915,
+  "nativeWindowsRunner": true,
+  "cleanExtractionAndRealStartup": true,
+  "realEdgeProcesses": 2,
+  "decisionReached": false,
+  "endBarrierAtLastSnapshot": false,
+  "lastSceneMs": [
+    23254,
+    23179
+  ],
+  "lastPhase": [
+    "playing",
+    "playing"
+  ],
+  "observedJsErrors": 0,
+  "submittedFrames": [
+    1750,
+    1870
+  ],
+  "latestSixRequestsEachHadActualFrameClaims": false,
+  "stateTransitions": [
+    62,
+    65
+  ],
+  "exactPhysicalOrNetworkCause": "not established",
+  "physicalRadminValidated": false,
+  "next": "compare local host responsiveness, resource timing, real nonempty ACKs and fresh recovery intent, then retest the shipping path; no fabricated receipt"
+}
