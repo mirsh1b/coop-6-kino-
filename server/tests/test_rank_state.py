@@ -12,7 +12,10 @@ from server.campaign import Campaign
 from server.game import Game
 from server.main import LANServer
 from server.store import SaveStore
-from test_http import Client,ROOT
+try:
+    from .test_http import Client,ROOT
+except ImportError:  # discovery loads this test as a top-level module
+    from test_http import Client,ROOT
 
 class RankSaveWire(unittest.TestCase):
     def test_promotion_and_archived_uniform_for_each_peer_across_reopen(self):
