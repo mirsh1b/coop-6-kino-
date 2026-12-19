@@ -6,6 +6,7 @@ time, including real decision handling, separately from declared media time.
 """
 import argparse,asyncio,json,os,re,sys,time
 from pathlib import Path
+from live_decisions import request as reviewer_decision
 import duo
 ID=re.compile(r'^[A-Za-z0-9._-]{1,72}$')
 SEATS=('denis','vera')
@@ -23,12 +24,14 @@ def pick(options,preferred=None,last=False):
  return ids.index(preferred) if preferred is not None else len(ids)-1 if last else 0
 async def drive(a,pages,states,report,errors,start):
  route=read_plan(getattr(a,'plan',None));last_option=getattr(a,'last_option',False)
- choices={};votes=set();ordered=[];visits={};marks={};now=time.monotonic
+ manual=bool(getattr(a,'live_choices',False))
+ if manual and (route or last_option):raise ValueError('manual choices and a route recipe cannot be combined')
+ choices={};votes=set();ordered=[];visits={};now=time.monotonic
  cut=None;inactivity=now();last_state=None;last_write=0
  phase_spent={};prev=now();prev_tag='playing'
  for p in pages:await p.evaluate('window.__qaf.running=true')
  def save(done=False):
-  out={'wallSeconds':round(now()-start,2),'phaseWallSeconds':{k:round(v,2) for k,v in phase_spent.items()},'endedOnBoth':done,'chapters':sorted({sid.split('.')[0] for sid in visits}), 'cutIds':list(visits),'declaredFilmSeconds':round(sum(v/1000 for v in visits.values()),3),'decisions':choices,'route':ordered,'unseenRequestedKeys':sorted(set(route)-set(choices)),'artisticApproval':False}
+  out={'wallSeconds':round(now()-start,2),'phaseWallSeconds':{k:round(v,2) for k,v in phase_spent.items()},'endedOnBoth':done,'chapters':sorted({sid.split('.')[0] for sid in visits}), 'cutIds':list(visits),'declaredFilmSeconds':round(sum(v/1000 for v in visits.values()),3),'decisions':choices,'route':ordered,'unseenRequestedKeys':sorted(set(route)-set(choices)),'artisticApproval':False,'choiceSource':'two independent reviewers through their visible pages' if manual else 'scripted normal inputs, no added discussion time'}
   report['film']=out
   tmp=a.output/'film-progress.tmp';tmp.write_text(json.dumps(out,ensure_ascii=False,indent=2),encoding='utf-8');os.replace(tmp,a.output/'film-progress.json')
  while True:
@@ -48,7 +51,7 @@ async def drive(a,pages,states,report,errors,start):
    save(True)
    if not set(route)<=set(choices):raise RuntimeError('complete route did not visit all requested decisions')
    return report
-  if now()-inactivity>a.stall_seconds:save();raise RuntimeError('both-client route stalled without game progress')
+  if (not manual or tag!='choice') and now()-inactivity>a.stall_seconds:save();raise RuntimeError('both-client route stalled without game progress')
   if now()-last_write>=4:save();last_write=now()
   for i,q in enumerate(pair):
    decision=q.get('decision');seat=SEATS[i]
@@ -57,7 +60,13 @@ async def drive(a,pages,states,report,errors,start):
    if vote in votes:continue
    p=pages[i];sheet=p.locator('#choice-sheet')
    if not await sheet.is_visible():continue  # actual reply may still be playing
-   options=decision['options'];selected=pick(options,route.get(key,{}).get(seat),last_option)
+   options=decision['options'];preferred=route.get(key,{}).get(seat)
+   if manual:
+    # Construct only after the actual player's sheet is visible; a sequential
+    # partner waiting on a voice receives neither a ballot nor hidden choices.
+    preferred=reviewer_decision(a.output/'role-inputs',seat,q['sceneRev'],decision)
+    if preferred is None:continue
+   selected=pick(options,preferred,last_option)
    button=p.locator('#answers button').nth(selected)
    if not await button.is_visible() or not await button.is_enabled():continue
    if key not in choices:choices[key]={};ordered.append(key)
@@ -65,7 +74,7 @@ async def drive(a,pages,states,report,errors,start):
    votes.add(vote);choices[key][seat]=options[selected]['id'];inactivity=now()
   await asyncio.sleep(.13)
 def args():
- p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--plan',type=Path);p.add_argument('--last-option',action='store_true');p.add_argument('--capture',action='store_true');p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--width',type=int,default=1920);p.add_argument('--height',type=int,default=1080);p.add_argument('--load-timeout',type=int,default=160);p.add_argument('--stall-seconds',type=int,default=75);p.add_argument('--budget-seconds',type=int,default=3900)
+ p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--plan',type=Path);p.add_argument('--last-option',action='store_true');p.add_argument('--live-choices',action='store_true');p.add_argument('--capture',action='store_true');p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--width',type=int,default=1920);p.add_argument('--height',type=int,default=1080);p.add_argument('--load-timeout',type=int,default=160);p.add_argument('--stall-seconds',type=int,default=75);p.add_argument('--budget-seconds',type=int,default=3900)
  a=p.parse_args();a.mode='full film';a.indices=();a.film_driver=drive;return a
 if __name__=='__main__':
  result=asyncio.run(duo.run(args()));z=result['film'];print('actual paired run:',len(z['chapters']),'chapters,',len(z['decisions']),'decisions,',z['wallSeconds'],'wall seconds. Never an automatic acceptance.')
