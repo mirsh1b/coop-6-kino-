@@ -376,6 +376,10 @@ class Game:
                 reasons.append(reason)
         return reasons
 
+    def _scene_scope(self, role):
+        s=self.s
+        return s["campaignId"],s["sceneRev"],role,s["world"]["actors"][role]
+
     def _snapshot(self, role, now, seen_tag=None):
         s = self.s
         other = "vera" if role == "denis" else "denis"
@@ -393,7 +397,7 @@ class Game:
         scene, decision, tag = None, None, None
         sid = s["scene"]
         if sid:
-            cache = (s["campaignId"], s["sceneRev"], role, me["character"])
+            cache = self._scene_scope(role)
             self.media.begin(role, (s["campaignId"], s["sceneRev"], me["character"]))
             if cache not in self.projections:
                 projected = self.c.project(sid, role, s["world"], s["answers"],
@@ -437,14 +441,19 @@ class Game:
             out["statistics"] = personal_statistics(s["world"], role)
         return out
 
-    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False, seen_tag=None):
+    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False, seen_tag=None, ack_tag=None):
         with self.lock:
             role = self.require(token)
             if supports_relay:
                 self.relay_capable.add(role)
             now = self._touch(role, fresh)
-            if not fresh:
-                self._frame(role, frame, now, supports_recovery)
+            if not fresh and frame is not None:
+                # A continuing v2 player attaches the scope of the submitted
+                # image. After a host restart a numerical sceneRev can be the
+                # same, but the prior private projection is no longer current.
+                current=self.projections.get(self._scene_scope(role))
+                if ack_tag is None or (current is not None and ack_tag==current[0]):
+                    self._frame(role, frame, now, supports_recovery)
             return self._snapshot(role, now, None if fresh else seen_tag)
 
     def action(self, token, body):

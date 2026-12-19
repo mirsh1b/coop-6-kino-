@@ -212,6 +212,34 @@ class Transport(unittest.TestCase):
         self.assertNotEqual(new["sceneTag"],tag)
         self.assertNotEqual(new["scene"]["cues"][0]["url"],a["scene"]["cues"][0]["url"])
         self.assertNotIn("sceneUnchanged",new)
+    def test_supplied_frame_scope_independently_proves_current_process_role_and_scene(self):
+        d,v=self.start();old_d=d.call("/api/state")[1];old_v=v.call("/api/state")[1]
+        tag=old_d["sceneTag"];rev=old_d["sceneRev"]
+        def get(peer,ms,extra=""):
+            return peer.call(f"/api/state?rev={rev}&playedMs={ms}&recover=1"+extra)[1]
+        self.now+=500
+        get(v,350,"&ackTag="+tag)  # a peer cannot use a valid tag for the other seat
+        get(d,350,"&ackTag=&ackTag="+tag)  # malformed must not become legacy
+        get(d,350,"&ackTag=")
+        self.assertEqual(self.game.s["display"]["confirmed"],{})
+        full=get(d,350,"&ackTag="+tag)
+        self.assertIn("shots",full["scene"])  # no 'seen' needed for a scoped report
+        self.assertEqual(self.game.s["display"]["confirmed"],{"denis":350})
+        get(v,330)  # protocol 1 compatibility for existing clients
+        self.assertEqual(self.game.s["display"]["confirmed"],{"denis":350,"vera":330})
+        self.s.game=self.game=Game(self.c,SaveStore(self.root/"data"),self.root/"assets",
+                                  clock=lambda:self.now,wall=lambda:self.now)
+        new_d=d.call("/api/state")[1];new_v=v.call("/api/state")[1]
+        self.assertEqual((new_d["sceneRev"],new_v["sceneRev"]),(rev,rev))
+        self.assertNotEqual(new_d["sceneTag"],tag);self.assertNotEqual(new_v["sceneTag"],old_v["sceneTag"])
+        for x in (d,v):x.post("/api/action",type="loaded",rev=rev)
+        self.now+=500
+        get(d,450,"&ackTag="+tag);get(v,450,"&ackTag="+old_v["sceneTag"])
+        self.assertEqual(self.game.s["display"]["confirmed"],{})
+        get(d,450,"&ackTag="+new_d["sceneTag"])
+        get(v,432,"&ackTag="+new_v["sceneTag"]+"&seen="+new_v["sceneTag"])
+        self.assertEqual(self.game.s["display"]["confirmed"],{"denis":450,"vera":432})
+
     def test_compact_receipt_does_not_remove_live_choice_or_finished_marker(self):
         d,v=self.start();tag=d.call("/api/state")[1]["sceneTag"]
         for _ in range(10):
