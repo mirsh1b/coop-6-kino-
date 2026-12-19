@@ -12,6 +12,11 @@ PERF="""(() => {const a=window.__qaf={running:false,d:[],stamps:[],time:0,last:0
 def summary(samples):
  if not samples:return {'samples':0}
  s=sorted(samples);return {'samples':len(s),'medianMs':round(statistics.median(s),2),'p95Ms':round(s[round(.95*(len(s)-1))],2),'over100ms':sum(d>100 for d in s),'maxMs':round(max(s),2)}
+def engine_report(raw):
+ allowed={'stageBackend','stageBuffer','stageFrameCount','stageCalls','stageTriangles'}
+ return {'geometry':{k:str(v)[:48] for k,v in (raw.get('geometry') or {}).items() if k in allowed},
+         'renderWindows':[{k:v for k,v in m.items() if k in ('rev','kind','width','height','backend','n','fps','p95','max','over100','windowMs') and isinstance(v,(str,float,int))} for m in raw.get('windows',[])][-300:]}
+
 async def run(a):
  origin=a.origin.rstrip('/');u=urlparse(origin)
  if u.scheme!='http' or u.hostname not in ('127.0.0.1','localhost','::1') or u.path or u.query or u.fragment:raise ValueError('Run against the isolated QA host only, never on a live session.')
@@ -19,7 +24,7 @@ async def run(a):
  a.output.mkdir(parents=True,exist_ok=True)
  report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
  if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
- contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={}
+ contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS}
  async with async_playwright() as pw:
   async def observe(r,seat):
    if '/api/' not in r.url or r.status!=200:return
@@ -29,6 +34,10 @@ async def run(a):
    prior=last.get(seat,{})
    if (data.get('rev',0),data.get('serverTimeMs',0))<(prior.get('rev',0),prior.get('serverTimeMs',0)):return
    last[seat]=data
+   entry=(data.get('phase'),bool(data.get('paused')),tuple(data.get('pauseReasons',())),data.get('sceneRev'))
+   if not transitions[seat] or transitions[seat][-1]['key']!=entry:
+    transitions[seat].append({'key':entry,'elapsedMs':round(data.get('elapsedMs',0)),'observedEpochMs':round(time.time()*1000)})
+    if len(transitions[seat])>200:transitions[seat].pop(0)
    if data.get('phase')=='playing' and not data.get('paused') and data.get('scene'):
     firstSeen.setdefault((data['scene']['id'],seat),round(time.time()*1000))
   def task(c):
@@ -122,9 +131,11 @@ async def run(a):
       captureState=await p.evaluate('window.__p52StopAudio?.()');report.setdefault('audioCapture',{})[seat]=captureState
       if not captureState or captureState.get('lost',0) or not captureState.get('rawBytes'):errors.append([seat,'captureIncomplete'])
      recordings[seat]=summary(await p.evaluate('window.__qaf.d'))
+     raw=await p.evaluate("({geometry:{...document.querySelector('#stage')?.dataset},windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)})")
+     report.setdefault('engine',{})[seat]=engine_report(raw)
     except Exception:pass
    if tasks:await asyncio.gather(*list(tasks),return_exceptions=True)
-   report['frameIntervals']=recordings;report['runtimeErrors']=errors
+   report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
    report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
    for c in contexts:await c.close()
    for b in browsers:await b.close()

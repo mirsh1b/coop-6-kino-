@@ -32,10 +32,19 @@ foreach ($pass in 0..1) {
     # Keep raw engine errors private to this throwaway VM. Public logs carry technical codes only.
     python @params *> (Join-Path $clean 'private-test-log.txt')
     $rc=$LASTEXITCODE
+    $r=$null
     $path=Join-Path $output 'technical.json'
     if (Test-Path -LiteralPath $path) {
       $r=Get-Content -LiteralPath $path -Raw -Encoding utf8 | ConvertFrom-Json
       Write-Output ("pass={0} seatPair={1} phaseA={2} phaseB={3} runtimeErrors={4} outcome={5}" -f $pass,$r.twoIndependentSeats,$r.lastState.denis.phase,$r.lastState.vera.phase,$r.runtimeErrors.Count,$r.outcomeCode)
+    }
+    if ($r) {
+      foreach ($seat in @('denis','vera')) {
+        $tail=$r.lastState.$seat
+        $counts=$r.engine.$seat.geometry
+        $n=@($r.phaseChanges.$seat).Count
+        Write-Output ("seat={0} phase={1} paused={2} elapsedMs={3} holds={4} transitions={5} submittedFrames={6} drawingBuffer={7} adapterKind={8}" -f $seat,$tail.phase,$tail.paused,$tail.elapsedMs,($tail.pauseReasons -join ','),$n,$counts.stageFrameCount,$counts.stageBuffer,$counts.stageBackend)
+      }
     }
     if ($rc -ne 0 -or -not $r.outcomeCode) { throw "Windows clean pair $pass failed" }
     $outcomes += $r.outcomeCode
