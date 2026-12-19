@@ -1247,6 +1247,478 @@
         }
       ],
       "clip": "assets/visual/clips/b057v.json"
+    },
+    "E02.S01.P01": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb",
+          "lite": "assets/visual/lod/actor07.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb",
+          "lite": "assets/visual/lod/actor08.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb",
+          "lite": "assets/visual/lod/actor14.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb",
+          "lite": "assets/visual/lod/actor15.glb"
+        },
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s01p01.json"
+    },
+    "E02.S01.P02": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb",
+          "lite": "assets/visual/lod/actor07.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb",
+          "lite": "assets/visual/lod/actor08.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb",
+          "lite": "assets/visual/lod/actor14.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb",
+          "lite": "assets/visual/lod/actor15.glb"
+        },
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s01p02.json"
+    },
+    "E02.S01.P03": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb",
+          "lite": "assets/visual/lod/actor08.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb",
+          "lite": "assets/visual/lod/actor14.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb",
+          "lite": "assets/visual/lod/actor15.glb"
+        },
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb",
+          "lite": "assets/visual/lod/actor07.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s01p03.json"
+    },
+    "E02.S01.P04": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb",
+          "lite": "assets/visual/lod/actor08.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb",
+          "lite": "assets/visual/lod/actor14.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb",
+          "lite": "assets/visual/lod/actor15.glb"
+        },
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb",
+          "lite": "assets/visual/lod/actor07.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s01p04.json"
+    },
+    "E02.S01.P05": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb",
+          "lite": "assets/visual/lod/actor08.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb",
+          "lite": "assets/visual/lod/actor14.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb",
+          "lite": "assets/visual/lod/actor15.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb",
+          "lite": "assets/visual/lod/actor07.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s01p05.json"
+    },
+    "E02.S01.P06": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb",
+          "lite": "assets/visual/lod/actor08.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb",
+          "lite": "assets/visual/lod/actor14.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb",
+          "lite": "assets/visual/lod/actor15.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb",
+          "lite": "assets/visual/lod/actor07.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s01p06.json"
+    },
+    "E02.S02.P01": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s02p01.json"
+    },
+    "E02.S02.P02": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/set06.glb",
+      "lite": "assets/visual/lod/set06.glb",
+      "cast": [
+        {
+          "role": "portera",
+          "model": "assets/visual/actor16.glb",
+          "lite": "assets/visual/lod/actor16.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb",
+          "lite": "assets/visual/lod/actor17.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb",
+          "lite": "assets/visual/lod/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb",
+          "lite": "assets/visual/lod/actor19.glb"
+        },
+        {
+          "role": "portere",
+          "model": "assets/visual/actor20.glb",
+          "lite": "assets/visual/lod/actor20.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/ce02s02p02.json"
     }
   }
 }
