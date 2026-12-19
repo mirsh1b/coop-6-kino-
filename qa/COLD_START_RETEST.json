@@ -1,0 +1,64 @@
+{
+  "build": "dfd67eb27db057b76d133cf31b435417ce069471",
+  "scene": "E01.S06",
+  "earlier": "6779eab090d6391c3019423feecf45548785b912",
+  "origin": "legal four-choice campaign saves; only the 34 s scene itself is part of this x1 replay",
+  "movieOrSubjectiveAudioSignoff": false,
+  "variants": {
+    "R1": {
+      "reportedRuntimeErrors": [],
+      "bothFilmsReachedSceneEnd": true,
+      "clips": {
+        "denis": {
+          "viewportRecordingSha256": "b623b177d252fdb3aa75c886f3b6201556427b835235a0527c741a023e573409",
+          "gameMixSha256": "34935f35952c4cc4fb96bad626a39a8409b03fde0b47152e868f174c0df52757",
+          "submittedFramesSha256": "30a8a090987bd31a1be58cb77f3ea9a8cbba32ec194e2b4dbeceaa92e0dad482",
+          "lostAudioChunks": 0,
+          "recordedAudioBytes": 332209
+        },
+        "vera": {
+          "viewportRecordingSha256": "550a0c1caa1b489e478da9692d12ae99d1784f41eacf227faf9849c4c556e90d",
+          "gameMixSha256": "ebbfe9b87b303cbfb4add384d4698739ef366eb8f76b66717da30088e3edaed1",
+          "submittedFramesSha256": "e98d3f71adde81c71ee879e051c9b6ad1a93dedfa0fa595562c386ba27608553",
+          "lostAudioChunks": 0,
+          "recordedAudioBytes": 338219
+        }
+      },
+      "numericalClockAtlasSha256": "63dfdf7ffb9a6b12532e4017d497f26789ab18e91af23e354a0a918755e3b2f4"
+    },
+    "R2": {
+      "reportedRuntimeErrors": [],
+      "bothFilmsReachedSceneEnd": true,
+      "clips": {
+        "denis": {
+          "viewportRecordingSha256": "3ad27d9bec16b92a0bd55d413966e281759c1c111bcb24c503c0f410b580655d",
+          "gameMixSha256": "e7f290730f4da6ecc4fb49ed132e72de35b39fdbc2ba8fbe98ae156c431931d2",
+          "submittedFramesSha256": "670395b2f289bf2cbe644208d403239d5ccfa334b30bdc779da8b6655df141e7",
+          "lostAudioChunks": 0,
+          "recordedAudioBytes": 371755
+        },
+        "vera": {
+          "viewportRecordingSha256": "4c08ac0df82b6b9a90cacca97b704ce8fb02c5fcda96818f62ed712d9551afdf",
+          "gameMixSha256": "e382cdcaec6d66a532525f1e43780674a301e3821eb87f90c848fc410a416943",
+          "submittedFramesSha256": "6e21f2912d76db169b988aef7267c16a107d21a71417a63bbe2e70c890eb9b68",
+          "lostAudioChunks": 0,
+          "recordedAudioBytes": 372008
+        }
+      },
+      "numericalClockAtlasSha256": "d54fb5f24f45fa4d628085a0e6edb0b2c194a391bb02d165736cf902d55d0e4c"
+    }
+  },
+  "soundInterpretation": {
+    "earlySourceWindowsMs": [
+      0,
+      25,
+      50
+    ],
+    "everyRoleVariantMinimumR": 0.978,
+    "earlyClockOffsetMs": {
+      "R1": 19.2,
+      "R2": 7.4
+    },
+    "nuance": "The 109 ms change in R1 Vera appeared when a recording tool reconstructed missing container time. Contiguous decoded sample offsets and audible-range energy do not show that gap. This neither establishes speaker quality nor live hardware latency."
+  }
+}
