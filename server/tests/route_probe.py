@@ -64,7 +64,7 @@ def fingerprint(root):
     return h.hexdigest()
 
 
-def run(root,route,choice_ms=15000,wire_media=False):
+def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False):
     root=Path(root).resolve()
     digest=fingerprint(root)
     audit=Audit(root/"story",route);expected,sequence=audit.after,audit.sequence
@@ -215,6 +215,11 @@ def run(root,route,choice_ms=15000,wire_media=False):
                     matrix["firstRole"]=who
                     matrix["signalOptions"]=[o["id"] for o in q[who]["decision"]["options"] if o["id"].startswith("S")]
 
+                if ordered_transport:
+                    # Only currently enabled clients advertise this capability; the
+                    # staged ACK below is a transport assertion, never a listening review.
+                    before_choice=both("/api/state?relay=1")
+                    assert all("relay" not in before_choice[r]["self"] for r in SEATS)
                 count["decisions"]+=1
                 first="vera" if dec.get("order")=="veraFirst" else "denis"
                 if switched and dec.get("order","parallel")=="parallel":
@@ -236,7 +241,27 @@ def run(root,route,choice_ms=15000,wire_media=False):
                 packet=p[second].state();assert packet["partner"]["submitted"] is True
                 opt=packet["decision"]
                 assert opt["key"]==key and want[second] in {v["id"] for v in opt["options"]}
-                if opt.get("relay"):count["relayCues"]+=1
+                if opt.get("relay"):
+                    count["relayCues"]+=1
+                    if ordered_transport:
+                        assert dec.get("order")!="parallel" and before_choice[second]["decision"] is None
+                        mine=p[first].state()["self"]
+                        own,other=mine["relay"],opt["relay"]
+                        assert own["lineId"]==other["lineId"] and own["url"]!=other["url"],(key,"seat-specific relay")
+                        assert own["text"]==other["text"] and "lineId" not in opt["options"][0]
+                        assert all(audio_prefix(p[who],c["url"]) and head(p[not_who],c["url"])==404
+                                   for who,not_who,c in ((first,second,own),(second,first,other)) )
+                        assert mine["relayNeedsAck"] and opt["waitPeerAudio"],key
+                        held=p[second].request("/api/action",{"type":"choice","rev":rev,"key":key,"option":want[second]},expected=409)
+                        assert held["error"]=="peer_audio"
+                        p[first].act("relay_done",rev=rev,key=key);p[first].act("relay_done",rev=rev,key=key)
+                        ready=p[second].state()["decision"]
+                        assert not ready.get("waitPeerAudio") and ready["relay"]["lineId"]==other["lineId"]
+                        assert "relay" not in p[first].state()["self"]
+                        assert p[second].state()["self"]["submitted"] is False
+                        if key=="E09.C02":matrix["sentLine"]=own["lineId"]
+                        count["orderedRelayReceipts"]=count.get("orderedRelayReceipts",0)+1
+                elif ordered_transport:assert "relay" not in p[first].state()["self"]
                 if switched:
                     lost=switched[0]
                     if lost==first:
