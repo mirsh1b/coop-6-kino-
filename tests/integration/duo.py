@@ -84,6 +84,11 @@ async def run(a):
     if not report.get('browser'):report['browser']=b.version
     w,h=a.width,a.height
     options=dict(viewport={'width':w,'height':h},device_scale_factor=1,locale='ru-RU')
+    checkpoint=getattr(a,'checkpoint',None)
+    if checkpoint:
+     meta=json.loads((checkpoint/'checkpoint.json').read_text())
+     if meta.get('build')!=a.build or meta.get('scene')!=getattr(a,'only_scene',None) or meta.get('retailReopenAtMs')!=[0,0]:raise ValueError('checkpoint does not match the game copy or target')
+     options['storage_state']=str(checkpoint/(seat+'.json'))
     if a.capture:options.update(record_video_dir=str(a.output/seat),record_video_size={'width':w,'height':h})
     c=await b.new_context(**options);contexts.append(c)
     await c.add_init_script(script=PERF)
@@ -110,8 +115,16 @@ async def run(a):
     p=await c.new_page();pages.append(p)
     p.on('request',lambda r,s=seat:outgoing(r,s));p.on('response',lambda r,s=seat:task(observe(r,s)))
     p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
-    await p.goto(origin,wait_until='domcontentloaded');await p.locator('#nick').fill('QA '+seat);await p.locator('label.seat').filter(has=p.locator('input[value="'+seat+'"]')).click()
-    await p.locator('#join').click()
+    await p.goto(origin,wait_until='domcontentloaded')
+    if not checkpoint:
+     await p.locator('#nick').fill('QA '+seat);await p.locator('label.seat').filter(has=p.locator('input[value="'+seat+'"]')).click()
+     await p.locator('#join').click()
+   if getattr(a,'checkpoint',None):
+    for p in pages:
+     button=p.locator('#hold-button');await button.wait_for(state='visible',timeout=25000)
+     label=(await button.inner_text()).lower()
+     if not any(w in label for w in ('звук','продолж','вернуть')):raise ValueError('unexpected saved-game entry control')
+     await button.click(timeout=6500)
    async def wait_for(pred,t,label):
     end=time.monotonic()+t
     while time.monotonic()<end:

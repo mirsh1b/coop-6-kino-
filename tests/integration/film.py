@@ -47,6 +47,9 @@ async def drive(a,pages,states,report,errors,start):
     cut=sid;visits.setdefault(sid,duration)
   state_key=tuple((q['sceneRev'],q['phase'],q.get('elapsedMs',0)//150,bool(q['self'].get('submitted'))) for q in pair)
   if state_key!=last_state:last_state=state_key;inactivity=now()
+  target=getattr(a,'only_scene',None)
+  if target and target in visits and all(x and x!=target for x in sid_pair):
+   save();report['targetedReview']={'scene':target,'leftOnBoth':True,'fullRun':False};return report
   if tag=='finished':
    save(True)
    if not set(route)<=set(choices):raise RuntimeError('complete route did not visit all requested decisions')
@@ -74,7 +77,9 @@ async def drive(a,pages,states,report,errors,start):
    votes.add(vote);choices[key][seat]=options[selected]['id'];inactivity=now()
   await asyncio.sleep(.13)
 def args():
- p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--plan',type=Path);p.add_argument('--last-option',action='store_true');p.add_argument('--live-choices',action='store_true');p.add_argument('--capture',action='store_true');p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--width',type=int,default=1920);p.add_argument('--height',type=int,default=1080);p.add_argument('--load-timeout',type=int,default=160);p.add_argument('--stall-seconds',type=int,default=75);p.add_argument('--budget-seconds',type=int,default=3900)
- a=p.parse_args();a.mode='full film';a.indices=();a.film_driver=drive;return a
+ p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--plan',type=Path);p.add_argument('--last-option',action='store_true');p.add_argument('--live-choices',action='store_true');p.add_argument('--checkpoint',type=Path);p.add_argument('--only-scene');p.add_argument('--capture',action='store_true');p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--width',type=int,default=1920);p.add_argument('--height',type=int,default=1080);p.add_argument('--load-timeout',type=int,default=160);p.add_argument('--stall-seconds',type=int,default=75);p.add_argument('--budget-seconds',type=int,default=3900)
+ a=p.parse_args();
+ if bool(a.checkpoint)!=bool(a.only_scene):p.error('a targeted session needs both a reached checkpoint and its one scene')
+ a.mode='targeted film' if a.checkpoint else 'full film';a.indices=();a.film_driver=drive;return a
 if __name__=='__main__':
  result=asyncio.run(duo.run(args()));z=result['film'];print('actual paired run:',len(z['chapters']),'chapters,',len(z['decisions']),'decisions,',z['wallSeconds'],'wall seconds. Never an automatic acceptance.')

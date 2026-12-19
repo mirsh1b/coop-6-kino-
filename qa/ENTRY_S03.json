@@ -1,0 +1,43 @@
+{
+  "revision": "411057dad5bba96088a69e6149ba1b5371579e47",
+  "scope": "one newly staged production scene E01.S03, two independent reviewers from a previously earned official checkpoint; not a full walk-through",
+  "wallSeconds": 64.63,
+  "phaseWallSeconds": {
+    "playing": 42.47,
+    "choice": 21.9,
+    "hold": 0.26
+  },
+  "numberOfLiveDecisions": 1,
+  "twoIndependentSeats": true,
+  "bothLeftSameScene": true,
+  "runtimeErrorCount": 0,
+  "audio": {
+    "denis": {
+      "rawBytes": 486127,
+      "lost": 0,
+      "chunkCount": 124
+    },
+    "vera": {
+      "rawBytes": 507627,
+      "lost": 0,
+      "chunkCount": 125
+    }
+  },
+  "segmentCounts": {
+    "denis": {
+      "viewport": 12,
+      "game-mix": 12
+    },
+    "vera": {
+      "viewport": 12,
+      "game-mix": 12
+    }
+  },
+  "fullFilm": false,
+  "artisticApproval": false,
+  "notes": [
+    "M1 reviewed only his visible shot series and ballot; M3 only her own. Both selected their own choice via real UI.",
+    "Unfinished static guest monitor, fence visually obscures a hand exchange, principal contact outside lower frame; body and prop clarity require restaging.",
+    "No team member perceived sound as an artistic listener. Captured game mixes are real but do not grant auditory approval."
+  ]
+}
