@@ -1,11 +1,11 @@
-import {PrivateRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
+import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
 const $=id=>document.getElementById(id);
 const any=(a,k)=>(a||[]).includes(k);const fmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);return x===null?def:x;}catch{return def;}}
 function savePref(k,v){try{localStorage.setItem('p52.pref.'+k,String(v));}catch{}}
 export class Screen{
  constructor({mixer,action}){
-  this.mixer=mixer;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
+  this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
   this.rev=null;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.offline=false;this.busy=false;this.key='';this.selected=null;this.holdsInFlight=new Set();this.lastFrame=0;this.choiceAt=0;this.touched=performance.now();this.frames=0;this.tag='';this.showing=false;this.raf=0;this.viewShot=null;this.noticeUntil=0;this.renderAck=null;this.pendingPresent=null;this.continuous=false;
   $('camera').addEventListener('click',()=>this.switchCamera());$('pause').addEventListener('click',()=>this.manual());$('fullscreen').addEventListener('click',()=>this.fullscreen());
   $('preferences').addEventListener('click',()=>{if(!$('prefs').open)$('prefs').showModal();});
@@ -14,25 +14,28 @@ export class Screen{
   const cc=$('caption-toggle');cc.checked=preference('captions','1')==='1';this.captions.enabled=cc.checked;cc.addEventListener('change',()=>{this.captions.enabled=cc.checked;savePref('captions',cc.checked?'1':'0');});
   $('confirm').addEventListener('click',()=>this.choose());$('hold-button').addEventListener('click',()=>this.onOverlay()?.catch?.(e=>this.notice(e.message)));
   $('frame').addEventListener('pointermove',()=>{this.touched=performance.now();});$('frame').addEventListener('pointerup',()=>{this.touched=performance.now();});
-  document.addEventListener('visibilitychange',()=>{if(this.s?.scene&&this.showing){if(document.hidden){this.mixer.stop();this.relay.hold();this.clock.freeze();}this.autoHold('background',document.hidden);}});
+  document.addEventListener('visibilitychange',()=>{if(this.s?.scene&&this.showing){if(document.hidden){this.saveCursor();this.catchUp.play(false,performance.now());this.mixer.stop();this.relay.hold();this.clock.holdAt(this.renderAck?.ms??this.clock.position());}this.autoHold('background',document.hidden);}});
   window.addEventListener('keydown',e=>{if(!this.showing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('prefs').open||/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName))return;
    if(e.code==='KeyF'){e.preventDefault();this.fullscreen();}else if(e.code==='KeyP'||e.code==='Space'){e.preventDefault();this.manual();}else if(e.code==='KeyC'){e.preventDefault();this.switchCamera();}});
  }
+ saveCursor(){const a=this.renderAck;if(!a||!this.s)return;try{sessionStorage.setItem('p52.display.offset',JSON.stringify({rev:a.rev,role:this.s.self.role,ms:a.ms}));}catch{}}
+ markedCursor(){try{const a=JSON.parse(sessionStorage.getItem('p52.display.offset')||'null');return a&&a.rev===this.s?.sceneRev&&a.role===this.s?.self.role&&Number.isFinite(a.ms)?a:null;}catch{return null;}}
  notice(text){$('screen-status').textContent=String(text);$('screen-status').hidden=false;this.noticeUntil=performance.now()+4800;}
  fullscreen(){const p=document.fullscreenElement?document.exitFullscreen?.():$('screen').requestFullscreen?.();p?.catch(()=>this.notice('Включите полноэкранный режим клавишей F11.'));}
  manual(){if(!this.s?.scene||this.offline||this.busy)return;this.action({type:'pause',value:!this.s.self.manualPause}).catch(e=>this.notice(e.message));}
  switchCamera(){if(!this.s?.scene||!this.prepared||this.s.paused)return;this.picture.nextCamera(this.clock.position());this.touched=performance.now();}
  autoHold(reason,value){const s=this.s;if(!s?.scene||this.offline)return;const present=any(s.self.holds,reason),key=`${s.sceneRev}:${reason}`;
   if(present===value||this.holdsInFlight.has(key))return;this.holdsInFlight.add(key);this.action({type:'hold',reason,value,rev:s.sceneRev}).catch(e=>{if(e.code!=='stale_scene')this.notice(e.message);}).finally(()=>this.holdsInFlight.delete(key));}
- lost(){if(!this.showing||this.offline)return;this.offline=true;this.clock.freeze();this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
- close(){if(!this.showing)return;this.showing=false;this.s=null;this.cancel?.abort();this.mixer.stop();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
+ lost(){if(!this.showing||this.offline)return;this.offline=true;this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
+ close(){if(!this.showing)return;this.showing=false;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
   if(s.phase==='lobby'){this.close();return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   const changed=s.sceneRev!==this.rev; const cmd=this.clock.sample(s,sent,now);
-  if(changed){const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
+  if(changed){this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
-   this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.stop();this.captions.clear();this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
+   this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.stop();const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
+  this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
   if(old&&!old.self?.needsLoad&&s.self?.needsLoad)this.acked=false;
   if(s.phase==='choice'&&s.decision?.relay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,s.decision).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
   else if(this.relay.cue)this.relay.reset(true);
@@ -45,14 +48,14 @@ export class Screen{
   if(cmd==='resync')this.autoHold('drift',true);
   if(!this.prepared&&!this.loading&&!this.localError&&s.scene)this.prepare();
   if(this.prepared){if(s.self.needsLoad&&!this.acked)this.signalLoaded();if(document.hidden)this.autoHold('background',true);else if(any(s.self.holds,'background'))this.autoHold('background',false);
-   if(!this.localError&&any(s.self.holds,'media'))this.autoHold('media',false);if(s.paused&&any(s.self.holds,'drift'))this.autoHold('drift',false);}
+   if(!this.localError&&any(s.self.holds,'media'))this.autoHold('media',false);if(!s.self.recovery&&s.paused&&any(s.self.holds,'drift'))this.autoHold('drift',false);}
   this.updateUI();
  }
  async prepare(){const s=this.s,signal=this.cancel.signal,id=s.sceneRev;this.loading=true;this.acked=false;this.updateUI();
   try{const cues=s.scene?.cues||[];if(cues.some(c=>c.missingAudio||((c.lineId||c.fxId||c.text)&&(!c.url||!(c.durationMs>0)))))throw Error('Для этой сцены не готова звуковая дорожка.');
    await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(id,cues,signal)]);
    if(signal.aborted||id!==this.rev)return;this.prepared=true;this.loading=false;this.localError='';
-   this.picture.draw(this.clock.position(),{playing:false});if(this.picture.problem)throw this.picture.problem;
+   this.picture.draw(this.catchUp.active?this.catchUp.position(performance.now()):this.clock.position(),{playing:false});if(this.picture.problem)throw this.picture.problem;
    if(this.s.self.needsLoad||this.s.phase==='loading')await this.signalLoaded();
   }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.loading=false;this.prepared=false;this.localError='Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
   this.updateUI();
@@ -87,6 +90,8 @@ export class Screen{
   else if(s.self.manualPause||any(s.pauseReasons,'manual')){this.overlay('manual','Общая пауза',s.self.manualPause?'Оба клиента стоят на одном моменте.':'Напарник поставил кино на паузу.',s.self.manualPause?'Снять свою паузу':'');}
   else if(any(s.pauseReasons,'connection')){this.overlay('link','Ждём соединения','Когда оба места восстановят связь, кино продолжится с сохранённой позиции.');}
   else if(any(s.pauseReasons,'background')){this.overlay('background','Окно просмотра неактивно','Верните оба окна на экран, чтобы продолжить синхронно.');}
+  else if(s.self.recovery?.ready&&this.prepared&&!s.self.needsLoad){this.overlay(null);}
+  else if(any(s.pauseReasons,'recovery')&&!s.self.recovery){this.overlay('recovery','Восстанавливаем общий кадр','Напарник досматривает пропущенный отрезок. Ваша дорожка не повторится.');}
   else if(!this.prepared||s.phase==='loading'||s.self.needsLoad||s.paused){const first=this.frames===0,slow=performance.now()-this.preparingAt>1400;
    if((first||slow)&&!this.continuous)this.overlay('loading','Синхронизация','Подготавливаем изображение и звук на обоих устройствах.');else this.overlay(null);}
   else this.overlay(null);
@@ -94,21 +99,32 @@ export class Screen{
  frame(t){this.raf=0;const s=this.s;if(!this.showing||!s)return;this.raf=requestAnimationFrame(x=>this.frame(x));
   if(this.noticeUntil&&t>this.noticeUntil){this.noticeUntil=0;$('screen-status').hidden=true;}
   const showTools=String(t-this.touched<2400||s.phase==='choice'||s.phase==='finished');if($('frame').dataset.tools!==showTools)$('frame').dataset.tools=showTools;
-  if(!this.prepared||!s.scene||this.localError||s.phase==='finished'||document.hidden){this.lastFrame=0;return;}
-  const playing=s.phase==='playing'&&!s.paused&&!this.offline, tscene=this.clock.position(t), waiting=s.phase==='choice'&&!s.paused&&!this.offline;
+  if(!this.prepared||!s.scene||this.localError||s.phase==='finished'||document.hidden){this.lastFrame=0;this.meter.close();return;}
+  const resuming=this.catchUp.active&&s.self.recovery?.ready&&this.prepared&&!this.offline&&!s.self.needsLoad;
+  const ordinary=s.phase==='playing'&&!s.paused&&!this.offline&&!this.catchUp.active;
+  // An unresponsive poll must not allow the camera to drift several unseen
+  // seconds into danger. Freeze near the last presented frame, not at wall time.
+  if(ordinary&&!this.clock.stalled&&t-this.clock.lastSample>1100&&this.renderAck?.rev===s.sceneRev){this.clock.holdAt(this.renderAck.ms,t);this.mixer.stop();this.autoHold('drift',true);}
+  const tscene=this.catchUp.active?this.catchUp.play(!!resuming,t):this.clock.position(t);
+  const playing=ordinary&&!this.clock.stalled||!!resuming&&tscene<this.catchUp.hi, visiblePlayback=ordinary&&!this.clock.stalled||!!resuming;
+  const waiting=s.phase==='choice'&&!s.paused&&!this.offline&&!this.catchUp.active;
+  if(!playing)this.meter.close();
   if(playing&&this.lastFrame>0&&t-this.lastFrame>=100){if(performance.getEntriesByName('p52:late-frame').length>=160)performance.clearMarks('p52:late-frame');performance.mark('p52:late-frame',{detail:{delayMs:Math.round(t-this.lastFrame),sceneRev:s.sceneRev}});}
   this.lastFrame=playing?t:0;if(playing)this.frames++;
   const idle=waiting?Math.max(0,t-this.choiceAt):0;
   // ACK the previous completed render on the next compositor beat, never the
   // server's speculative elapsed value or an unprepared camera transition.
-  if(playing&&this.pendingPresent?.rev===s.sceneRev&&$('hold').hidden)this.renderAck=this.pendingPresent;
+  if(visiblePlayback&&this.pendingPresent?.rev===s.sceneRev&&$('hold').hidden){this.renderAck=this.pendingPresent;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
   this.pendingPresent=null;
-  this.mixer.update(tscene,playing,this.clock.rate||1,{waiting,idleMs:idle});
+  this.mixer.update(tscene,playing,resuming?1:this.clock.rate||1,{waiting,idleMs:idle});
   const oldDone=this.relay.done;this.relay.update(waiting&&!s.self.submitted&&!this.localError);
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
-  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):{speaker:null,mouth:0}),rate:this.clock.rate||1,now:t});
+  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError='Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
-  if(playing&&shot&&this.picture.current===shot&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden)this.pendingPresent={rev:s.sceneRev,ms:Math.min(s.scene.durationMs,Math.round(tscene))};
+  const shown=this.picture.presentation;
+  if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
+   if(playing&&shown.kind!=='still')this.meter.frame(t,{rev:s.sceneRev,kind:shown.kind,width:shown.width,height:shown.height,backend:shown.backend,viewportWidth:innerWidth,viewportHeight:innerHeight,dropped:shown.dropped});}
+  const note=$('cut-note');if(resuming){if(note.hidden){note.textContent='ВОССТАНОВЛЕНИЕ СВЯЗИ';note.hidden=false;}}else if(!note.hidden)note.hidden=true;
   const activeRelay=this.relay.cue&&!this.relay.done&&waiting&&!s.self.submitted;
   if(activeRelay){this.captions.show([{...this.relay.cue,atMs:0}],this.relay.position(),{suppress:this.relay.loading});}
   else this.captions.show(s.scene.cues||[],tscene,{suppress:!playing});
