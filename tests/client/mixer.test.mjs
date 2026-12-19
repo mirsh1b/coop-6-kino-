@@ -39,3 +39,11 @@ test('cancelling an upcoming cue does not pretend the user heard it; all buses s
  assert.ok(Math.abs(m.master.gain.value-.794328)<.00001);assert.equal(links.filter(pair=>pair[1]===ctx.destination).length,1);assert.equal(links.filter(pair=>pair[1]===m.master).length,3);
  await m.prepare(2,[{id:'p',atMs:1000,durationMs:1000,bus:'speech',url:'/m/a'}]);m.update(0,true);ctx.currentTime=3.2;m.stop();m.update(0,true);assert.equal(ctx.starts[1][1],0);assert.equal(m.heard.size,0);
 });
+test('changing signed URLs in contiguous take projections retains the exact allowed bed, never speech',async()=>{
+ const ctx=fake();ctx.decodeAudioData=async()=>({...buf,duration:135});const downloaded=[];const m=new SceneMixer({context:ctx,base:root,fetcher:async url=>{downloaded.push(url);return {ok:true,arrayBuffer:async()=>new ArrayBuffer(4)};}});await m.unlock();
+ const take={id:'Q.T01',offsetMs:0,totalMs:135000};const fx={id:'ambient',fxId:'FX.11',atMs:0,durationMs:45000,bus:'ambience',holdBed:true,loop:true,url:'/media/allowed-a'};const voice={id:'s',lineId:'Q.L',atMs:40000,durationMs:1000,bus:'speech',url:'/media/voice'};
+ await m.prepare(3,[fx,voice],null,{take,owner:'seat-A'});m.update(0,true);ctx.currentTime+=45;m.update(45000,false,1,{waiting:true});const active=m.longBed.source;
+ const take2={...take,offsetMs:45000},fx2={...fx,url:'/media/renewed-for-same-seat'};m.transition({take:take2,cues:[fx2]},'seat-A');await m.prepare(4,[fx2],null,{take:take2,owner:'seat-A'});m.update(0,true);assert.equal(m.longBed.source,active);assert.equal(downloaded.length,2);assert.equal(m.cache.size,0);
+ const other={...fx,fxId:'FX.10',url:'/media/common'};m.transition({take:take2,cues:[other]},'seat-A');assert.equal(m.longBed.source,null);assert.equal(m.longBed.buffer,null);await m.prepare(5,[other],null,{take:take2,owner:'seat-A'});m.alignTake({id:take.id,activeMs:57250});m.update(6000,true);assert.equal(ctx.starts.at(-1)[1],57.25);
+ m.transition({cues:[]},'seat-A');assert.equal(m.longBed.id,null);assert.equal(m.longBed.buffer,null);
+});

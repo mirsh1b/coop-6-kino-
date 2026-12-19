@@ -27,15 +27,18 @@ export class Screen{
  autoHold(reason,value){const s=this.s;if(!s?.scene||this.offline)return;const present=any(s.self.holds,reason),key=`${s.sceneRev}:${reason}`;
   if(present===value||this.holdsInFlight.has(key))return;this.holdsInFlight.add(key);this.action({type:'hold',reason,value,rev:s.sceneRev}).catch(e=>{if(e.code!=='stale_scene')this.notice(e.message);}).finally(()=>this.holdsInFlight.delete(key));}
  lost(){if(!this.showing||this.offline)return;this.offline=true;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
- close(){if(!this.showing)return;this.showing=false;this.hasPicture=false;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
+ close(){if(!this.showing)return;this.showing=false;this.hasPicture=false;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   const changed=s.sceneRev!==this.rev; const cmd=this.clock.sample(s,sent,now);
   if(changed){this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
-   this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.stop();const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
+   this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
   this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
+  if(s.takeBed){const rc=s.self?.recovery;const missing=rc?Math.max(0,rc.toMs-(this.catchUp.active?this.catchUp.position(now):rc.fromMs)):0;
+   this.mixer.alignTake({id:s.takeBed.id,activeMs:Math.max(0,s.takeBed.activeMs-missing)});}
+  if(s.scene?.take&&s.paused&&(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x)))this.mixer.longBed.stop();
   if(old&&!old.self?.needsLoad&&s.self?.needsLoad)this.acked=false;
   const roleRelay=authorizedRelay(s);if(roleRelay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,roleRelay).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
   else if(this.relay.cue)this.relay.reset(true);
@@ -48,7 +51,7 @@ export class Screen{
   if(cmd==='resync'){if(this.renderAck?.rev===s.sceneRev)this.clock.holdAt(this.renderAck.ms,now);this.mixer.stop();this.autoHold('drift',true);}
   // Network transitions can arrive between costly software frames. Schedule
   // the upcoming sound immediately and stop it as soon as the host holds.
-  if(this.prepared&&!document.hidden&&!this.catchUp.active){if(s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.clock.stalled&&!this.localError)this.mixer.update(this.clock.position(now),true,this.clock.rate||1);else if(s.phase!=='choice'||s.paused)this.mixer.stop();}
+  if(this.prepared&&!document.hidden&&!this.catchUp.active){if(s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.clock.stalled&&!this.localError)this.mixer.update(this.clock.position(now),true,this.clock.rate||1);else if(s.phase!=='choice'||s.paused)this.mixer.stop({keepLong:!!s.scene?.take&&s.phase==='loading'&&!(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x))});}
   if(!this.prepared&&!this.loading&&!this.localError&&s.scene)this.prepare();
   if(this.prepared){if(s.self.needsLoad&&!this.acked)this.signalLoaded();if(document.hidden)this.autoHold('background',true);else if(any(s.self.holds,'background'))this.autoHold('background',false);
    if(!this.localError&&any(s.self.holds,'media'))this.autoHold('media',false);if(!s.self.recovery&&s.paused&&any(s.self.holds,'drift'))this.autoHold('drift',false);}
@@ -56,7 +59,7 @@ export class Screen{
  }
  async prepare(){const s=this.s,signal=this.cancel.signal,id=s.sceneRev;this.loading=true;this.acked=false;this.updateUI();
   try{const cues=s.scene?.cues||[];if(cues.some(c=>c.missingAudio||((c.lineId||c.fxId||c.text)&&(!c.url||!(c.durationMs>0)))))throw Error('Для этой сцены не готова звуковая дорожка.');
-   await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(id,cues,signal)]);
+   await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(id,cues,signal,{take:s.scene.take,owner:s.self.role})]);
    if(signal.aborted||id!==this.rev)return;this.prepared=true;this.loading=false;this.localError='';
    this.picture.draw(this.catchUp.active?this.catchUp.position(performance.now()):this.clock.position(),{playing:false});if(this.picture.problem)throw this.picture.problem;if(this.picture.presentation)this.hasPicture=true;
    if(this.s.self.needsLoad||this.s.phase==='loading')await this.signalLoaded();

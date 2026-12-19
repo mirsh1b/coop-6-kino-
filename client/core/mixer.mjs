@@ -1,3 +1,4 @@
+import {TakeBed,scopedBed} from './take-bed.mjs';
 // Speech, radio and room tone share a sample-accurate Web Audio clock. Audio is
 // attached to scene events (not camera changes) and is never synthesized online.
 // Fixed master headroom is applied once after all buses (including ordered radio).
@@ -26,7 +27,7 @@ export class SceneMixer {
     this.context=context; this.fetcher=fetcher; this.base=base; this.sends={};
     this.volumes={speech:1,radio:.92,ambience:.68}; this.cache=new Map();
     this.heard=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
-    this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
+    this.longBed=new TakeBed(this);this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
   }
   async unlock() {
     if (!this.context) { const C=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -65,7 +66,12 @@ export class SceneMixer {
     this.nodes.clear(); if(this.ducked){this.ducked=false;this.applyGain('ambience');}
   }
   stopBed() {if(!this.bed)return;try{this.bed.source.stop();this.bed.source.disconnect();this.bed.gain.disconnect();}catch{}this.bed=null;}
-  stop() {this.stopVoices();this.stopBed();}
+  stop({keepLong=false}={}) {this.stopVoices();this.stopBed();if(!keepLong)this.longBed.stop();}
+  transition(scene,owner){const take=scene?.take,allowed=scopedBed(take,scene?.cues);
+   const same=this.longBed.grant(take,allowed,owner);this.stop({keepLong:same});return allowed;
+  }
+  alignTake(sample){this.longBed.align(sample);}
+  disposeTake(){this.longBed.clear();}
   waitBed(t,idleMs) {
     const c=this.cues.find(c=>c.holdBed&&c.loop&&c.fxId&&c.bus==='ambience'&&c.atMs<=t&&t<=c.atMs+c.durationMs+1);
     if(!c){this.stopBed();return;}if(this.bed?.key===keyOf(c))return;this.stopBed();const file=this.cache.get(c.url);if(!file)return;
@@ -73,11 +79,12 @@ export class SceneMixer {
     gain.gain.value=.0001;gain.gain.setTargetAtTime(.42,this.context.currentTime,.075);const offset=((Math.max(0,t-c.atMs)+Math.max(0,idleMs))/1000)%file.buffer.duration;
     src.start(this.context.currentTime,offset);this.bed={key:keyOf(c),source:src,gain};
   }
-  async prepare(sceneKey, cues, signal) {
+  async prepare(sceneKey, cues, signal, {take=null,owner=null}={}) {
     if(!this.initialized) throw Error('Сначала включите звук.');
-    if(this.key!==sceneKey) { this.stop();this.heard.clear(); this.cues=[]; this.key=sceneKey; }
+    const issued=scopedBed(take,cues),long=this.longBed.grant(take,issued,owner);
+    if(this.key!==sceneKey) { this.stop({keepLong:long});this.heard.clear(); this.cues=[]; this.key=sceneKey; }
     const tracks=(cues||[]).filter(c=>c.url);
-    const handles=new Set(tracks.map(c=>localMedia(c.url,this.base)));
+    const handles=new Set(tracks.filter(c=>!(long&&c===issued&&this.longBed.buffer)).map(c=>localMedia(c.url,this.base)));
     for(const url of this.cache.keys()) if(!handles.has(url))this.cache.delete(url);
     const list=[...handles]; let i=0;
     const run=async()=>{while(i<list.length){const url=list[i++];if(this.cache.has(url)) continue;
@@ -91,11 +98,13 @@ export class SceneMixer {
     }};
     await Promise.all(Array.from({length:Math.min(3,list.length)},run));
     if(this.key!==sceneKey || signal?.aborted)throw new DOMException('Aborted','AbortError');
-    this.cues=tracks.map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
+    if(long&&!this.longBed.buffer){const url=localMedia(issued.url,this.base);this.longBed.charge(this.cache.get(url)?.buffer,take.totalMs);this.cache.delete(url);}
+    this.cues=tracks.filter(c=>!long||c!==issued).map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
   }
   update(t, playing, speed=1, {waiting=false,idleMs=0}={}) {
     this.lastPosition=t;
-    if(!this.ready||this.context?.state!=='running'){if(this.nodes.size||this.ducked||this.bed)this.stop();return;}
+    if(!this.ready||this.context?.state!=='running'){this.stop();return;}
+    this.longBed.run(playing||waiting);
     if(!playing){if(this.nodes.size||this.ducked)this.stopVoices();if(waiting)this.waitBed(t,idleMs);else this.stopBed();return;}
     this.stopBed();
     const now=this.context.currentTime; let talk=false;
