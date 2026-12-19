@@ -6,7 +6,7 @@ from test_meshes import unpack,ROOT
 def triangles(j):return sum(j['accessors'][p['indices']]['count']//3 for m in j['meshes'] for p in m['primitives'])
 class LOD(unittest.TestCase):
  def test_actor_facial_bindings_and_retained_ranges(self):
-  for key in (f'actor{i:02}' for i in range(1,14)):
+  for key in (f'actor{i:02}' for i in range(1,21)):
    hi,lo=(unpack(d/(key+'.glb')) for d in (ROOT,ROOT/'lod'))
    self.assertLess(triangles(lo),.79*triangles(hi));self.assertEqual(len(lo['skins'][0]['joints']),len(hi['skins'][0]['joints']))
    self.assertEqual(len(lo['images']),len(hi['images']));body=next(m for m in lo['meshes'] if 'jawOpen' in m.get('extras',{}).get('targetNames',[]));self.assertEqual(len(body['extras']['targetNames']),8 if key in ('actor01','actor02') else 5)

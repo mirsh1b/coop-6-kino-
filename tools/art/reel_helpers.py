@@ -5,6 +5,7 @@ from pathlib import Path
 import json
 ROOT=Path(__file__).resolve().parents[2];DIR=ROOT/'assets/visual/clips';CAT=ROOT/'art/catalog.json'
 MODELS={r:'actor%02d'%i for i,r in enumerate(('denis','vera','anton','worker','major','lida','timur','asya','nina','marina','gleb','older','archivist'),1)}
+MODELS.update(dict(adulta='actor14',adultb='actor15',portera='actor16',porterb='actor17',porterc='actor18',porterd='actor19',portere='actor20'))
 def actor(root,neck=None,spine=None,drop=None,elevation=None):
  d={'root':root}
  for k,v in [('neck',neck),('spine',spine),('drop',drop),('elevation',elevation)]:

@@ -13,7 +13,7 @@ def unpack(path):
  return j
 class TestActors(unittest.TestCase):
  def test_bundled_actors(self):
-  for key in (f'actor{i:02}' for i in range(1,14)):
+  for key in (f'actor{i:02}' for i in range(1,21)):
    with self.subTest(key=key):
     j=unpack(ROOT/(key+'.glb'))
     labels={o.get('name') for o in j['nodes']}
