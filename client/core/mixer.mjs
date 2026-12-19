@@ -1,5 +1,7 @@
 // Speech, radio and room tone share a sample-accurate Web Audio clock. Audio is
 // attached to scene events (not camera changes) and is never synthesized online.
+// Fixed master headroom is applied once after all buses (including ordered radio).
+export const MASTER_GAIN=10**(-2/20);
 const BUSES = ['speech', 'radio', 'ambience'];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const keyOf = c => `${c.id}@${c.atMs}`;
@@ -23,7 +25,7 @@ export class SceneMixer {
   constructor({ context, fetcher=globalThis.fetch?.bind(globalThis), base=globalThis.location?.href }={}) {
     this.context=context; this.fetcher=fetcher; this.base=base; this.sends={};
     this.volumes={speech:1,radio:.92,ambience:.68}; this.cache=new Map();
-    this.jobs=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
+    this.heard=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
     this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
   }
   async unlock() {
@@ -32,7 +34,8 @@ export class SceneMixer {
       this.context=new C({latencyHint:'interactive'});
     }
     if (!this.initialized) {
-      for(const bus of BUSES) { const gain=this.context.createGain(); gain.gain.value=this.volumes[bus]; gain.connect(this.context.destination); this.sends[bus]=gain; }
+      this.master=this.context.createGain();this.master.gain.value=MASTER_GAIN;this.master.connect(this.context.destination);
+      for(const bus of BUSES) { const gain=this.context.createGain(); gain.gain.value=this.volumes[bus]; gain.connect(this.master); this.sends[bus]=gain; }
       this.initialized=true;
     }
     // Must run in the actual user gesture, before awaiting any network call.
@@ -49,8 +52,16 @@ export class SceneMixer {
     const g=this.volumes[bus]*(bus==='ambience'&&this.ducked?.40:1);
     this.sends[bus].gain.setTargetAtTime(g,this.context.currentTime,fade);
   }
+  // The audio thread may have progressed while a software renderer or a poll
+  // was stalled. A returned visual playhead must never replay audible syllables.
+  remember(key,n,now,ended=false) {
+    if(!n.once || (!ended && now<=n.when))return;
+    const heard=ended?n.limit:Math.min(n.limit,n.offset+Math.max(0,now-n.when)*n.speed);
+    this.heard.set(key,Math.max(this.heard.get(key)||0,heard));
+  }
   stopVoices() {
-    for(const n of this.nodes.values()) if(n.source) { n.source.onended=null; try { n.source.stop(); n.source.disconnect(); } catch {} }
+    const now=this.context?.currentTime||0;
+    for(const [key,n] of this.nodes) if(n.source) {this.remember(key,n,now);n.source.onended=null; try { n.source.stop(); n.source.disconnect(); } catch {} }
     this.nodes.clear(); if(this.ducked){this.ducked=false;this.applyGain('ambience');}
   }
   stopBed() {if(!this.bed)return;try{this.bed.source.stop();this.bed.source.disconnect();this.bed.gain.disconnect();}catch{}this.bed=null;}
@@ -64,7 +75,7 @@ export class SceneMixer {
   }
   async prepare(sceneKey, cues, signal) {
     if(!this.initialized) throw Error('Сначала включите звук.');
-    if(this.key!==sceneKey) { this.stop(); this.cues=[]; this.key=sceneKey; }
+    if(this.key!==sceneKey) { this.stop();this.heard.clear(); this.cues=[]; this.key=sceneKey; }
     const tracks=(cues||[]).filter(c=>c.url);
     const handles=new Set(tracks.map(c=>localMedia(c.url,this.base)));
     for(const url of this.cache.keys()) if(!handles.has(url))this.cache.delete(url);
@@ -96,12 +107,19 @@ export class SceneMixer {
       if(c.atMs<=t && t<c.atMs+limit && c.bus!=='ambience') talk=true;
       const key=keyOf(c); const existing=this.nodes.get(key);
       if(existing){if(existing.source && existing.speed!==audioRate){existing.source.playbackRate.setTargetAtTime(audioRate,now,.08);existing.speed=audioRate;}continue;}
-      if(c.atMs>t+90 || c.atMs+limit<=t)continue;
+      // Look ahead on the AudioContext, not a future rAF: a 4-fps canvas does
+      // not own speech onset. All queued nodes are stopped on coordinated hold.
+      if(c.atMs>t+1500 || c.atMs+limit<=t)continue;
+      const once=!looping, floor=once?(this.heard.get(key)||0):0;
+      if(once&&floor>=limit/1000-.001)continue;
+      const relative=(t-c.atMs)/1000,offset=Math.max(0,relative,floor);
+      const delay=Math.max(0,offset-relative)/Math.max(.01,speed);
+      // A seek backwards defers the unheard suffix; it does not play it early.
+      if(delay>1.5)continue;
       const source=this.context.createBufferSource(); source.buffer=file.buffer; source.connect(this.sends[c.bus]);
       source.playbackRate.value=audioRate;
-      const n={source,speed:audioRate}; this.nodes.set(key,n);
-      source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n)n.source=null;};
-      const offset=Math.max(0,(t-c.atMs)/1000), delay=Math.max(0,(c.atMs-t)/1000)/speed;
+      const n={source,speed:audioRate,offset,when:now+delay,limit:limit/1000,once}; this.nodes.set(key,n);
+      source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n){n.source=null;this.remember(key,n,this.context.currentTime,true);}};
       if(looping){source.loop=true;source.start(now+delay,offset%file.buffer.duration);source.stop(now+delay+Math.max(0,limit/1000-offset)/audioRate);}
       else source.start(now+delay,offset,Math.max(0,limit/1000-offset));
     }

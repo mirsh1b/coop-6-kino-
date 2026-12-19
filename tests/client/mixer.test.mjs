@@ -23,3 +23,19 @@ test('only an explicitly permitted ambient bed loops during a long choice; speec
  m.update(8000,false,1,{waiting:true,idleMs:250});assert.ok(m.bed);const count=context.starts.length;m.update(8000,false,1,{waiting:true,idleMs:12000});assert.equal(context.starts.length,count);m.update(8000,false);assert.equal(m.bed,null);
  await m.prepare(4,[{...voice,holdBed:true,loop:true}]);m.update(1000,false,1,{waiting:true,idleMs:1000});assert.equal(m.bed,null);
 });
+
+test('audio-thread progress survives a visual rewind: the suffix is neither repeated nor played early',async()=>{
+ const ctx=fake(),m=new SceneMixer({context:ctx,base:root,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(4)})});await m.unlock();
+ const c={id:'a',atMs:1000,durationMs:1000,bus:'radio',url:'/m/abc'};await m.prepare(1,[c]);
+ m.update(0,true);assert.equal(ctx.starts[0][0],4); // 1s ahead even when no frames can dispatch in between
+ ctx.currentTime=4.75;m.stop();assert.equal(m.heard.get('a@1000'),.75);
+ ctx.currentTime=6;m.update(1400,true);assert.ok(Math.abs(ctx.starts[1][0]-6.35)<.00001);assert.equal(ctx.starts[1][1],.75);assert.equal(ctx.starts[1][2],.25);
+ ctx.currentTime=6.7;m.nodes.get('a@1000').source.onended();m.stop();m.update(1500,true);assert.equal(ctx.starts.length,2);
+ await m.prepare(2,[c]);m.update(1370,true);assert.equal(ctx.starts.length,3);assert.ok(Math.abs(ctx.starts[2][1]-.37)<.00001);
+});
+test('cancelling an upcoming cue does not pretend the user heard it; all buses share -2dB headroom',async()=>{
+ const ctx=fake(),links=[];ctx.createGain=()=>{const n={gain:{value:0,setTargetAtTime(){}},connect(dst){links.push([this,dst]);}};return n;};
+ const m=new SceneMixer({context:ctx,base:root,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(4)})});await m.unlock();
+ assert.ok(Math.abs(m.master.gain.value-.794328)<.00001);assert.equal(links.filter(pair=>pair[1]===ctx.destination).length,1);assert.equal(links.filter(pair=>pair[1]===m.master).length,3);
+ await m.prepare(2,[{id:'p',atMs:1000,durationMs:1000,bus:'speech',url:'/m/a'}]);m.update(0,true);ctx.currentTime=3.2;m.stop();m.update(0,true);assert.equal(ctx.starts[1][1],0);assert.equal(m.heard.size,0);
+});
