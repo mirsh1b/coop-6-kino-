@@ -241,3 +241,9 @@ class Transport(unittest.TestCase):
         p.request("POST","/api/action",json.dumps({"type":"pause","value":True}),headers)
         success=p.getresponse();payload=json.loads(success.read())
         self.assertEqual(success.status,200);self.assertTrue(payload["self"]["manualPause"])
+
+    def test_only_named_neutral_lighting_module_is_public(self):
+        target=self.root/"assets/visual";target.mkdir(exist_ok=True)
+        for name in ("look.mjs","private.mjs"):(target/name).write_text("export const test = true;")
+        self.assertEqual(self.clients["denis"].call("/assets/visual/look.mjs",raw=True)[0],200)
+        self.assertEqual(self.clients["vera"].call("/assets/visual/private.mjs")[0],404)
