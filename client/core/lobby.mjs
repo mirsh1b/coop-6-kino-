@@ -1,3 +1,9 @@
+export function invitationFor(ip,port){
+ if(typeof ip!=='string'||!Number.isInteger(port)||port<1||port>65535)return '';
+ const octets=ip.trim().split('.');if(octets.length!==4||octets.some(x=>!/^([0-9]|[1-9][0-9]{1,2})$/.test(x)||Number(x)>255))return '';
+ const q=octets.map(Number);if(q[0]===0||q[0]===127||q[0]>=224)return '';
+ return 'http://'+q.join('.')+':'+port+'/';
+}
 const labelOf={denis:'Денис Климов',vera:'Вера Зорина'};
 const $=id=>document.getElementById(id);
 export class Lobby {
@@ -10,6 +16,7 @@ export class Lobby {
   $('nick').addEventListener('input',()=>{ $('nick').setCustomValidity(''); });
   $('ready-toggle').addEventListener('click',()=>this.whileBusy(()=>ready(!this.self?.ready)));
   $('leave-seat').addEventListener('click',()=>this.whileBusy(leave));
+  $('manual-ip').addEventListener('input',()=>this.syncLink());
   $('address').addEventListener('change',()=>this.syncLink());
   $('copy-link').addEventListener('click',async()=>{const value=$('invite-url').value;if(!value)return;let copied=false;
    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(value);copied=true;}}catch{}
@@ -21,7 +28,7 @@ export class Lobby {
  error(text){$('lobby-error').textContent=text;$('lobby-error').hidden=!text;}
  status(online){this.online=online;const n=$('link-status');n.dataset.online=String(online);n.lastElementChild.textContent=online?'ХОСТ НА СВЯЗИ':'ПОИСК ХОСТА';this.syncButtons();}
  syncButtons(){const blocked=this.busy||!this.online;$('join').disabled=blocked||!!this.full;$('ready-toggle').disabled=blocked;$('leave-seat').disabled=blocked;}
- syncLink(){const a=$('address');$('invite-url').value=this.links[Number(a.value)]?.url||'';}
+ syncLink(){const a=$('address'),raw=$('manual-ip').value,manual=!!this.canInvite&&!this.links.length;const value=manual?invitationFor(raw,this.port):this.links[Number(a.value)]?.url||'';$('invite-url').value=value;$('copy-link').disabled=!value;const note=$('manual-ip-note');note.hidden=!(manual&&raw.trim()&&!value);note.textContent=note.hidden?'':'Нужен IPv4 удалённой сети без порта. Локальный 127.0.0.1 напарнику не подойдёт.';}
  public(s){
    const seats=Array.isArray(s.seats)?s.seats:[];for(const label of document.querySelectorAll('.seat')){
     const input=label.querySelector('input');const st=seats.find(x=>x.role===input.value),occupied=!!st?.occupied;
@@ -31,10 +38,10 @@ export class Lobby {
    const free=[...document.querySelectorAll('.seat input:not(:disabled)')];if(free.length===1&&!free[0].checked)free[0].checked=true;
    if(this.full&&!this.self)this.error('Оба места уже заняты. Для возврата откройте ссылку в прежнем браузере.');
    const links=(s.links||[]).filter(l=>{try{return ['http:','https:'].includes(new URL(l.url).protocol)}catch{return false}});
-   const sig=JSON.stringify(links);if(sig!==this.linkSig){this.linkSig=sig;this.links=links;
+   this.canInvite=s.canInvite===true;this.port=s.port;const sig=JSON.stringify([links,this.canInvite,this.port]);if(sig!==this.linkSig){this.linkSig=sig;this.links=links;
     const a=$('address'), previous=$('invite-url').value;a.replaceChildren();let selected=links.findIndex(l=>l.url===previous);
     if(selected<0)selected=links.findIndex(l=>l.preferred);if(selected<0)selected=0;
-    links.forEach((l,i)=>{const o=new Option(l.label||`Адрес ${i+1}`,String(i),false,i===selected);a.add(o);});this.syncLink();$('invite').hidden=!links.length;
+    links.forEach((l,i)=>{const o=new Option(l.label||`Адрес ${i+1}`,String(i),false,i===selected);a.add(o);});$('known-links').hidden=!links.length;$('manual-link').hidden=links.length>0||!this.canInvite;this.syncLink();$('invite').hidden=!links.length&&!this.canInvite;
    }
  }
  seat(state){this.self=state?.self||null;$('join-form').hidden=!!this.self;$('waiting').hidden=!this.self;
