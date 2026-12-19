@@ -78,7 +78,8 @@ class Audit:
         self.after,self.sequence=play(route,world=AuditWorld(),root=story,snapshot=snap)
         self.archive_views=set();self.credits_cards=set();self.nicknames=set();self.dead_filtered=set();self.character_private=set()
         self.prior_shots={r:{} for r in SEATS}; self.takes={r:[] for r in SEATS}
-        self.matched_training=set(); self.matched_take=set()
+        self.matched_training=set(); self.matched_take=set();self.matched_own_take=set()
+        self.outfits={};self.seen_tiers=set()
         self.switches={sid:[r for r in SEATS if self.by_scene[sid].actor[r]!=self.by_scene[nxt].actor[r]]
                        for sid,nxt in zip(self.sequence,self.sequence[1:])}
     def view(self,camp,sid,role,packet):
@@ -102,6 +103,18 @@ class Audit:
             if raw.get("archive"):assert got.get("archive") is True
         for raw,got in zip(exp_shots,dto["shots"]):
             if raw.get("ownerCharacter"):self.character_private.add((sid,role,raw["id"]))
+            if camp.ranks:
+                original=raw.get("sourceChapter",expected["chapter"]) if raw.get("frame")=="archive" else expected["chapter"]
+                ledger=camp.ranks.get(original,{})
+                for actor in got.get("visual",{}).get("cast",[]):
+                    character=actor["role"]
+                    target=ledger.get("kit") if character in SEATS and (raw.get("frame")=="archive" or
+                                                    world.status.get(character)!="dead") else None
+                    assert actor.get("uniformTier")==target,(sid,role,"uniform not attached to filmed person/rank")
+                    if target:
+                        at=(sid,raw["id"],raw.get("variant"),character)
+                        assert self.outfits.setdefault(at,target)==target,(sid,role,"uniform changed across peers/reload")
+                        self.seen_tiers.add(target)
             key=(got["id"],got.get("variant"),got.get("cameraId"))
             if got.get("frame")!="archive":
                 self.prior_shots[role][key]=max(got["durationMs"],self.prior_shots[role].get(key,0))
@@ -116,10 +129,10 @@ class Audit:
                 if raw.get("sourceTakeId"):
                     take=got.get("sourceTakeId");at=got.get("sourceOffsetMs")
                     assert take==raw["sourceTakeId"] and at==raw["sourceOffsetMs"],(sid,role,"archive hold")
-                    other=next(r for r in SEATS if r!=role)
+                    source=(next(r for r in SEATS if r!=role) if sid=="E08.S05" else role)
                     assert any(t==take and lo<=at and at+got["durationMs"]<=hi and k==key
-                               for t,lo,hi,k in self.takes[other]),(sid,role,"opposite angle/time/variant was not recorded")
-                    self.matched_take.add((sid,role,got["id"]))
+                               for t,lo,hi,k in self.takes[source]),(sid,role,"archive cited an unrecorded angle/time/variant")
+                    (self.matched_take if source!=role else self.matched_own_take).add((sid,role,got["id"]))
             card=got.get("insert",{})
             if card.get("kind")!="credits" or got.get("frame")!="credits":continue
             pg=card["page"];want=metric(world,role,self.decision_actors)
@@ -138,6 +151,13 @@ class Audit:
 def head(peer,path):
     peer.http.request("HEAD",path,headers={"Cookie":peer.cookie})
     r=peer.http.getresponse();r.read();return r.status
+
+
+def audio_prefix(peer,path):
+    peer.http.request("GET",path,headers={"Cookie":peer.cookie,"Range":"bytes=0-15"})
+    r=peer.http.getresponse();data=r.read()
+    return (r.status==206 and (data.startswith(b"OggS") or data.startswith(b"RIFF") and data[8:12]==b"WAVE")
+            and r.getheader("Content-Range","").startswith("bytes 0-"))
 
 
 def drop_response(peer,path,body=None):

@@ -21,7 +21,7 @@ from pathlib import Path
 SRC = Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(SRC))
 sys.path.insert(0,str(SRC/"story/tests"))
-from route_audit import Audit, metric, head, drop_response, old_readable, reopen_shipping
+from route_audit import Audit, metric, head, audio_prefix, drop_response, old_readable, reopen_shipping
 from server.campaign import Campaign
 from server.game import Game
 from server.main import LANServer
@@ -64,12 +64,13 @@ def fingerprint(root):
     return h.hexdigest()
 
 
-def run(root,route,choice_ms=15000):
+def run(root,route,choice_ms=15000,wire_media=False):
     root=Path(root).resolve()
     digest=fingerprint(root)
     audit=Audit(root/"story",route);expected,sequence=audit.after,audit.sequence
     camp=Campaign.from_disk(root)
     now=[100000]
+    matrix={};wire_checked=set();wire_missing=set()
     count={"scenes":0,"perspectives":0,"privateCuePairs":0,"decisions":0,"retries":0,"resumeChecks":0,
            "roleSwitches":0,"wireDropsAtReassignment":0,"shippingCheckpointReopens":0,"oldAssetRevocations":0,"newOwnerOnlyMedia":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
     with tempfile.TemporaryDirectory(prefix="p52-packet-") as tmp:
@@ -90,8 +91,19 @@ def run(root,route,choice_ms=15000):
             assert not ({"flags","rules","decision","outcomes","next","effects"} & set(view))
             for cue in view.get("cues",[]):
                 assert "when" not in cue and "visibility" not in cue and "voiceId" not in cue
-                if "url" in cue: assert cue["url"].startswith("/media/")
-                elif cue.get("lineId"): count["missingProjectedLines"].add(cue["lineId"])
+                if "url" in cue:
+                    assert cue["url"].startswith("/media/")
+                    marker=(r,sid,cue.get("lineId"),cue["id"])
+                    if wire_media and cue.get("lineId") and marker not in wire_checked|wire_missing:
+                        if audio_prefix(p[r],cue["url"]):
+                            other=next(x for x in SEATS if x!=r)
+                            assert head(p[other],cue["url"])==404,(sid,r,"other role accessed a per-seat ticket")
+                            wire_checked.add(marker)
+                        else:
+                            wire_missing.add(marker);count["missingProjectedLines"].add(cue["lineId"])
+                elif cue.get("lineId"):
+                    count["missingProjectedLines"].add(cue["lineId"])
+                    if wire_media:wire_missing.add((r,sid,cue["lineId"],cue["id"]))
             for shot in view.get("shots",[]):
                 assert not ({"when","visibility"} & set(shot))
                 vis=shot.get("visual",{})
@@ -147,6 +159,13 @@ def run(root,route,choice_ms=15000):
                 states=both()
                 assert {s["phase"] for s in states.values()}<={"loading","playing"}
                 for r in SEATS:verify_packet(states[r],sid,r)
+                if sid=="E10.S01":
+                    matrix["working"]=[q.get("variant") for q in states["denis"]["scene"]["shots"] if q["atMs"]==26000]
+                    matrix["reserve"]=g.s["world"]["flags"].get("reserve.verified",False)
+                if sid=="E10.S02":
+                    matrix["deployment"]=[q.get("variant") for q in states["vera"]["scene"]["shots"] if q["atMs"]==0]
+                if sid=="E05.S02":
+                    matrix["coverReply"]=[q.get("lineId") for q in states["vera"]["scene"]["cues"] if q.get("speaker")=="archivist" and q["atMs"]==13000]
                 count["scenes"]+=1;count["perspectives"]+=2
                 rev=states["denis"]["sceneRev"]
                 actual={r:states[r]["self"]["character"] for r in SEATS}
@@ -185,6 +204,17 @@ def run(root,route,choice_ms=15000):
                     else:both(target)
                 if not (dec:=camp.scenes[sid].get("decision")):continue
                 key=dec["key"];want=expected.choices[key]
+                if key=="E09.C03":
+                    q=both();outside=g.s["world"]["flags"]["outside"]
+                    matrix["two"]="TWO" in [o["id"] for o in q[outside]["decision"]["options"]]
+                    inside=next(r for r in SEATS if r!=outside)
+                    assert all(o["id"]!="TWO" for o in q[inside]["decision"]["options"])
+                if key=="E09.C02":
+                    who=g.s["world"]["flags"]["inside"];q=both()
+                    assert q[next(r for r in SEATS if r!=who)]["decision"] is None
+                    matrix["firstRole"]=who
+                    matrix["signalOptions"]=[o["id"] for o in q[who]["decision"]["options"] if o["id"].startswith("S")]
+
                 count["decisions"]+=1
                 first="vera" if dec.get("order")=="veraFirst" else "denis"
                 if switched and dec.get("order","parallel")=="parallel":
@@ -233,7 +263,10 @@ def run(root,route,choice_ms=15000):
                 assert end[seat]["statistics"]==metric(expected,seat,audit.decision_actors),(seat,"terminal credit reconciliation")
                 if expected.actor[seat]!=seat and any(x.startswith("E10.") for x in sequence):
                     assert end[seat]["statistics"]["afterTransferDecisions"]>=2,(seat,"successor needs two choices")
-            count.update(archiveViewsChecked=len(audit.archive_views),stagedCreditCardsChecked=len(audit.credits_cards),
+            for k in ("ramp.result","dark.nina","dark.timur","signal","signal.recognised","cover.pair","cover.tone"):
+                if k in g.s["world"]["flags"]:matrix[k]=g.s["world"]["flags"][k]
+            count.update(matrixEvidence=matrix,uniformProjectionMatches=len(audit.outfits),witnessedUniformTiers=sorted(audit.seen_tiers),
+                         archiveClipsMatchedToOwnRecordedTime=len(audit.matched_own_take),archiveViewsChecked=len(audit.archive_views),stagedCreditCardsChecked=len(audit.credits_cards),
                          earnedCitationsChecked=len(audit.nicknames),endingActors=dict(expected.actor),
                          endingCode=g.s["world"]["flags"].get("ending"),
                          trainingClipsMatchedToOwnHistory=len(audit.matched_training),
@@ -264,6 +297,9 @@ def run(root,route,choice_ms=15000):
             assert all(not cleared[k] for k in ("history","events","flags","visited"))
             assert all(not v for v in cleared["knowledge"].values())
             count["confirmedCleanNewCampaign"]=True
+            if wire_media:
+                count["authorizedAudioPrefixesAndForeignDenials"]=len(wire_checked)
+                count["missingOrMalformedAudioPrefixes"]=len(wire_missing)
             count["missingProjectedLines"]=len(count["missingProjectedLines"])
             sampled=sorted(v for peer in p.values() for v in peer.rtts)
             return {**count,"checks":"transport+state vs independent oracle","acceptedScenes":0,
@@ -284,6 +320,7 @@ if __name__=="__main__":
     group.add_argument("--transfer-case",choices=("field","reserve","dispatch"),help="Reproducible role transfer and checkpoint audit")
     group.add_argument("--ending-case",choices=tuple("ABCD"),help="Reconcile a complete outcome against both personalized credit projections")
     parser.add_argument("--discussion-ms",type=int,default=15000)
+    parser.add_argument("--wire-media",action="store_true",help="Fetch 16 true audio bytes per authorized cue and deny the other role's ticket")
     args=parser.parse_args()
     if not 0<=args.discussion_ms<=300000:parser.error("--discussion-ms out of bounds")
     route=json.loads(args.route.read_text(encoding="utf-8-sig")) if args.route else {}
@@ -291,7 +328,7 @@ if __name__=="__main__":
         route=json.loads(Path(__file__).with_name("transfer_cases.json").read_text(encoding="utf-8"))[args.transfer_case]
     if args.ending_case:
         route=json.loads(Path(__file__).with_name("ending_cases.json").read_text(encoding="utf-8"))[args.ending_case]
-    result=run(args.root,route,args.discussion_ms)
+    result=run(args.root,route,args.discussion_ms,args.wire_media)
     if args.ending_case:
         assert result["endingCode"]==args.ending_case, "published route did not reach its target ending"
         assert result["stagedCreditCardsChecked"]==8 and result["earnedCitationsChecked"]==2
