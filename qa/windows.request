@@ -1,1 +1,1 @@
-U-0014 | Windows regression after synchronization, speech and scoped LOD changes. Two independently extracted copies and two Edge pairs. No release upload.
+U-0023 | Targeted two-Edge regression after frame-receipt retry and paired cold-start rendezvous. Capture outbound real-present claims; no upload or release.

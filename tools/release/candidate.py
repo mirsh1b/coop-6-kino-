@@ -88,7 +88,7 @@ def pack(rev,out,cache):
                 if p in soundtrack and hashlib.sha256(data).hexdigest()!=soundtrack[p]:raise ValueError('sound asset contents do not match catalog')
                 add(p,data)
             add('КАК_ЗАПУСТИТЬ.txt',read('tools/release/launch-ru.txt'))
-            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt')]:
+            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt'),('art/DejaVu-LICENSE.txt','licenses/DejaVu-LICENSE.txt')]:
                 if git('ls-tree','--name-only',commit,'--',source).strip():add(dest,read(source))
             with zipfile.ZipFile(io.BytesIO(dependency)) as z:
                 if not {'python.exe',spec['library'],'LICENSE.txt',spec['path_file']}<=set(z.namelist()):raise ValueError('incomplete runtime')
