@@ -10,3 +10,10 @@ class CandidatePolicy(unittest.TestCase):
    self.assertTrue(c.include(f),f)
  def test_pin(self):
   p=json.loads((P/'tools/release/windows-runtime.json').read_text());self.assertEqual(len(p['sha256']),64);self.assertTrue(p['url'].startswith('https://www.python.org/ftp/python/'+p['version']+'/'));self.assertEqual(p['library'],'python314.zip')
+ def test_only_current_referenced_audio_is_shipped(self):
+  name='assets/audio/'+'a'*16+'.ogg';digest='a'*64
+  row={'url':'/'+name,'sha256':digest}
+  self.assertEqual(c.soundtrack_members([{'L001':row},{'FX.01':row}]),{name:digest})
+  for bad in ({'url':'../demo.wav','sha256':digest},{'url':'/'+name,'sha256':'unknown'}):
+   with self.assertRaises(ValueError):c.soundtrack_members([{'L001':bad}])
+  with self.assertRaises(ValueError):c.soundtrack_members([{'L001':row},{'FX.01':dict(row,sha256='b'*64)}])

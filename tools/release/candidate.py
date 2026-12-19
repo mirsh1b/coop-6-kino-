@@ -23,6 +23,20 @@ def include(p):
             or p in {'audio/catalog.json','audio/foley.json','art/catalog.json','story/campaign.json','story/cast.json'}
             or re.fullmatch(r'story/episodes/E\d{2}\.json',p) is not None)
 
+def soundtrack_members(catalogs):
+    """Only final catalog entries, never a draft, audition or retired mix."""
+    acc={}
+    for catalog in catalogs:
+        for record in catalog.values():
+            path=record.get('url','').lstrip('/')
+            if not re.fullmatch(r'assets/audio/[0-9a-f]{16,64}\.(?:ogg|opus|wav|mp3)',path):
+                raise ValueError('invalid packaged audio path')
+            digest=record.get('sha256','')
+            if not re.fullmatch('[a-f0-9]{64}',digest) or path in acc and acc[path]!=digest:
+                raise ValueError('invalid packaged audio digest')
+            acc[path]=digest
+    return acc
+
 def runtime(spec, cache):
     name=spec['url'].rsplit('/',1)[1]; location=cache/name
     if not location.exists():
@@ -50,6 +64,10 @@ def pack(rev,out,cache):
         if include(p):
             if prefix.split()[0] not in {b'100644',b'100755'}:raise ValueError('nonregular package member '+p)
             files.append(p)
+    catalogs=[json.loads(read(p)) for p in ('audio/catalog.json','audio/foley.json') if p in files]
+    soundtrack=soundtrack_members(catalogs)
+    if not set(soundtrack)<=set(files):raise ValueError('missing referenced sound asset')
+    files=[f for f in files if not f.startswith('assets/audio/') or f in soundtrack]
     required={'START.bat','server/main.py','client/index.html','story/campaign.json'}
     if not required<=set(files):raise ValueError('candidate missing required entrypoints: '+', '.join(sorted(required-set(files))))
     spec=json.loads(read('tools/release/windows-runtime.json'))
@@ -65,7 +83,10 @@ def pack(rev,out,cache):
                 names.add(name)
                 zi=zipfile.ZipInfo('Patrol52/'+name,EPOCH);zi.compress_type=zipfile.ZIP_DEFLATED;zi.external_attr=0o100644<<16
                 archive.writestr(zi,data);records[name]=hashlib.sha256(data).hexdigest()
-            for p in sorted(files):add(p,read(p))
+            for p in sorted(files):
+                data=read(p)
+                if p in soundtrack and hashlib.sha256(data).hexdigest()!=soundtrack[p]:raise ValueError('sound asset contents do not match catalog')
+                add(p,data)
             add('КАК_ЗАПУСТИТЬ.txt',read('tools/release/launch-ru.txt'))
             for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt')]:
                 if git('ls-tree','--name-only',commit,'--',source).strip():add(dest,read(source))
