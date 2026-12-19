@@ -37,7 +37,7 @@ def _pick(mapping, fields):
 
 
 class Campaign:
-    def __init__(self, compiled, audio=None, foley=None, visual=None, cast=None):
+    def __init__(self, compiled, audio=None, foley=None, visual=None, cast=None, ranks=None):
         if compiled.get("schema") != 1 or not isinstance(compiled.get("scenes"), dict):
             raise StoryError("unsupported campaign format")
         self.scenes = compiled["scenes"]
@@ -48,6 +48,11 @@ class Campaign:
         self.foley = foley or {}
         self.visual = (visual or {}).get("shots", visual or {})
         self.cast = cast or {}
+        self.ranks = (ranks or {}).get("episodes", {})
+        if ranks and (ranks.get("schema")!=1 or set(ranks.get("seats",()))!=set(ROLES) or
+                      any(not isinstance(x,dict) or x.get("kit") not in {"trainee","patrol","elite"}
+                          or not isinstance(x.get("rank"),str) for x in self.ranks.values())):
+            raise StoryError("invalid rank wardrobe data")
         for sid, scene in self.scenes.items():
             key(sid)
             if scene.get("id") != sid or type(scene.get("durationMs")) is not int or scene["durationMs"] <= 0:
@@ -72,7 +77,7 @@ class Campaign:
                 merged.update(ep["scenes"])
             data = dict(data, scenes=merged)
         assets = []
-        for relative in ("audio/catalog.json", "audio/foley.json", "art/catalog.json", "story/cast.json"):
+        for relative in ("audio/catalog.json", "audio/foley.json", "art/catalog.json", "story/cast.json", "story/ranks.json"):
             file = root / relative
             assets.append(_object_file(file) if file.is_file() else {})
         return cls(data, *assets)
@@ -292,6 +297,16 @@ class Campaign:
                     if item.get("visibility", role) not in ("both", role) or not matches(item.get("when"), world, allowed):
                         continue
                     actor = {"role": item["role"]}
+                    principal=item["role"]
+                    if principal in ROLES and self.ranks:
+                        ch=scene.get("chapter");archive=raw.get("frame")=="archive"
+                        if archive and "sourceChapter" in raw:
+                            source=raw["sourceChapter"]
+                            witnessed={self.scenes[s].get("chapter") for s in world.get("visited",[]) if s in self.scenes}
+                            ch=source if source in witnessed else None
+                        entry=self.ranks.get(ch)
+                        if entry and (archive or world["status"].get(principal)!="dead"):
+                            actor["uniformTier"]=entry["kit"]
                     self._models(item, actor, grant, stable)
                     vis["cast"].append(actor)
                 shot["visual"] = vis

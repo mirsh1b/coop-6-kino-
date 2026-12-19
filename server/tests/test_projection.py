@@ -115,3 +115,21 @@ class PresentationRights(unittest.TestCase):
         src["frame"]="cinema";self.assertNotIn("sourceTakeId",arch("denis")[0])
         src["frame"]="archive";src["sourceOffsetMs"]=79000
         self.assertNotIn("sourceTakeId",arch("denis")[0])
+
+    def test_outfit_of_visible_principal_uses_witnessed_rank_not_the_current_seat(self):
+        src=self.c.visual[self.row["shots"][0]["id"]];sh=self.row["shots"][0]
+        self.row["chapter"]="E09";self.world["visited"]=["EARLY",self.sid]
+        self.c.scenes["EARLY"]={"id":"EARLY","chapter":"E01"}
+        self.c.ranks={"E01":{"rank":"trainee","kit":"trainee"},"E09":{"rank":"elite","kit":"elite"}}
+        sh["visibility"]="both"
+        src["cast"].extend([{"role":"vera"},{"role":"lida"},{"role":"private","visibility":"vera"}])
+        proj=lambda who:{c["role"]:c.get("uniformTier") for c in self.proj(who)["shots"][0]["visual"]["cast"]}
+        for who in ("denis","vera"):
+            val=proj(who);self.assertEqual(val["denis"],"elite");self.assertEqual(val["vera"],"elite")
+            self.assertIsNone(val["lida"])
+        self.assertNotIn("private",proj("denis"))
+        self.world["actors"]["denis"]="lida";self.world["status"]["denis"]="dead"
+        self.assertIsNone(proj("denis")["denis"]);self.assertIsNone(proj("denis")["lida"])
+        sh.update(frame="archive", sourceChapter="E01")
+        self.assertEqual(proj("denis")["denis"],"trainee")
+        sh["sourceChapter"]="E10";self.assertIsNone(proj("denis")["denis"])
