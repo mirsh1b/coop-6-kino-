@@ -72,7 +72,7 @@ def build():
     for who,code,lid,prop,inside in c2resp:b.cue(s,lid,.3,allof(F('inside',inside),F('E09.C02.'+who,code)))
     concern=b.line(80,3,'older','Знаете, почему я встал у двери? Вы бы ушли с этим красивым числом. Теперь мне стыдно и всё ещё страшно. Рядом со мной человек.')
     for seat in ROLES:
-        b.cue(s,concern,7,F('inside',seat),who=seat);b.cue(s,asyaObservation,7,F('outside',seat),who=seat)
+        b.cue(s,concern,7,F('inside',seat),who=seat);b.cue(s,asyaObservation,7,F('inside',ROLES[1-ROLES.index(seat)]),who=seat)
 
     b.say(s,18.6,81,'marina','Семнадцатый здесь. Вы тогда назвали нашу работу нашей. Свою отметку оставили, на вторую площадку вышли вместе.','both','radio',when=F('crew17','ally'))
     b.say(s,18.6,82,'gleb','Семнадцатый слышит. Тогда вы забрали весь отчёт себе; я останусь на своём участке. Не отмечайте нас как прибывших ко второму.','both','radio',when=F('crew17','betray'))
