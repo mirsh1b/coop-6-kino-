@@ -263,6 +263,45 @@ class Campaign:
         if stable:
             target["liteKey"] = stable(path)
 
+    @staticmethod
+    def _performance(base, raw):
+        if not base:
+            return base
+        table = base.get("performances", {})
+        if not isinstance(table, dict):
+            raise StoryError("invalid performance table")
+        variant = raw.get("variant")
+        selected = table.get(variant) if isinstance(variant, str) else None
+        if selected is None:
+            return None if base.get("variantOnly") is True else base
+        if not isinstance(selected,dict):
+            raise StoryError("invalid current performance")
+        # A take may have matched costumes and cast across branches, while
+        # movements and a document genuinely differ. Never accept an override
+        # of those common assets, or send the table to either browser.
+        return {**base, **_pick(selected,("clip","portraits"))}
+
+    @staticmethod
+    def _portraits(visual, role, world, allowed, grant, stable):
+        rows = visual.get("portraits", [])
+        if not isinstance(rows,list):raise StoryError("invalid portrait rows")
+        out=[];nodes=set()
+        for row in rows:
+            if not isinstance(row,dict):raise StoryError("invalid portrait")
+            if not visible(row, role, world, allowed):
+                continue
+            node,path=row.get("node"),row.get("photo")
+            if not isinstance(node,str) or not re.fullmatch(r"[A-Za-z_][A-Za-z0-9._-]{0,63}",node):
+                raise StoryError("invalid portrait mount")
+            if (not isinstance(path,str) or not re.fullmatch(r"/?assets/visual/portraits/[A-Za-z0-9_-]{1,48}\.webp",path)
+                    or node in nodes):
+                raise StoryError("invalid or duplicate portrait surface")
+            path=path.lstrip("/");nodes.add(node)
+            entry={"node":node,"photoUrl":grant(path)}
+            if stable:entry["photoKey"]=stable(path)
+            out.append(entry)
+        return out
+
     def project(self, scene_id, role, world, answers, grant, stable=None):
         scene = self.scenes[scene_id]
         # Never pass live answers to playback cues for simultaneous choices.
@@ -288,11 +327,13 @@ class Campaign:
             # per-seat capabilities, never point to a complete source directory.
             if raw.get("url"):
                 shot["url"] = grant(raw["url"].lstrip("/"))
-            visual = raw.get("visual", self.visual.get(raw["id"]))
+            visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
             if visual:
                 vis = {"type": "stage", "shotId": raw["id"], "role": role, **_pick(visual, ("set", "setup")),
                        **_pick(raw, ("variant", "cameraId"))}
                 self._models(visual, vis, grant, stable)
+                portraits=self._portraits(visual, role, world, allowed, grant, stable)
+                if portraits:vis["portraits"]=portraits
                 if visual.get("clip"):
                     path = visual["clip"].lstrip("/")
                     vis["clipUrl"] = grant(path)
