@@ -139,3 +139,20 @@ class Transport(unittest.TestCase):
                 self.assertEqual(ls.server_name,"127.0.0.1")
                 self.assertGreater(ls.server_port,0)
                 self.assertEqual(ls.server_port,ls.socket.getsockname()[1])
+
+    def test_only_local_shareable_host_can_offer_manual_invitation(self):
+        d=self.clients["denis"]
+        loop=d.call("/api/lobby")[1]
+        self.assertFalse(loop["canInvite"]); self.assertNotIn("port",loop)
+        self.assertEqual(loop["links"],[])
+        # Reproduce the discovery outcome on a listener that accepts LAN: no
+        # adapter found. Do not bind a public testing port merely to inspect DTOs.
+        self.s.invite_enabled=True
+        local=d.call("/api/lobby")[1]
+        self.assertEqual((local["canInvite"],local["port"],local["links"]),(True,self.s.server_port,[]))
+        self.s.links=[{"label":"Radmin VPN","url":"http://26.10.0.4:3852/","preferred":True}]
+        from server.main import Handler
+        with patch.object(Handler,"_local_peer",return_value=False):
+            guest=d.call("/api/lobby")[1]
+            self.assertEqual(guest["links"],[])
+            self.assertFalse(guest["canInvite"]);self.assertNotIn("port",guest)

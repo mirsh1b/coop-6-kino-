@@ -47,7 +47,12 @@ class LANServer(ThreadingHTTPServer):
     def __init__(self, addr, root, game):
         self.root, self.game = Path(root).resolve(), game
         super().__init__(addr, Handler)
-        self.links = discover_links(self.server_address[1])
+        bound = ipaddress.ip_address(self.server_address[0])
+        self.invite_enabled = not bound.is_loopback
+        # A loopback-only QA or personal host cannot be reached with a LAN link.
+        self.links = discover_links(self.server_port) if self.invite_enabled else []
+        if not bound.is_unspecified:
+            self.links = [x for x in self.links if urlsplit(x["url"]).hostname == str(bound)]
 
     def server_bind(self):
         # HTTPServer normally resolves a fully-qualified host name here. Our
@@ -188,7 +193,12 @@ class Handler(BaseHTTPRequestHandler):
             raise Reject(400, "bad_target", "Некорректный адрес.")
         p = unquote(u.path)
         if p == "/api/lobby":
-            return self._json(200, self.server.game.lobby(self.server.links if self._local_peer() else []))
+            local = self._local_peer()
+            data = self.server.game.lobby(self.server.links if local else [])
+            data["canInvite"] = bool(local and self.server.invite_enabled)
+            if data["canInvite"]:
+                data["port"] = self.server.server_port
+            return self._json(200, data)
         if p == "/api/state":
             q = parse_qs(u.query)
             def number(name):
