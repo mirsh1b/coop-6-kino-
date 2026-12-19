@@ -64,7 +64,7 @@ def fingerprint(root):
     return h.hexdigest()
 
 
-def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False):
+def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,observe=None):
     root=Path(root).resolve()
     digest=fingerprint(root)
     audit=Audit(root/"story",route);expected,sequence=audit.after,audit.sequence
@@ -159,6 +159,8 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False):
                 states=both()
                 assert {s["phase"] for s in states.values()}<={"loading","playing"}
                 for r in SEATS:verify_packet(states[r],sid,r)
+                if observe:
+                    for r in SEATS:observe("entrance",sid,r,states[r],g.media)
                 if sid=="E10.S01":
                     matrix["working"]=[q.get("variant") for q in states["denis"]["scene"]["shots"] if q["atMs"]==26000]
                     matrix["reserve"]=g.s["world"]["flags"].get("reserve.verified",False)
@@ -239,6 +241,9 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False):
                 # answer, without replacing the two browser cookie identities.
                 if count["decisions"]%4==1:resume_all()
                 packet=p[second].state();assert packet["partner"]["submitted"] is True
+                if observe:
+                    observe("firstSealed",sid,first,p[first].state(),g.media)
+                    observe("firstSealed",sid,second,packet,g.media)
                 opt=packet["decision"]
                 assert opt["key"]==key and want[second] in {v["id"] for v in opt["options"]}
                 if opt.get("relay"):
@@ -275,6 +280,8 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False):
                 assert len(g.s["world"]["history"])==count["decisions"]
             end=both()
             assert all(s["phase"]=="finished" for s in end.values())
+            if observe:
+                for r in SEATS:observe("ended","FIN",r,end[r],g.media)
             assert g.s["world"]["flags"]==expected.flag
             assert g.s["world"]["actors"]==expected.actor
             assert all(g.s["world"]["status"][k]==expected.status.get(k,"healthy") for k in g.s["world"]["status"])
