@@ -214,3 +214,22 @@ class TwoSeats(unittest.TestCase):
         self.start();self.both(3000)
         self.assertNotIn("relay",str(self.vote(self.t,"a")))
         self.assertNotIn("relay",str(self.game.state(self.v)))
+
+    def test_continuous_bed_counts_discussion_but_not_freeze_load_or_process_downtime(self):
+        rows=self.fixture["scenes"]
+        rows[self.c.start]["take"]={"id":"TEST.T","offsetMs":0,"totalMs":4000}
+        rows["TEST.END"]["take"]={"id":"TEST.T","offsetMs":3000,"totalMs":4000}
+        self.start();self.both(3000);self.both(4500)
+        bed=lambda t:self.game.state(t)["takeBed"]["activeMs"]
+        self.assertEqual((bed(self.t),bed(self.v)),(7500,7500))
+        self.send(self.v,"pause",value=True);self.both(750)
+        self.assertEqual(bed(self.t),7500)
+        self.send(self.v,"pause",value=False);self.both(200);self.vote(self.t,"a");self.vote(self.v,"a")
+        self.assertEqual(bed(self.t),7700)
+        self.both(1500);self.assertEqual(bed(self.v),7700)
+        self.game=self.make();self.clock.now+=84000
+        v=self.game.state(self.v);d=self.game.state(self.t)
+        self.assertEqual(v["takeBed"],d["takeBed"]);self.assertEqual(v["takeBed"],{"id":"TEST.T","activeMs":7700})
+        for t in (self.t,self.v): self.send(t,"loaded",rev=v["sceneRev"])
+        self.both(560);self.assertEqual(bed(self.v),8260)
+        self.both(440);self.assertNotIn("takeBed",self.game.state(self.t))

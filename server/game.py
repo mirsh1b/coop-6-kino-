@@ -69,6 +69,7 @@ class Game:
         display.setdefault("recoverEnabled", {})
         display.setdefault("recovery", {})
         self.s.setdefault("relayGate", None)
+        self._sync_take_bed(self.s["scene"])
         self.relay_capable = set()  # current browser capability; only active gates must persist
         self.seen = {r: None for r in ROLES}
         self.holds = {r: set() for r in ROLES}
@@ -88,9 +89,25 @@ class Game:
     def _changed(self):
         self.s["rev"] += 1
 
+    def _active_film_clock(self):
+        m=self.s["metrics"]
+        return m["cinemaMs"] + m["choiceMs"]
+
+    def _sync_take_bed(self, sid):
+        take = self.c.scenes[sid].get("take") if sid else None
+        existing = self.s.get("takeBed")
+        if not take:
+            self.s["takeBed"] = None
+        elif not existing or existing.get("id") != take["id"]:
+            # No wall time in this anchor. Long discussions count; external
+            # sleeps, loads, manual pauses and shared connection holds do not.
+            start = self._active_film_clock() - take["offsetMs"] - self.s["elapsedMs"]
+            self.s["takeBed"] = {"id":take["id"], "start":start}
+
     def _enter(self, sid):
         self.s["sceneRev"] += 1
         self.s.update(scene=sid, elapsedMs=0, answers={}, relayGate=None)
+        self._sync_take_bed(sid)
         self.s["display"]["confirmed"] = {}
         self.s["display"]["recovery"] = {}
         self.projections.clear()
@@ -365,6 +382,9 @@ class Game:
         out["endBarrier"] = bool(sid and s["phase"] == "playing" and
                                  s["elapsedMs"] == self.c.scenes[sid]["durationMs"] and
                                  not self._end_confirmed(s["elapsedMs"]))
+        if s.get("takeBed") and sid:
+            anchor = s["takeBed"]
+            out["takeBed"] = {"id":anchor["id"],"activeMs":max(0,self._active_film_clock()-anchor["start"])}
         if s["phase"] == "finished":
             out["statistics"] = personal_statistics(s["world"], role)
         return out
