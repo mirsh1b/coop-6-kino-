@@ -14,3 +14,8 @@ export function pollQuery({fresh,forceFull,previous,displayed}){
   if(!forceFull&&previous?.scene&&typeof previous.sceneTag==='string'&&previous.sceneTag)p.set('seen',previous.sceneTag);
  }p.set('relay','1');return p.toString();
 }
+// A restored host can reuse a numeric scene revision but never an old grant.
+// A freshly authorized projection must rebuild outfits, cast and private audio;
+// the shared geometry cache is not permission to display the former viewer.
+export function replacedGrant(old,s){if(!old?.scene||!s?.scene)return false;
+ return s.sceneRev===old.sceneRev&&((s.sceneTag&&old.sceneTag&&s.sceneTag!==old.sceneTag)||old.self?.role!==s.self?.role||old.self?.character!==s.self?.character||s.scene.id!==old.scene.id);}

@@ -1,3 +1,4 @@
+import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
 import {demandDrift,promotePresentation} from './display-gate.mjs';
 import {bindQuality} from './quality.mjs';
@@ -34,7 +35,7 @@ export class Screen{
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
-  const changed=s.sceneRev!==this.rev; const cmd=this.clock.sample(s,sent,now);
+  const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
   if(changed){this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
@@ -67,7 +68,7 @@ export class Screen{
  }
  async prepare(){const s=this.s,signal=this.cancel.signal,id=s.sceneRev;this.loading=true;this.acked=false;this.updateUI();
   try{const cues=s.scene?.cues||[];if(cues.some(c=>c.missingAudio||((c.lineId||c.fxId||c.text)&&(!c.url||!(c.durationMs>0)))))throw Error('Для этой сцены не готова звуковая дорожка.');
-   await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(id,cues,signal,{take:s.scene.take,owner:s.self.role})]);
+   await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(`${id}:${s.sceneTag||s.self.role}`,cues,signal,{take:s.scene.take,owner:s.self.role})]);
    if(signal.aborted||id!==this.rev)return;this.prepared=true;this.loading=false;this.localError='';
    this.drawPreflight();if(this.picture.problem)throw this.picture.problem;this.updateUI();
   }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.loading=false;this.prepared=false;this.localError='Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
