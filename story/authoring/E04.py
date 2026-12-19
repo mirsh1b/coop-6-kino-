@@ -95,6 +95,6 @@ def build():
     b.say(s,14.4,41,'vera','Он сказал, что нашёл место. Давай так и запишем. Без страдательного залога.')
     b.say(s,21,42,'denis','Павел Ильич нашёл место. Мы помогли ему дождаться человека. В таком порядке.')
     b.say(s,30.1,43,'lida','Приняла в таком порядке.','both','radio','Обрывов и дальнейшей шутки нет.')
-    s['outcomes']=[route(None)];s['edit']={'action':[[0,6000],[16500,21500],[30000,31000]],'decisionAction':False}
+    s['outcomes']=[route('E05.S01')];s['edit']={'action':[[0,6000],[16500,21500],[30000,31000]],'decisionAction':False}
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)

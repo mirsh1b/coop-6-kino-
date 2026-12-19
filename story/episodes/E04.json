@@ -1631,7 +1631,7 @@
         {
           "when": {},
           "effects": {},
-          "next": null
+          "next": "E05.S01"
         }
       ],
       "edit": {
