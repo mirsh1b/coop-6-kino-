@@ -335,7 +335,10 @@ class Campaign:
                 portraits=self._portraits(visual, role, world, allowed, grant, stable)
                 if portraits:vis["portraits"]=portraits
                 if visual.get("clip"):
-                    path = visual["clip"].lstrip("/")
+                    path=visual["clip"]
+                    if not isinstance(path,str) or not re.fullmatch(r"/?assets/visual/clips/[A-Za-z0-9_-]{1,96}\.json",path):
+                        raise StoryError("invalid motion clip")
+                    path=path.lstrip("/")
                     vis["clipUrl"] = grant(path)
                     if stable:
                         vis["clipKey"] = stable(path)

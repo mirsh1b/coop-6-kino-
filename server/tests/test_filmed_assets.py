@@ -29,6 +29,43 @@ class FilmedAssets(unittest.TestCase):
         self.m.begin(role,(self.shot['variant'],self.w['actors'][role]))
         return self.c.project(self.sid,role,self.w,{},lambda p:self.m.issue(role,p),lambda p:self.m.cache_key(role,p))['shots'][0].get('visual')
     def target(self,r,url):return self.m.resolve(r,url.rsplit('/',1)[-1])
+    def test_real_http_resolves_only_this_set_cast_clip_and_still(self):
+        import threading
+        from server.game import Game
+        from server.main import LANServer
+        from server.store import SaveStore
+        try:from .test_http import Client
+        except ImportError:from test_http import Client
+        actors={"denis":"tech-left","vera":"tech-right"}
+        self.art["cast"]=[{"role":actor,"model":"assets/visual/"+actor+".glb","visibility":seat} for seat,actor in actors.items()]
+        # A performance is NOT capable of changing the common model or cast.
+        self.art["performances"]["Nsafe/Tpre"]["cast"]=[{"role":"hidden-other","model":"assets/visual/unrelated.glb"}]
+        for name in ("base.glb","tech-left.glb","tech-right.glb","clips/a.json","portraits/g01.webp","portraits/g02.webp"):
+            (self.root/"visual"/name).write_bytes(("fixture:"+name).encode())
+        game=Game(self.c,SaveStore(self.root/"saves"),self.root,clock=lambda:1000,wall=lambda:1000)
+        server=LANServer(("127.0.0.1",0),self.root,game);thread=threading.Thread(target=lambda:server.serve_forever(poll_interval=.01),daemon=True);thread.start()
+        peers={r:Client(f"http://127.0.0.1:{server.server_port}") for r in actors}
+        try:
+            for r,peer in peers.items():
+                peer.post("/api/join",protocol=1,role=r,nick=r);peer.post("/api/action",type="ready",value=True)
+            for seat,other,face in (("denis","vera","g01.webp"),("vera","denis","g02.webp")):
+                peer=peers[seat];vis=peer.call("/api/state")[1]["scene"]["shots"][0]["visual"]
+                self.assertEqual([q["role"] for q in vis["cast"]],[actors[seat]])
+                urls={vis["modelUrl"]:"base.glb",vis["cast"][0]["modelUrl"]:actors[seat]+".glb",
+                      vis["clipUrl"]:"clips/a.json",vis["portraits"][0]["photoUrl"]:"portraits/"+face}
+                self.assertEqual(len(urls),4)
+                for url,marker in urls.items():
+                    status,received,_=peer.call(url,raw=True)
+                    self.assertEqual((status,received),(200,("fixture:"+marker).encode()))
+                    self.assertEqual(peers[other].call(url,raw=True)[0],404)
+                self.assertNotIn("hidden-other",json.dumps(vis))
+        finally:server.shutdown();server.server_close();thread.join(2)
+
+    def test_performance_cannot_emit_an_audio_or_unrelated_json_as_motion(self):
+        current=self.art["performances"]["Nsafe/Tpre"]
+        for path in ("assets/audio/line.ogg","assets/visual/else.json","assets/visual/clips/sub/01.json"):
+            current["clip"]=path
+            with self.assertRaises(StoryError):self.vis("denis")
     def test_selected_branch_and_each_roles_still_only(self):
         a,b=self.vis('denis'),self.vis('vera')
         for seat,view,other,name in [('denis',a,'vera','g01.webp'),('vera',b,'denis','g02.webp')]:
