@@ -232,19 +232,11 @@ def square(animated_van=False):
   x=rng.uniform(-8,8);y=rng.uniform(-3,6);a=rng.uniform(-.75,.75);floor_line(x,y,rng.uniform(.25,.68),.022,'asphalt2',a)
  cube('Storm grid',(3.05,.82,.016),(.57,.47,.013),'darkmetal')
  for k in range(8):cube('Grid bars',(2.814+k*.068,.82,.028),(.023,.44,.021),'steel')
- # High flat-roof TM and service doors provide reverse-shot landmarks.
- cube('Mall',(0,10.15,2.9),(32,4.25,5.8),'wall',.04)
- cube('Mall plinth',(0,7.97,.45),(32,.16,.9),'terra')
- cube('Canopy',(0,7.56,3.31),(31,.98,.17),'blue',.038)
- for k in range(15):
-  x=-14+k*2
-  cube('Tall window',(x,7.94,2.25),(1.63,.045,2.22),'glass',.014)
-  cube('Lintel',(x,7.88,2.89),(1.6,.067,.048),'trim')
- cube('Mall band',(-4.3,7.94,4.26),(7.7,.095,.99),'blue',.03)
- letter('Mall lettering','ТОРГОВЫЙ  ДВОР',(-4.3,7.871,4.35),.52,'white')
- letter('Mall under','ГОРОДСКИЕ  РЯДЫ     /     ВХОД  02',(-4.3,7.866,3.99),.12,'trim')
- cube('Service door',(6.2,7.85,1.28),(2.59,.18,2.56),'darkmetal')
- for k in range(14):cube('Door seam',(6.2,7.745,.15+k*.165),(2.48,.025,.02),'steel')
+ # Real shop windows, recessed frontage, loading dock and background apartments.
+ sys.path.insert(0,str(Path(__file__).parent));from source_modules import market
+ market(globals())
+ cube('Mall rooftop edge',(0,9.68,6.10),(28.2,2.4,.16),'darkmetal',.030)
+ letter('Mall lettering','ТОРГОВЫЙ  ДВОР',(-5.08,8.06,5.55),.46,'cream')
  # Simplified recognisable delivery van with bevelled body, windscreen, panels and tread.
  vehicle_start=len(static);vx,vy=3.72,3.35
  cube('Frame',(vx,vy,.64),(1.73,3.91,.54),'yellow',.18)

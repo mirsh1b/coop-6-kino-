@@ -3,6 +3,8 @@ from math import pi,cos,sin
 def build(k):
  from locations import street_shell,surface_mats,pivot,surf
  surface_mats(k);street_shell(k,True,False)
+ from source_modules import yard
+ yard(k)
  cu,cy,ba,le,sp=k['cube'],k['cylinder'],k['bar'],k['letter'],k['sphr']
  # The two door holes are real negatives in the wall and lead into actual rooms.
  for x,w in [(-3.71,2.38),(-.08,2.55),(3.66,2.48)]:

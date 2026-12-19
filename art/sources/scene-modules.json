@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "terms": "Each listed geometry and its embedded textures are explicitly CC0 1.0 on the corresponding creator asset card. No source photography is substituted for geometry. The game has no network dependency for these assets.",
+  "license": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "assets": [
+    {"id":"storefront-module","creator":"tevy","page":"https://tevy.dev/models/storefront-module","file":"https://tevy.dev/models/storefront-module/v2/lod0.glb","bytes":287016,"sha256":"7e8250d413b56ecf88516a09245f44fa060f98a59eabb8ccc9e00180184beac6","meshAndTextures":"CC0-1.0","purpose":"two full, recessed shopfronts; separate building visible from the damp yard"},
+    {"id":"apartment-block","creator":"tevy","page":"https://tevy.dev/models/apartment-block","file":"https://tevy.dev/models/apartment-block/v2/lod0.glb","bytes":1231140,"sha256":"cff5187f528375175410f81a3ca0a24c66f7aba1a03dff066c75fdb554f5f2b1","meshAndTextures":"CC0-1.0","purpose":"residential urban background preserving door and camera positions"},
+    {"id":"loading-dock","creator":"tevy","page":"https://tevy.dev/models/loading-dock","file":"https://tevy.dev/models/loading-dock/v2/lod0.glb","bytes":2601352,"sha256":"bf54ce2d57e95145067da5b4d3d6d17f162a8882642bb04af5d8f5d3bb5a74e5","meshAndTextures":"CC0-1.0","purpose":"exterior service bay, rendered in the same scene as the shopping frontage"}
+  ]
+}
