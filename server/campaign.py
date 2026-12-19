@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 import re
 from pathlib import Path
 
@@ -159,6 +160,13 @@ class Campaign:
                 cue[k] = asset[k]
             elif k in raw:
                 cue[k] = raw[k]
+        # PTT on/off belongs to this single authorized radio file. Only the
+        # measured word interval is exposed, not voice/source or mix metadata.
+        if not is_fx:
+            span=cue.get("durationMs");lo=asset.get("speechStartMs");hi=asset.get("speechEndMs")
+            if all(type(x) in (int,float) and math.isfinite(x) for x in (span,lo,hi)) and span>=0:
+                cue["speechStartMs"]=max(0,min(round(span),round(lo)))
+                cue["speechEndMs"]=max(cue["speechStartMs"],min(round(span),round(hi)))
         if who and isinstance(self.cast.get(who), str):
             cue["speakerLabel"] = self.cast[who]
         if asset.get("segments") and not is_fx:

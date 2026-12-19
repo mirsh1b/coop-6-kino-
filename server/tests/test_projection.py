@@ -133,3 +133,15 @@ class PresentationRights(unittest.TestCase):
         sh.update(frame="archive", sourceChapter="E01")
         self.assertEqual(proj("denis")["denis"],"trainee")
         sh["sourceChapter"]="E10";self.assertIsNone(proj("denis")["denis"])
+
+    def test_private_radio_and_its_ordered_reply_expose_only_bounded_words(self):
+        row=self.audio["TEST.L01"];row.update(speechStartMs=12,speechEndMs=88,drySha="private")
+        d=self.proj("denis")["cues"][0]
+        self.assertEqual((d["speechStartMs"],d["speechEndMs"]),(12,88))
+        self.assertNotIn("drySha",d);self.assertEqual(self.proj("vera")["cues"],[])
+        dec=self.row["decision"];dec["order"]="denisFirst";dec["denis"]["options"][0]["relay"]={"lineId":"TEST.L01"}
+        reply=self.c.options(self.sid,"vera",self.world,{"denis":"a"},lambda p:"opaque")["relay"]
+        self.assertEqual((reply["speechStartMs"],reply["speechEndMs"]),(12,88))
+        row.update(speechStartMs=120,speechEndMs=-8)
+        d=self.proj("denis")["cues"][0];self.assertEqual((d["speechStartMs"],d["speechEndMs"]),(95,95))
+        row.update(speechStartMs=False);self.assertNotIn("speechStartMs",self.proj("denis")["cues"][0])
