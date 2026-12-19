@@ -156,3 +156,43 @@ class Transport(unittest.TestCase):
             guest=d.call("/api/lobby")[1]
             self.assertEqual(guest["links"],[])
             self.assertFalse(guest["canInvite"]);self.assertNotIn("port",guest)
+
+    def test_explicit_audio_ack_survives_restart_and_lost_response(self):
+        choice=self.c.scenes[self.c.start]["decision"]
+        choice["order"]="denisFirst"
+        choice["denis"]["options"][0]["relay"]={"lineId":"TEST.L01"}
+        d,v=self.start();d.call("/api/state?relay=1")
+        for _ in range(10):
+            self.now+=300;d.call("/api/state");v.call("/api/state")
+        first={"type":"choice","rev":self.rev,"key":"TEST.C01","option":"a"}
+        ack={"type":"relay_done","rev":self.rev,"key":"TEST.C01"}
+        self.assertEqual(d.call("/api/action",ack)[0],409)
+        a=d.call("/api/action",first)[1]
+        self.assertTrue(a["self"]["relayNeedsAck"]);self.assertEqual(a["self"]["relay"]["key"],"TEST.C01")
+        b=v.call("/api/state")[1]
+        self.assertTrue(b["decision"]["waitPeerAudio"]);self.assertNotIn("relayNeedsAck",b["partner"])
+        self.assertEqual(v.call("/api/action",first)[1]["error"],"peer_audio")
+        self.assertEqual(v.call("/api/action",ack)[0],409)
+        self.s.game=self.game=Game(self.c,SaveStore(self.root/"data"),self.root/"assets",
+                                  clock=lambda:self.now,wall=lambda:self.now)
+        for peer in (d,v):
+            peer.call("/api/state?fresh=1&relay=1");peer.post("/api/action",type="loaded",rev=self.rev)
+        self.assertTrue(d.call("/api/state")[1]["self"]["relayNeedsAck"])
+        self.assertEqual(v.call("/api/action",first)[1]["error"],"peer_audio")
+        self.assertNotIn("relay",d.call("/api/action",ack)[1]["self"])
+        self.assertEqual(d.call("/api/action",ack)[0],200)
+        self.assertNotIn("waitPeerAudio",v.call("/api/state")[1]["decision"])
+        self.assertEqual(v.call("/api/action",first)[1]["phase"],"loading")
+        self.assertEqual(d.call("/api/action",ack)[0],200)
+        self.assertEqual(v.call("/api/action",ack)[0],409)
+    def test_advertised_sender_without_local_file_does_not_deadlock(self):
+        choice=self.c.scenes[self.c.start]["decision"];choice["order"]="denisFirst"
+        choice["denis"]["options"][0]["relay"]={"lineId":"TEST.MISSING"}
+        self.c.audio["TEST.MISSING"]={"url":"/assets/audio/absent.ogg","durationMs":95}
+        d,v=self.start();d.call("/api/state?relay=1")
+        for _ in range(10):
+            self.now+=300;d.call("/api/state");v.call("/api/state")
+        first={"type":"choice","rev":self.rev,"key":"TEST.C01","option":"a"}
+        self.assertNotIn("relayNeedsAck",d.call("/api/action",first)[1]["self"])
+        self.assertNotIn("waitPeerAudio",v.call("/api/state")[1]["decision"])
+        self.assertEqual(v.call("/api/action",first)[1]["phase"],"loading")

@@ -120,7 +120,10 @@ class Campaign:
         raw = {"visibility":"both", **chosen["relay"], "atMs":0, "id":decision["key"] + ".relay"}
         if not visible(raw, role, world, allowed):
             return None
-        return self._cue(raw, world, grant, 0)
+        cue = self._cue(raw, world, grant, 0)
+        if cue is not None:
+            cue["key"] = decision["key"]
+        return cue
 
     def transition(self, scene_id, world, answers):
         scene = self.scenes[scene_id]

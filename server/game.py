@@ -44,7 +44,7 @@ def _clean_name(nick):
 def _fresh(rev=1):
     return {"schema": 1, "campaignId": secrets.token_hex(12), "phase": "lobby",
             "rev": rev, "sceneRev": rev, "scene": None, "elapsedMs": 0, "answers": {},
-            "seats": {r: None for r in ROLES}, "manual": [], "newVotes": [],
+            "seats": {r: None for r in ROLES}, "manual": [], "newVotes": [], "relayGate": None,
             "display": {"enabled": {}, "confirmed": {}, "recoverEnabled": {}, "recovery": {}},
             "world": initial_world(), "metrics": {"cinemaMs": 0, "choiceMs": 0, "startedAt": None, "finishedAt": None}}
 
@@ -68,6 +68,8 @@ class Game:
         display = self.s.setdefault("display", {"enabled": {}, "confirmed": {}})
         display.setdefault("recoverEnabled", {})
         display.setdefault("recovery", {})
+        self.s.setdefault("relayGate", None)
+        self.relay_capable = set()  # current browser capability; only active gates must persist
         self.seen = {r: None for r in ROLES}
         self.holds = {r: set() for r in ROLES}
         self.awaiting = set(ROLES) if self.s["phase"] in ("loading", "playing", "choice") else set()
@@ -88,7 +90,7 @@ class Game:
 
     def _enter(self, sid):
         self.s["sceneRev"] += 1
-        self.s.update(scene=sid, elapsedMs=0, answers={})
+        self.s.update(scene=sid, elapsedMs=0, answers={}, relayGate=None)
         self.s["display"]["confirmed"] = {}
         self.s["display"]["recovery"] = {}
         self.projections.clear()
@@ -125,6 +127,9 @@ class Game:
                 raise StoryError("decision already recorded")
             w["history"][ident] = {"scene": sid, "sceneRev": self.s["sceneRev"], "answers": dict(ans),
                                     "next": nxt, "atMs": self.s["metrics"]["cinemaMs"], "actors": actors_at_choice}
+            gate = self.s["relayGate"]
+            if gate and gate["done"]:
+                w["history"][ident]["spokenRelay"] = gate["owner"]
         self._enter(nxt)
         return self._checkpoint(sid, nxt)
 
@@ -342,12 +347,17 @@ class Game:
             scene = self.projections[cache]
             if s["phase"] == "choice":
                 grant = lambda path: self.media.issue(role, path)
+                gate = s["relayGate"]
                 if not me["submitted"]:
                     decision = self.c.options(sid, role, s["world"], s["answers"], grant)
-                else:
+                    if decision and gate and not gate["done"] and gate["owner"] != role:
+                        decision["waitPeerAudio"] = True
+                elif not gate or not gate["done"]:
                     cue = self.c.committed_relay(sid, role, s["world"], s["answers"], grant, own=True)
                     if cue is not None:
                         me["relay"] = cue
+                        if gate and gate["owner"] == role:
+                            me["relayNeedsAck"] = True
         reasons = self._reasons(now)
         out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
                "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
@@ -359,9 +369,11 @@ class Game:
             out["statistics"] = personal_statistics(s["world"], role)
         return out
 
-    def state(self, token, fresh=False, frame=None, supports_recovery=False):
+    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False):
         with self.lock:
             role = self.require(token)
+            if supports_relay:
+                self.relay_capable.add(role)
             now = self._touch(role, fresh)
             if not fresh:
                 self._frame(role, frame, now, supports_recovery)
@@ -373,7 +385,7 @@ class Game:
             now = self._touch(role)
             s = self.s
             typ, phase = body.get("type"), s["phase"]
-            if typ not in ("ready", "pause", "loaded", "hold", "choice", "leave", "new_campaign"):
+            if typ not in ("ready", "pause", "loaded", "hold", "choice", "leave", "new_campaign", "relay_done"):
                 raise Reject(400, "bad_action", "Неизвестная команда.")
             if typ in ("ready", "pause", "hold") and type(body.get("value")) is not bool:
                 raise Reject(400, "bad_value", "Некорректное состояние команды.")
@@ -381,7 +393,11 @@ class Game:
                 hist = s["world"]["history"].get(body["key"])
                 if hist and hist["sceneRev"] == body.get("rev") and hist["answers"].get(role) == body.get("option"):
                     return self._snapshot(role, now)
-            if typ in ("choice", "loaded", "hold") and (type(body.get("rev")) is not int or body["rev"] != s["sceneRev"]):
+            if typ == "relay_done" and type(body.get("rev")) is int and isinstance(body.get("key"), str):
+                hist = s["world"]["history"].get(body["key"])
+                if hist and hist["sceneRev"] == body["rev"] and hist.get("spokenRelay") == role:
+                    return self._snapshot(role, now)  # acknowledgement response lost after transition
+            if typ in ("choice", "loaded", "hold", "relay_done") and (type(body.get("rev")) is not int or body["rev"] != s["sceneRev"]):
                 raise Reject(409, "stale_scene", "Сцена уже изменилась. Состояние будет обновлено.")
             checkpoint = None
             backup, temp = copy.deepcopy(s), self._ephemeral()
@@ -398,6 +414,7 @@ class Game:
                         raise Reject(409, "started", "Нельзя освободить место во время фильма.")
                     s["seats"][role] = None
                     self.seen[role] = None
+                    self.relay_capable.discard(role)
                 elif typ == "loaded":
                     if phase not in ("playing", "loading", "choice"):
                         raise Reject(409, "not_loading", "Нет сцены для загрузки.")
@@ -421,6 +438,14 @@ class Game:
                     paused = set(s["manual"])
                     (paused.add if body["value"] else paused.discard)(role)
                     s["manual"] = sorted(paused)
+                elif typ == "relay_done":
+                    gate = s["relayGate"]
+                    if (phase != "choice" or not gate or gate["owner"] != role or
+                            gate["key"] != body.get("key")):
+                        raise Reject(409, "no_relay", "Нет ожидаемого подтверждения реплики.")
+                    if gate["done"]:
+                        return self._snapshot(role, now)
+                    gate["done"] = True
                 elif typ == "choice":
                     if phase != "choice" or body.get("key") != self.c.scenes[s["scene"]]["decision"]["key"]:
                         raise Reject(409, "not_choosing", "Сейчас нет такого решения.")
@@ -430,10 +455,20 @@ class Game:
                         return self._snapshot(role, now)
                     if self._reasons(now):
                         raise Reject(409, "paused", "Сначала дождитесь возобновления общей сцены.")
+                    gate = s["relayGate"]
+                    if gate and not gate["done"] and gate["owner"] != role:
+                        raise Reject(409, "peer_audio", "Дождитесь окончания реплики.")
                     opts = self.c.options(s["scene"], role, s["world"], s["answers"])
                     if not opts or body.get("option") not in [o["id"] for o in opts["options"]]:
                         raise Reject(400, "invalid_option", "Такой ответ сейчас недоступен.")
                     s["answers"][role] = body["option"]
+                    if role in self.relay_capable:
+                        cue = self.c.committed_relay(s["scene"],role,s["world"],s["answers"],
+                                                     lambda path:self.media.issue(role,path),own=True)
+                        # Don't deadlock legacy/incomplete content without playable media.
+                        url = cue.get("url") if cue else None
+                        if url and self.media.resolve(role, url.removeprefix("/media/")) is not None:
+                            s["relayGate"] = {"owner":role,"key":body["key"],"done":False}
                     if all(r in s["answers"] for r in ROLES):
                         checkpoint = self._finish_current()
                 elif typ == "new_campaign":
