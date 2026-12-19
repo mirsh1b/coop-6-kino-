@@ -64,11 +64,20 @@ def main():
         for r in table(sheet):
             if r['id'] in overrides: raise ValueError('duplicate acting override '+r['id'])
             overrides[r['id']]=r
+    performances={}
+    for sheet in sorted(base.glob('performance_*.json')):
+        for k,d in json.loads(sheet.read_text()).items():
+            if k in performances:raise ValueError('duplicate acting direction '+k)
+            from performance import validate
+            validate(d);performances[k]=d
     rows=read_inputs(a.sheets,overrides,voices,set(a.only or [])); studio=Studio(a.models,a.threads)
     studio.words=set(re.findall(r'[а-яё]+',' '.join(x[1] for x in rows.values()).lower()))
     changed=0
     for k,(row,spoken,voice) in rows.items():
-        fp=hashlib.sha256(json.dumps([RENDERER,k,row['speaker'],row['bus'],row['text'],spoken,voice],
+        direction=performances.get(k,{})
+        recipe=[RENDERER,k,row['speaker'],row['bus'],row['text'],spoken,voice]
+        if direction:recipe+=['performance1',direction]
+        fp=hashlib.sha256(json.dumps(recipe,
                                       ensure_ascii=False).encode()).hexdigest()
         prev=out.get(k,{})
         if prev.get('recipe')==fp and (ROOT/prev['url'][1:]).is_file() and sha_file(ROOT/prev['url'][1:])==prev['sha256']:
@@ -79,10 +88,17 @@ def main():
                 if pause>1500: raise ValueError('dramatic pause too long for a word cue '+k)
                 y=np.zeros(round(pause*RATE/1000),dtype=np.float32)
             else:
-                y=shape_speech(studio.speak(voice,txt),row['bus'])
+                idx=len(bounds);beat=direction.get('beats',{}).get(str(idx),{})
+                if beat.get('holdMs'):
+                    hold=np.zeros(round(beat['holdMs']*RATE/1000));chunks.append(hold);pos+=len(hold)
+                if beat.get('inhaleMs'):
+                    from performance import inhale
+                    breath=inhale(k,idx,beat['inhaleMs'],row['bus']);chunks.append(breath);pos+=len(breath)
+                y=shape_speech(studio.speak(voice,txt),row['bus'])*float(10**(beat.get('gainDb',0)/20))
                 bounds.append({'atMs':round(1000*pos/RATE),'endMs':round(1000*(pos+len(y))/RATE),
                                'text':txt.replace('+','')})
             chunks.append(y);pos+=len(y)
+        if any(int(b)>=len(bounds) for b in direction.get('beats',{})):raise ValueError('acting beat does not exist in spoken text '+k)
         y=np.concatenate(chunks); data=pack(y,speech=True)
         if not bounds or data['durationMs']<170: raise ValueError('invalid speech '+k)
         if len(bounds)>1:
