@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from server.campaign import Campaign
 from server.media import MediaAccess
-from server.rules import initial_world
+from server.rules import StoryError, initial_world
 
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -76,3 +76,25 @@ class PresentationRights(unittest.TestCase):
         self.assertTrue(s["cameraLock"])
         self.assertEqual(s["cues"][0]["durationMs"],s["durationMs"]-100)
         self.assertTrue(s["cues"][0]["holdBed"])
+
+    def test_lite_only_for_visible_set_and_actors_with_existing_model(self):
+        src=self.c.visual[self.row["shots"][0]["id"]]
+        src["lite"]="assets/visual/lod/set01.glb"
+        src["cast"][0]["lite"]="/assets/visual/lod/actor01.glb"
+        src["cast"].append({"role":"hidden","visibility":"vera","model":"assets/visual/actor02.glb",
+                            "lite":"assets/visual/lod/actor02.glb"})
+        a=self.proj("denis")["shots"][0]["visual"]
+        self.assertNotIn("hidden",str(a)); self.assertNotIn("lod/",str(a))
+        self.assertNotEqual(a["modelKey"],a["liteKey"])
+        for entry in (a, a["cast"][0]):
+            self.assertTrue(entry["liteUrl"].startswith("/media/"))
+            self.assertNotEqual(entry["liteUrl"],entry["modelUrl"])
+        self.assertNotIn("liteUrl",str(self.proj("vera")))
+        del src["cast"][0]["model"]
+        self.assertNotIn("liteUrl", self.proj("denis")["shots"][0]["visual"]["cast"][0])
+    def test_lite_binding_rejects_non_lod_and_wrong_type(self):
+        src=self.c.visual[self.row["shots"][0]["id"]]
+        for invalid in ("assets/visual/lod/x.json", "assets/visual/lod/../hidden.glb",
+                        "assets/visual/lod/nested/file.glb", "assets/audio/line.ogg",False):
+            src["lite"]=invalid
+            with self.assertRaises(StoryError): self.proj("denis")

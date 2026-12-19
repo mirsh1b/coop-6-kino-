@@ -188,6 +188,25 @@ class Campaign:
                     card["pseudonym"] = label
         return card
 
+    @staticmethod
+    def _models(item, target, grant, stable):
+        model = item.get("model") or item.get("modelUrl")
+        if not model:
+            return  # a lite path alone cannot introduce a new set or actor
+        model = model.lstrip("/")
+        target["modelUrl"] = grant(model)
+        if stable:
+            target["modelKey"] = stable(model)
+        lite = item.get("lite")
+        if lite is None:
+            return
+        if not isinstance(lite,str) or not re.fullmatch(r"/?assets/visual/lod/[A-Za-z0-9_-]+\.glb",lite):
+            raise StoryError("invalid alternate stage model")
+        path = lite.lstrip("/")
+        target["liteUrl"] = grant(path)
+        if stable:
+            target["liteKey"] = stable(path)
+
     def project(self, scene_id, role, world, answers, grant, stable=None):
         scene = self.scenes[scene_id]
         # Never pass live answers to playback cues for simultaneous choices.
@@ -216,11 +235,7 @@ class Campaign:
             if visual:
                 vis = {"type": "stage", "shotId": raw["id"], "role": role, **_pick(visual, ("set", "setup")),
                        **_pick(raw, ("variant", "cameraId"))}
-                model = visual.get("model") or visual.get("modelUrl")
-                if model:
-                    vis["modelUrl"] = grant(model.lstrip("/"))
-                    if stable:
-                        vis["modelKey"] = stable(model)
+                self._models(visual, vis, grant, stable)
                 if visual.get("clip"):
                     path = visual["clip"].lstrip("/")
                     vis["clipUrl"] = grant(path)
@@ -233,11 +248,7 @@ class Campaign:
                     if item.get("visibility", role) not in ("both", role) or not matches(item.get("when"), world, allowed):
                         continue
                     actor = {"role": item["role"]}
-                    model = item.get("model") or item.get("modelUrl")
-                    if model:
-                        actor["modelUrl"] = grant(model.lstrip("/"))
-                        if stable:
-                            actor["modelKey"] = stable(model)
+                    self._models(item, actor, grant, stable)
                     vis["cast"].append(actor)
                 shot["visual"] = vis
             shots.append(shot)
