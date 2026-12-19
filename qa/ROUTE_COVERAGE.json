@@ -1,0 +1,153 @@
+{
+  "scope": "explicit witnessed recipes only, not a proof of all cuts nor a screening",
+  "routeCount": 20,
+  "authoredRecipes": 17,
+  "observedUniqueRoleProjections": 326,
+  "authoredSceneCount": 65,
+  "observedSceneCount": 65,
+  "routes": {
+    "a": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "b": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "c": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "d": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 620
+    },
+    "h1": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 620
+    },
+    "h2": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 620
+    },
+    "h3": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 620
+    },
+    "k1a": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k1b": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k2a": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 41,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k2b": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 41,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k3a": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k3b": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k4a": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k4b": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k5a": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "k5b": {
+      "syntheticRouteSelection": false,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "first2": {
+      "syntheticRouteSelection": true,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "first3": {
+      "syntheticRouteSelection": true,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    },
+    "first4": {
+      "syntheticRouteSelection": true,
+      "declaredCinemaMs": 2400000,
+      "resolvedDecisions": 40,
+      "reachedSceneNodes": 57,
+      "missingRuntimeReferenceObservations": 622
+    }
+  },
+  "acceptedScreenings": 0,
+  "sourceRevision": "74be99075670908e15b2133e82c5c02c788a37be",
+  "newUnreviewedRows": 14
+}

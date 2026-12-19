@@ -70,7 +70,7 @@ def analyze(root,limit=50000):
   active.remove(sid);return frozenset(f),frozenset(e)
  def world_key(sid,w):
   ff,ee=suffix(sid)
-  return stable([sid,w['actors'],w['status'],w['knowledge'],{k:v for k,v in w['flags'].items() if k in ff},{k:v for k,v in w['events'].items() if k in ee},'E09.C01' in w['history']])
+  return stable([sid,w['actors'],w['status'],w['knowledge'],{k:v for k,v in w['flags'].items() if k in ff},{k:v for k,v in w['events'].items() if k in ee},sorted({scenes[v].get('chapter','') for v in w['visited']}),[v for v in w['visited'] if scenes[v].get('take')],'E09.C01' in w['history']])
  def projection(sid,w,r):
   sc=c.project(sid,r,w,{},grant);return sc
  views={};visited=set();stack=[(c.start,initial_world(),())];states=0;ended=0;cap=False
@@ -80,7 +80,7 @@ def analyze(root,limit=50000):
   tag=(sid,role,sig)
   if tag not in views:views[tag]=';'.join(route) if route else 'START'
  while stack:
-  sid,w,route=stack.pop();key=world_key(sid,w)
+  sid,w,route=stack.pop();w['visited'].append(sid);key=world_key(sid,w)
   if key in visited:continue
   if states>=limit:cap=True;break
   visited.add(key);states+=1
@@ -91,7 +91,7 @@ def analyze(root,limit=50000):
    wr=deepcopy(w);d=scenes[sid].get('decision');nr=route
    if d:
     code=d['key']+':'+','.join(a[r] for r in ROLES);nr=route+(code,)
-    wr['history'][d['key']]={'scene':sid,'answers':dict(a),'actors':wr['actors'].copy()}
+    oldactors=dict(wr['actors'])
     if relay and relay.get('relay'):
      if hasattr(c,'committed_relay'):
       first='vera' if d['order']=='veraFirst' else 'denis'
@@ -100,6 +100,7 @@ def analyze(root,limit=50000):
      r='denis' if d['order']=='veraFirst' else 'vera'
      keep(sid,r,nr,projs[r],relay['relay'])
    dest=c.transition(sid,wr,a)
+   if d:wr['history'][d['key']]={'scene':sid,'answers':dict(a),'actors':oldactors,'next':dest}
    if dest:children.append((dest,wr,nr))
    else:ended+=1
   stack.extend(reversed(children))
