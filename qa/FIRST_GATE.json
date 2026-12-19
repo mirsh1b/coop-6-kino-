@@ -1,0 +1,41 @@
+{
+  "scope": "first paired gate, not film acceptance",
+  "linuxBuild": "701d10f6a6bdbb9c1ec93020c66788a3438216a8",
+  "windowsBuild": "f32493df9fc55af3b5df39c04fdd073cd3f4f2e2",
+  "physicalVPNTest": false,
+  "linux": {
+    "separateChromiumProcesses": 2,
+    "actualOutcomes": 2,
+    "recordedViewport": [
+      960,
+      540
+    ],
+    "recordedMedianRafMs": [
+      249.9,
+      241.65
+    ],
+    "notRecordedViewport": [
+      1920,
+      1080
+    ],
+    "notRecordedMedianRafMs": [
+      233.3,
+      233.3
+    ],
+    "notRecordedP95RafMs": [
+      516.7,
+      516.7
+    ],
+    "note": "rAF, not submitted GPU frames; both runs had drift holds; recorded output used offline correlation, not subjective listening"
+  },
+  "windows": {
+    "run": 50324294711,
+    "job": 155235006951,
+    "packaged": true,
+    "separateEdgeProcessesEnteredPlaying": true,
+    "observedJsErrors": 0,
+    "completedRequiredOutcomes": false,
+    "result": "failed; timeout before the first outcome, exact cause not demonstrated"
+  },
+  "acceptedPerspectiveCount": 0
+}
