@@ -205,8 +205,10 @@ class Handler(BaseHTTPRequestHandler):
                 value = q.get(name, [])
                 return int(value[0]) if len(value)==1 and value[0].isascii() and value[0].isdecimal() and len(value[0])<=10 else None
             frame = (number("rev"), number("playedMs")) if "playedMs" in q and "rev" in q else None
+            tag = q.get("seen", [])
+            seen = tag[0] if len(tag)==1 and len(tag[0])==22 else None
             return self._json(200, self.server.game.state(self._cookie(), q.get("fresh") == ["1"], frame,
-                                                         q.get("recover") == ["1"], q.get("relay") == ["1"]))
+                                                         q.get("recover") == ["1"], q.get("relay") == ["1"], seen))
         if p.startswith("/media/"):
             return self._file(self.server.game.media_path(self._cookie(), p[7:]), True)
         return self._file(self._public_file(p), False)

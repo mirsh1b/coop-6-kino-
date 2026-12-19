@@ -196,3 +196,33 @@ class Transport(unittest.TestCase):
         self.assertNotIn("relayNeedsAck",d.call("/api/action",first)[1]["self"])
         self.assertNotIn("waitPeerAudio",v.call("/api/state")[1]["decision"])
         self.assertEqual(v.call("/api/action",first)[1]["phase"],"loading")
+
+    def test_only_exact_previous_role_view_is_elided_and_never_on_refresh_or_restart(self):
+        d,v=self.start();a=d.call("/api/state")[1];b=v.call("/api/state")[1]
+        tag=a["sceneTag"]; self.assertEqual(len(tag),22);self.assertNotEqual(tag,b["sceneTag"])
+        cached=lambda peer:peer.call("/api/state?seen="+tag)[1]
+        self.assertTrue(cached(d)["sceneUnchanged"]);self.assertIsNone(cached(d)["scene"])
+        self.assertEqual(cached(v)["scene"],b["scene"]);self.assertNotIn("sceneUnchanged",cached(v))
+        self.now+=350;self.assertEqual(cached(d)["elapsedMs"],350)
+        self.assertIsNotNone(d.call("/api/state?seen="+tag+"&fresh=1")[1]["scene"])
+        self.s.game=self.game=Game(self.c,SaveStore(self.root/"data"),self.root/"assets",
+                                  clock=lambda:self.now,wall=lambda:self.now)
+        new=cached(d); self.assertEqual(new["sceneRev"],a["sceneRev"])
+        self.assertNotEqual(new["sceneTag"],tag)
+        self.assertNotEqual(new["scene"]["cues"][0]["url"],a["scene"]["cues"][0]["url"])
+        self.assertNotIn("sceneUnchanged",new)
+    def test_compact_receipt_does_not_remove_live_choice_or_finished_marker(self):
+        d,v=self.start();tag=d.call("/api/state")[1]["sceneTag"]
+        for _ in range(10):
+            self.now+=300;d.call("/api/state");v.call("/api/state")
+        active=d.call("/api/state?seen="+tag)[1]
+        self.assertEqual(active["decision"]["key"],"TEST.C01");self.assertTrue(active["sceneUnchanged"])
+        for x in (d,v): x.post("/api/action",type="choice",rev=self.rev,key="TEST.C01",option="a")
+        new=d.call("/api/state?seen="+tag)[1]
+        self.assertNotIn("sceneUnchanged",new); self.assertEqual(new["scene"]["id"],"TEST.END")
+        for x in (d,v): x.post("/api/action",type="loaded",rev=new["sceneRev"])
+        for _ in range(4):
+            self.now+=250;d.call("/api/state");v.call("/api/state")
+        end=d.call("/api/state?seen="+new["sceneTag"])[1]
+        self.assertEqual(end["phase"],"finished");self.assertIsNone(end["scene"])
+        self.assertNotIn("sceneUnchanged",end);self.assertNotIn("sceneTag",end)

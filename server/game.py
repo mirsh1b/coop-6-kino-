@@ -338,7 +338,7 @@ class Game:
                 reasons.append(reason)
         return reasons
 
-    def _snapshot(self, role, now):
+    def _snapshot(self, role, now, seen_tag=None):
         s = self.s
         other = "vera" if role == "denis" else "denis"
         def info(r):
@@ -352,16 +352,19 @@ class Game:
         rec = s["display"]["recovery"].get(role)
         me["recovery"] = dict(rec, ready=self._can_recover(now)) if rec else None
         partner["newConfirmed"] = other in s["newVotes"]
-        scene, decision = None, None
+        scene, decision, tag = None, None, None
         sid = s["scene"]
         if sid:
             cache = (s["campaignId"], s["sceneRev"], role, me["character"])
             self.media.begin(role, (s["campaignId"], s["sceneRev"], me["character"]))
             if cache not in self.projections:
-                self.projections[cache] = self.c.project(sid, role, s["world"], s["answers"],
-                                                        lambda path: self.media.issue(role, path),
-                                                        lambda path: self.media.cache_key(role, path))
-            scene = self.projections[cache]
+                projected = self.c.project(sid, role, s["world"], s["answers"],
+                                           lambda path: self.media.issue(role, path),
+                                           lambda path: self.media.cache_key(role, path))
+                # Process-local, seat-local tag: a restart or change of actor can
+                # invalidate media grants even when a numeric scene revision matches.
+                self.projections[cache] = (secrets.token_urlsafe(16), projected)
+            tag, scene = self.projections[cache]
             if s["phase"] == "choice":
                 grant = lambda path: self.media.issue(role, path)
                 gate = s["relayGate"]
@@ -379,6 +382,11 @@ class Game:
         out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
                "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
                "serverTimeMs": self.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
+        if tag is not None:
+            out["sceneTag"] = tag
+            if seen_tag == tag:
+                out["scene"] = None
+                out["sceneUnchanged"] = True
         out["endBarrier"] = bool(sid and s["phase"] == "playing" and
                                  s["elapsedMs"] == self.c.scenes[sid]["durationMs"] and
                                  not self._end_confirmed(s["elapsedMs"]))
@@ -389,7 +397,7 @@ class Game:
             out["statistics"] = personal_statistics(s["world"], role)
         return out
 
-    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False):
+    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False, seen_tag=None):
         with self.lock:
             role = self.require(token)
             if supports_relay:
@@ -397,7 +405,7 @@ class Game:
             now = self._touch(role, fresh)
             if not fresh:
                 self._frame(role, frame, now, supports_recovery)
-            return self._snapshot(role, now)
+            return self._snapshot(role, now, None if fresh else seen_tag)
 
     def action(self, token, body):
         with self.lock:
