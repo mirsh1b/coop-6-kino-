@@ -352,6 +352,18 @@ def serviceRig():
   cube('Replacement collar',(.26,.11,1.79),(.258,.116,.147),'darkmetal',.019,g='replacement')
   for xx in (.222,.290):cube('Double mark',(xx,.042,1.795),(.022,.014,.078),'pool2',.002,g='replacement')
   extra_pivots['replacement']=(.26,.11,1.79)
+  # Blank field form, without any confidential text. Neutral scored grid for the
+  # actor's real covering and supporting fingertips. Unissued props default off.
+  fx,fy,fz=-.67,1.08,1.02
+  cube('Fold-back card',(fx,fy,fz-.007),(.237,.319,.009),'veneer',.003,g='actform')
+  cube('Form sheet',(fx,fy,fz),(.227,.309,.003),'paper',.001,g='actform')
+  for idx in range(7):cube('Ruled fields',(fx,fy-.102+idx*.029,fz+.0025),(.185,.0018,.001),'blue',g='actform')
+  for xx in (-.093,-.012,.094):cube('Printed column',(fx+xx,fy-.017,fz+.0025),(.0018,.176,.001),'blue',g='actform')
+  cube('Form top clip',(fx,fy+.133,fz+.005),(.072,.014,.006),'darkmetal',.002,g='actform');extra_pivots['actform']=(fx,fy,fz)
+  for i in range(3):sphr('Loosened chalk',(.33+i*.019,.057+i*.006,1.75-i*.008),(.008+.002*i,.006,.009),'cream','chalk',seg=9)
+  extra_pivots['chalk']=(.35,.067,1.741)
+  cube('White witness ribbon',(.16,.109,1.861),(.115,.031,.003),'paper',.001,g='ribbon_tip');extra_pivots['ribbon_tip']=(.21,.109,1.861)
+
   cx,cy=-.91,2.25
   cube('Folding cart bed',(cx,cy,.31),(.98,.51,.084),'ochre',.026,g='cart')
   for xx in (-.44,.44):

@@ -284,12 +284,14 @@ function setupWorld(setSource,sources,d,shadowTex,portable,environment){
  const scene=new T.Scene(),ext=d.set!=='office';
  sceneLights(scene,ext,portable,environment);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!portable;}});
  scene.add(scenery);
+ const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
+ scenery.traverse(o=>{if(conditional.has(o.name))o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
  const n={};for(const k of ['door','sheet','rail','pool_cover','bluecopy','reel','reelfill','reelhandle']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
  const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
  paper.visible=false;paper.castShadow=true;scene.add(paper);
- return {scene,scenery,actors,n,paper,d,portraitSurfaces:new Map()};
+ return {scene,scenery,actors,n,paper,d,defaults,portraitSurfaces:new Map()};
 }
 function paperAndProps(w,d,t,st){
  const o=w.n;
@@ -395,6 +397,7 @@ export async function createStage(canvas){
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
+ for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}
  // Shared geometry retains dark display material when a different shot/seat has
  // no authorisation. Only the selected screen is cloned; cached photo assets do
  // not themselves attach to world instances or get assigned in preload.

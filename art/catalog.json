@@ -1045,6 +1045,208 @@
         }
       ],
       "clip": "assets/visual/clips/b0413v.json"
+    },
+    "E01.S05.P01": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set04.glb",
+      "lite": "assets/visual/lod/set04.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b051d.json"
+    },
+    "E01.S05.P02": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set04.glb",
+      "lite": "assets/visual/lod/set04.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b051v.json"
+    },
+    "E01.S05.P03": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set05.glb",
+      "lite": "assets/visual/lod/set05.glb",
+      "cast": [
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb",
+          "lite": "assets/visual/lod/actor03.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b053d.json"
+    },
+    "E01.S05.P04": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set05.glb",
+      "lite": "assets/visual/lod/set05.glb",
+      "cast": [
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb",
+          "lite": "assets/visual/lod/actor03.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b053v.json"
+    },
+    "E01.S05.P05": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
+      "cast": [
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb",
+          "lite": "assets/visual/lod/actor03.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb",
+          "lite": "assets/visual/lod/actor04.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b055d.json"
+    },
+    "E01.S05.P06": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
+      "cast": [
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb",
+          "lite": "assets/visual/lod/actor03.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb",
+          "lite": "assets/visual/lod/actor04.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b055v.json"
+    },
+    "E01.S05.P07": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
+      "cast": [
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb",
+          "lite": "assets/visual/lod/actor03.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb",
+          "lite": "assets/visual/lod/actor04.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b057d.json"
+    },
+    "E01.S05.P08": {
+      "set": "location",
+      "setup": "measured",
+      "model": "assets/visual/set03.glb",
+      "lite": "assets/visual/lod/set03.glb",
+      "cast": [
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb",
+          "lite": "assets/visual/lod/actor03.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb",
+          "lite": "assets/visual/lod/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb",
+          "lite": "assets/visual/lod/actor02.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb",
+          "lite": "assets/visual/lod/actor04.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/b057v.json"
     }
   }
 }

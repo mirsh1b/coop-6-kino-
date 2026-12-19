@@ -18,7 +18,7 @@ export function readClip(raw,makeCurve){
   if(raw.baked){for(const k of Object.values(a.feet||{}))linear.add(k);for(const h of Object.values(a.hands||{})){linear.add(h.keys);if(h.grip)linear.add(h.grip);}for(const n of ['drop','elevation'])if(a[n])linear.add(a[n]);}
   actors.set(id,{...a,seg});}
  for(const [id,p] of Object.entries(raw.props||{})){if(!/^[a-z][a-z0-9_]{0,32}$/.test(id))throw Error('Неизвестный реквизит.');
- if(p.holdChain&&(!Array.isArray(p.holdChain)||p.holdChain.length>5))throw Error('Слишком много передач.');for(const hold of (p.holdChain||[])){if(!actors.has(hold.actor)||!['l','r'].includes(hold.hand)||!['palm','device'].includes(hold.socket||'device'))throw Error('Не задан участник передачи.');validate(hold.weight,2,'передача');}
+ if(p.holdChain&&(!Array.isArray(p.holdChain)||p.holdChain.length>5))throw Error('Слишком много передач.');for(const hold of (p.holdChain||[])){if(!actors.has(hold.actor)||!['l','r'].includes(hold.hand)||!['palm','device'].includes(hold.socket||'device'))throw Error('Не задан участник передачи.');validate(hold.weight,2,'передача');if(hold.offset&&(!Array.isArray(hold.offset)||hold.offset.length!==3||hold.offset.some(x=>!Number.isFinite(x)||Math.abs(x)>.5)))throw Error('Неверное смещение хвата.');}
  if(p.held){if(p.held.socket&&!['palm','device'].includes(p.held.socket))throw Error('Неизвестный хват.');if(!actors.has(p.held.actor)||!['l','r'].includes(p.held.hand))throw Error('Не задан держатель предмета.');validate(p.held.weight,2,'хват');}
  if(p.transform)validate(p.transform,8,id);if(p.visible)validate(p.visible,2,id);for(const q of Object.values(p.morph||{}))validate(q,2,id); props.set(id,p);}
  return {clock:raw.clock,duration:raw.duration,camera:raw.camera,cameraRoll:raw.cameraRoll,actors,props};
@@ -40,6 +40,7 @@ export function applyProps(w,c,t,T,B){for(const [id,p] of c.props){
   if(hold>0&&a){const suffix='_'+h.hand,hand=a.bones['hand'+suffix],kn=a.bones['middle_01'+suffix],sgn=h.hand==='r'?1:-1;
    const q=a.group.getWorldQuaternion(new T.Quaternion()),pos=hand.getWorldPosition(new T.Vector3()).lerp(kn.getWorldPosition(new T.Vector3()),.74);
    pos.add(new T.Vector3(.006*sgn,h.socket==='palm'?-.004:.040,h.socket==='palm'?.007:.008).applyQuaternion(q));const targetQ=q.clone().multiply(new T.Quaternion().setFromEuler(new T.Euler(-.08,Math.PI-.19*sgn,.06*sgn,'YXZ')));
+   if(h.offset)pos.add(B(...h.offset).applyQuaternion(targetQ));
    o.position.lerp(pos,hold);o.quaternion.slerp(targetQ.multiply(entry.q),hold);
   }}
  if(p.visible)o.visible=sample(p.visible,t)[0]>.5;

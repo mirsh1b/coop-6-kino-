@@ -135,6 +135,7 @@ def car(k):
  cu('Ruled log',(.34,.02,.512),(.23,.31,.013),'paper',.005,g='logbook')
  for j in range(8):cu('Log line',(.34,-.099+j*.025,.521),(.19,.0015,.001),'blue',g='logbook')
  pivot(k,'logbook',(.34,.02,.512))
+ sp('Drop on ruled paper',(.32,.107,.527),(.0061,.0097,.0038),'clear_glass','waterdrop',seg=12);pivot(k,'waterdrop',(.32,.107,.527))
 def booth(k):
  surface_mats(k);k['square'](animated_van=True)
  cu,cy,ba,sp,le=k['cube'],k['cylinder'],k['bar'],k['sphr'],k['letter']
