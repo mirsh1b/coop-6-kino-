@@ -5,7 +5,7 @@ import argparse,csv,hashlib,json,sys
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;sys.path.insert(0,str(HERE))
 from reachable_views import material_grant,stable,COLS,choices as legal_pairs
-def witness(root, skip_empty=False):
+def witness(root, skip_empty=False, observe=None):
  root=root.resolve();sys.path.insert(0,str(root))
  from server.campaign import Campaign
  from server.rules import initial_world,ROLES
@@ -37,6 +37,7 @@ def witness(root, skip_empty=False):
     count+=1
    for seat in ROLES:
     proj=c.project(sid,seat,w,{},grant);extra=[];incomplete=False
+    if observe is not None:observe(recipe,sid,seat,proj)
     if decision and hasattr(c,'committed_relay'):
      for own in (False,True):
       relay=c.committed_relay(sid,seat,w,answers,grant,own=own)
