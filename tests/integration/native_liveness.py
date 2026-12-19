@@ -47,3 +47,14 @@ class ResponseLag:
   if delta < -1000 or delta>300000 or rd<0:self.outliers+=1;return
   self.delivery.append(delta);self.body.append(rd)
  def result(self):return {'callbackMinusHostStamp':stats(self.delivery),'bodyReadAfterCallback':stats(self.body),'clockOutliers':self.outliers}
+
+def sanitized_poll_health(raw):
+ """Untrusted Chromium diagnostics -> public CI: no free text or arbitrary keys."""
+ if not isinstance(raw,dict):return {'available':False}
+ numbers={'n','sent','rev','playedMs','ms','ack','queued','rafAgeMs','sampleAgeMs','playingFrameAgeMs'}
+ flags={'fresh','recover','full','ready','offline','hidden','needsLoad','stalled','recovery','recoveryReady'}
+ enums={'phase':{'lobby','loading','playing','choice','finished'},'outcome':{'ok','obsolete','network','timeout','error','unauthorized','http'},'hold':{'manual','connection','background','drift','media','loading','recovery','cold','waiting','paused','none'}}
+ def safe(row):
+  if not isinstance(row,dict):return {}
+  return {k:v for k,v in row.items() if (k in numbers and type(v) in (int,float) and 0<=v<=10**12) or (k in flags and type(v) is bool) or (k in enums and type(v) is str and v in enums[k])}
+ rec=raw.get('recent',[]);return {'available':True,'recent':[safe(x) for x in rec[-16:]] if isinstance(rec,list) else [],'pending':safe(raw.get('pending')),'display':safe(raw.get('display'))}

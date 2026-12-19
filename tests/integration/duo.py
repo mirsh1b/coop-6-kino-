@@ -41,7 +41,7 @@ async def run(a):
  review_tasks=[];review_closed=asyncio.Event()
  host_watch=None;reaction_lag={}
  if getattr(a,'native_diagnostics',False):
-  from native_liveness import HostHeartbeat,ResponseLag
+  from native_liveness import HostHeartbeat,ResponseLag,sanitized_poll_health
   host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
  async with async_playwright() as pw:
@@ -173,6 +173,8 @@ async def run(a):
     if host_watch:
      try:report.setdefault('browserLiveness',{})[seat]=await asyncio.wait_for(p.evaluate('window.__nativeLiveness?.()'),6)
      except Exception:report.setdefault('browserLiveness',{})[seat]={'noTimelyBrowserResponse':True}
+     try:report.setdefault('pollLiveness',{})[seat]=sanitized_poll_health(await asyncio.wait_for(p.evaluate('window.p52PollHealth?.()'),5))
+     except Exception:report.setdefault('pollLiveness',{})[seat]={'available':False}
     try:
      if a.capture:
       captureState=await p.evaluate('window.__p52StopAudio?.()');report.setdefault('audioCapture',{})[seat]=captureState

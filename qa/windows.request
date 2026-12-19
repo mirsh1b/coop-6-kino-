@@ -1,1 +1,1 @@
-U-0023 | Targeted two-Edge regression after frame-receipt retry and paired cold-start rendezvous. Capture outbound real-present claims; no upload or release.
+U-0033 | Native Windows paired two-Edge regression after scoped frame receipt/ordinary-poll recovery changes; record safe poll/host/compositor liveness. No release.

@@ -46,6 +46,7 @@ foreach ($pass in 0..1) {
         $n=@($r.phaseChanges.$seat).Count
         Write-Output ("seat={0} phase={1} paused={2} elapsedMs={3} holds={4} transitions={5} submittedFrames={6} drawingBuffer={7} adapterKind={8}" -f $seat,$tail.phase,$tail.paused,$tail.elapsedMs,($tail.pauseReasons -join ','),$n,$counts.stageFrameCount,$counts.stageBuffer,$counts.stageBackend)
         Write-Output ("liveness[{0}]={1}" -f $seat,($r.browserLiveness.$seat | ConvertTo-Json -Compress -Depth 4))
+        Write-Output ("scopedPoll[{0}]={1}" -f $seat,($r.pollLiveness.$seat | ConvertTo-Json -Compress -Depth 4))
         Write-Output ("observation[{0}]={1}" -f $seat,($r.callbackLag.$seat | ConvertTo-Json -Compress -Depth 4))
         $claims=@($r.lastSentFrameClaims.$seat);$bounds=@($r.lastBoundaries.$seat);$changes=@($r.phaseChanges.$seat | Select-Object -Last 6)
         Write-Output ("lastActualClaims[{0}]={1}" -f $seat,(@($r.lastNonemptyFrameClaims.$seat) | ConvertTo-Json -Depth 4 -Compress))
