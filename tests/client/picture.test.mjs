@@ -11,3 +11,9 @@ test('a skipped stage frame cannot be acknowledged or counted as submitted',asyn
  const canvas={hidden:false,width:800,height:450,dataset:{backend:'software'}};const p=new Picture({canvas,film:stub(),still:stub(),loader:async()=>({createStage:async()=>({preload:async()=>{},prepare:async()=>{},draw:()=>rendered})})});
  await p.prepare({id:'s',durationMs:3000,shots:data()},{role:'denis'});p.draw(554,{playing:true});assert.equal(p.presentation,null);rendered=true;p.draw(571,{playing:true});assert.deepEqual(p.presentation,{seq:1,ms:571,kind:'stage',width:800,height:450,backend:'software',dropped:0});rendered=false;p.draw(588,{playing:true});assert.equal(p.presentation,null);
 });
+test('archival offset is local to the authorized shot; it cannot overwrite present-world clocks',async()=>{
+ const {visualTimeline}=await import('../../client/core/picture.mjs');const scene={id:'present'};
+ const archive={frame:'archive',atMs:12000,durationMs:18000,sourceTakeId:'Q.T01',sourceOffsetMs:109000};
+ assert.deepEqual(visualTimeline(scene,archive,13000,1000),{takeId:'Q.T01',takeTimeMs:110000,archive:true});assert.equal(visualTimeline(scene,archive,29999,17999).takeTimeMs,126999);
+ assert.deepEqual(visualTimeline(scene,{...archive,frame:'live'},30000,0),{takeId:null,takeTimeMs:30000,archive:false});assert.equal(visualTimeline({take:{id:'K',offsetMs:45000}}, {frame:'bodycam'},1234,100).takeTimeMs,46234);
+});

@@ -6,9 +6,17 @@ export function shotsAt(shots,time,end=Infinity){
  const t=end>0&&time>=end?Math.max(0,end-.001):Math.max(0,time);
  return (shots||[]).filter(s=>s.atMs<=t&&t<s.atMs+s.durationMs);
 }
+// A reviewed archival insert can revisit an already authorised stretch of a
+// past take without moving the live world, hearing old dialogue or locking the
+// following shot. Terms outside a marked archive are ignored.
+export function visualTimeline(scene,shot,sceneMs,localMs){
+ const archive=shot.frame==='archive'&&typeof shot.sourceTakeId==='string'&&Number.isFinite(shot.sourceOffsetMs)&&shot.sourceOffsetMs>=0;
+ if(archive)return {takeId:shot.sourceTakeId,takeTimeMs:shot.sourceOffsetMs+localMs,archive:true};
+ const take=scene.take||null;return {takeId:take?.id||scene.takeId||null,takeTimeMs:(take?.offsetMs??scene.takeOffsetMs??0)+sceneMs,archive:false};
+}
 function descriptor(shot,pose,scene){return {...(shot.visual||{}),shotId:shot.id,role:pose.role,character:pose.character||pose.role,variant:shot.variant||shot.visual?.variant||'base',cameraId:shot.cameraId||shot.visual?.cameraId||pose.role,
  takeId:scene.take?.id||scene.takeId||null,takeOffsetMs:scene.take?.offsetMs??scene.takeOffsetMs??0,takeDurationMs:scene.take?.totalMs??scene.takeDurationMs??0,
- shotDurationMs:shot.durationMs};}
+ shotDurationMs:shot.durationMs,...(shot.frame==='archive'&&shot.sourceTakeId?{sourceTakeId:shot.sourceTakeId,sourceOffsetMs:shot.sourceOffsetMs}:{} )};}
 const clipKey=s=>s.id+'@'+s.atMs+'@'+(s.cameraId||'')+'@'+(s.variant||'');
 async function loaded(el,event,signal){
  if(signal?.aborted)throw new DOMException('Aborted','AbortError');
@@ -67,8 +75,8 @@ export class Picture {
  draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,now=performance.now()}={}){
   this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
   const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key)this.activate(s).catch(e=>{this.problem=e;});return this.current;}
-  const local=clamp(time-s.atMs,0,s.durationMs), take=this.scene.take||null;
-  if(s.kind==='stage'){try{const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,takeId:take?.id||this.scene.takeId||null,takeTimeMs:(take?.offsetMs??this.scene.takeOffsetMs??0)+time,paused:!playing&&!waiting});if(submitted===true)this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');}catch(e){this.problem=e;}}
+  const local=clamp(time-s.atMs,0,s.durationMs),timeline=visualTimeline(this.scene,s,time,local);
+  if(s.kind==='stage'){try{const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,...timeline,paused:!playing&&!waiting});if(submitted===true)this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.stageBackend||this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');}catch(e){this.problem=e;}}
   else if(['video','clip'].includes(s.kind)){const n=this.media.get(localMedia(s.url));const duration=Number.isFinite(n.duration)?n.duration:local/1000;
    const target=Math.max(0,Math.min(local/1000,duration-.001));const diff=target-n.currentTime;
    if(this.lastVideoSync===-Infinity || !playing && Math.abs(diff)>.055){n.currentTime=target;this.lastVideoSync=now;}
