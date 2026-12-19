@@ -10,7 +10,7 @@ export function expandProjection(s,previous){
 export function pollQuery({fresh,forceFull,previous,displayed}){
  const p=new URLSearchParams();
  if(fresh)p.set('fresh','1');else{
-  if(displayed&&displayed.rev===previous?.sceneRev){p.set('rev',displayed.rev);p.set('playedMs',displayed.ms);p.set('recover','1');}
+  if(displayed&&displayed.rev===previous?.sceneRev&&(!previous.sceneTag||displayed.scope===previous.sceneTag)){p.set('rev',displayed.rev);p.set('playedMs',displayed.ms);p.set('recover','1');if(displayed.scope)p.set('ackTag',displayed.scope);}
   if(!forceFull&&previous?.scene&&typeof previous.sceneTag==='string'&&previous.sceneTag)p.set('seen',previous.sceneTag);
  }p.set('relay','1');return p.toString();
 }

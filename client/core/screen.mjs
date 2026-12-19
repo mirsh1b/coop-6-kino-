@@ -22,7 +22,7 @@ export class Screen{
   window.addEventListener('keydown',e=>{if(!this.showing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('prefs').open||/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName))return;
    if(e.code==='KeyF'){e.preventDefault();this.fullscreen();}else if(e.code==='KeyP'||e.code==='Space'){e.preventDefault();this.manual();}else if(e.code==='KeyC'){e.preventDefault();this.switchCamera();}});
  }
- saveCursor(){const a=this.renderAck;if(!a||!this.s)return;try{sessionStorage.setItem('p52.display.offset',JSON.stringify({rev:a.rev,role:this.s.self.role,scope:this.s.sceneTag||null,ms:a.ms}));}catch{}}
+ saveCursor(){const a=this.renderAck;if(!a||!this.s)return;try{sessionStorage.setItem('p52.display.offset',JSON.stringify({rev:a.rev,role:this.s.self.role,scope:a.scope||null,ms:a.ms}));}catch{}}
  markedCursor(){try{const a=JSON.parse(sessionStorage.getItem('p52.display.offset')||'null');return a&&a.rev===this.s?.sceneRev&&a.role===this.s?.self.role&&a.scope===(this.s?.sceneTag||null)&&Number.isFinite(a.ms)?a:null;}catch{return null;}}
  notice(text){$('screen-status').textContent=String(text);$('screen-status').hidden=false;this.noticeUntil=performance.now()+4800;}
  fullscreen(){const p=document.fullscreenElement?document.exitFullscreen?.():$('screen').requestFullscreen?.();p?.catch(()=>this.notice('Включите полноэкранный режим клавишей F11.'));}
@@ -35,7 +35,7 @@ export class Screen{
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
-  const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
+  const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.clock=new SceneClock();this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
   if(changed){this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
@@ -119,7 +119,7 @@ export class Screen{
    else if(!this.continuous||s.paused||this.clock.stalled)this.badge('sync',s.paused||this.clock.stalled?'Выравниваем кадр':'Готовим следующий план');else this.overlay(null);}
   else this.overlay(null);
  }
- frame(t){this.raf=0;const s=this.s;if(!this.showing||!s)return;this.raf=requestAnimationFrame(x=>this.frame(x));
+ frame(t){this.lastBeatAt=performance.now();this.raf=0;const s=this.s;if(!this.showing||!s)return;this.raf=requestAnimationFrame(x=>this.frame(x));
   if(this.disconnectedAt&&t-this.disconnectedAt>=4500&&!$('sync-pill').hidden)this.updateUI();
   if(this.noticeUntil&&t>this.noticeUntil){this.noticeUntil=0;$('screen-status').hidden=true;}
   const showTools=String(t-this.touched<2400||s.phase==='choice'||s.phase==='finished');if($('frame').dataset.tools!==showTools)$('frame').dataset.tools=showTools;
@@ -158,8 +158,8 @@ export class Screen{
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
   const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError='Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
-  const shown=this.picture.presentation;if(shown)this.hasPicture=true;
-  if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
+  const shown=this.picture.presentation;if(shown){this.hasPicture=true;this.lastShownAt=performance.now();}
+  if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,scope:s.sceneTag||null,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
    if(playing&&shown.kind!=='still')this.meter.frame(t,{rev:s.sceneRev,kind:shown.kind,width:shown.width,height:shown.height,backend:shown.backend,viewportWidth:innerWidth,viewportHeight:innerHeight,dropped:shown.dropped});}
   const note=$('cut-note');if(resuming){if(note.hidden){note.textContent='ВОССТАНОВЛЕНИЕ СВЯЗИ';note.hidden=false;}}else if(!note.hidden)note.hidden=true;
   const activeRelay=this.relay.cue&&!this.relay.done&&canRelay;

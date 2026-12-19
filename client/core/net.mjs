@@ -8,7 +8,7 @@ export async function request(path,payload,deadlineMs=4200){
   let data;try{data=await r.json();}catch{throw new ApiError('invalid','Хост вернул непонятный ответ.',r.status);}
   if(!r.ok||data?.error)throw new ApiError(data?.error||String(r.status),data?.message||'Хост отклонил запрос.',r.status);
   return data;
- }catch(e){if(e instanceof ApiError)throw e;throw new ApiError('connection','Связь с хостом прервана. Подключение будет восстановлено автоматически.');}finally{clearTimeout(timer);}
+ }catch(e){if(e instanceof ApiError)throw e;const problem=new ApiError('connection','Связь с хостом прервана. Подключение будет восстановлено автоматически.');problem.transport=controller.signal.aborted?'timeout':'network';throw problem;}finally{clearTimeout(timer);}
 }
 export function isNewer(old,s,sent,lastSent){
  if(!s||s.protocol!==1||!s.self||!Number.isFinite(s.rev)||!Number.isFinite(s.sceneRev)||!Number.isFinite(s.serverTimeMs))return false;
