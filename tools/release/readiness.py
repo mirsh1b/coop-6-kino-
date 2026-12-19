@@ -27,7 +27,7 @@ def check(base,revision,review=None,candidate=None,evidence=None):
   row=indexed.get(tuple(key))
   if not row or row.get('build')!=revision or row.get('status')!='проверено' or row.get('reviewer','—') in ('','—'):blocked.add('unaccepted_active_view')
  if {k[2] for k in active if isinstance(k,list) and len(k)==4 and isinstance(k[2],str)}!={'denis','vera'}:blocked.add('two_role_inventory_missing')
- if any(r['state']!='закрыт' for r in issues):blocked.add('open_or_partly_retested_issues')
+ if any(r['state']!='закрыт' and r.get('releaseGate','required')!='diagnostic' for r in issues):blocked.add('open_or_partly_retested_issues')
  if review.get('revision')!=revision:blocked.add('review_candidate_mismatch')
  if candidate is None or not candidate.is_file():blocked.add('tested_archive_missing')
  else:
@@ -53,7 +53,7 @@ def check(base,revision,review=None,candidate=None,evidence=None):
    if not isinstance(path,str) or not isinstance(sha,str) or not re.fullmatch('[a-f0-9]{64}',sha):blocked.add('unverified_evidence_'+name);continue
    p=(evidence/path).resolve()
    if not p.is_relative_to(evidence.resolve()) or not p.is_file() or digest(p)!=sha:blocked.add('unverified_evidence_'+name)
- return {'revision':revision,'registeredRows':len(scenes),'unresolvedIssues':sum(r['state']!='закрыт' for r in issues),'blockingChecks':sorted(blocked),'readyForFinalUReview':not blocked,'archiveCreated':False}
+ return {'revision':revision,'registeredRows':len(scenes),'unresolvedIssues':sum(r['state']!='закрыт' for r in issues),'blockingIssueCount':sum(r['state']!='закрыт' and r.get('releaseGate','required')!='diagnostic' for r in issues),'blockingChecks':sorted(blocked),'readyForFinalUReview':not blocked,'archiveCreated':False}
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--qa',type=Path,default=Path(__file__).resolve().parents[2]/'qa');p.add_argument('--revision',required=True);p.add_argument('--review',type=Path);p.add_argument('--candidate',type=Path);p.add_argument('--evidence-root',type=Path);a=p.parse_args()
  result=check(a.qa,a.revision,json.loads(a.review.read_text()) if a.review else None,a.candidate,a.evidence_root)

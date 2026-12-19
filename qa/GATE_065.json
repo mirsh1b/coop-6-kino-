@@ -1,0 +1,50 @@
+{
+  "checkpoint": "first voiced branch by active minute 65",
+  "continuedAtUtc": "2026-12-19T11:03:00Z",
+  "priorActiveMinutesApprox": 30,
+  "dueAtUtc": "2026-12-19T11:38:00Z",
+  "observationCutoffUtc": "2026-12-19T11:35:36.388938+00:00",
+  "fullFilmRunStarted": false,
+  "firstVoicedDecisionReachedOnTwoRealClients": true,
+  "perceptualAcceptance": false,
+  "acceptedSceneCount": 0,
+  "allFourFirstPairsObservedAcrossTwoDevelopmentRevisions": true,
+  "latestTwoOutcomeBuild": "da9ed8b6fa06263fe8412eb022ec061b5f4af56b",
+  "measuredPair": "qa/PAIR_RETEST.json",
+  "laterColdStartEvidence": {
+    "build": "6779eab",
+    "realSeparateMixes": 4,
+    "episodeScene": "E01.S06",
+    "realTimeSceneSeconds": 34,
+    "firstSpeechPresentInAllExpectedWindows": false,
+    "maxSharedSpeechSkewMs": [
+      312,
+      179
+    ],
+    "releaseIssue": "A003"
+  },
+  "actualNetworkRecovery": {
+    "commit": "3f19cd2",
+    "twoRealProfiles": true,
+    "wallclockSpeed": 1,
+    "lastSeenMs": 1881,
+    "commonFreezeMs": 4398,
+    "restoredOnlyMs": 2517,
+    "healthyFrameRangeMs": 0,
+    "bothResumedSameCut": true,
+    "jsErrors": 0
+  },
+  "windowsNative": {
+    "attempts": 2,
+    "attainedDecision": false,
+    "lastNativeJob": "155760785330",
+    "lastSceneMs": [
+      24000,
+      23833
+    ],
+    "jsErrors": 0
+  },
+  "physicalRadminVerified": false,
+  "artisticListeningVerified": false,
+  "finalZipIssued": false
+}

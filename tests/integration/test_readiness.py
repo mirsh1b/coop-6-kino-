@@ -11,3 +11,8 @@ class FinalGate(unittest.TestCase):
    d=pathlib.Path(loc);(d/'SCENES.tsv').write_text('scene\tvariant\tview\tbuild\tstatus\treviewer\n');(d/'ISSUES.tsv').write_text('issue\tstate\n')
    review={'checks':{'actual_motion_both_views':{'result':'pass','reviewer':'M2','evidence':[{'file':'missing.mkv','sha256':'a'*64}]}}}
    r=m.check(d,'b'*40,review,evidence=d);self.assertIn('unverified_evidence_actual_motion_both_views',r['blockingChecks']);self.assertIn('review_candidate_mismatch',r['blockingChecks'])
+ def test_numeric_only_warning_cannot_block_a_release(self):
+  with tempfile.TemporaryDirectory() as loc:
+   d=pathlib.Path(loc);(d/'SCENES.tsv').write_text('scene\tvariant\tview\tbuild\tstatus\treviewer\n')
+   (d/'ISSUES.tsv').write_text('issue\tstate\treleaseGate\nN001\tнаблюдение\tdiagnostic\n');r=m.check(d,'a'*40)
+   self.assertEqual(r['blockingIssueCount'],0);self.assertNotIn('open_or_partly_retested_issues',r['blockingChecks']);self.assertFalse(r['readyForFinalUReview'])
