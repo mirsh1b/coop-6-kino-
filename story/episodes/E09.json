@@ -2241,6 +2241,20 @@
         {
           "when": {
             "eq": [
+              "answer.denis",
+              "HELP"
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.relieved": true,
+              "asya.withdrawn": true
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
               "answer.vera",
               "TWO"
             ]
@@ -2386,6 +2400,20 @@
           "effects": {
             "set": {
               "master.heard": true
+            }
+          }
+        },
+        {
+          "when": {
+            "eq": [
+              "answer.vera",
+              "HELP"
+            ]
+          },
+          "effects": {
+            "set": {
+              "asya.relieved": true,
+              "asya.withdrawn": true
             }
           }
         }
@@ -2660,6 +2688,14 @@
                     true
                   ]
                 }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.asya.withdrawn",
+                    true
+                  ]
+                }
               }
             ]
           },
@@ -2697,6 +2733,14 @@
                     true
                   ]
                 }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.asya.withdrawn",
+                    true
+                  ]
+                }
               }
             ]
           },
@@ -2704,6 +2748,92 @@
         },
         {
           "id": "E09.S04.P13",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.manual.check",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.rescue.support",
+                    true
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "flag.asya.withdrawn",
+                  true
+                ]
+              }
+            ]
+          },
+          "variant": "E"
+        },
+        {
+          "id": "E09.S04.P14",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "all": [
+              {
+                "not": {
+                  "eq": [
+                    "flag.teams.double",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.manual.check",
+                    true
+                  ]
+                }
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.rescue.support",
+                    true
+                  ]
+                }
+              },
+              {
+                "eq": [
+                  "flag.asya.withdrawn",
+                  true
+                ]
+              }
+            ]
+          },
+          "variant": "E"
+        },
+        {
+          "id": "E09.S04.P15",
           "visibility": "denis",
           "kind": "stage",
           "atMs": 36000,
@@ -2718,7 +2848,7 @@
           "variant": "ID"
         },
         {
-          "id": "E09.S04.P14",
+          "id": "E09.S04.P16",
           "visibility": "vera",
           "kind": "stage",
           "atMs": 36000,
@@ -2733,7 +2863,7 @@
           "variant": "ID"
         },
         {
-          "id": "E09.S04.P15",
+          "id": "E09.S04.P17",
           "visibility": "denis",
           "kind": "stage",
           "atMs": 36000,
@@ -2748,7 +2878,7 @@
           "variant": "IV"
         },
         {
-          "id": "E09.S04.P16",
+          "id": "E09.S04.P18",
           "visibility": "vera",
           "kind": "stage",
           "atMs": 36000,
@@ -3342,6 +3472,14 @@
                   "flag.asya.relieved",
                   true
                 ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.asya.withdrawn",
+                    true
+                  ]
+                }
               }
             ]
           },
@@ -3460,6 +3598,14 @@
                   "flag.asya.relieved",
                   true
                 ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "flag.asya.withdrawn",
+                    true
+                  ]
+                }
               }
             ]
           },

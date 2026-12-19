@@ -51,6 +51,10 @@ class E09(unittest.TestCase):
    w,h=self.walk(w,{'E09.C01':dict(denis='D1' if inside=='denis' else 'D2',vera='V1' if inside=='denis' else 'V2'),'E09.C02':{inside:'S'+str(signal),out:'READ'}})
    s,before=h[1];self.assertEqual(s['decision']['order'],inside+'First');self.assertEqual({x['id'] for x in options(s['decision'],before,inside)},{'S'+str(signal),'P','W'})
    self.assertTrue(w.flag['signal.recognised']);self.assertFalse(any('сигнал' in x['label'].lower() for x in options(s['decision'],before,out)))
+ def test_asya_can_take_over_when_field_partner_unavailable(self):
+  w=self.start();w.status['timur']='wounded'
+  w,h=self.walk(w,{'E09.C03':{'denis':'HELP','vera':'CREW'},'E09.C04':{'denis':'RETURN','vera':'MOVE'}})
+  self.assertEqual((w.flag['pump.asya'],w.status['denis'],w.actor['denis']),('safe','dead','asya'))
  def test_recovering_officer_really_directs_from_outside(self):
   for who in SEATS:
    w=self.start();w.status[who]='wounded';r,h=self.walk(w,{})
