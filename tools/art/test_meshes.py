@@ -13,13 +13,16 @@ def unpack(path):
  return j
 class TestActors(unittest.TestCase):
  def test_bundled_actors(self):
-  for key in ('actor01','actor02','actor03'):
+  for key in (f'actor{i:02}' for i in range(1,14)):
    with self.subTest(key=key):
     j=unpack(ROOT/(key+'.glb'))
     labels={o.get('name') for o in j['nodes']}
     self.assertTrue({'head','hand_l','hand_r','foot_l','foot_r','spine_03','calf_l','calf_r'}<=labels)
     self.assertGreaterEqual(len(j['skins'][0]['joints']),50)
-    self.assertEqual(len(j['images']),7)
+    duty=key in ('actor01','actor02','actor05','actor06','actor07','actor08','actor10','actor11')
+    self.assertEqual(len(j['images']),8 if duty else 7)
+    if duty:self.assertTrue({'Carrier_left','Carrier_right'}<=labels)
+    if key=='actor02':self.assertIn('Nape_coil',labels)
     body=next(m for m in j['meshes'] if 'targetNames' in m.get('extras',{}));self.assertEqual(body['extras']['targetNames'],['jawOpen','lipRound','blinkL','blinkR','brow'])
     targets=body['primitives'][0]['targets'];self.assertEqual(len(targets),5)
     for target in targets:

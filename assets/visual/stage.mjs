@@ -56,7 +56,7 @@ function actorFrom(source,role,shadowTexture){
  }if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary?.jawOpen!==undefined)shape.push(o);}});
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
- const height={denis:1.80,vera:1.70,anton:1.79}[role]||1.74,unscaled=world(bones.head).y+.167;
+ const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66}[role]||1.74,unscaled=world(bones.head).y+.167;
  const k=height/unscaled;mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);
  const shadow=new T.Mesh(new T.PlaneGeometry(.82,.74),new T.MeshBasicMaterial({map:shadowTexture,transparent:true,opacity:.76,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1}));
  shadow.rotation.x=-PI/2;shadow.position.y=.022;group.add(shadow);

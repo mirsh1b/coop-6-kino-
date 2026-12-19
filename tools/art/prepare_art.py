@@ -4,7 +4,7 @@ No installer, runner or downloaded code is executed by this script.
 from pathlib import Path
 from urllib.request import urlopen
 import shutil, tarfile, zipfile, os, hashlib
-from PIL import Image,ImageOps,ImageDraw
+from PIL import Image,ImageOps,ImageDraw,ImageEnhance
 CACHE=Path(os.environ['PATROL_ART_CACHE']).resolve();CACHE.mkdir(parents=True,exist_ok=True)
 PACKS=[
  ('https://codeload.github.com/makehumancommunity/mpfb2/tar.gz/232321450cb8f1090efb30dd70465c6749dc94d6','mpfb.tgz','cfe41d173f9d9f7ae8b7fa84d12b82e71ea15d10068ab848e70b29f442405b81'),
@@ -50,6 +50,25 @@ process(source('clothes/male_casualsuit01'),'male_casualsuit01.jpg',1024,recolor
 process(source('clothes/male_worksuit01'),'male_worksuit01.jpg',1024)
 process(source('clothes/shoes03'),'boots.jpg',512)
 process(source('teeth/teeth_base'),'teeth.jpg',512)
+# Original closely woven fabric, chalked edges, horizontal pockets and seam pairs.
+import random
+rng=random.Random(52);w,h=352,512
+weave=Image.new('RGB',(w,h));pix=weave.load()
+for y in range(h):
+ for x in range(w):
+  fade=5*(1-max(0,min(1,min(x,w-1-x,y,h-1-y)/14)))
+  n=rng.randrange(-3,4)+(2 if (x+y%3)%4<2 else -1)+(2 if y%5<2 else -1)+round(fade)
+  pix[x,y]=(36+n,47+n,52+n)
+dr=ImageDraw.Draw(weave)
+for yy in (72,176,248,326,405):
+ dr.rounded_rectangle((13,yy,339,yy+22),radius=4,fill=(45,55,59),outline=(24,31,34),width=2)
+ for xx in range(20,333,10):
+  dr.line((xx,yy+3,xx+5,yy+3),fill=(83,89,85),width=1)
+for xx in (7,11,340,344):
+ for y in range(5,507,8):dr.line((xx,y,xx,y+4),fill=(74,83,83))
+weave.save(T/'vest-weave.jpg',quality=92,optimize=True)
+# Fresher grey-green iris for V; luminance/pupil and iris structure stay intact.
+eye=T/'eye_bluegreen.jpg';pupil=Image.open(eye).convert('RGB');ImageEnhance.Color(pupil).enhance(.47).save(eye,quality=93,optimize=True)
 from cast_profiles import CAST,COATS
 for key,v in CAST.items():
  name=v['skin'];dest=T/(name+'.jpg')

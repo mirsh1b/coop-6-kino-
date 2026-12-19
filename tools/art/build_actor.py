@@ -116,6 +116,63 @@ elif actor=='actor02':
 if actor=='actor04':
     acc('Service_ID','spine_03',(-.075,-.12,.10),(.061,.012,.082),reflect,.004)
     acc('Woven_harness','spine_03',(-.072,-.113,.17),(.018,.012,.083),tan,.002)
+# Fold the original fitted tail up to the nape, then model the visible coil.
+# This is actual head-bound geometry, not an alpha card pasted onto the screen.
+if actor=='actor02':
+ head=rig.matrix_world @ rig.data.bones['head'].head_local
+ z0=head.z+.013
+ for vert in hair.data.vertices:
+  local=vert.co.copy();wp=hair.matrix_world@local
+  if wp.z<z0 and wp.y>.026 and abs(wp.x)<.051:
+   t=max(0,min(1,(z0-wp.z)/.212))
+   wp.x=wp.x*(1-.46*t)+.020*math.sin(2.4*math.pi*t)
+   wp.y=.057+(wp.y-.057)*(.98-.54*t)+.019*math.sin(math.pi*t)
+   wp.z=z0-.053*math.sin(math.pi*t)+.009*t
+   vert.co=hair.matrix_world.inverted()@wp
+ shade=kmat('Braided ash blond',(.052,.031,.021),.80)
+ verts=[];faces=[];rows=12;cols=36
+ for j in range(rows+1):
+  lat=-math.pi/2+math.pi*j/rows
+  for i in range(cols):
+   lon=2*math.pi*i/cols;ridge=1+.062*math.sin(6*lon+3.3*lat)+.019*math.cos(10*lon-2.7*lat)
+   verts.append((.054*math.cos(lat)*math.cos(lon)*ridge,.085+.039*math.cos(lat)*math.sin(lon)*ridge,head.z-.005+.048*math.sin(lat)*ridge))
+ for j in range(rows):
+  for i in range(cols):
+   k=j*cols+i;l=j*cols+(i+1)%cols;faces.append((k,l,l+cols,k+cols))
+ me=bpy.data.meshes.new('Twisted low knot');me.from_pydata(verts,[],faces);me.update();co=bpy.data.objects.new('Nape_coil',me);bpy.context.collection.objects.link(co);me.materials.append(shade)
+ for f in me.polygons:f.use_smooth=True
+ co.parent=rig;vg=co.vertex_groups.new(name='head');vg.add(list(range(len(me.vertices))),1,'REPLACE');md=co.modifiers.new('Head bind','ARMATURE');md.object=rig
+
+def fitted_front(name,side,shade):
+ # Build the panel against the actor's actual rest garment, indexed by physical
+ # horizontal/height coordinates, rather than a floating rectangular chest box.
+ bpy.context.view_layer.update();source=clothes.evaluated_get(bpy.context.evaluated_depsgraph_get());cv=np.array([tuple(source.matrix_world@v.co) for v in source.data.vertices])
+ basez=(rig.matrix_world @ rig.data.bones['spine_03'].head_local).z;neckz=(rig.matrix_world @ rig.data.bones['neck_01'].head_local).z
+ span=neckz-basez; cv=cv[(np.abs(cv[:,0])<span*.91)&(cv[:,2]>basez-.02)&(cv[:,2]<neckz+.06)]
+ if len(cv)<20:return
+ front=cv[cv[:,1]<0];front=front if len(front)>16 else cv
+ uv=[];vv=[];ff=[];nx=7;ny=8
+ for j in range(ny):
+  t=j/(ny-1);z=basez+.016+(span*.98)*t;edge=(.48+.071*math.sin(math.pi*t)-.24*max(0,(t-.78)/.22))*span
+  for i in range(nx):
+   u=i/(nx-1);x=side*((.045+.08*t*t)*span+u*edge)
+   zz=z-.050*max(0,(t-.7)/.3)*(1-u)**1.4-.035*u**3*t**2
+   dst=(front[:,0]-x)**2+(front[:,2]-zz)**2
+   nearest=front[np.argpartition(dst,min(6,len(dst)-1))[:7]];y=float(np.sort(nearest[:,1])[:3].mean())-.016-.0015*math.sin(u*math.pi)
+   vv.append((x,y,zz));uv.append((u,t))
+ for j in range(ny-1):
+  for i in range(nx-1):
+   a=j*nx+i;ff.append((a,a+1,a+1+nx,a+nx) if side>0 else (a+nx,a+1+nx,a+1,a))
+ me=bpy.data.meshes.new(name);me.from_pydata(vv,[],ff);me.update();obj=bpy.data.objects.new(name,me);bpy.context.collection.objects.link(obj)
+ me.materials.append(shade);layer=me.uv_layers.new(name='Panel weave')
+ for poly in me.polygons:
+  poly.use_smooth=True
+  for loop in poly.loop_indices:layer.data[loop].uv=uv[me.loops[loop].vertex_index]
+ obj.parent=rig;vg=obj.vertex_groups.new(name='spine_03');vg.add(list(range(len(vv))),1.,'REPLACE');md=obj.modifiers.new('Vest binding','ARMATURE');md.object=rig
+if actor in ('actor01','actor02') or info.get('duty'):
+    vest=kmat('Municipal vest | worn navy',(.055,.078,.084),.91)
+    nt=vest.node_tree;tex=nt.nodes.new('ShaderNodeTexImage');tex.image=bpy.data.images.load(str(prep/'vest-weave.jpg'),check_existing=True);nt.links.new(tex.outputs['Color'],nt.nodes.get('Principled BSDF').inputs['Base Color'])
+    fitted_front('Carrier_left',1,vest);fitted_front('Carrier_right',-1,vest)
 bpy.ops.object.select_all(action='DESELECT')
 for ob in [rig,*rig.children_recursive]:ob.select_set(True)
 bpy.context.view_layer.objects.active=rig
