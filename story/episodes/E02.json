@@ -119,6 +119,13 @@
           "speaker": "vera",
           "text": "Кресло уже у борта. Если сейчас что называем, то точными словами.",
           "bus": "speech"
+        },
+        {
+          "id": "E02.S01.F008",
+          "fxId": "FX.13",
+          "atMs": 2800,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

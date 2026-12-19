@@ -110,6 +110,13 @@
           "speaker": "g07",
           "text": "У меня написано «главный по справедливости». Я узнал, где моя очередь. Она уже длиннее, чем турнир.",
           "bus": "radio"
+        },
+        {
+          "id": "E03.S01.F007",
+          "fxId": "FX.14",
+          "atMs": 15100,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
@@ -1719,6 +1726,24 @@
               false
             ]
           }
+        },
+        {
+          "id": "E03.S05.Q009",
+          "lineId": "E03.L048",
+          "atMs": 29300,
+          "visibility": "denis",
+          "speaker": "denis",
+          "text": "Пап, велозвонок привезу. Тот самый.",
+          "bus": "speech"
+        },
+        {
+          "id": "E03.S05.Q010",
+          "lineId": "E03.L049",
+          "atMs": 29300,
+          "visibility": "vera",
+          "speaker": "vera",
+          "text": "Рита, синяя чашка у меня. Привезу к чаю.",
+          "bus": "speech"
         }
       ],
       "outcomes": [

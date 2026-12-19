@@ -110,6 +110,23 @@
           "speaker": "older",
           "text": "Куда меня везти, решим после. Попросите только не звать всех сразу. Я хорошо слышу, когда говорят со мной, а не обо мне.",
           "bus": "radio"
+        },
+        {
+          "id": "E04.S01.F007",
+          "fxId": "FX.20",
+          "atMs": 0,
+          "visibility": "vera",
+          "bus": "ambience",
+          "durationMs": 46000,
+          "loop": true,
+          "holdBed": true
+        },
+        {
+          "id": "E04.S01.F008",
+          "fxId": "FX.15",
+          "atMs": 16900,
+          "visibility": "denis",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

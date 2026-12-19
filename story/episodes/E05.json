@@ -122,6 +122,13 @@
           "speaker": "archivist",
           "text": "Записываю посетителей. Как вас обоих представить коллегам, пока вы несёте эти коробки?",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S01.F007",
+          "fxId": "FX.16",
+          "atMs": 19500,
+          "visibility": "vera",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
