@@ -1,0 +1,226 @@
+{
+  "schema": 1,
+  "kind": "recorded_normal_rate_two_seat_mix_measurements",
+  "scene": "E04.S01",
+  "build": "85a82bfb6a5f034c645150091fb71a359a7238a1",
+  "resolution": [
+    1280,
+    720
+  ],
+  "captureRate": 1,
+  "independentSeats": true,
+  "bothClocksFinalized": true,
+  "driverPhaseWallSeconds": {
+    "playing": 65.6,
+    "hold": 314.05,
+    "choice": 30.16
+  },
+  "reachedEndOfWholeFilm": false,
+  "targetLeftOnBoth": false,
+  "driverOutcome": null,
+  "seats": {
+    "denis": {
+      "captureSha256": "f043237b7fa5c97080e788e90b4fb9c447eb7e0b2847d7c5e4afb678b43efa8f",
+      "rawBytes": 798709,
+      "lostChunks": 0,
+      "wallSpanMs": 439468,
+      "decodedPacketClockMs": 439385,
+      "recordedSamplesMs": 426000,
+      "stopClockResidualMs": 83,
+      "maxPacketGapMs": 85.0,
+      "packetGapsOver50Ms": 5,
+      "truePeakDBTP": [
+        -3.68,
+        -3.68
+      ],
+      "samplesAboveFS": [
+        0,
+        0
+      ],
+      "expectedConfirmed": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "expectedNotConfirmed": [],
+      "foreignSequenceCount": 0,
+      "foreignCandidateStrongAnchorCount": 0,
+      "repeatedSpeechAnchorCandidates": 0,
+      "maxIntraSpeechStretchByCue": {
+        "E04.L001": {
+          "sourceMs": [
+            7734,
+            8640
+          ],
+          "inFileMs": [
+            59344,
+            77368
+          ],
+          "extraVsNaturalMs": 17118,
+          "minimumCorrelation": 0.988
+        },
+        "E04.L003": {
+          "sourceMs": [
+            72,
+            1584
+          ],
+          "inFileMs": [
+            89846,
+            99727
+          ],
+          "extraVsNaturalMs": 8369,
+          "minimumCorrelation": 0.932
+        },
+        "E04.L004": {
+          "sourceMs": [
+            5280,
+            5760
+          ],
+          "inFileMs": [
+            161930,
+            174203
+          ],
+          "extraVsNaturalMs": 11793,
+          "minimumCorrelation": 0.837
+        },
+        "E04.L006": {
+          "sourceMs": [
+            6240,
+            6792
+          ],
+          "inFileMs": [
+            280684,
+            291037
+          ],
+          "extraVsNaturalMs": 9801,
+          "minimumCorrelation": 0.962
+        }
+      },
+      "physicalEffects": {
+        "FX.15": {
+          "sequenceConfirmed": false,
+          "strongWindows": 1,
+          "availableWindows": 2,
+          "maxCorrelation": 0.987
+        },
+        "FX.20": {
+          "sequenceConfirmed": false,
+          "strongWindows": 0,
+          "availableWindows": 36,
+          "maxCorrelation": 0.1738
+        }
+      },
+      "chunks": 333,
+      "lastPhase": "choice",
+      "lastPaused": false,
+      "duplicatePacketPresentationTimestamps": 1,
+      "decreasingPacketPresentationTimestamps": 0
+    },
+    "vera": {
+      "captureSha256": "427473f7b495dcf41977579b9af19f654db7eb368c805bb174fe926cecfeb046",
+      "rawBytes": 3356307,
+      "lostChunks": 0,
+      "wallSpanMs": 440650,
+      "decodedPacketClockMs": 439364,
+      "recordedSamplesMs": 426300,
+      "stopClockResidualMs": 1286,
+      "maxPacketGapMs": 133.0,
+      "packetGapsOver50Ms": 3,
+      "truePeakDBTP": [
+        -4.26,
+        -4.26
+      ],
+      "samplesAboveFS": [
+        0,
+        0
+      ],
+      "expectedConfirmed": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "expectedNotConfirmed": [],
+      "foreignSequenceCount": 0,
+      "foreignCandidateStrongAnchorCount": 0,
+      "repeatedSpeechAnchorCandidates": 0,
+      "maxIntraSpeechStretchByCue": {
+        "E04.L002": {
+          "sourceMs": [
+            1494,
+            2118
+          ],
+          "inFileMs": [
+            27784,
+            38349
+          ],
+          "extraVsNaturalMs": 9941,
+          "minimumCorrelation": 0.986
+        },
+        "E04.L005": {
+          "sourceMs": [
+            2880,
+            4410
+          ],
+          "inFileMs": [
+            161828,
+            175236
+          ],
+          "extraVsNaturalMs": 11878,
+          "minimumCorrelation": 0.989
+        }
+      },
+      "physicalEffects": {
+        "FX.15": {
+          "sequenceConfirmed": false,
+          "strongWindows": 0,
+          "availableWindows": 2,
+          "maxCorrelation": 0.3375
+        },
+        "FX.20": {
+          "sequenceConfirmed": true,
+          "strongWindows": 36,
+          "availableWindows": 36,
+          "maxCorrelation": 0.9981
+        }
+      },
+      "chunks": 251,
+      "lastPhase": "choice",
+      "lastPaused": true,
+      "duplicatePacketPresentationTimestamps": 0,
+      "decreasingPacketPresentationTimestamps": 0
+    }
+  },
+  "earReviewed": false,
+  "sceneAccepted": false,
+  "method": "Offline unprimed tests on recorded physical game bus against exact pinned OGGS. Sequence >=2 strong 320ms windows at >=.80 correlation and <=55ms spacing error. Ambiguous repeats are candidates, not audible duplicate proof. Intra-phrase pause measurements compare unambiguous consecutive anchors <=1.8 s apart. No artistic, Windows or lip-sync acceptance.",
+  "beforeAfter": {
+    "before": "qa/MIX_E04_OPENING_POST.json",
+    "beforeBuild": "b6f031cc4f70613c0fc006222d1c4f75a884f8a7",
+    "previousTerminalMs": [
+      1926,
+      1926
+    ],
+    "previousConfirmedPerSeat": [
+      0,
+      1
+    ],
+    "afterTerminalMs": [
+      46000,
+      46000
+    ],
+    "afterConfirmedPerSeat": [
+      4,
+      2
+    ],
+    "currentPhaseAtBoth": "choice",
+    "currentAnswersPersisted": 0,
+    "note": "Same target, two 1280x720 independent Linux role mixes; recovered enough to reach both choices but no proven choice resolution. Nontrivial real audio gaps persist."
+  },
+  "referenceNegativeControls": {
+    "testedOrderedWrongMasterPairs": 30,
+    "rawFalsePairs": [],
+    "speakerVisibility": "Every spoken cue in this scene is private, not a basis for a shared voice skew claim."
+  },
+  "scopeNote": "Per-seat raw PCM decoder logged a repeated packet timestamp on Denis (one equal adjacent presentation time, none decreasing). Use packet-clock projection, not a frame-accurate sound-card measurement. Vera recorder residual 1286ms; intra-phrase stretch uses unambiguous single-seat source windows.",
+  "negativeOrUnverified": "Denis assigned short effect has 1/2 strong source windows, which is not an independent sequence. Vera assigned loop 36/36. No counterpart above .80. No ear or full-session acceptance."
+}

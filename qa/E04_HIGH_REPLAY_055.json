@@ -1,0 +1,86 @@
+{
+  "area": "E04.S01",
+  "before": {
+    "build": "b6f031cc4f70613c0fc006222d1c4f75a884f8a7",
+    "driverStarted": false,
+    "terminalElapsedMs": {
+      "denis": 1926,
+      "vera": 1926
+    },
+    "lastActualSentMs": {
+      "denis": 15,
+      "vera": 1926
+    }
+  },
+  "after": {
+    "build": "85a82bfb6a5f034c645150091fb71a359a7238a1",
+    "sameLocalRouteRecipe": true,
+    "viewport": [
+      1280,
+      720
+    ],
+    "browser": "151.0.7922.34",
+    "independentSeats": true,
+    "gameRate": 1,
+    "wallSeconds": 411.3,
+    "phaseWallSeconds": {
+      "playing": 65.6,
+      "hold": 314.05,
+      "choice": 30.16
+    },
+    "targetDurationMs": 46000,
+    "phaseAtClose": {
+      "denis": "choice",
+      "vera": "choice"
+    },
+    "terminalElapsedMs": {
+      "denis": 46000,
+      "vera": 46000
+    },
+    "lastActualSentMs": {
+      "denis": 46000,
+      "vera": 46000
+    },
+    "host": {
+      "matchingReplicas": true,
+      "validCopies": 2,
+      "generation": 456,
+      "bothConfirmedMs": {
+        "denis": 46000,
+        "vera": 46000
+      },
+      "persistedCurrentBallots": 0,
+      "targetOutcomeInHistory": false
+    },
+    "reviewerInput": {
+      "separateBallots": 2,
+      "enteredIndependentChoices": 2,
+      "acceptedTargetChoices": 0,
+      "targetLeftOnBoth": false
+    },
+    "graphics": {
+      "denis": {
+        "backend": "software",
+        "stampedDrawCount": 210
+      },
+      "vera": {
+        "backend": "software",
+        "stampedDrawCount": 210
+      }
+    },
+    "audio": {
+      "denis": {
+        "chunks": 333,
+        "lost": 0,
+        "finalized": true
+      },
+      "vera": {
+        "chunks": 251,
+        "lost": 0,
+        "finalized": true
+      }
+    },
+    "errors": 0
+  },
+  "verdict": "Not accepted. Both seats reached the whole 46 s cut where the previous attempt stopped at 1.926 s; both real panels were independently answered but the host persisted neither before the cap. The test stopped at the agreed active driver budget. Long holds, visible rewind, intermittent disappearance of a panel, a weak-contrast practical sign, and unresolved contact remain. Recording data are not an artistic listening or physical Radmin sign-off."
+}

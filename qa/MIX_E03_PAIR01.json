@@ -1,0 +1,242 @@
+{
+  "schema": 1,
+  "kind": "closed_normal_rate_two_role_mix_witness",
+  "build": "eb4761ad459df995e0c7e0c26d3e0af5bce1110b",
+  "reference": "E03.S02",
+  "normalRate": 1,
+  "resolution": [
+    1280,
+    720
+  ],
+  "reachedMsBoth": 55000,
+  "sceneDurationMs": 55000,
+  "driverWallSeconds": 310.19,
+  "phaseWallSeconds": {
+    "playing": 61.39,
+    "hold": 194.95,
+    "choice": 53.85
+  },
+  "savedChoices": 0,
+  "orderedReferenceControls": 90,
+  "wrongMasterSequencesInControls": [],
+  "seats": {
+    "denis": {
+      "captureSHA256": "907f99a0df597731dfe41281d2238820c997f6634313631fd64233636c329f64",
+      "rawBytes": 1004157,
+      "chunks": 397,
+      "lostChunks": 0,
+      "wallSpanMs": 326152,
+      "clockDecodedMs": 326055,
+      "truePeakDBTP": -3.17,
+      "samplesAboveFullScale": [
+        0,
+        0
+      ],
+      "confirmedExpectedIdentities": [
+        "E03.L007",
+        "E03.L009",
+        "E03.L011",
+        "E03.L013",
+        "E03.L014",
+        "E03.L016"
+      ],
+      "strongDistinctSamples": {
+        "E03.L007": 13,
+        "E03.L009": 5,
+        "E03.L011": 11,
+        "E03.L013": 12,
+        "E03.L014": 14,
+        "E03.L016": 10
+      },
+      "unexpectedIdentitySequences": 0,
+      "unexpectedWindowsOver80": 0,
+      "uniqueRepeatedSpeechCandidates": 0,
+      "physicalSounds": {
+        "FX.30": {
+          "expectedOnRoute": true,
+          "directQualifiedWithinSpeechWindow": true,
+          "directMatchWindowMs": [
+            16401,
+            25356
+          ],
+          "bothBracketingSpeechAnchorsAvailable": true,
+          "strongestDirectMs": 24456,
+          "directBandEvidence": 0.89761,
+          "directBandCorrelations": [
+            0.2195,
+            0.859,
+            0.9379
+          ],
+          "locallyGuardedConfirmation": false,
+          "stableLocalGuards": 0
+        },
+        "FX.31": {
+          "expectedOnRoute": false,
+          "directQualifiedWithinSpeechWindow": false,
+          "directMatchWindowMs": [
+            16401,
+            25356
+          ],
+          "bothBracketingSpeechAnchorsAvailable": true,
+          "strongestDirectMs": 25210,
+          "directBandEvidence": 0.16252,
+          "directBandCorrelations": [
+            0.0822,
+            0.2125,
+            0.1243
+          ],
+          "locallyGuardedConfirmation": false,
+          "stableLocalGuards": 0
+        },
+        "FX.33": {
+          "expectedOnRoute": true,
+          "directQualifiedWithinSpeechWindow": false,
+          "directMatchWindowMs": [
+            178434,
+            180234
+          ],
+          "bothBracketingSpeechAnchorsAvailable": true,
+          "strongestDirectMs": 179314,
+          "directBandEvidence": 0.15331,
+          "directBandCorrelations": [
+            0.1962,
+            0.1198,
+            -0.0189
+          ],
+          "locallyGuardedConfirmation": false,
+          "stableLocalGuards": 0
+        }
+      },
+      "maximumIntraPhraseExtra": {
+        "extraMs": 8659,
+        "source": "E03.L011",
+        "sourceMs": [
+          2400,
+          3432
+        ],
+        "fileMs": [
+          58355,
+          68046
+        ]
+      }
+    },
+    "vera": {
+      "captureSHA256": "af8b0225228472f7d94a60e585b682963225caf5d3eb1d9c643b899b50a31384",
+      "rawBytes": 1060714,
+      "chunks": 337,
+      "lostChunks": 0,
+      "wallSpanMs": 326386,
+      "clockDecodedMs": 325718,
+      "truePeakDBTP": -3.42,
+      "samplesAboveFullScale": [
+        0,
+        0
+      ],
+      "confirmedExpectedIdentities": [
+        "E03.L007",
+        "E03.L009",
+        "E03.L011",
+        "E03.L013",
+        "E03.L014",
+        "E03.L015"
+      ],
+      "strongDistinctSamples": {
+        "E03.L007": 11,
+        "E03.L009": 7,
+        "E03.L011": 12,
+        "E03.L013": 14,
+        "E03.L014": 14,
+        "E03.L015": 10
+      },
+      "unexpectedIdentitySequences": 0,
+      "unexpectedWindowsOver80": 0,
+      "uniqueRepeatedSpeechCandidates": 0,
+      "physicalSounds": {
+        "FX.30": {
+          "expectedOnRoute": true,
+          "directQualifiedWithinSpeechWindow": true,
+          "directMatchWindowMs": [
+            23228,
+            25028
+          ],
+          "bothBracketingSpeechAnchorsAvailable": true,
+          "strongestDirectMs": 24128,
+          "directBandEvidence": 0.83376,
+          "directBandCorrelations": [
+            0.2148,
+            0.8331,
+            0.8344
+          ],
+          "locallyGuardedConfirmation": false,
+          "stableLocalGuards": 0
+        },
+        "FX.31": {
+          "expectedOnRoute": false,
+          "directQualifiedWithinSpeechWindow": false,
+          "directMatchWindowMs": [
+            23228,
+            25028
+          ],
+          "bothBracketingSpeechAnchorsAvailable": true,
+          "strongestDirectMs": 24882,
+          "directBandEvidence": 0.1526,
+          "directBandCorrelations": [
+            0.0773,
+            0.2061,
+            0.113
+          ],
+          "locallyGuardedConfirmation": false,
+          "stableLocalGuards": 0
+        },
+        "FX.33": {
+          "expectedOnRoute": true,
+          "directQualifiedWithinSpeechWindow": false,
+          "directMatchWindowMs": [
+            173425,
+            185227
+          ],
+          "bothBracketingSpeechAnchorsAvailable": true,
+          "strongestDirectMs": 181879,
+          "directBandEvidence": 0.184,
+          "directBandCorrelations": [
+            0.1647,
+            0.2055,
+            0.0055
+          ],
+          "locallyGuardedConfirmation": false,
+          "stableLocalGuards": 0
+        }
+      },
+      "maximumIntraPhraseExtra": {
+        "extraMs": 10002,
+        "source": "E03.L015",
+        "sourceMs": [
+          4998,
+          6240
+        ],
+        "fileMs": [
+          174280,
+          185524
+        ]
+      }
+    }
+  },
+  "humanEarReviewed": false,
+  "sceneAccepted": false,
+  "pair": {
+    "earlyOpeningSharedAnchorEpochDeltaDenisMinusVeraMs": 3,
+    "strongSharedSpeechWindows": 45,
+    "maximumMeasuredAbsoluteDifferenceMs": 7222,
+    "atSource": [
+      "E03.L007",
+      3840
+    ],
+    "clockCaveat": "Per-recorder file packet clock plus independent capture epoch; not an absolute lip-sync measurement."
+  },
+  "limits": [
+    "Short transient direct threshold: within separately bounded speech positions, positive if evidence >=.75 and each of the two upper bands >=.65; validated using positive and negative original-plus-Opus controls before analysis. Mutually exclusive off-route master used as negative.",
+    "Strict local template with two surrounding aligned speech guards did not qualify; interrupted mixes must not be used to claim an effect is missing or inaudible. A bus recording includes other sources.",
+    "No seat heard the other seat’s complete private voice identity by sequence. No foreign-sequence detection is not proof of silence.",
+    "Long mid-voice interruptions and zero saved decisions preclude scene acceptance; this is objective signal evidence, not subjective sound or full film review."
+  ]
+}
