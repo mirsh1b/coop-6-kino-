@@ -13,7 +13,7 @@ def git(*args):
 
 def include(p):
     q = PurePosixPath(p)
-    if q.is_absolute() or '..' in q.parts or any(t.lower() in {'tests','test','fixtures','captures','qa','debug','__pycache__'} for t in q.parts):
+    if p.startswith('assets/visual/lod/') or q.is_absolute() or '..' in q.parts or any(t.lower() in {'tests','test','fixtures','captures','qa','debug','__pycache__'} for t in q.parts):
         return False
     return (p=='START.bat' or (p.startswith('server/') and q.suffix=='.py')
             or (p.startswith('client/') and q.suffix.lower() in {'.html','.css','.mjs','.js','.svg','.webp','.woff2','.txt'})
@@ -36,6 +36,33 @@ def soundtrack_members(catalogs):
                 raise ValueError('invalid packaged audio digest')
             acc[path]=digest
     return acc
+
+def high_metadata(path,data):
+    """Strip unshipped low-model grants from Art and per-shot descriptors only.
+    Server code still validates ordinary role-specific access to the full models.
+    Reuses original bytes when nothing changes; never edits source assets.
+    """
+    art=path=='art/catalog.json' or re.fullmatch(r'art/units/E\d{2}\.json',path)
+    episode=re.fullmatch(r'story/episodes/E\d{2}\.json',path)
+    if not art and not episode:return data
+    obj=json.loads(data);changed=False
+    def clean(node):
+        nonlocal changed
+        if isinstance(node,dict):
+            for k in ('lite','liteUrl','liteKey'):
+                if k in node:del node[k];changed=True
+            for k in ('model','modelUrl'):
+                if isinstance(node.get(k),str) and node[k].lstrip('/').startswith('assets/visual/lod/'):
+                    raise ValueError('full model may not resolve to a low model in the High package')
+            for v in node.values():clean(v)
+        elif isinstance(node,list):
+            for v in node:clean(v)
+    if art:clean(obj.get('shots',{}))
+    else:
+        for scene in obj.get('scenes',{}).values():
+            for shot in scene.get('shots',[]):
+                if 'visual' in shot:clean(shot['visual'])
+    return (json.dumps(obj,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n').encode('utf-8') if changed else data
 
 def published_visual_media(art,episodes):
     """Only final productions referenced by the host reach the portable copy.
@@ -105,7 +132,7 @@ def pack(rev,out,cache):
     # No mutable working-tree inputs, including the pinned runtime specification.
     commit=git('rev-parse','--verify',rev+'^{commit}').decode().strip()
     if not re.fullmatch('[a-f0-9]{40,64}',commit):raise ValueError('invalid revision')
-    read=lambda p:git('show',commit+':'+p)
+    read=lambda p:high_metadata(p,git('show',commit+':'+p))
     listed=git('ls-tree','-rz','--full-tree',commit).split(b'\0')
     files=[]
     for row in filter(None,listed):
