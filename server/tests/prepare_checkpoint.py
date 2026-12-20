@@ -35,6 +35,7 @@ def runtime(path):
     return ("__pycache__" not in parts and (path.startswith(("client/","assets/")) or
             len(parts)==2 and parts[0]=="server" and path.endswith(".py") or
             path.startswith("story/episodes/") and path.endswith(".json") or
+            re.fullmatch(r"art/units/E[0-9]{2}\.json",path) is not None or
             path in {"story/campaign.json","story/cast.json","story/ranks.json","audio/catalog.json","audio/foley.json","art/catalog.json"}))
 
 
