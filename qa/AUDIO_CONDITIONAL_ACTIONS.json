@@ -1,0 +1,40 @@
+{
+  "mode": "fx",
+  "assets": 2,
+  "sampleMs": 2080,
+  "bytes": 10725,
+  "maxTruePeak": 0.0411,
+  "peakId": "FX.40",
+  "fail": [],
+  "warnings": [],
+  "missing": [],
+  "earReviewed": false,
+  "kind": "new_conditional_physical_actions",
+  "sharedGrip": {
+    "scene": "E05.S02",
+    "cue": "FX.39",
+    "atMs": 17020,
+    "allowedJointPairs": 1,
+    "testedSeatProjections": 18
+  },
+  "privateTwoStrokes": {
+    "scene": "E03.S04",
+    "cue": "FX.40",
+    "strokeMs": [
+      [
+        13400,
+        14200
+      ],
+      [
+        14800,
+        15100
+      ]
+    ],
+    "allowedRoleCount": 1,
+    "testedSeatProjections": 6,
+    "includesMissingOldSaveFlag": true
+  },
+  "deniedResourceNeverRequested": true,
+  "screenedWithSound": false,
+  "sceneAccepted": false
+}

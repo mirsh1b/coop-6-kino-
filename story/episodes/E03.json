@@ -1434,6 +1434,19 @@
           "speaker": "denis",
           "text": "Если захочешь, после смены можно остаться. А можно просто спокойно разъехаться. Обе вещи нормальные.",
           "bus": "speech"
+        },
+        {
+          "id": "E03.S04.F013",
+          "fxId": "FX.40",
+          "atMs": 13400,
+          "visibility": "vera",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              true
+            ]
+          }
         }
       ],
       "outcomes": [

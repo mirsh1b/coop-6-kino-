@@ -1073,6 +1073,19 @@
           "speaker": "archivist",
           "text": "Одно про вас стало понятно. А теперь зачем вам именно та минута, когда выключился сканер? Только не про юбилей ещё раз.",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S02.F019",
+          "fxId": "FX.39",
+          "atMs": 17020,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.cover.pair",
+              "11"
+            ]
+          }
         }
       ],
       "outcomes": [

@@ -305,5 +305,21 @@
     "loop": false,
     "sha256": "138d99a7a8a7665621352df35987cfb2e58061ea172fa800eb399e182e4740f2",
     "url": "/assets/audio/138d99a7a8a76656.ogg"
+  },
+  "FX.39": {
+    "bus": "ambience",
+    "description": "shared-wire-basket-rubber-handhold-load",
+    "durationMs": 360,
+    "loop": false,
+    "sha256": "28997c7997acc5e4ba3bc1ddff261848967c744a21f67d4f376a3e2fe4658ee0",
+    "url": "/assets/audio/28997c7997acc5e4.ogg"
+  },
+  "FX.40": {
+    "bus": "ambience",
+    "description": "two-quiet-graphite-lines-on-folded-map",
+    "durationMs": 1720,
+    "loop": false,
+    "sha256": "8b518476ed513adc2c7a2247d77cb2890b8739eb5c268b8269d8062b2168115a",
+    "url": "/assets/audio/8b518476ed513adc.ogg"
   }
 }
