@@ -214,6 +214,7 @@ def apply_material_aliases():
   if ob.type=='MESH':
    for slot in ob.material_slots:
     if slot.material and slot.material.name.split('.')[0]=='clear_glass':slot.material=P['clear_glass']
-street();pharmacy();handhelds();finish();source_sets();apply_material_aliases();bpy.context.view_layer.update()
-bpy.ops.export_scene.gltf(filepath=str(dest),export_format='GLB',export_animations=False,export_morph=True,export_morph_normal=False,export_extras=True,export_lights=False,export_cameras=False)
-print('E04 stage built:',dest,dest.stat().st_size)
+if __name__=='__main__':
+ street();pharmacy();handhelds();finish();source_sets();apply_material_aliases();bpy.context.view_layer.update()
+ bpy.ops.export_scene.gltf(filepath=str(dest),export_format='GLB',export_animations=False,export_morph=True,export_morph_normal=False,export_extras=True,export_lights=False,export_cameras=False)
+ print('E04 stage built:',dest,dest.stat().st_size)

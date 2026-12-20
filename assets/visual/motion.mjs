@@ -47,6 +47,9 @@ export function applyProps(w,c,t,T,B){for(const [id,p] of c.props){
    o.position.lerp(pos,hold);o.quaternion.slerp(targetQ.multiply(entry.q),hold);
   }}
  if(p.visible)o.visible=sample(p.visible,t)[0]>.5;else if(o.userData?.stageGrantOnly===true)o.visible=true;
+ // No double radio in the parked car. perform() resets mounted accessories
+ // each frame; hiding a loose replacement leaves the original dock intact.
+ if(o.visible&&o.userData?.stageReplaces==='vera:radio')for(const mesh of w.actors?.vera?.mounted||[])mesh.visible=false;
  for(const [key,track] of Object.entries(p.morph||{})){let seen=false;const val=sample(track,t)[0];o.traverse(ch=>{const ix=ch.morphTargetDictionary?.[key];if(ix!==undefined){ch.morphTargetInfluences[ix]=val;seen=true;}});if(!seen)throw Error('В декорации нет обязательной формы.');}
 }}
 export function frameCamera(cam,c,t,T,B){const [x,y,z,a,b,h,lens]=sample(c.camera,t);cam.position.copy(B(x,y,z));cam.fov=T.MathUtils.radToDeg(2*Math.atan((36/(16/9))/(2*lens)));cam.lookAt(B(a,b,h));if(c.cameraRoll)cam.rotateZ(rads(sample(c.cameraRoll,t)[0]));cam.updateProjectionMatrix();}

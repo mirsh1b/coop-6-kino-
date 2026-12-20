@@ -21,6 +21,18 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='rain_cabin'){
+  // Seen from strictly inside the same parked car: warm near-field ceiling
+  // practical, cool side-window transmission and a subdued dashboard bounce.
+  scene.background=new T.Color('#25323b');scene.fog=new T.FogExp2('#40515c',.030);
+  if(environment){scene.environment=environment;scene.environmentIntensity=.22;}
+  scene.add(new T.HemisphereLight(0xb7d3e1,0x726050,.39));
+  addLight(scene,'point',0xffd5a1,.60,[-4.42,-3.03,1.30]);
+  addLight(scene,'point',0xa2c7dc,2.4,[-4.02,-4.22,1.66]);
+  addLight(scene,'point',0xffca91,4.6,[-4.30,-1.05,1.82]);
+  addLight(scene,'point',0xb7d9d4,.13,[-3.97,-3.34,.86]);
+  return;
+ }
  if(mood==='rain_street'){
   // One continuous world: cool reflected wet street, warm pharmacy and canopy.
   // Local lamps have finite range; nothing is attached to either film camera.
