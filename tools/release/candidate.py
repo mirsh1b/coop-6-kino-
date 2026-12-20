@@ -180,7 +180,7 @@ def pack(rev,out,cache):
                 if p in portraits:assert_still_webp(data)
                 add(p,data)
             add('КАК_ЗАПУСТИТЬ.txt',read('tools/release/launch-ru.txt'))
-            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt'),('art/DejaVu-LICENSE.txt','licenses/DejaVu-LICENSE.txt'),('art/sources/office-surfaces.json','licenses/sources/office-surfaces.json')]:
+            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt'),('art/DejaVu-LICENSE.txt','licenses/DejaVu-LICENSE.txt'),('art/sources/office-surfaces.json','licenses/sources/office-surfaces.json'),('art/sources/civil-transit.json','licenses/sources/civil-transit.json')]:
                 if git('ls-tree','--name-only',commit,'--',source).strip():add(dest,read(source))
             with zipfile.ZipFile(io.BytesIO(dependency)) as z:
                 if not {'python.exe',spec['library'],'LICENSE.txt',spec['path_file']}<=set(z.namelist()):raise ValueError('incomplete runtime')

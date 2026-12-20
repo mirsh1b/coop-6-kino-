@@ -1,0 +1,31 @@
+{
+  "kind": "offline build input, not a game download",
+  "assets": [
+    {
+      "set": "e06_launch",
+      "creator": "tevy",
+      "title": "Speedboat",
+      "page": "https://tevy.dev/models/speedboat",
+      "file": "https://tevy.dev/models/speedboat/v1/lod0.glb",
+      "license": "CC0-1.0",
+      "sourceBytes": 1300044,
+      "sha256": "d18c22d24c73d31a3324ab1d37bebd8712fe2d4dd43e7ea935c11118603b0e61",
+      "decodedSha256": "ce1fbd58c9cb02925088e7283592e7dbc8f4e9445cbaf47958c98d232566ac3e",
+      "changes": "Retained the civilian molded hull with the material atlas; original level boarding step, protective canvas, textile bundle, fenders, pier, water and urban bank."
+    },
+    {
+      "set": "e07_airview",
+      "creator": "tevy",
+      "title": "Narrowbody Airliner",
+      "page": "https://tevy.dev/models/narrowbody-airliner",
+      "file": "https://tevy.dev/models/narrowbody-airliner/v1/lod0.glb",
+      "license": "CC0-1.0",
+      "sourceBytes": 1504188,
+      "sha256": "77022c6c7b9f72633af2e0b9e28a010ee856ebbaaa4e1ffa5d5559756e520e54",
+      "decodedSha256": "86730dd872364c22e7a9b140551c6d2f77f25fa54a268101868275ce0ef69781",
+      "changes": "Full civilian silhouette crosses three architectural openings in forced perspective. Depot, lamp, working table and paperwork built for this camera."
+    }
+  ],
+  "decoder": "tools/art/unpack_cc0_glb.mjs with meshoptimizer 0.22 and Three.js r166 Basis decoder, max atlas 1024; no vendor decoder required in game.",
+  "sourcesForSetSurfaces": "Existing approved Poly Haven CC0 embedded oak/plaster sources from set01.glb; additional geometry by the project."
+}

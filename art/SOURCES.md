@@ -19,3 +19,6 @@ Exact file URLs and SHA-256 for the six colour, tangent-normal and roughness map
 [office-surfaces.json](sources/office-surfaces.json). The original creators' source
 pages credit individual contributors. The game uses embedded, locally graded variants of
 the maps; no runtime connection or transfer of a material library is required.
+
+### Civilian transit cutaways
+Original full [Speedboat](https://tevy.dev/models/speedboat) and [Narrowbody Airliner](https://tevy.dev/models/narrowbody-airliner) meshes and embedded material maps: **tevy**, [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The former was adapted into an unbranded civilian municipal launch with a boarding rest and dry luggage cover; the latter passes outside a depot and is not controllable. Project-original pier, depot, props, animation, lighting and two lenses per insert. No remote model or decoder is loaded by a player. Pinned downloads, original hashes and build details: [civil-transit.json](sources/civil-transit.json).
