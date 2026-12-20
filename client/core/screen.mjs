@@ -179,7 +179,7 @@ export class Screen{
    const ackKey=this.relay.key;this.relayAck=ackKey;this.action({type:'relay_done',rev:s.sceneRev,key:activeRoleRelay.key}).catch(e=>{if(this.relayAck===ackKey){this.relayAck=null;this.relayRetryAt=performance.now()+800;}if(e.code!=='connection'&&e.code!=='stale_scene')this.notice(e.message);});}
 
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
-  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,retainShown:mayRetainPose(this.renderAck,this.firstPresented,s.sceneRev,s.sceneTag,tscene),...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
+  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,retainShown:mayRetainPose(this.renderAck,this.firstPresented,s.sceneRev,s.sceneTag,tscene,!!resuming),...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError=highQualityError(this.picture.problem)||'Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
   const shown=this.picture.presentation;if(shown){this.hasPicture=true;this.lastShownAt=performance.now();}
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,scope:s.sceneTag||null,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};

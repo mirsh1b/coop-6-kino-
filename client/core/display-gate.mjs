@@ -11,7 +11,10 @@ export function promotePresentation(pending,rev,{hidden=false,covered=false,need
 
 // Matching the current scoped receipt only permits retaining the previous pose.
 // The caller still checks exact shot, sample, expression, surface and context.
-export function mayRetainPose(confirmed,first,rev,scope,time){
+// An opening/preflight witness may retain a paused picture, but it is not the
+// in-play receipt owed by a recovering seat. Submit its actual target until the
+// ordinary next visible compositor beat creates a real, scoped receipt.
+export function mayRetainPose(confirmed,first,rev,scope,time,recovering=false){
  const matches=a=>a?.rev===rev&&(a.scope||null)===(scope||null)&&a.ms===Math.round(time);
- return Number.isFinite(time)&&(matches(confirmed)||matches(first));
+ return Number.isFinite(time)&&(matches(confirmed)||!recovering&&matches(first));
 }

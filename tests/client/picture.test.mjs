@@ -36,3 +36,18 @@ test('an acknowledged frozen High pose is retained without another submit or fab
  valid=true;await p.prepare({...base,shots:[{...base.shots[0],id:'two'}]},{role:'vera'});p.draw(1000,{retainShown:true});assert.equal(sends,10);
  canvas.width=0;p.draw(900,{playing:true});assert.equal(p.presentation,null);
 });
+
+test('a preflight at the catch-up endpoint is not an in-play receipt: submit it again, witness it, and only then retain',async()=>{
+ const {mayRetainPose,promotePresentation}=await import('../../client/core/display-gate.mjs');
+ let submits=0;const canvas={hidden:false,width:800,height:450,clientWidth:800,clientHeight:450,dataset:{}};
+ const p=new Picture({canvas,film:stub(),still:stub(),loader:async()=>({createStage:async()=>({preload:async()=>{},prepare:async()=>{},draw:()=>{submits++;return true},canRetainFrame:()=>true})})});
+ await p.prepare({durationMs:6000,shots:[{id:'one',kind:'stage',atMs:0,durationMs:6000}]},{role:'denis'});
+ const rev=19,scope='same-seat',target=1926;let ack={rev,scope,ms:15};
+ p.draw(target,{forceFinalFrame:true});const first={rev,scope,ms:p.presentation.ms};
+ assert.equal(mayRetainPose(ack,first,rev,scope,target),true); // ordinary stationary preflight remains cheap
+ const recover=()=>p.draw(target,{retainShown:mayRetainPose(ack,first,rev,scope,target,true),forceFinalFrame:true});
+ recover();assert.equal(submits,2);const pending={rev,scope,ms:p.presentation.ms};
+ assert.equal(promotePresentation(pending,rev,{covered:true}),null);assert.equal(ack.ms,15);
+ ack=promotePresentation(pending,rev);assert.equal(ack.ms,target);
+ recover();assert.equal(p.presentation,null);assert.equal(submits,2);
+});
