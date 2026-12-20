@@ -68,6 +68,23 @@ for sg in (-1,1):
 rod(k,'brass',[(x,y-.087,z+.017),(x,y+.087,z+.017)],.0025)
 k='intake_pen';x,y,z=piv[k];rod(k,'green',[(x-.065,y,z),(x+.037,y,z)],.0048)
 rod(k,'brass',[(x+.037,y,z),(x+.051,y,z)],.003);rod(k,'dark',[(x+.051,y,z),(x+.054,y,z)],.0012,6)
+# Two physical file carriers. The side grips are actual open slots bounded by
+# strips of board; an anonymous label pocket carries no data or printed clue.
+for k,(x,y,z),w,d,h,colour in [('intake_box_d',(2.22,2.145,.914),.292,.200,.168,'oak'),('intake_box_v',(1.102,2.055,.914),.235,.17,.140,'green')]:
+ piv[k]=(x,y,z);board=.004;slot=.070;at=h*.56;sh=.025
+ box(k,'page',x,y,z+.003,w,d,.006)
+ for sg in (-1,1):
+  xx=x+sg*w/2
+  box(k,colour,xx,y,z+(at-sh/2)/2,board,d,at-sh/2)
+  box(k,colour,xx,y,z+(at+sh/2+h)/2,board,d,h-(at+sh/2))
+  for edge in (-1,1):box(k,colour,xx,y+edge*(d+slot)/4,z+at,board,(d-slot)/2,sh)
+  box(k,colour,x,y+sg*d/2,z+h/2,w,board,h)
+  box(k,'edge',x,y+sg*(d/2+.001),z+.015,w*.98,.002,.006)
+ box(k,'page',x,y,z+h-.004,w-.008,d-.008,.005)
+ box(k,colour,x,y,z+h+.004,w+.008,d+.008,.008)
+ for sg in (-1,1):box(k,'edge',x,y+sg*(d/2+.003),z+h-.004,w+.01,.004,.012)
+ box(k,'brass',x+.016,y+d/2+.002,z+h*.60,w*.41,.003,.035)
+ box(k,'linen',x+.016,y+d/2+.005,z+h*.60,w*.36,.002,.026)
 for k,obs in groups.items():
  bpy.ops.object.select_all(action='DESELECT')
  for o in obs:o.select_set(True)

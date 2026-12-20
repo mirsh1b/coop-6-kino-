@@ -29,7 +29,12 @@ def score(previous,props):
  hand(a,'r',[[0,1.74,1.75,1.005,0],[7.8,1.80,1.825,1,.65],[10.1,1.827,1.90,.997,.87],[11.77,1.86,1.879,.943,.98],*contact(book[1:],(.095,-.071,.024))],[[0,.07],[11,.18],[11.8,.47],[14.2,.46],[18,.28]])
  actors={D:d,V:v,A:a}
  for r,ac in actors.items():bake(ac,18,{k:tuple(v[-1][1:]) for k,v in previous[r]['feet'].items()})
- p=lasting(props);p.update(intake_gloves=move(GLOVE,gl),intake_book=move(BOOK,book),intake_pen=move(PEN,pen))
+ # With the pair safely handed over, she eases the smaller carrier from its
+ # back corner into reach, keeping her left hand on the same board edge.
+ box0=(1.102,2.055,.914);ready=[[0,*box0],[6.26,*box0],[7.08,1.118,2.09,.914],[8.02,1.15,2.16,.914],[8.61,1.158,2.175,.914],[18,1.158,2.175,.914]]
+ lh=a['hands']['l'];lh['keys']=[q for q in lh['keys'] if q[0]<5.5 or q[0]>11]+[[5.52,1.298,1.948,1.001,.88],*contact(ready[1:5],(.106,-.055,.115)),[9.62,1.341,2.011,1.052,.74],[10.67,1.46,1.93,.986,.62]];lh['keys'].sort()
+ lh['grip']=[q for q in lh['grip'] if q[0]<5.5 or q[0]>11]+[[6.26,.31],[8.54,.35],[9.62,.12]];lh['grip'].sort()
+ p=lasting(props);p.update(intake_gloves=move(GLOVE,gl),intake_book=move(BOOK,book),intake_pen=move(PEN,pen),intake_box_v=move(box0,ready))
  return actors,p
 CAMS={
  3:[[0,2.73,2.16,1.47,1.53,1.95,1.23,36],[2.04,2.63,2.18,1.37,1.42,2.13,1.027,41],[3.42,2.59,2.23,1.35,1.41,2.24,1.05,43],[5.5,2.66,2.24,1.41,1.42,2.4,1.15,40],[7.44,2.77,2.19,1.52,1.50,2.36,1.34,36],[9.18,2.78,2.16,1.55,1.78,2.44,1.41,37],[12.14,2.73,2.09,1.55,1.64,1.68,1.43,40],[14.33,2.68,2.06,1.38,1.74,1.92,1.02,42],[18,2.74,2.06,1.43,1.67,1.81,1.18,40]],

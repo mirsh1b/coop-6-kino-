@@ -42,14 +42,15 @@ def score():
  for performer in cast.values():bake(performer,16)
  base=json.loads((ROOT/'art/support/e05_reading.json').read_text())['pivots']
  p={k:{'visible':[[0,0]]} for k in base if k not in ('hall_door','hall_chair','coat_chair')}
- p.update(intake_station={'visible':[[0,1]]},intake_cup=move(CUP,cup),intake_gloves=move(GLOVE,gl),intake_book={'visible':[[0,1]]},intake_pen={'visible':[[0,1]]})
+ p.update(intake_station={'visible':[[0,1]]},intake_box_d={'transform':[[0,0,0,0,0,0,0,1]]},intake_box_v={'transform':[[0,0,0,0,0,0,0,1]]},intake_cup=move(CUP,cup),intake_gloves=move(GLOVE,gl),intake_book={'visible':[[0,1]]},intake_pen={'visible':[[0,1]]})
  return cast,p
 CAMS={
- 1:[[0,2.91,3.22,1.69,1.60,1.62,1.31,35],[3.35,2.82,3.09,1.65,1.59,1.65,1.29,37],[6.55,2.78,2.96,1.59,1.59,1.73,1.27,40],[9.05,2.76,2.90,1.51,1.48,1.99,1.095,39],[10.60,2.75,2.91,1.55,1.61,1.61,1.46,40],[12.65,2.73,2.29,1.52,1.70,1.82,1.30,38],[14.35,2.70,2.13,1.42,1.91,2.245,.991,43],[16,2.72,2.15,1.44,1.84,2.11,1.06,42]],
+ 1:[[0,2.91,3.22,1.69,1.60,1.62,1.31,35],[3.35,2.82,3.09,1.65,1.59,1.65,1.29,37],[6.55,2.78,2.96,1.59,1.59,1.73,1.27,40],[9.05,2.76,2.90,1.51,1.48,1.99,1.095,39],[10.60,2.75,2.91,1.55,1.61,1.61,1.46,40],[12.65,2.73,2.23,1.71,1.70,1.82,1.30,38],[14.35,2.70,2.05,1.74,1.91,2.245,.991,43],[16,2.72,2.10,1.76,1.84,2.11,1.06,42]],
  2:[[0,.73,3.075,1.60,1.79,2.34,1.13,33],[2.65,.76,3.04,1.61,1.72,2.13,1.19,34],[5.4,.77,2.91,1.54,1.60,1.63,1.39,38],[7.65,.80,2.73,1.34,1.4,2.01,.979,43],[9.1,.82,2.69,1.27,1.414,2.10,.967,44],[10.58,.81,2.72,1.42,1.60,1.61,1.40,37],[13.35,.81,2.66,1.41,1.61,1.625,1.40,38],[16,.83,2.66,1.30,1.415,2.17,.999,40]]}
 def produce():
  from e05_intake_middle import score as middle, CAMS as cam2
- first=score();stages=[(first,CAMS,16),(middle(*first),cam2,18)];rows={};files={}
+ from e05_intake_final import score as last, CAMS as cam3
+ first=score();second=middle(*first);stages=[(first,CAMS,16),(second,cam2,18),(last(*second),cam3,14)];rows={};files={}
  for (actors,p),cameras,duration in stages:
   for role in (D,V):actors[role]['costume']='everyday'  # same faces and earned rank; only the shot's outer layer changes
   for n,cam in cameras.items():
