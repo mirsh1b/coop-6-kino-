@@ -59,6 +59,6 @@ if(E===4&&!process.argv.includes('--report-only')){
   else assert.equal(r.blocked,null,r.sid+' '+r.mark+' obstructed at '+r.t);
  }
  for(const q of report.contacts)assert.ok(q.error<.095,q.sid+' high-weight grip misses at '+q.t+'m '+q.error);
- report.note='18 + 17 shared seconds when all four views are present. Actual posed-ray samples; not audiovisual approval.';
+ report.note='18 + 17 + 18 shared seconds when all six views are present. Actual posed-ray samples; not audiovisual approval.';
 }
 console.log(JSON.stringify(report,null,2));
