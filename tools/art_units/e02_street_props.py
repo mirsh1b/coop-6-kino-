@@ -54,7 +54,7 @@ class Mesh:
   return obj
 # A municipal minibus: original moulded profile, nine separate reveals and
 # several slightly different highlights, not an unlit box or a branded design.
-b=Mesh('street_bus',(7.85,-5.7,0))
+b=Mesh('street_bus',(4.05,.43,0))
 side=[(-2.51,.49),(-2.70,.69),(-2.67,1.39),(-2.45,2.18),(-2.23,2.32),(2.28,2.32),(2.49,2.22),(2.62,1.97),(2.67,.66),(2.51,.49)]
 b.raised_band(side,-.81,.81,'bus_ivory')
 for sg in (-1,1):
@@ -76,7 +76,7 @@ for sg in (-1,1):
  b.box(-2.65,y+sg*.205,1.87,.14,.08,.23,'bus_glazed')
 for sy in (-.58,.58):b.box(-2.674,sy,1.04,.035,.28,.112,'bus_lamp');b.box(-2.668,sy,.922,.029,.21,.035,'bus_amber')
 for i in range(7):b.box(-2.679,-.33+i*.11,.91,.022,.028,.112,'bus_seal')
-b.box(0,0,2.345,2.02,.92,.065,'bus_ivory');b.box(.02,0,2.382,1.76,.70,.026,'bus_seal');bus=b.done();bus.rotation_euler.z=pi/2
+b.box(0,0,2.345,2.02,.92,.065,'bus_ivory');b.box(.02,0,2.382,1.76,.70,.026,'bus_seal');bus=b.done();bus.rotation_euler.z=pi
 # Draped awning, locally sewn to one edge. Adjacent vertices have
 # geometric woven folds so a passing light changes individual ridges.
 x,y,z=2.78,2.05,2.12;c=Mesh('street_cover',(x,y,z));Nx,Ny=20,16

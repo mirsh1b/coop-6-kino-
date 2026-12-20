@@ -1,7 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {readClip,sample} from '../../assets/visual/motion.mjs';
+import {Vector3} from '../../assets/visual/vendor/three.mjs';
+import {readClip,sample,block} from '../../assets/visual/motion.mjs';
 const root=new URL('../../',import.meta.url),file=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(file(p)),unit=json('art/units/E02.json').shots,base=json('art/catalog.json').shots;
 const glb=p=>{const b=file(p),n=b.readUInt32LE(12);assert.equal(b.readUInt32LE(8),b.length);const j=JSON.parse(b.subarray(20,20+n));for(const q of [...j.buffers,...(j.images||[])])assert.ok(!q.uri);return j;};
 const shots=Array.from({length:6},(_,i)=>'E02.S02.P0'+(i+1)),item=i=>unit[shots[i-1]]||base[shots[i-1]],raw=i=>json(item(i).clip),near=(a,b,tol=1e-4)=>{assert.equal(a.length,b.length);a.forEach((v,i)=>assert.ok(Math.abs(v-b[i])<=tol,[v,b[i],tol].join(' vs ')));};
@@ -31,4 +32,11 @@ test('palm targets stay on specific opposite edges, wheel hubs follow real displ
  for(const n of ['portera','porterc','porterd']){const a=first.actors[n];for(const k of ['r','l']){const [fx,fy,fz]=sample(a.feet[k],t),init=a.feet[k][0].slice(1);
  // Compare the actual runtime sampling, not just author-defined endpoints.
  assert.ok(Math.abs(fz-(.803+z))<.0005);assert.ok(Math.abs(fx-init[0]-x)<.0025);assert.ok(Math.abs(fy-init[1]-y)<.0008);}}}
+});
+
+test('the portable display remains in front of its holder through every turn, and the enamel settles on the wet surface',()=>{
+ for(const idx of [3,5]){const rawClip=raw(idx),rt=readClip(rawClip,pts=>({pts})),actor=rawClip.actors.denis;
+ for(let j=0;j<=228;j++){const t=j/12,[x,y]=sample(actor.root,t),w=block(rt,'denis',t,()=>({pos:new Vector3()}),()=>({pos:new Vector3()})),[dx,dy]=sample(rawClip.props.street_reader.transform,t);
+ const forward=(dx-x)*Math.sin(w.yaw)-(dy-y)*Math.cos(w.yaw);assert.ok(forward>.300&&forward<.325,[idx,t,forward]);}}
+ const cl=raw(4),low=sample(cl.props.fallen.transform,10);assert.ok(.07+low[2]-.021<.025);
 });
