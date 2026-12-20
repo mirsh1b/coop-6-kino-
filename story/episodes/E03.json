@@ -1545,6 +1545,13 @@
               true
             ]
           }
+        },
+        {
+          "id": "E03.S04.F014",
+          "fxId": "FX.41",
+          "atMs": 42820,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

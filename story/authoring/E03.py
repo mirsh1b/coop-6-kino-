@@ -107,6 +107,7 @@ def build():
     s['outcomes']=[route(ID(5),allof(A('denis','D1'),A('vera','V1')),effect({'bond.mutual':True})),route(ID(5),{},effect({'bond.mutual':False}))]
     s['edit']={'action':[[0,19000],[20500,39500],[41000,46000]],'decisionAction':False}
     b.fx(s,13.4,40,seat='vera',when=F('map.checked',True)) # two near-pencils only in her approved view, never the alternative or partner.
+    b.fx(s,42.82,41) # one common crumpled edge smoothed flat by 43.730, no knowledge-bearing sound.
     s=b.scene(5,'Бумажная карта',35)
     b.pair(s,1,0,15,'car','К каждому из героев камера подходит только со своей стороны стекла. Они переобуваются, заворачивают мелкие вещи в сумку, не наблюдая чужого личного решения. На парковке грузят последнюю тумбу.','Только личная реакция Климова.','Только личная реакция Зориной.','Хлопают две дверцы; вопросы о согласии скрыты.')
     for i,(yes,mark) in enumerate([(True,'Они вместе оставляют чай с бумажными стаканами на крыше машины. Никто не спешит спрашивать, когда закончится смена.'),(False,'Вера проверяет огни на машине, Денис забирает со скамейки забытый плед. К разговору возвращаются спокойно, без отвержения и догадок о чужом выборе.')]):

@@ -321,5 +321,13 @@
     "loop": false,
     "sha256": "8b518476ed513adc2c7a2247d77cb2890b8739eb5c268b8269d8062b2168115a",
     "url": "/assets/audio/8b518476ed513adc.ogg"
+  },
+  "FX.41": {
+    "bus": "ambience",
+    "description": "crumpled-edge-smoothed-flat-in-one-pass",
+    "durationMs": 910,
+    "loop": false,
+    "sha256": "9f395d9c563b1b7ff8e9cb3d07d2a0494735adca6e8b824acacdf5b096fc5b3d",
+    "url": "/assets/audio/9f395d9c563b1b7f.ogg"
   }
 }
