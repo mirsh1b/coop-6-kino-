@@ -1,0 +1,46 @@
+{
+  "mode": "fx",
+  "assets": 5,
+  "sampleMs": 18717,
+  "bytes": 116155,
+  "maxTruePeak": 0.30012,
+  "peakId": "FX.30",
+  "fail": [],
+  "warnings": [],
+  "missing": [],
+  "earReviewed": false,
+  "schema": 1,
+  "kind": "original_sound_game_content",
+  "work": "U5-058",
+  "originalAuthoredAssets": [
+    "FX.27",
+    "FX.28",
+    "FX.29",
+    "FX.30",
+    "FX.31"
+  ],
+  "publishedThirdPartySounds": 0,
+  "newCues": {
+    "E03.S01": 3,
+    "E03.S02": 2
+  },
+  "roleProjectionChecks": {
+    "sharedOpening": 2,
+    "exclusiveSecondContactAcrossBothBranches": 4
+  },
+  "sourceMixBus": "ambience, automatically ducked during dialogue",
+  "newSceneMs": 0,
+  "existingVoicesAndCueStartsUnchanged": true,
+  "openingSourceTransform": {
+    "handoffStartMs": 1240,
+    "finalContactMs": 11500,
+    "cameraProfilesChecked": 2
+  },
+  "secondSceneProposedContactMs": [
+    4500,
+    4620
+  ],
+  "secondSceneIsCoordinatedWithStagingNotYetScreened": true,
+  "normalTwoClientScreening": false,
+  "sceneAccepted": false
+}

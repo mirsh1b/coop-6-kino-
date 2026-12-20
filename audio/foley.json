@@ -209,5 +209,45 @@
     "loop": false,
     "sha256": "6fb6ba692dbfea7028dfb7578ecae23bc6b7796a7bfd32187b658c0fef840bd7",
     "url": "/assets/audio/6fb6ba692dbfea70.ogg"
+  },
+  "FX.27": {
+    "bus": "ambience",
+    "description": "court-folded-tubes-and-webbing-handoff",
+    "durationMs": 1500,
+    "loop": false,
+    "sha256": "08f78f7051f07401c6090e23118a9017575a11d68ba96568639f127728601785",
+    "url": "/assets/audio/08f78f7051f07401.ogg"
+  },
+  "FX.28": {
+    "bus": "ambience",
+    "description": "court-padded-bundle-ground-contact",
+    "durationMs": 690,
+    "loop": false,
+    "sha256": "c126c695accb5d78ef65db5169b3e779edde316e63a929a293303ba357b23eb2",
+    "url": "/assets/audio/c126c695accb5d78.ogg"
+  },
+  "FX.29": {
+    "bus": "ambience",
+    "description": "open-sided-court-air-and-leaves",
+    "durationMs": 15507,
+    "loop": true,
+    "sha256": "44530975180709604d8cfb11a784eacb5ffac5f8711ad753075320def1656246",
+    "url": "/assets/audio/4453097518070960.ogg"
+  },
+  "FX.30": {
+    "bus": "ambience",
+    "description": "court-muted-metal-latch-at-stop",
+    "durationMs": 440,
+    "loop": false,
+    "sha256": "e05b2c6385a8c68893748ea145869603bb15e1cb4e45573c723cd014854c75c2",
+    "url": "/assets/audio/e05b2c6385a8c688.ogg"
+  },
+  "FX.31": {
+    "bus": "ambience",
+    "description": "court-wooden-wedge-on-asphalt",
+    "durationMs": 580,
+    "loop": false,
+    "sha256": "fa7ad320e93b7901f476bbe980ca9547bb1920c0b5fc496f18e609f840a36b07",
+    "url": "/assets/audio/fa7ad320e93b7901.ogg"
   }
 }

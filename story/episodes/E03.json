@@ -117,6 +117,29 @@
           "atMs": 15100,
           "visibility": "both",
           "bus": "ambience"
+        },
+        {
+          "id": "E03.S01.F008",
+          "fxId": "FX.27",
+          "atMs": 1200,
+          "visibility": "both",
+          "bus": "ambience"
+        },
+        {
+          "id": "E03.S01.F009",
+          "fxId": "FX.28",
+          "atMs": 11360,
+          "visibility": "both",
+          "bus": "ambience"
+        },
+        {
+          "id": "E03.S01.F010",
+          "fxId": "FX.29",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 42000,
+          "loop": true
         }
       ],
       "outcomes": [
@@ -489,6 +512,32 @@
           "speaker": "marina",
           "text": "Под крышкой инициалы и высохшая лента от клюшки. А внизу синяя резьба с прокладки.",
           "bus": "radio"
+        },
+        {
+          "id": "E03.S02.F011",
+          "fxId": "FX.30",
+          "atMs": 4400,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              true
+            ]
+          }
+        },
+        {
+          "id": "E03.S02.F012",
+          "fxId": "FX.31",
+          "atMs": 4400,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.brace.checked",
+              false
+            ]
+          }
         }
       ],
       "outcomes": [
