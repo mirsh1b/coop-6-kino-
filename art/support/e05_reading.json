@@ -1,0 +1,191 @@
+{
+  "schema": 1,
+  "asset": "assets/visual/e05_reading.glb",
+  "coordinates": "Blender XYZ, metres; Z up, +Y toward shelves, +X toward the arched windows. Props use additive translations relative to the anchored pivots. No private text baked into cards.",
+  "floorMarks": {
+    "denis": [
+      -1.74,
+      -0.4,
+      0
+    ],
+    "vera": [
+      1.36,
+      -0.77,
+      0
+    ],
+    "hall_lev": [
+      -0.99,
+      0.87,
+      0
+    ],
+    "hall_zoya": [
+      1.35,
+      0.9,
+      0
+    ],
+    "hall_miron": [
+      -0.19,
+      -0.75,
+      0
+    ]
+  },
+  "contacts": {
+    "table_top": [
+      -0.05,
+      0.1,
+      0.802
+    ],
+    "box_insert": [
+      -0.23,
+      0.2,
+      0.899
+    ],
+    "exposed_seam": [
+      -0.049,
+      -0.0048,
+      0.848
+    ],
+    "cloth_landing": [
+      0.556,
+      -0.215,
+      0.813
+    ],
+    "cup_sill": [
+      4.22,
+      0.13,
+      1.063
+    ],
+    "window_sill": [
+      4.22,
+      0.13,
+      1.063
+    ],
+    "wet_mark": [
+      -2.51,
+      0.692,
+      0.243
+    ],
+    "empty_chair_seat": [
+      1.75,
+      -0.53,
+      0.5
+    ],
+    "coat_back": [
+      1.93,
+      0.9,
+      0.86
+    ],
+    "public_door": [
+      2.3,
+      3.55,
+      0
+    ]
+  },
+  "pivots": {
+    "hall_door": [
+      3.005,
+      3.59,
+      0
+    ],
+    "hall_chair": [
+      1.75,
+      -0.53,
+      0
+    ],
+    "coat_chair": [
+      1.88,
+      0.75,
+      0
+    ],
+    "return_box": [
+      -0.23,
+      0.2,
+      0.802
+    ],
+    "box_lid": [
+      -0.23,
+      0.4,
+      1.047
+    ],
+    "box_insert": [
+      -0.23,
+      0.2,
+      0.899
+    ],
+    "blue_thread": [
+      -0.049,
+      -0.0048,
+      0.848
+    ],
+    "card_denis": [
+      -1.15,
+      -0.085,
+      0.803
+    ],
+    "card_vera": [
+      0.83,
+      0.335,
+      0.803
+    ],
+    "common_form": [
+      -0.74,
+      -0.155,
+      0.803
+    ],
+    "pencil": [
+      -0.98,
+      0.151,
+      0.808
+    ],
+    "tea_cup": [
+      0.35,
+      0.395,
+      0.802
+    ],
+    "thimble": [
+      -0.14,
+      0.155,
+      0.821
+    ],
+    "napkin": [
+      0.556,
+      -0.215,
+      0.802
+    ],
+    "mitten_l": [
+      0.361,
+      -0.049,
+      0.802
+    ],
+    "mitten_r": [
+      0.479,
+      -0.039,
+      0.802
+    ],
+    "cloth_bag": [
+      1.16,
+      -0.08,
+      0.802
+    ],
+    "wool_coat": [
+      1.93,
+      0.9,
+      0.86
+    ],
+    "coat_pocket_l": [
+      1.809,
+      0.956,
+      0.673
+    ],
+    "coat_pocket_r": [
+      2.051,
+      0.956,
+      0.673
+    ]
+  },
+  "licenseNotes": [
+    "Original authored geometry and layout.",
+    "Embedded scanned normal, albedo and roughness maps reuse the project's licensed CC0 Painted Plaster Wall and Wood Table from set01; see art/sources/office-surfaces.json and art/SOURCES.md.",
+    "Public title is outlined DejaVu Sans Condensed Bold; art/DejaVu-LICENSE.txt. No font file embedded."
+  ]
+}
