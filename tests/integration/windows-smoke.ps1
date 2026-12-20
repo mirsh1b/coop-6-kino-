@@ -1,5 +1,9 @@
 param([Parameter(Mandatory=$true)][string]$Revision)
 $ErrorActionPreference = 'Stop'
+if ((Get-Content -Raw -LiteralPath 'qa/windows.request') -like 'pair-diagnostic-v1*') {
+  & ./tests/integration/windows-pair.ps1 -Revision $Revision
+  return
+}
 $root = (Get-Location).Path
 $archive = Join-Path $root 'build/Patrol52-candidate.zip'
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe", "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
