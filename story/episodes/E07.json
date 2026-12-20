@@ -3082,6 +3082,13 @@
           "speaker": "vera",
           "text": "Не буду стирать. И чужую поправку тоже.",
           "bus": "speech"
+        },
+        {
+          "id": "E07.S05.F008",
+          "fxId": "FX.22",
+          "atMs": 30600,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

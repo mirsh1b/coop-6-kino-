@@ -2761,6 +2761,13 @@
           "speaker": "vera",
           "text": "Сохрани оба канала. То, что не вошло в мой кадр, не перестало от этого происходить.",
           "bus": "speech"
+        },
+        {
+          "id": "E06.S05.F014",
+          "fxId": "FX.21",
+          "atMs": 34000,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
