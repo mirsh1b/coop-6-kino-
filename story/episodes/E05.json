@@ -136,6 +136,13 @@
           "atMs": 14250,
           "visibility": "both",
           "bus": "ambience"
+        },
+        {
+          "id": "E05.S01.F009",
+          "fxId": "FX.37",
+          "atMs": 37060,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

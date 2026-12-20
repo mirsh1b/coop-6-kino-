@@ -1,0 +1,33 @@
+{
+  "mode": "fx",
+  "assets": 2,
+  "sampleMs": 920,
+  "bytes": 6444,
+  "maxTruePeak": 0.03706,
+  "peakId": "FX.38",
+  "fail": [],
+  "warnings": [],
+  "missing": [],
+  "earReviewed": false,
+  "kind": "two_new_physical_actions",
+  "cardboard": {
+    "scene": "E05.S01",
+    "cue": "FX.37",
+    "gripBeginsMs": 37060,
+    "releaseMs": 37300,
+    "differentFromEarlierSetDown": true,
+    "motionRetestPending": true
+  },
+  "paper": {
+    "scene": "E02.S04",
+    "cue": "FX.38",
+    "startMs": 28900,
+    "endMs": 29350,
+    "clearanceToNextVoiceMs": 950,
+    "twoBakedCameraPathsChecked": true
+  },
+  "originalProjectSound": true,
+  "issuedOnceForBothRoles": true,
+  "previousCuesAndChoicesUnchanged": true,
+  "sceneAccepted": false
+}

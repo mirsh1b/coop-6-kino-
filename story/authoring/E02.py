@@ -88,6 +88,7 @@ def build():
     s['outcomes']=[route('E02.S04K',allof(A('denis','D1'),A('vera','V1')),effect({'pap.release':True},[event('E02.DISP','release','both','g02')])),route('E02.S04K',allof(A('denis','D2'),A('vera','V2')),effect({'pap.release':False},[event('E02.DISP','detain','both','g02')])),route('E02.S04R')]
     s['edit']={'action':[[0,17000],[18500,36500],[40000,48500]],'decisionAction':True,'participation':{'g02':[[0,51000]]}}
     b.fx(s,7.00,35) # 7.100s: the four wooden feet take the load. No second paper/fall effect.
+    b.fx(s,28.90,38) # one paper flex during actual sheet separation, not a second box cue.
     for tag in ('K','R'):
         s=b.scene('E02.S04'+tag,'Общая отметка',12)
         b.pair(s,1,0,12,'car','Вера удерживает дверь от захлопывания, Денис показывает дежурной строку с временем. На руке таймер дотикивает секунду.','Пятно воды на направлении; человек отвечает через открытое окно.','На двери знак открытого пункта приёма, а не подтверждение заявления.','Машина стоит, у напарников есть возможность услышать друг друга.')

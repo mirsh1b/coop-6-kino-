@@ -289,5 +289,21 @@
     "loop": false,
     "sha256": "56fa8a0c8cae4949228a14d7e1f023e3ca4321f8fe17ca769993ab334c8a85e7",
     "url": "/assets/audio/56fa8a0c8cae4949.ogg"
+  },
+  "FX.37": {
+    "bus": "ambience",
+    "description": "corrugated-handhold-release-from-wood",
+    "durationMs": 470,
+    "loop": false,
+    "sha256": "2f847f97177411a2d9a09ff90118d3db44c6efe5f8dbba9aa4d4f0d3690cb4cd",
+    "url": "/assets/audio/2f847f97177411a2.ogg"
+  },
+  "FX.38": {
+    "bus": "ambience",
+    "description": "one-sheet-flex-away-from-clipboard",
+    "durationMs": 450,
+    "loop": false,
+    "sha256": "138d99a7a8a7665621352df35987cfb2e58061ea172fa800eb399e182e4740f2",
+    "url": "/assets/audio/138d99a7a8a76656.ogg"
   }
 }
