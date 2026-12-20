@@ -5,6 +5,20 @@ import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
 import {lightProbe,finishMaterial,officeWindowMap} from './look.mjs';
+// Production shot dressing is one optional, explicitly granted High GLB.
+// A world instance is not reusable across different authorized dressing.
+// Shared geometry caches still use the server's role-local stable keys.
+const modelCacheKey=x=>x?.modelKey||x?.modelUrl;
+export function worldKey(s){
+ if(s.dressing!=null&&(!s.dressing||typeof s.dressing.modelUrl!=='string'||!s.dressing.modelUrl))throw Error('Для плана не опубликована дополнительная декорация.');
+ return JSON.stringify([modelCacheKey(s),s.dressing?modelCacheKey(s.dressing):null,(s.cast||[]).map(x=>[x.role,modelCacheKey(x)])]);
+}
+export function attachDressing(scenery,source){
+ if(!source)return;
+ const extra=source.clone(true),existing=new Set();scenery.traverse(n=>{if(n!==scenery&&n.name)existing.add(n.name);});
+ extra.traverse(n=>{if(n!==extra&&n.name&&existing.has(n.name))throw Error('Повторяется узел постановочной декорации.');});
+ extra.name='shot_dressing';scenery.add(extra);
+}
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const H=(t,a,b)=>{let v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
@@ -67,7 +81,7 @@ function sceneLights(scene,ext,environment,mood){
  }
  if(!ext){addLight(scene,'point',0xffcc95,8.25,[2.52,5.63,2.1]);addLight(scene,'point',0xffe7c7,3.85,[1.95,-.53,2.73]);}
 }
-function sameGate(s){return [(s.modelKey||s.modelUrl),...(s.cast||[]).map(x=>x.role+':'+(x.modelKey||x.modelUrl))].join('|');}
+
 function aim(parent,child,dir){let boneDir=world(child).sub(world(parent)).normalize();
  if(dir.lengthSq()<1e-10)return;
  const q=new T.Quaternion().setFromUnitVectors(boneDir,dir.clone().normalize());
@@ -316,9 +330,9 @@ function perform(a,m,ctx,t,st,setup,variant){
   for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;e[j.lookLeft]=Math.max(0,sx);e[j.lookRight]=Math.max(0,-sx);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
  mesh.updateWorldMatrix(true,true);soleContact(a); 
 }
-function setupWorld(setSource,sources,d,shadowTex,environment){
+function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
+ sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -402,13 +416,13 @@ export async function createStage(canvas){
  async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
  async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
  async function load(d){if(closed)throw Error('Постановка закрыта.');if(!d?.modelUrl||!d.cast?.length)throw Error('Не опубликована геометрия для выбранного плана.');
- const key=sameGate(d);
+ const key=worldKey(d);
  const setURL=d.modelUrl,setKey=d.modelKey;
  const actorAsset=x=>asset(x.modelUrl,x.modelKey);
  if(!worlds.has(key)){
-  const promise=Promise.all([asset(setURL,setKey),...d.cast.map(actorAsset)]).then(([sc,...objs])=>{
+  const promise=Promise.all([asset(setURL,setKey),d.dressing?actorAsset(d.dressing):null,...d.cast.map(actorAsset)]).then(([sc,dress,...objs])=>{
     const outside=d.set!=='office';if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
-    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture);
+    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
  const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl)]))]);return [w,c,clip,portraits];}
