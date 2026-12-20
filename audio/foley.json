@@ -330,6 +330,14 @@
     "sha256": "9f395d9c563b1b7ff8e9cb3d07d2a0494735adca6e8b824acacdf5b096fc5b3d",
     "url": "/assets/audio/9f395d9c563b1b7f.ogg"
   },
+  "FX.42": {
+    "bus": "ambience",
+    "description": "single-water-drop-caught-by-taut-cloth",
+    "durationMs": 280,
+    "loop": false,
+    "sha256": "cdc7635cbfdb42edad13ecf49cee2e002e984c78ea03be26c61b250a190352f3",
+    "url": "/assets/audio/cdc7635cbfdb42ed.ogg"
+  },
   "FX.43": {
     "bus": "ambience",
     "description": "two-paper-cup-bases-rest-on-painted-roof",

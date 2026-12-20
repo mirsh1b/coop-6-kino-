@@ -1086,6 +1086,19 @@
               "11"
             ]
           }
+        },
+        {
+          "id": "E05.S02.F020",
+          "fxId": "FX.42",
+          "atMs": 21230,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.cover.pair",
+              "12"
+            ]
+          }
         }
       ],
       "outcomes": [
