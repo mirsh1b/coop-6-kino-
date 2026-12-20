@@ -140,6 +140,13 @@
           "bus": "ambience",
           "durationMs": 42000,
           "loop": true
+        },
+        {
+          "id": "E03.S01.F011",
+          "fxId": "FX.34",
+          "atMs": 16050,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

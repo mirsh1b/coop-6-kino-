@@ -265,5 +265,13 @@
     "loop": false,
     "sha256": "df6da8b106572e4eff428acf734f53cbea028c3718e7912980fae2032ae9b264",
     "url": "/assets/audio/df6da8b106572e4e.ogg"
+  },
+  "FX.34": {
+    "bus": "ambience",
+    "description": "small-hard-case-roll-then-rubber-shoe-stop",
+    "durationMs": 3020,
+    "loop": false,
+    "sha256": "e8ad5f39b090c9307dcfe6f8fb468696bf643d105c9958091b6fd2b558f22767",
+    "url": "/assets/audio/e8ad5f39b090c930.ogg"
   }
 }

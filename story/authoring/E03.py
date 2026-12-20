@@ -17,6 +17,7 @@ def build():
     b.fx(s,15.1,14)
     # Baked handoff/put-down landmarks: shared physical objects, no private dialogue.
     b.fx(s,1.20,27);b.fx(s,11.36,28);b.fx(s,0,29,duration=42,loop=True)
+    b.fx(s,16.05,34) # empty case follows the two baked paths until the soft stop at 18.780; paper already has FX.14.
     c=b.dec(s,1,'Как поступить с двумя грамотами?',[
        b.option(7,2,'denis','D1','Уточнить оба обещания','Спрошу каждого отдельно, за что ему обещали грамоту. И впишем именно это.'),
        b.option(8,2,'denis','D2','Оставить одинаковые места','Оставлю два первых места. Пусть организаторы сами решат, как их назвать.')],
