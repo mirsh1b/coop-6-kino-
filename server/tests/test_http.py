@@ -100,6 +100,92 @@ class Transport(unittest.TestCase):
         self.assertEqual(d.call("/api/state")[1]["scene"]["id"],"TEST.END")
         self.assertEqual(d.call("/api/state")[1]["scene"]["id"],v.call("/api/state")[1]["scene"]["id"])
 
+    def test_scoped_tail_then_same_profile_reconnect_preserves_first_choice(self):
+        # Actual LANServer routes, cookies, production opening and mirrored saves;
+        # timing and compositor inputs are FIXTURES, not evidence of a rendered cut.
+        from urllib.parse import urlencode
+        from server.tests.native_saved_state import pair_result
+        self.game.c = self.c = Campaign.from_disk(ROOT)
+        d, v = self.clients["denis"], self.clients["vera"]
+        for role, peer in self.clients.items():
+            peer.post("/api/join", protocol=1, role=role, nick="QA " + role)
+            peer.post("/api/action", type="ready", value=True)
+        rev = d.call("/api/state")[1]["sceneRev"]
+        d.post("/api/action", type="loaded", rev=rev, startReady=True)
+        plan = v.post("/api/action", type="loaded", rev=rev, startReady=True)["startPlan"]
+        d.post("/api/action", type="arm", rev=rev, id=plan["id"])
+        go = v.post("/api/action", type="arm", rev=rev, id=plan["id"])["startPlan"]
+        self.now = go["atServerMs"]
+        tags = {r: peer.call("/api/state")[1]["sceneTag"] for r, peer in self.clients.items()}
+
+        def poll(peer, seat, presented, **extra):
+            q = dict(rev=rev, playedMs=presented, recover=1, ackTag=tags[seat], seen=tags[seat])
+            q.update(extra)
+            code, state = peer.call("/api/state?" + urlencode(q))
+            self.assertEqual(code, 200)
+            return state
+
+        for pos in range(0, 24000, 1000):
+            if pos:
+                self.now += 1000
+            poll(d, "denis", pos)
+            poll(v, "vera", pos)
+        self.now += 1000
+        da = poll(d, "denis", 23157)
+        va = poll(v, "vera", 23712)
+        self.assertTrue(da["endBarrier"] and va["endBarrier"])
+        self.assertEqual(va["elapsedMs"], 24000)
+        # Keep the host client current; the guest closes the document before
+        # presenting its tail. No poll by the departed guest in this interval.
+        for _ in range(3):
+            self.now += 1000
+            waiting = poll(d, "denis", 24000)
+        self.assertEqual(waiting["phase"], "playing")
+        self.assertIn("connection", waiting["pauseReasons"])
+        # Fresh document, same profile and same Radmin host address: move only
+        # this client's own stored cookie into its new HTTP connection context.
+        returning = Client(self.base)
+        for cookie in v.jar:
+            returning.jar.set_cookie(cookie)
+        again = poll(returning, "vera", 24000, fresh=1)
+        self.assertEqual((again["phase"], again["self"]["role"]), ("playing", "vera"))
+        self.assertIn("shots", again["scene"])  # refresh is never an elided scene
+        self.assertTrue(again["self"]["needsLoad"])
+        self.assertEqual(again["self"]["recovery"]["fromMs"], 23712)
+        self.assertNotIn("recovery", again["partner"])
+        loaded = returning.post("/api/action", type="loaded", rev=rev)
+        self.assertTrue(loaded["self"]["recovery"]["ready"])
+
+        def saved():
+            result = pair_result(self.root / "data")
+            self.assertEqual((result["validCopies"], result["sameSnapshot"]), (2, True))
+            return result["snapshots"][0]
+
+        before = saved()
+        self.assertEqual((before["phase"], before["confirmed"]["vera"]), ("playing", 23712))
+        self.assertFalse(before["firstDecisionResolved"])
+        self.assertEqual(before["recovery"]["vera"]["toMs"], 24000)
+        # Receiving an HTTP 200 on the fresh document was not a frame receipt.
+        waiting = poll(returning, "vera", 23712)
+        self.assertTrue(waiting["endBarrier"])
+        done = poll(returning, "vera", 24000)
+        self.assertEqual((done["phase"], done["sceneUnchanged"]), ("choice", True))
+        ready = saved()
+        self.assertEqual(ready["phase"], "choice")
+        self.assertEqual(ready["confirmed"], {"denis":24000, "vera":24000})
+        self.assertFalse(ready["firstDecisionResolved"])  # decision shown, not committed
+        for peer, state in ((d, d.call("/api/state")[1]), (returning, done)):
+            opt = state["decision"]["options"][0]["id"]
+            outcome = peer.post("/api/action", type="choice", rev=rev, key=state["decision"]["key"], option=opt)
+        self.assertEqual(outcome["phase"], "loading")
+        receipt = saved()
+        self.assertTrue(receipt["firstDecisionResolved"])
+        self.assertEqual(receipt["outcomeCode"], outcome["scene"]["id"])
+        for peer, seat in ((d, "denis"), (returning, "vera")):
+            actual = peer.call("/api/state?fresh=1")[1]
+            self.assertEqual((actual["self"]["role"], actual["sceneRev"], actual["scene"]["id"]),
+                             (seat, receipt["sceneRev"], receipt["outcomeCode"]))
+
     def test_role_scoped_bytes_and_no_raw_assets(self):
         d,v = self.start()
         a,b = [x.call("/api/state")[1] for x in (d,v)]
