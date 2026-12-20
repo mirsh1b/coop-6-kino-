@@ -1,0 +1,41 @@
+{
+  "after": {
+    "assetMs": 6198,
+    "nextCueGapMs": 852,
+    "sha256": "5c3fbb8fa8c76fdae2484f3e81ba6964b334abcaf0fb76ee47bdc3c54a5b234d",
+    "wordEdits": {
+      "voskRuSmall": 0,
+      "whisperBase": 0
+    }
+  },
+  "asrModels": {
+    "vosk": "vosk-model-small-ru-0.22",
+    "whisper": "Systran/faster-whisper-base@ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66, int8 CPU"
+  },
+  "before": {
+    "assetMs": 6647,
+    "nextCueGapMs": 403,
+    "sha256": "f5b471285af09286f62e0b4ff17d2f49090e2cd8bb3f1c569b6fab19aeb36dcd",
+    "wordEdits": {
+      "voskRuSmall": 1,
+      "whisperBase": 3
+    }
+  },
+  "cue": "E02.L049",
+  "earReviewed": false,
+  "kind": "single_existing_role_cue_diction",
+  "note": "One unchanged Russian subtitle; same existing licensed fictional performer. Readings varied only by pronunciation, syntax and two natural pauses. Two offline recognizers, no transcript or vocabulary hint. Case and punctuation ignored. No time stretching; does not establish acting, lip sync, complete scene or perceptual acceptance.",
+  "referenceWordCount": 12,
+  "sceneAccepted": false,
+  "schema": 1,
+  "unchanged": [
+    "speaker",
+    "voiceId",
+    "text",
+    "bus",
+    "cue origin",
+    "next cue origin",
+    "scene duration",
+    "save flags"
+  ]
+}
