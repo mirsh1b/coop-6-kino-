@@ -1,6 +1,8 @@
 param([Parameter(Mandatory=$true)][string]$Revision)
 $ErrorActionPreference = 'Stop'
-if ((Get-Content -Raw -LiteralPath 'qa/windows.request') -like 'pair-diagnostic-v1*') {
+$mode = (& python tests/integration/windows_request_mode.py qa/windows.request)
+if ($LASTEXITCODE -ne 0) { throw 'Unrecognised Windows test request' }
+if ($mode -eq 'paired') {
   & ./tests/integration/windows-pair.ps1 -Revision $Revision
   return
 }

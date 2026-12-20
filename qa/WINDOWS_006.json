@@ -1,0 +1,110 @@
+{
+  "kind": "hosted Windows Edge High diagnostic, observed with the general native-smoke harness",
+  "revision": "b61e303153e3ee0d34ff4ef7b33b4edaeed45d45",
+  "run": 50644163573,
+  "job": 156270878051,
+  "archive": {
+    "files": 903,
+    "sha256": "12b39188e8e5d4f9b1751c3d53026eac2057d897ed483fa4375c7af74b0e249f"
+  },
+  "actual": {
+    "win": "Windows Server x64, two independent Edge seats on loopback",
+    "viewport": [
+      1280,
+      720
+    ],
+    "backend": "software",
+    "outcome": null,
+    "bothChoicePanels": false,
+    "runtimeErrors": 0,
+    "denis": {
+      "phase": "loading",
+      "elapsedMs": 0,
+      "reportedDraws": 10,
+      "poll": {
+        "phase": "loading",
+        "rev": 2,
+        "ready": true,
+        "offline": false,
+        "hidden": false,
+        "needsLoad": true,
+        "stalled": false,
+        "recovery": false,
+        "recoveryReady": false,
+        "playingFrameAgeMs": 27484,
+        "rafAgeMs": 6,
+        "sampleAgeMs": 3,
+        "ack": 5,
+        "pfFirstCalls": 1,
+        "pfRepeatCalls": 12,
+        "pfFirstNew": 1,
+        "pfRepeatNew": 7,
+        "pfFirstMaxMs": 521,
+        "pfRepeatMaxMs": 193,
+        "pfLostResets": 6,
+        "pfLoadResets": 5,
+        "pfLostHadZero": 5,
+        "pfLoadHadZero": 0,
+        "pfAccepted": 6,
+        "pfWaitBeat": 8,
+        "pfCovered": 1,
+        "pfNoTicket": 288,
+        "pfStale": 0,
+        "pfMuted": 0,
+        "pfOffline": 0
+      }
+    },
+    "vera": {
+      "phase": "loading",
+      "elapsedMs": 0,
+      "reportedDraws": 10,
+      "poll": {
+        "phase": "loading",
+        "rev": 2,
+        "ready": true,
+        "offline": false,
+        "hidden": false,
+        "needsLoad": false,
+        "stalled": false,
+        "recovery": false,
+        "recoveryReady": false,
+        "playingFrameAgeMs": 27461,
+        "rafAgeMs": 9,
+        "sampleAgeMs": 31,
+        "ack": 5,
+        "pfFirstCalls": 1,
+        "pfRepeatCalls": 10,
+        "pfFirstNew": 1,
+        "pfRepeatNew": 6,
+        "pfFirstMaxMs": 857,
+        "pfRepeatMaxMs": 8,
+        "pfLostResets": 6,
+        "pfLoadResets": 5,
+        "pfLostHadZero": 5,
+        "pfLoadHadZero": 0,
+        "pfAccepted": 6,
+        "pfWaitBeat": 7,
+        "pfCovered": 0,
+        "pfNoTicket": 389,
+        "pfStale": 0,
+        "pfMuted": 0,
+        "pfOffline": 0
+      }
+    }
+  },
+  "scheduling": {
+    "staticHead": {
+      "valid": 32,
+      "p50Ms": 15.5,
+      "p95Ms": 1844,
+      "maxMs": 8562,
+      "failed": 36
+    },
+    "observerWakeDelay": {
+      "n": 68,
+      "p95Ms": 4500,
+      "maxMs": 8032
+    }
+  },
+  "scope": "Request v2 unintentionally selected the previous general smoke runner with a response observer. No flat control, no 800x450 result, no postmortem host copies. The lobby and first physical draws happened. Both seats separately reported repeated genuine zero-frame preflight followed by connection invalidation; the timing root cause and physical hardware/Radmin behaviour are not established. No source lines, player tokens or session identifiers; no A/V acceptance."
+}
