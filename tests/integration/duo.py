@@ -6,6 +6,7 @@ import argparse, asyncio, base64, hashlib, json, os, platform, statistics, time
 from pathlib import Path
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
+from native_liveness import sanitized_poll_health
 ROOT=Path(__file__).resolve().parents[2]
 SEATS=('denis','vera')
 PERF="""(() => {const a=window.__qaf={running:false,d:[],stamps:[],time:0,last:0};function frame(t){if(a.running){if(a.last&&a.d.length<200000)a.d.push(t-a.last);a.last=t;}else a.last=0;requestAnimationFrame(frame)}requestAnimationFrame(frame);})()"""
@@ -41,7 +42,7 @@ async def run(a):
  review_tasks=[];review_closed=asyncio.Event()
  host_watch=None;reaction_lag={}
  if getattr(a,'native_diagnostics',False):
-  from native_liveness import HostHeartbeat,ResponseLag,sanitized_poll_health
+  from native_liveness import HostHeartbeat,ResponseLag
   host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
  async with async_playwright() as pw:
@@ -193,8 +194,9 @@ async def run(a):
       captureState=await p.evaluate('window.__p52StopAudio?.()');report.setdefault('audioCapture',{})[seat]=captureState
       if not captureState or captureState.get('lost',0) or not captureState.get('rawBytes'):errors.append([seat,'captureIncomplete'])
      recordings[seat]=summary(await p.evaluate('window.__qaf.d'))
-     raw=await p.evaluate("({geometry:{...document.querySelector('#stage')?.dataset},windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)})")
+     raw=await p.evaluate("({health:window.p52PollHealth?.(),geometry:{...document.querySelector('#stage')?.dataset},windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)})")
      report.setdefault('engine',{})[seat]=engine_report(raw)
+     if not host_watch:report.setdefault('pollLiveness',{})[seat]=sanitized_poll_health(raw.get('health'))
     except Exception:pass
    if host_watch:
     host_watch.__exit__(None,None,None);report['hostLiveness']=host_watch.result();report['callbackLag']={k:v.result() for k,v in reaction_lag.items()}

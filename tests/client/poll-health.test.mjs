@@ -8,3 +8,9 @@ test('cold and repeat preflight costs/reset reasons remain distinct; a stale/hid
  for(const [k,v] of Object.entries({pfFirstCalls:1,pfRepeatCalls:2,pfFirstNew:1,pfRepeatNew:1,pfFirstMaxMs:13,pfRepeatMaxMs:49,pfLostResets:1,pfLoadResets:1,pfLostHadZero:1,pfLoadHadZero:0,pfAccepted:1,pfWaitBeat:1,pfCovered:1,pfStale:1,pfMuted:1,pfNoTicket:1}))assert.equal(s[k],v,k);
  assert.equal(new PreflightTelemetry().snapshot().pfAccepted,0);
 });
+
+test('actual catch-up clock is kept separate from preflight, physical submit and confirmed receipts',()=>{
+ const h=new PollHealth(()=>77),p={catchUp:{active:true,position:t=>t+100,hi:1926},picture:{lastSubmitted:{time:127,shot:'private'}},firstPresented:{ms:77,scope:'hidden'},renderAck:{ms:15}};
+ const d=h.read(p).display;assert.deepEqual([d.catchUpMs,d.catchUpEndMs,d.stageSubmitMs,d.preflightWitnessMs,d.ack],[177,1926,127,77,15]);
+ p.catchUp.active=false;assert.equal(h.read(p).display.catchUpMs,null);assert.equal(h.read({}).display.stageSubmitMs,null);assert.ok(!JSON.stringify(d).includes('private'));
+});
