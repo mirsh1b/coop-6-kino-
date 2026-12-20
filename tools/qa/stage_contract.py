@@ -16,7 +16,16 @@ def gltf(path):
 def graph(doc):
  nodes=doc.get('nodes',[]); named={};skins=set()
  for v in doc.get('skins',[]):skins.update(v.get('joints',[]))
- for i,n in enumerate(nodes):
+ mounted=set(range(len(nodes)))
+ if doc.get('scenes'):
+  # GLTFLoader attaches only the selected scene, not unused nodes from other scenes.
+  mounted=set();pending=list(doc['scenes'][doc.get('scene',0)].get('nodes',[]))
+  while pending:
+   i=pending.pop()
+   if i in mounted:continue
+   mounted.add(i);pending.extend(nodes[i].get('children',[]))
+ for i in mounted:
+  n=nodes[i]
   if n.get('name'):named.setdefault(n['name'],[]).append(i)
  def morphs(i,anc=()):
   if i in anc:raise ValueError('GLB node cycle')
@@ -26,7 +35,15 @@ def graph(doc):
  def at(k):
   idx=named.get(k,[])
   return (len(idx),morphs(idx[0]) if len(idx)==1 else set())
+ at.names=frozenset(named);at.dressingConflicts=0
  return at,{nodes[i].get('name') for i in skins}
+def layered(base,extra):
+ a,basebones=base;b,_=extra
+ def has(k):
+  na,ma=a(k);nb,mb=b(k)
+  return na+nb,(ma|mb if na+nb==1 else set())
+ has.names=a.names|b.names;has.dressingConflicts=len(a.names&b.names)
+ return has,basebones
 def sampled(keys,t):
  if not keys:return None
  i=0
@@ -95,7 +112,11 @@ class Analyzer:
  @lru_cache(None)
  def clip(self,p):return json.loads(self.asset(p).read_text(encoding='utf-8'))
  def sets(self,desc):
-  return {slot:self.mesh(desc[key]['path']) for slot,key in (('full','modelUrl'),('lite','liteUrl')) if desc.get(key)}
+  graphs={slot:self.mesh(desc[key]['path']) for slot,key in (('full','modelUrl'),('lite','liteUrl')) if desc.get(key)}
+  layer=(desc.get('dressing') or {}).get('modelUrl')
+  if layer:
+   extra=self.mesh(layer['path']);graphs={name:layered(g,extra) for name,g in graphs.items()}
+  return graphs
  def observe(self,recipe,sid,seat,projected):
   # Different archive shots/personal cameras may be simultaneous; a stitch is
   # only compared for a contiguous non-archived shot in the same live set.
@@ -107,12 +128,18 @@ class Analyzer:
    v=s.get('visual',{});tag=(sid,seat,s['id'],str(s.get('variant') or ''))
    if 'modelUrl' not in v:self.missing.add(tag);continue
    self.runtime.add(tag);world=v['modelUrl']['path'];self.worlds.add(world)
+   visible_sets=self.sets(v)
+   for profile,(has,_) in visible_sets.items():
+    if has.dressingConflicts:
+     # An ambiguous layer itself fails the actual client, even if a particular clip
+     # never drives the name. No foreign actor/URL/node identifiers enter this result.
+     self.findings.add((*tag,profile,'dressingNodeConflict',has.dressingConflicts))
    if 'clipUrl' not in v:self.clipless.add(tag);continue
-   clip=v['clipUrl']['path'];key=(world,clip,tuple((a['role'],a.get('modelUrl',{}).get('path'),a.get('liteUrl',{}).get('path')) for a in v.get('cast',[])))
+   clip=v['clipUrl']['path'];key=(world,v.get('liteUrl',{}).get('path'),(v.get('dressing') or {}).get('modelUrl',{}).get('path'),clip,tuple((a['role'],a.get('modelUrl',{}).get('path'),a.get('liteUrl',{}).get('path')) for a in v.get('cast',[])))
    if key not in self.measured:
-    c=self.clip(clip);bad,warn=physical(c,self.sets(v),{a['role']:self.sets(a) for a in v['cast']})
+    c=self.clip(clip);bad,warn=physical(c,visible_sets,{a['role']:self.sets(a) for a in v['cast']})
     for surface in v.get('portraits',[]):
-     for profile,(has,_) in self.sets(v).items():
+     for profile,(has,_) in visible_sets.items():
       if has(surface['node'])[0]!=1:bad.append([profile,'portraitSurfaceMissing',surface['node']])
     self.measured[key]=bad,warn
    bad,warn=self.measured[key]
