@@ -85,7 +85,7 @@ function actorFrom(source,role,shadowTexture){
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
  for(const side of ['l','r'])for(const finger of ['index','middle','ring','pinky','thumb']){const k=finger+'_03_'+side,b=bones[k],parent=bones[finger+'_02_'+side];if(b&&parent)tips[k]=world(b).sub(world(parent)).normalize().applyQuaternion(frame(b).invert());}
- const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66,adulta:1.69,adultb:1.58,portera:1.77,porterb:1.75,porterc:1.86,porterd:1.65,portere:1.72}[role]||1.74,unscaled=world(bones.head).y+.167;
+ const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66,adulta:1.69,adultb:1.58,portera:1.77,porterb:1.75,porterc:1.86,porterd:1.65,portere:1.72,hall_lev:1.76,hall_zoya:1.62,hall_miron:1.85}[role]||1.74,unscaled=world(bones.head).y+.167;
  const k=height/unscaled;mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);
  // One cheap transparent draw per actor contains a body penumbra and two
  // sole-shaped contact cores. They track the actual solved feet, including lift.
