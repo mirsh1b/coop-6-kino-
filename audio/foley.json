@@ -177,5 +177,37 @@
     "loop": false,
     "sha256": "3e93f045a2e35c8d84c80474b0bc0d3c46e1e7040d17f056c317b6bf1d87dc4c",
     "url": "/assets/audio/3e93f045a2e35c8d.ogg"
+  },
+  "FX.23": {
+    "bus": "ambience",
+    "description": "public-reading-room-air-and-distant-street",
+    "durationMs": 16987,
+    "loop": true,
+    "sha256": "eeadb831f6c38c107f575adadd12a3f4a536e37c7bfe619037c6c5fe7eb7be1e",
+    "url": "/assets/audio/eeadb831f6c38c10.ogg"
+  },
+  "FX.24": {
+    "bus": "ambience",
+    "description": "soft-cardboard-base-set-down",
+    "durationMs": 1060,
+    "loop": false,
+    "sha256": "35d007b69ce60bb95db85216744ce89c3abcfe66a71da223c02da1a4695fb9d1",
+    "url": "/assets/audio/35d007b69ce60bb9.ogg"
+  },
+  "FX.25": {
+    "bus": "ambience",
+    "description": "knitted-pair-folded-into-cloth",
+    "durationMs": 1300,
+    "loop": false,
+    "sha256": "ded664188f67e2337c2a9fe3fa128dc6d46bd1d68a92aec818b4a473486efee6",
+    "url": "/assets/audio/ded664188f67e233.ogg"
+  },
+  "FX.26": {
+    "bus": "ambience",
+    "description": "small-metal-roll-on-card-caught-in-hand",
+    "durationMs": 1310,
+    "loop": false,
+    "sha256": "6fb6ba692dbfea7028dfb7578ecae23bc6b7796a7bfd32187b658c0fef840bd7",
+    "url": "/assets/audio/6fb6ba692dbfea70.ogg"
   }
 }
