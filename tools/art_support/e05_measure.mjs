@@ -19,7 +19,7 @@ function untexture(b){
 }
 function surface(obj,pt){
  let low=Infinity;const a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3(),q=new T.Vector3(),tri=new T.Triangle();
- obj.traverse(o=>{if(!o.isMesh||!o.visible)return;const g=o.geometry,ps=g.getAttribute('position'),ix=g.getIndex(),n=ix?.count??ps.count;for(let i=0;i<n;i+=3){a.fromBufferAttribute(ps,ix?ix.getX(i):i).applyMatrix4(o.matrixWorld);b.fromBufferAttribute(ps,ix?ix.getX(i+1):i+1).applyMatrix4(o.matrixWorld);c.fromBufferAttribute(ps,ix?ix.getX(i+2):i+2).applyMatrix4(o.matrixWorld);tri.set(a,b,c).closestPointToPoint(pt,q);low=Math.min(low,pt.distanceTo(q));}});return low;
+ obj.traverse(o=>{if(!o.isMesh||!o.visible)return;const g=o.geometry,ps=g.getAttribute('position'),ix=g.getIndex(),n=ix?.count??ps.count;for(let i=0;i<n;i+=3){o.getVertexPosition(ix?ix.getX(i):i,a).applyMatrix4(o.matrixWorld);o.getVertexPosition(ix?ix.getX(i+1):i+1,b).applyMatrix4(o.matrixWorld);o.getVertexPosition(ix?ix.getX(i+2):i+2,c).applyMatrix4(o.matrixWorld);tri.set(a,b,c).closestPointToPoint(pt,q);low=Math.min(low,pt.distanceTo(q));}});return low;
 }
 const cache=new Map();
 async function srcModel(p){if(!cache.has(p))cache.set(p,new Promise((yes,no)=>new GLTFLoader().parse(untexture(fs.readFileSync(path.join(root,p))),'',obj=>yes(obj.scene),no)));return cache.get(p);}
@@ -37,7 +37,12 @@ const checks={
     [3,.78,'hall_miron','r','thimble'],[3,1.96,'hall_miron','r','thimble'],[3,2.44,'hall_miron','r','thimble'],
     [3,4.14,'hall_miron','r','thimble'],[3,5.40,'hall_miron','r','thimble'],[4,5.43,'hall_miron','r','thimble'],
     [5,3.8,'hall_zoya','r','napkin','pad'],[6,5.26,'hall_zoya','r','thimble'],[7,7.63,'denis','r','empty_packet'],
-    [8,8.75,'hall_zoya','l','thimble'],[8,14.4,'hall_zoya','l','thimble']],10:[]};
+    [8,8.75,'hall_zoya','l','thimble'],[8,14.4,'hall_zoya','l','thimble']],
+ 10:[[1,5.16,'hall_miron','r','pencil'],[1,9.13,'hall_miron','l','fresh_receipt'],[2,3.8,'hall_zoya','l','thimble'],
+     [2,6.8,'vera','r','hall_door','pad'],[3,3.40,'hall_lev','r','pencil'],[3,7.63,'hall_lev','l','common_form','pad'],
+     [4,9.55,'hall_zoya','r','card_vera'],[5,3.8,'denis','r','empty_packet'],[6,2.4,'hall_zoya','r','pencil'],
+     [7,5.0,'hall_zoya','r','wool_coat','pad'],[7,11.45,'hall_lev','r','tea_cup'],
+     [8,6.45,'hall_zoya','r','wool_coat','pad'],[8,9.2,'hall_zoya','r','card_vera'],[8,16.3,'hall_zoya','l','thimble'],[7,21.5,'denis','r','hall_chair','seat'],[7,21.56,'denis','r','coat_chair','seat'],[8,21.5,'vera','r','hall_chair','seat'],[8,21.56,'vera','r','coat_chair','seat']]};
 for(const [sid,v] of stages){
  const sc=(await srcModel(v.model)).clone(true),actors={},cam=new T.PerspectiveCamera(42,16/9,.025,100),c=readClip(read(v.clip),stage.curve);
  for(const d of v.cast){const a=stage.actorFrom(await srcModel(d.model),d.role,null);stage.dressVisible(a,'trainee');actors[d.role]=a;}
@@ -52,7 +57,7 @@ for(const [sid,v] of stages){
   frameCamera(cam,c,t,T,B);cam.updateMatrixWorld();out.checked++;
   for(const [,tn,role,side,n,focus] of arr)if(Math.abs(tn-t)<1e-8){
    const a=actors[role],pad=world(a.bones['hand_'+side]).lerp(world(a.bones['middle_01_'+side]),.68),obj=n&&sc.getObjectByName(n);
-   const target=obj?world(obj):pad,focal=focus==='pad'?pad:focus==='head'?world(a.bones.head):target,projection=focal.clone().project(cam);
+   const target=obj?world(obj):pad,focal=focus==='pad'?pad:focus==='head'?world(a.bones.head):focus==='seat'?target.clone().add(B(0,0,.5)):target,projection=focal.clone().project(cam);
    const ray=new T.Raycaster(cam.position.clone(),focal.clone().sub(cam.position).normalize(),0,.01+cam.position.distanceTo(focal));
    const objects=[];sc.traverseVisible(x=>{if(x.isMesh&&x.material&&x!==obj&&(!obj||x.parent!==obj))objects.push(x)});
    const intersections=ray.intersectObjects(objects,false).filter(h=>h.distance<.975*cam.position.distanceTo(focal)).slice(0,3);

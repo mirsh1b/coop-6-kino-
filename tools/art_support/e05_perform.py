@@ -22,6 +22,14 @@ DETAIL=json.loads(DETAIL_PATH.read_text()) if DETAIL_PATH.is_file() else {'pivot
 EXTRA={k:tuple(v) for k,v in DETAIL['pivots'].items()}
 if BASE_NODES&EXTRA.keys():raise ValueError('colliding set/dressing node')
 PIV.update(EXTRA)
+R10_PATH=ROOT/'art/support/e05_receipts.json'
+R10=json.loads(R10_PATH.read_text()) if R10_PATH.is_file() else {'pivots':{},'asset':None}
+EXTRA10={k:tuple(v) for k,v in R10['pivots'].items() if k not in EXTRA}
+if BASE_NODES&EXTRA10.keys() or (R10['pivots'] and not all(tuple(R10['pivots'].get(k,[]))==v for k,v in EXTRA.items())):raise ValueError('incompatible physical receipt layer')
+PIV.update(EXTRA10)
+def add_receipts(p):
+    for k in EXTRA10:p[k]={'transform':[[0,0,0,0,0,0,0,1.]]}
+    for k in ('new_mark_m','mark_lev'):hidden(p,k,0,True)
 def add_detail(p):
     for k in EXTRA:p[k]={'transform':[[0,0,0,0,0,0,0,1.]]}
     for k in ('empty_packet','mark_z'):hidden(p,k,0,True)
@@ -160,7 +168,8 @@ def make_reels(ch,a,p,cams,private=None):
             fp=f'assets/visual/clips/e05_h{ch:02}_{n:02}.json'
             cast=[{'role':k,'model':f'assets/visual/actor{MODELS[k]:02}.glb'} for k in aa]
             rows[sid]={'set':'reading_hall','setup':'measured','model':SET,'cast':cast,'clip':fp}
-            if set(pp)&EXTRA.keys():rows[sid]['dressing']={'model':DETAIL['asset']}
+            if set(pp)&EXTRA10.keys():rows[sid]['dressing']={'model':R10['asset']}
+            elif set(pp)&EXTRA.keys():rows[sid]['dressing']={'model':DETAIL['asset']}
             out[fp]=clip
     return rows,out
 def write(rows,clips,root=ROOT):
