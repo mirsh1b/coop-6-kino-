@@ -31,11 +31,12 @@ const checks={
  6:[ [1,1.11,'hall_lev','r','return_box'],[2,4.7,'hall_zoya','l','coat_pocket_l'],[2,8.35,'hall_zoya','r','coat_pocket_r'],
      [3,9.3,'hall_lev','r','pencil'],[5,3.2,'hall_miron','r','blue_thread'],[6,4.9,'hall_zoya','l',null],
      [7,10.9,'denis','r','tea_cup'],[7,20.44,'denis','r','tea_cup'],[8,12.76,'vera','r','card_vera'],[8,18.1,'hall_zoya','l','card_vera'] ],
- 7:[[1,3.0,'hall_lev','l','box_lid'],[3,3.6,'hall_miron','r','mitten_r'],[4,7.4,'hall_zoya','r','mitten_r'],[5,3.2,'hall_miron','r','mitten_l'],[6,7.1,'hall_miron','r','mitten_l'],[7,13.8,'hall_miron','r','pencil'],[8,2.65,'hall_miron','r','mitten_r']],8:[],9:[],10:[]};
+ 7:[[1,3.0,'hall_lev','l','box_lid'],[3,3.6,'hall_miron','r','mitten_r'],[4,7.4,'hall_zoya','r','mitten_r'],[5,3.2,'hall_miron','r','mitten_l'],[6,7.1,'hall_miron','r','mitten_l'],[7,13.8,'hall_miron','r','pencil'],[8,2.65,'hall_miron','r','mitten_r']],
+ 8:[[1,4.0,'hall_miron','r','cloth_bag'],[2,7.85,'hall_miron','r','cloth_bag','pad'],[3,4.3,'hall_lev','r','common_form'],[4,3.8,'hall_zoya','l','hall_chair','pad'],[4,9.7,'hall_miron','l',null],[5,4.5,'hall_lev','r','common_form'],[6,5.6,'hall_zoya','l',null],[7,5.78,'vera','r','mic_on'],[8,8.4,'hall_miron','r',null]],9:[],10:[]};
 for(const [sid,v] of stages){
  const sc=(await srcModel(v.model)).clone(true),actors={},cam=new T.PerspectiveCamera(42,16/9,.025,100),c=readClip(read(v.clip),stage.curve);
  for(const d of v.cast){const a=stage.actorFrom(await srcModel(d.model),d.role,null);stage.dressVisible(a,'trainee');actors[d.role]=a;}
- if(v.dressing)sc.add((await srcModel(v.dressing.model)).clone(true));
+ if(v.dressing)stage.attachDressing(sc,await srcModel(v.dressing.model));
  const w={n:{},scenery:sc,actors};let record=[];const number=Number(sid.split('.P')[1]),arr=(checks[chapter]||[]).filter(a=>a[0]===number);
  const sampleTimes=[0,c.duration-0.02,...arr.map(a=>a[1])];for(let t=.25;t<c.duration;t+=.25)sampleTimes.push(t);
  for(const t of Array.from(new Set(sampleTimes)).sort((x,y)=>x-y)){
@@ -44,12 +45,12 @@ for(const [sid,v] of stages){
   }
   sc.updateMatrixWorld(true);applyProps(w,c,t,T,B);sc.updateMatrixWorld(true);
   frameCamera(cam,c,t,T,B);cam.updateMatrixWorld();out.checked++;
-  for(const [,tn,role,side,n] of arr)if(Math.abs(tn-t)<1e-8){
+  for(const [,tn,role,side,n,focus] of arr)if(Math.abs(tn-t)<1e-8){
    const a=actors[role],pad=world(a.bones['hand_'+side]).lerp(world(a.bones['middle_01_'+side]),.68),obj=n&&sc.getObjectByName(n);
-   const target=obj?world(obj):pad,projection=target.clone().project(cam);
-   const ray=new T.Raycaster(cam.position.clone(),target.clone().sub(cam.position).normalize(),0,.01+cam.position.distanceTo(target));
+   const target=obj?world(obj):pad,focal=focus==='pad'?pad:target,projection=focal.clone().project(cam);
+   const ray=new T.Raycaster(cam.position.clone(),focal.clone().sub(cam.position).normalize(),0,.01+cam.position.distanceTo(focal));
    const objects=[];sc.traverseVisible(x=>{if(x.isMesh&&x.material&&x!==obj&&(!obj||x.parent!==obj))objects.push(x)});
-   const intersections=ray.intersectObjects(objects,false).filter(h=>h.distance<.975*cam.position.distanceTo(target)).slice(0,3);
+   const intersections=ray.intersectObjects(objects,false).filter(h=>h.distance<.975*cam.position.distanceTo(focal)).slice(0,3);
    const fingerPoints=['index','middle','thumb'].map(f=>{const bone=a.bones[f+'_03_'+side],back=a.bones[f+'_02_'+side];const base=world(bone);return base.clone().add(base.clone().sub(world(back)).multiplyScalar(.72));});
    const xyz=q=>[round(q.x),round(-q.z),round(q.y)];
    const fingers=obj?fingerPoints.map(q=>surface(obj,q)):null;

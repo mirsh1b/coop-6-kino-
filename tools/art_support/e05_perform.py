@@ -16,6 +16,16 @@ SET='assets/visual/e05_reading.glb'
 SPLITS=(0.,12.,24.,38.,60.)
 ANCH=json.loads((ROOT/'art/support/e05_reading.json').read_text())
 PIV={k:tuple(v) for k,v in ANCH['pivots'].items()}
+BASE_NODES=frozenset(PIV)
+DETAIL_PATH=ROOT/'art/support/e05_detail.json'
+DETAIL=json.loads(DETAIL_PATH.read_text()) if DETAIL_PATH.is_file() else {'pivots':{},'asset':None}
+EXTRA={k:tuple(v) for k,v in DETAIL['pivots'].items()}
+if BASE_NODES&EXTRA.keys():raise ValueError('colliding set/dressing node')
+PIV.update(EXTRA)
+def add_detail(p):
+    for k in EXTRA:p[k]={'transform':[[0,0,0,0,0,0,0,1.]]}
+    for k in ('empty_packet','mark_z'):hidden(p,k,0,True)
+
 HE={D:1.80,V:1.70,L:1.76,Z:1.62,M:1.85}
 BOX=('return_box','box_lid','box_insert','blue_thread','thimble')
 COAT=('wool_coat','coat_pocket_l','coat_pocket_r')
@@ -44,7 +54,7 @@ def clipnode(node,start,end,name=''):
     return [[rnd(t-start),*[rnd(x) for x in lookup(node,t,name=='root')]] for t in sorted(times)]
 def face_to(x,y,tx,ty):return rnd(math.degrees(math.atan2(tx-x,-(ty-y))))
 def base_props():
-    return {k:{'transform':[[0,0,0,0,0,0,0,1.]]} for k in PIV}
+    return {k:{'transform':[[0,0,0,0,0,0,0,1.]]} for k in ANCH['pivots']}
 def moved(st,k,t,x,y,z,rx=0,ry=0,rz=0):
     a=PIV[k];put(st[k]['transform'],t,x-a[0],y-a[1],z-a[2],rx,ry,rz,1)
 def relative(st,k,t,x=0,y=0,z=0,rx=0,ry=0,rz=0):
@@ -94,6 +104,8 @@ def inherit(earlier):
                 # The last cut has landed. Unless later respecified, withdraw a released hand naturally.
                 dest['hands'][k]['keys'].append([.8,*val[:3],0])
                 dest['hands'][k]['grip'].append([.8,.12])
+        if actor.get('feet'):
+            dest['_previousFeet']={k:tuple(lookup(track,60)) for k,track in actor['feet'].items()}
         a[role]=dest
     for name,obj in p0.items():
         q={}
@@ -104,8 +116,22 @@ def inherit(earlier):
             if v>.001:q.setdefault('holdChain',[]).append({**h,'weight':[[0,v]]})
         p[name]=q
     return a,p
+def seated_feet(a,r,t0,t1,release=60):
+    # Anchor heels in front of the occupied seat for the seated pose, at metric floor height.
+    actor=a[r];feet=bake(actor,60,actor.pop('_previousFeet',None))
+    vel=.27;marks={}
+    for side,sg,delay in [('l',1,0),('r',-1,.17)]:
+        track=feet[side];start=lookup(track,t0+delay);rt=lookup(actor['root'],t1,True);theta=math.radians(rt[2])
+        end=(rt[0]+sg*.155*math.cos(theta)+vel*math.sin(theta),rt[1]+sg*.155*math.sin(theta)-vel*math.cos(theta),.075)
+        here=[x for x in track if x[0]<t0+delay]
+        here.extend([[t0+delay,*start],[(t0+t1)/2+delay,(start[0]+end[0])*.5,(start[1]+end[1])*.5,.123],[t1+delay,*end]])
+        if release<59:
+            goal=lookup(track,min(60,release+.7));here.extend([[release,*end],[release+.65,*goal]])
+            here.extend(x for x in track if x[0]>release+.65)
+        else:here.append([60,*end])
+        actor['feet'][side]=here
 def finish(a):
-    for ac in a.values():bake(ac,60)
+    for ac in a.values():bake(ac,60,ac.pop('_previousFeet',None))
 def cameras(x):return [[float(t),*map(float,xyz),*map(float,target),lens] for t,xyz,target,lens in x]
 def make_reels(ch,a,p,cams,private=None):
     private=private or {};finish(a);out={};rows={}
@@ -134,6 +160,7 @@ def make_reels(ch,a,p,cams,private=None):
             fp=f'assets/visual/clips/e05_h{ch:02}_{n:02}.json'
             cast=[{'role':k,'model':f'assets/visual/actor{MODELS[k]:02}.glb'} for k in aa]
             rows[sid]={'set':'reading_hall','setup':'measured','model':SET,'cast':cast,'clip':fp}
+            if set(pp)&EXTRA.keys():rows[sid]['dressing']={'model':DETAIL['asset']}
             out[fp]=clip
     return rows,out
 def write(rows,clips,root=ROOT):
@@ -141,7 +168,7 @@ def write(rows,clips,root=ROOT):
     unit=json.loads(target.read_text()) if target.exists() else {'schema':1,'shots':{}}
     if unit.get('schema')!=1:raise ValueError('unknown existing E05 unit format')
     for r in rows.values():
-        for p in [r['model'],*[q['model'] for q in r['cast']]]:
+        for p in [r['model'],*[q['model'] for q in r['cast']],*([r['dressing']['model']] if 'dressing' in r else [])]:
             if not (root/p).is_file():raise ValueError('cannot stage a missing full asset '+p)
     for k,v in clips.items():
         dest=root/k;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
