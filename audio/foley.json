@@ -362,6 +362,14 @@
     "sha256": "cd4f76164eab02c39f96fc260f0e07c71be24b31c51b07360d81f3ee1bf13bfd",
     "url": "/assets/audio/cd4f76164eab02c3.ogg"
   },
+  "FX.49": {
+    "bus": "ambience",
+    "description": "single-wet-caster-crosses-shallow-paving-joint",
+    "durationMs": 280,
+    "loop": false,
+    "sha256": "4c8418075a63b6c51d505ccfc6d5bcba2cce8783e4719e020b5ec74d310427b9",
+    "url": "/assets/audio/4c8418075a63b6c5.ogg"
+  },
   "FX.51": {
     "bus": "ambience",
     "description": "gutter-runoff-onto-broad-galvanized-cart-then-distant",

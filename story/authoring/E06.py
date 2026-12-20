@@ -19,6 +19,7 @@ def build():
     b.fx(s,4.7,9)  # two wet uniform collars settle after the rank tabs are fitted.
     b.fx(s,7.05,44)  # wet umbrella crown seats at 7.450; separate from collars, no added rain loop.
     b.fx(s,0,20,duration=42,loop=True)  # continuous wet paving for this outdoor scene, not a hold-loop or private signal.
+    b.fx(s,34.60,49)  # one wheel meets a water-filled paving seam; no metal or alarm.
     c=b.dec(s,1,'Куда направить первую группу?',[
        b.option(6,2,'denis','D1','К синему автобусу','Группа восемьдесят девять, к синему автобусу. Не по численности, по позывному.','both','radio'),
        b.option(7,2,'denis','D2','К тихому входу','Восемьдесят девять, через сухую сторону к тихому входу. Там передадите одеяла.','both','radio')],

@@ -178,6 +178,13 @@
           "bus": "ambience",
           "durationMs": 42000,
           "loop": true
+        },
+        {
+          "id": "E06.S01.F009",
+          "fxId": "FX.49",
+          "atMs": 34600,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
