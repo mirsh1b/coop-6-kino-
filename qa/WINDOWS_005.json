@@ -1,0 +1,329 @@
+{
+  "kind": "hosted_native_edge_pair",
+  "revision": "75018ed574900ab2e044b951059b15589a4e1fd5",
+  "run": 50640239980,
+  "job": 156258568940,
+  "archiveSha256": "a994dfee42ac61dbbe6332f8a130820920f493d7ebd06e0978412ec316e97c72",
+  "elapsedUnit": "milliseconds unless seconds named",
+  "viewport": [
+    800,
+    450
+  ],
+  "evidence": "Separate extracted copies, two independent Microsoft Edge processes per mode, postmortem host copies, sampled DOM counters, no interception of game responses.",
+  "scope": "Flat diagnostic uses a substituted renderer only; cannot establish cinematic quality. High is unmodified. Virtual Windows Server on loopback; no physical GPU or Radmin VPN was tested. Draw count alone is not a displayed frame. Reported playedMs is not proof of server acceptance. No artistic/audio sign-off.",
+  "modes": {
+    "flat": {
+      "mode": "flat",
+      "check": "passed",
+      "passed": true,
+      "profileVerified": true,
+      "bothChoicePanels": true,
+      "errors": 0,
+      "seconds": 33.88,
+      "savedState": {
+        "validCopies": 2,
+        "sameSnapshot": true,
+        "replicas": {
+          "primary": "valid",
+          "mirror": "valid"
+        },
+        "snapshots": [
+          {
+            "replica": "primary",
+            "generation": 19,
+            "phase": "playing",
+            "sceneRev": 3,
+            "elapsedMs": 0,
+            "confirmed": {},
+            "recovery": {},
+            "firstDecisionResolved": true,
+            "outcomeCode": "E01.S02A"
+          },
+          {
+            "replica": "mirror",
+            "generation": 19,
+            "phase": "playing",
+            "sceneRev": 3,
+            "elapsedMs": 0,
+            "confirmed": {},
+            "recovery": {},
+            "firstDecisionResolved": true,
+            "outcomeCode": "E01.S02A"
+          }
+        ]
+      },
+      "clients": {
+        "denis": {
+          "graphics": "qa-flat/qa-fixture",
+          "reportedDraws": 1600,
+          "lastDisplay": {
+            "phase": "playing",
+            "rev": 3,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": false,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 7,
+            "rafAgeMs": 7,
+            "sampleAgeMs": 132,
+            "ack": 295,
+            "queued": 312
+          },
+          "lastRequests": [
+            {
+              "n": 100,
+              "sent": 29617,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 24000,
+              "recover": true,
+              "full": false,
+              "ms": 4,
+              "outcome": "ok"
+            },
+            {
+              "n": 101,
+              "sent": 29893,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 24000,
+              "recover": true,
+              "full": false,
+              "ms": 5,
+              "outcome": "ok"
+            },
+            {
+              "n": 102,
+              "sent": 30171,
+              "fresh": false,
+              "recover": false,
+              "full": false,
+              "ms": 4,
+              "outcome": "ok"
+            }
+          ]
+        },
+        "vera": {
+          "graphics": "qa-flat/qa-fixture",
+          "reportedDraws": 1600,
+          "lastDisplay": {
+            "phase": "playing",
+            "rev": 3,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": false,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 8,
+            "rafAgeMs": 8,
+            "sampleAgeMs": 121,
+            "ack": 295,
+            "queued": 312
+          },
+          "lastRequests": [
+            {
+              "n": 97,
+              "sent": 28080,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 24000,
+              "recover": true,
+              "full": false,
+              "ms": 4,
+              "outcome": "ok"
+            },
+            {
+              "n": 98,
+              "sent": 28364,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 24000,
+              "recover": true,
+              "full": false,
+              "ms": 8,
+              "outcome": "ok"
+            },
+            {
+              "n": 99,
+              "sent": 28643,
+              "fresh": false,
+              "rev": 3,
+              "playedMs": 161,
+              "recover": true,
+              "full": false,
+              "ms": 4,
+              "outcome": "ok"
+            }
+          ]
+        }
+      }
+    },
+    "high": {
+      "mode": "high",
+      "check": "pair_draw",
+      "passed": false,
+      "profileVerified": false,
+      "bothChoicePanels": false,
+      "errors": 0,
+      "seconds": 134.58,
+      "savedState": {
+        "validCopies": 2,
+        "sameSnapshot": true,
+        "replicas": {
+          "primary": "valid",
+          "mirror": "valid"
+        },
+        "snapshots": [
+          {
+            "replica": "primary",
+            "generation": 46,
+            "phase": "loading",
+            "sceneRev": 2,
+            "elapsedMs": 0,
+            "confirmed": {
+              "denis": 0,
+              "vera": 0
+            },
+            "recovery": {},
+            "firstDecisionResolved": false,
+            "outcomeCode": null
+          },
+          {
+            "replica": "mirror",
+            "generation": 46,
+            "phase": "loading",
+            "sceneRev": 2,
+            "elapsedMs": 0,
+            "confirmed": {
+              "denis": 0,
+              "vera": 0
+            },
+            "recovery": {},
+            "firstDecisionResolved": false,
+            "outcomeCode": null
+          }
+        ]
+      },
+      "clients": {
+        "denis": {
+          "graphics": "software/high",
+          "reportedDraws": 20,
+          "lastDisplay": {
+            "phase": "loading",
+            "rev": 2,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": true,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 11568,
+            "rafAgeMs": 2357,
+            "sampleAgeMs": 2361,
+            "ack": 9
+          },
+          "lastRequests": [
+            {
+              "n": 70,
+              "sent": 115617,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 14,
+              "recover": true,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 71,
+              "sent": 119618,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 14,
+              "recover": true,
+              "full": false,
+              "ms": 8420,
+              "outcome": "timeout"
+            },
+            {
+              "n": 72,
+              "sent": 128336,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 9,
+              "recover": true,
+              "full": true,
+              "ms": 504,
+              "outcome": "ok"
+            }
+          ]
+        },
+        "vera": {
+          "graphics": "software/high",
+          "reportedDraws": 30,
+          "lastDisplay": {
+            "phase": "loading",
+            "rev": 2,
+            "ready": true,
+            "offline": true,
+            "hidden": false,
+            "needsLoad": false,
+            "stalled": true,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 3675,
+            "rafAgeMs": 174,
+            "sampleAgeMs": 15149,
+            "ack": 9
+          },
+          "lastRequests": [
+            {
+              "n": 62,
+              "sent": 114076,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 13,
+              "recover": true,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 63,
+              "sent": 114350,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 13,
+              "recover": true,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 64,
+              "sent": 122352,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 9,
+              "recover": true,
+              "full": false,
+              "ms": 5712,
+              "outcome": "timeout"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "acceptance": {
+    "releaseReady": false,
+    "closedScenes": 0
+  },
+  "next": "Localize the High-only cold/readiness failure before another gated Windows run; repeat genuine mixed audio after presentation recovers."
+}
