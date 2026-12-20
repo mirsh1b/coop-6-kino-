@@ -91,11 +91,37 @@ if receipts:
 k='bag_zip';x,y,z=piv[k]
 for s in (-1,1):
  for i in range(25):cube(k,'bagzip',(x-.108+i*.0087,y+s*.006,z+.003+.0012*sin(i*.5)),(.0044,.0039,.003),.0005)
-cube(k,'ring',(x+.08,y,z+.009),(.019,.011,.006),.002);ribbon(k,'nickel',[(x+.076,y,z+.009),(x+.068,y+.002,z+.021),(x+.050,y+.002,z+.018),(x+.052,y,z+.010)],.0017)
+pullstart=len(groups[k]);cube(k,'ring',(x+.08,y,z+.009),(.019,.011,.006),.002);ribbon(k,'nickel',[(x+.076,y,z+.009),(x+.068,y+.002,z+.021),(x+.050,y+.002,z+.018),(x+.052,y,z+.010)],.0017)
+if receipts:
+ def tag(o,name):
+  vg=o.vertex_groups.new(name=name);vg.add(list(range(len(o.data.vertices))),1.0,'REPLACE')
+ for obj in groups[k][pullstart:]:tag(obj,'travelling_pull')
+ for sg in (-1,1):
+  # Two real fabric tapes over the open mouth. Only the inner lip closes as the slider crosses.
+  pts=[];faces=[]
+  for j in range(25):
+   u=j/24;dx=(u-.5)*.298;arc=sin(u*pi)**.66
+   for v in (0.,.5,1.):
+    inn=.004+.040*arc;outer=.007+.073*arc
+    pts.append((x+dx,y+sg*(inn*(1-v)+outer*v),z+.0016+.0025*sin(v*pi)*arc))
+  for j in range(24):
+   for jv in range(2):
+    ix=j*3+jv;faces.append((ix,ix+3,ix+4,ix+1))
+  obj=surface(k,'shell',pts,faces);tag(obj,'zip_welt')
 for k,parts in groups.items():
  bpy.ops.object.select_all(action='DESELECT')
  for ob in parts:ob.select_set(True)
  bpy.context.view_layer.objects.active=parts[0];bpy.ops.object.join();o=bpy.context.object;o.name=k;bpy.context.scene.cursor.location=piv[k];bpy.ops.object.origin_set(type='ORIGIN_CURSOR',center='MEDIAN')
+ if receipts and k=='bag_zip':
+  o.shape_key_add(name='Basis',from_mix=False);m=o.shape_key_add(name='closed',from_mix=False)
+  vg={h.index:h.name for h in o.vertex_groups}
+  for vtx in o.data.vertices:
+   names={vg[gr.group] for gr in vtx.groups};co=vtx.co.copy()
+   if 'travelling_pull' in names:co.x-=.167
+   if 'zip_welt' in names:
+    ax=max(0,min(1,co.x/.298+.5));arc=sin(ax*pi)**.66;inn=.004+.040*arc;outer=.007+.073*arc;amount=max(0,min(1,(outer-abs(co.y))/max(.001,outer-inn)))
+    co.y-= math.copysign(amount*(inn-.0007),co.y);co.z-=.0015*amount
+   m.data[vtx.index].co=co
 bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',export_cameras=False,export_lights=False,export_animations=False,export_extras=False)
 (ROOT/('art/support/e05_receipts.json' if receipts else 'art/support/e05_detail.json')).write_text(json.dumps({'schema':1,'asset':'assets/visual/'+base+'.glb','pivots':piv,'source':'Original Blender geometry, details, materials; two packed procedural fibre maps from the authored reading room. No commercial fonts or copyrighted recording used.'},indent=2)+'\n')
 print(out,out.stat().st_size)
