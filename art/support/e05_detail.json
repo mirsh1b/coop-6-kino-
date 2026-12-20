@@ -1,0 +1,47 @@
+{
+  "schema": 1,
+  "asset": "assets/visual/e05_hall_desk.glb",
+  "pivots": {
+    "table_mic": [
+      0.84,
+      -0.237,
+      0.803
+    ],
+    "mic_on": [
+      0.864,
+      -0.274,
+      0.828
+    ],
+    "empty_packet": [
+      -1.18,
+      -0.07,
+      0.803
+    ],
+    "column_stroke": [
+      -0.67,
+      0.43,
+      0.807
+    ],
+    "crossed_stroke": [
+      -0.67,
+      0.43,
+      0.807
+    ],
+    "mark_m": [
+      -0.095,
+      -0.23,
+      0.81
+    ],
+    "mark_z": [
+      0.42,
+      -0.19,
+      0.81
+    ],
+    "bag_zip": [
+      1.16,
+      -0.08,
+      1.021
+    ]
+  },
+  "source": "Original Blender geometry, details, materials; two packed procedural fibre maps from the authored reading room. No commercial fonts or copyrighted recording used."
+}
