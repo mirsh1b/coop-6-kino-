@@ -329,5 +329,13 @@
     "loop": false,
     "sha256": "9f395d9c563b1b7ff8e9cb3d07d2a0494735adca6e8b824acacdf5b096fc5b3d",
     "url": "/assets/audio/9f395d9c563b1b7f.ogg"
+  },
+  "FX.43": {
+    "bus": "ambience",
+    "description": "two-paper-cup-bases-rest-on-painted-roof",
+    "durationMs": 3540,
+    "loop": false,
+    "sha256": "ce704fdb822bc53514466b463d6646d3aefe90e3a06f97532fa7daeca1b1fe45",
+    "url": "/assets/audio/ce704fdb822bc535.ogg"
   }
 }

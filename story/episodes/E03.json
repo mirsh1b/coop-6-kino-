@@ -1932,6 +1932,19 @@
           "speaker": "vera",
           "text": "Рита, синяя чашка у меня. Привезу к чаю.",
           "bus": "speech"
+        },
+        {
+          "id": "E03.S05.F011",
+          "fxId": "FX.43",
+          "atMs": 19200,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.bond.mutual",
+              true
+            ]
+          }
         }
       ],
       "outcomes": [

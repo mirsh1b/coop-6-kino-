@@ -122,5 +122,6 @@ def build():
     b.say(s,29.3,48,'denis','Пап, велозвонок привезу. Тот самый.','denis','speech','Семейное голосовое из своей половины машины.')
     b.say(s,29.3,49,'vera','Рита, синяя чашка у меня. Привезу к чаю.','vera','speech','Тихо сестре, отдельно от второго места.')
     s['outcomes']=[route('E04.S01')];s['edit']={'action':[[0,12000],[16000,25000],[30000,33000]],'decisionAction':False}
+    b.fx(s,19.2,43,when=F('bond.mutual',True)) # two cups meet the roof at 19.200 and 22.400 only in the mutual take.
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)
