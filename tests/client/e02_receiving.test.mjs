@@ -41,3 +41,9 @@ test('actual authored props, rather than only planning markers, remain framed on
  for(let j=0;j<=Math.ceil((end-start)*12);j++){const t=Math.min(end,start+j/12),pos=at(c,n,t).slice(0,3).map((v,k)=>v+base[k]);frameCamera(cam,rt,t,T,vec);cam.updateMatrixWorld(true);const p=vec(...pos).project(cam);assert.ok(Math.abs(p.x)<.75&&Math.abs(p.y)<.72&&p.z>0&&p.z<1,[i,t,p.x,p.y,p.z]);}
  }
 });
+
+test('phone glass faces its holder on both square seats, not a second viewer',()=>{
+ for(const i of [3,4,5,6]){const rawClip=raw(i),owner=i%2?'denis':'vera',id='sq_phone_'+owner[0],pv=owner==='denis'?[.97,1.41]:[2.36,1.70];
+ for(let j=0;j<=rawClip.duration*4;j++){const t=j/4,[x,y]=sample(rawClip.actors[owner].root,t),v=at(rawClip,id,t),rad=v[5]*Math.PI/180;
+ const dx=x-(v[0]+pv[0]),dy=y-(v[1]+pv[1]);assert.ok(Math.sin(rad)*dx-Math.cos(rad)*dy>.18,[i,t,dx,dy]);}}
+});

@@ -44,16 +44,21 @@ def transform_at(name, points, pivot=None):
 def rider(clip, name, motion, lane):
     old=clip['actors'][name]
     root=tail(old,'root')
+    # Loaded bed rails are only waist-high. Plant both shoes as before, but let
+    # the pelvis settle toward the rail, otherwise a straight-legged passenger
+    # gestures 25–40cm above the metal. The initial pose is the previous cut.
+    lean,depth={'portera':(.13,-.34),'porterc':(-.18,-.43),'porterd':(.12,-.29)}[name]
+    settle=rows((0,0),(.33,.73),(.85,1),(19,1))
     def key(t):
         dx, dz = at(motion,t)
         return dx, lane, dz
     times = sorted({q[0] for q in motion}|{i/8 for i in range(153)})
-    a = rig([(t,root[0]+x,root[1],root[2]) for t,x,_ in motion],
+    a = rig([(t,root[0]+key(t)[0],root[1]+lean*at(settle,t)[0],root[2]) for t in sorted({q[0] for q in motion}|{q[0] for q in settle})],
             [(0,*tail(old,'neck')),(3.2,0,-13,1),(8.6,4,8,-2),
              (13.7,1,7,0),(16.4,6,-6,1),(19,1,-7,0)],
             [(0,*tail(old,'spine')),(3.4,3,-2,0),(9.0,1,-1,0),
              (15,-4,1,0),(17.4,0,0,0),(19,0,0,0)])
-    a['elevation']=[[t,.728+key(t)[2]] for t in times]
+    a['drop']=[[t,depth*u] for t,u in settle];a['elevation']=[[t,.728+key(t)[2]] for t in times]
     a['feet']={s:[[t,f[-1][1]+key(t)[0],f[-1][2],f[-1][3]+key(t)[2]] for t in times] for s,f in old['feet'].items()}
     for side, h in old['hands'].items():
         x,y,z,w=tail(h,'keys')
@@ -160,14 +165,16 @@ def square(prior_actors,prior):
     routes={
       'denis':[(0,.88,1.29,105),(3,.99,1.43,138),(5.9,1.29,1.57,136),(8.3,1.32,1.60,136),(10.4,1.19,1.53,100),(13,1.03,1.61,71),(15.6,1.05,1.68,49),(18.1,1.06,1.68,37),(21.2,1.07,1.70,21),(24.4,1.11,1.74,30),(29,1.14,1.77,27)],
       'vera':[(0,-.52,1.10,143),(3,.02,1.35,179),(7,.53,1.43,167),(9,.66,1.42,154),(13,1.73,1.13,112),(16,2.16,1.48,130),(19.8,2.22,1.56,141),(23,2.24,1.51,153),(25.8,2.17,1.53,156),(29,2.06,1.58,-143)],
-      'asya':[(0,1.69,2.90,47),(3.3,1.77,2.93,24),(5.4,1.85,2.87,-1),(7.7,1.92,2.86,-7),(9.6,1.85,2.91,-8),(12.9,1.65,2.99,13),(16,1.64,3.01,17),(21,1.73,3.04,-4),(25.3,1.74,3.05,9),(29,1.75,3.08,14)],
+      'asya':[(0,1.69,2.90,47),(3.3,1.77,2.93,24),(5.4,1.85,2.70,-1),(7.7,1.92,2.70,-7),(9.6,1.85,2.72,-8),(12.9,1.65,2.99,13),(16,1.64,3.01,17),(21,1.73,3.04,-4),(25.3,1.74,3.05,9),(29,1.75,3.08,14)],
       'timur':[(0,2.21,1.35,164),(3.3,1.83,1.55,168),(5.8,1.68,1.77,149),(7.4,1.73,1.79,147),(9.6,1.72,1.76,154),(12.4,1.36,1.84,129),(15.1,1.00,1.78,143),(17.2,.36,1.86,148),(19.8,.17,2.02,148),(22.9,.20,2.54,126),(24,.27,2.57,123),(29,.27,2.57,123)],
       'porterb':[(0,.67,2.82,-93),(3,.55,2.77,-88),(6.4,.30,2.66,-72),(9.7,.06,2.76,-111),(12.3,.07,2.81,-93),(16,.21,2.89,66),(21,.34,2.94,68),(29,.40,2.95,62)],
-      'portere':[(0,2.04,3.05,-85),(3,1.80,3.05,-77),(6.4,1.28,3.02,-79),(9.7,1.24,3.05,-99),(12.3,1.28,3.05,-91),(16,1.38,3.01,29),(21,1.43,2.99,36),(29,1.45,3.02,40)]}
+      'portere':[(0,2.04,3.05,-85),(3,1.80,3.05,-77),(6.4,1.28,3.02,-79),(9.7,1.24,3.05,-99),(12.3,1.28,3.05,-91),(16,1.24,3.03,29),(21,1.25,3.01,36),(29,1.26,3.04,40)]}
     for i,(name,locs) in enumerate(routes.items()):
         a=rig(locs,[(0,3,-5+i,0),(3.0+i*.1,6,6+i,1),(5.8,12,-9,1),(8.7,16,4,-2),(10.6,5,-11,0),
                      (13,2,7,-1),(16.2,9,-14,2),(20.8,7,5,-1),(24.7,2,13,0),(29,3,7,0)],
                  [(0,0,0,0),(4.3,4,0,0),(6.4,11,-4,2),(9.4,8,-2,1),(13,0,2,0),(19.3,4,-2,0),(24,1,1,0),(29,0,0,0)])
+        if name=='timur':a['drop']=[[0,0],[10.4,0],[12.9,-.10],[15.4,-.23],[18.5,-.20],[24,-.235],[25,-.20],[26.5,0],[29,0]]
+        if name=='asya':a['drop']=[[0,0],[4.4,0],[5.8,-.095],[9.4,-.11],[11.3,0],[29,0]]
         bake(a,29);actors[name]=a
     # Passengers remain on deck, with their weight on the same pair of shoes
     # and hands on the same rail; only glances and shoulders respond at the stop.
@@ -175,7 +182,7 @@ def square(prior_actors,prior):
         old=prior_actors[name];dx,dy=bank-truck[0],-truck[1]
         x,y,yaw=tail(old,'root');a=rig([(0,x+dx,y+dy,yaw),(29,x+dx,y+dy,yaw)],
               [(0,*tail(old,'neck')),(4,4,-15,2),(10,-2,6,0),(14,6,2,1),(22.4,1,10,1),(29,3,0,0)])
-        a['elevation']=[[0,.728],[29,.728]]
+        a['elevation']=[[0,.728],[29,.728]];a['drop']=[[0,tail(old,'drop')[0]],[29,tail(old,'drop')[0]]]
         a['feet']={}
         for side,marks in old['feet'].items():
             _,fx,fy,fz=marks[-1];a['feet'][side]=[[t,fx+dx,fy+dy,fz] for t in (0,29)]
@@ -198,20 +205,20 @@ def square(prior_actors,prior):
     # The viewer sees the phone backs, not a copy of the other seat's content.
     devices={'sq_phone_d':('denis','l',(.11,-.23),1.31,(.97,1.41,1.13)),
              'sq_phone_v':('vera','l',(.12,-.22),1.38,(2.36,1.70,1.15)),
-             'sq_pen':('denis','r',(-.13,-.23),1.06,(.98,1.41,1.0)),
+             'sq_pen':('denis','r',(-.13,-.23),1.245,(.98,1.41,1.0)),
              'sq_wipe':('vera','r',(-.13,-.21),1.37,(2.39,1.72,1.12))}
     for n,(name,side,offset,height,pivot) in devices.items():
         vals=[];h=[]
         for t in times:
             x,y,yaw=vector(actors[name]['root'],t);dx,dy=turn(*offset,yaw)
             z=height+at([[0,-.25],[12,-.24],[14,-.06],[15.4,0],[20.6,0],[22.7,-.02],[25.7,-.25],[29,-.25]],t)[0]
-            if n=='sq_pen':z+=at([[0,0],[20,0],[22.8,-.23],[29,-.23]],t)[0]
+            if n=='sq_pen':z+=at([[0,0],[20,0],[22.8,-.060],[29,-.060]],t)[0]
             if n=='sq_wipe':
                 # Surface follows the opposite supported hand for three wiping arcs.
                 phase=math.pi*(t-14.2);extent=at([[0,0],[13.2,0],[15,1],[19.1,1],[20.9,0],[29,0]],t)[0]
                 dx0,dy0=turn(.12+math.sin(phase)*.046,-.233,yaw)
                 dx,dy=dx+(dx0-dx)*extent,dy+(dy0-dy)*extent;z+=.033*math.cos(phase)*extent
-            vals.append((t,x+dx,y+dy,z,0,0,yaw));h.append((t,x+dx,y+dy,z-.022,1))
+            vals.append((t,x+dx,y+dy,z,0,0,(yaw+180 if n in ('sq_phone_d','sq_phone_v') else yaw)));h.append((t,x+dx,y+dy,z-.022,1))
         props[n]=transform_at(n,vals,pivot)
         anchor(actors[name],side,h,[(0,.30),(14,.47),(22,.40),(29,.28)])
     props['sq_display']=transform_at('sq_display',[(0,3.02,2.72,1.47,0,0,0),(29,3.02,2.72,1.47,0,0,0)],(.45,3.53,1.83))

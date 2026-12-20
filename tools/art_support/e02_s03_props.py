@@ -6,7 +6,7 @@ import math,sys,struct,json
 import bpy
 from mathutils import Vector
 from math import sin,cos,pi
-ROOT=Path(__file__).resolve().parents[2];SRC=Path(sys.argv[sys.argv.index('--')+1]).resolve() if '--' in sys.argv else ROOT
+ROOT=Path(__file__).resolve().parents[2];SRC=Path(next((a for a in sys.argv[sys.argv.index('--')+1:] if not a.startswith('--')),str(ROOT))).resolve() if '--' in sys.argv else ROOT
 def palette():
  out={}
  for name,col,rough,metal,e in [
@@ -18,7 +18,7 @@ def palette():
   out[name]=m
  return out
 piv={'sq_wrap':(0,0,0),'sq_buckle':(0,0,0),'sq_arrow':(0,0,0),'sq_lift':(1.87,2.05,.728),'sq_post':(0,0,0),'sq_board':(1.21,2.92,.98),'sq_hatch':(2.45,2.03,1.18),
-     'sq_map':(-.10,3.38,1.49),'sq_display':(.45,3.53,1.83),'sq_pen':(.98,1.41,1.0),'sq_phone_d':(.97,1.41,1.13),'sq_phone_v':(2.36,1.70,1.15),'sq_wipe':(2.39,1.72,1.12)}
+     'sq_far_window':(.86,3.407,1.66),'sq_map':(-.10,3.38,1.49),'sq_display':(.45,3.53,1.83),'sq_pen':(.98,1.41,1.0),'sq_phone_d':(.97,1.41,1.13),'sq_phone_v':(2.36,1.70,1.15),'sq_wipe':(2.39,1.72,1.12)}
 def mesh(k,pts,faces,mat,smooth=False):
  data=bpy.data.meshes.new(k);base=piv[k];data.from_pydata([tuple(a-base[j] for j,a in enumerate(pt)) for pt in pts],[],faces);data.materials.append(mats[mat]);data.update();ob=bpy.data.objects.new(k+'_s03part',data);bpy.context.collection.objects.link(ob);ob.location=base
  if smooth:
@@ -87,6 +87,21 @@ def make(seat,place):
     for n in range(4):box(k,(x+.22*j,y-.039,z-.166-n*.010),(.19-.015*n,.005,.004),'ink')
    k='sq_display';x,y,z=piv[k];box(k,(x,y,z),(.41,.036,.16),'phone');box(k,(x,y-.021,z),(.37,.005,.12),'glass')
    for j in range(4):box(k,(x-.11+j*.068,y-.03,z+.018*cos(j)),(.044,.005,.006),'mark')
+   # An actual recessed window on the opaque masonry return, beside rather than
+   # over the map. Layered sill, inner dark recess, coloured panes and beads
+   # create optical depth from the other end of the square.
+   k='sq_far_window';cx,cy,cz=.86,3.407,1.66
+   box(k,(cx,cy,cz),(.59,.072,.46),'post')
+   box(k,(cx,cy-.039,cz),(.518,.010,.379),'soot')
+   for j in (-1,1):
+    for h in (-1,1):
+     xx=cx+.127*j;zz=cz+.091*h;box(k,(xx,cy-.046,zz),(.237,.008,.163),'glass')
+     # Dim interior reveal at the upper edge and a wet pane reflection.
+     box(k,(xx,cy-.051,zz+.066),(.202,.003,.012),'green')
+     rod(k,(xx-.061,cy-.053,zz-.025),(xx-.018,cy-.053,zz+.034),.0025,'zinc',6)
+   for xx in (cx-.268,cx,cx+.268):box(k,(xx,cy-.064,cz),(.021,.040,.413),'green')
+   for zz in (cz-.207,cz,cz+.207):box(k,(cx,cy-.063,zz),(.55,.039,.020),'green')
+   box(k,(cx,cy-.068,cz-.229),(.665,.153,.033),'zinc');box(k,(cx,cy-.080,cz+.238),(.63,.149,.034),'post')
    k='sq_wipe';x,y,z=piv[k];mesh(k,[(x-.068,y-.043,z),(x+.074,y-.049,z+.008),(x+.066,y+.043,z+.012),(x-.076,y+.051,z+.002)],[(0,1,2,3)],'rag')
   k='sq_phone_'+seat;x,y,z=piv[k];box(k,(x,y,z),(.074,.015,.142),'phone');box(k,(x,y-.009,z),(.064,.002,.121),'glass')
   rod(k,(x-.012,y-.012,z-.059),(x+.008,y-.012,z-.059),.0017,'zinc',6)
@@ -98,6 +113,8 @@ def make(seat,place):
  dest=ROOT/('assets/visual/e02_s03_'+place+'_'+seat+'.glb')
  bpy.ops.export_scene.gltf(filepath=str(dest),export_format='GLB',export_animations=False,export_cameras=False,export_lights=False,export_yup=True,export_extras=False)
  print(place,seat,dest.stat().st_size)
-for pl in ('street','square'):
- for seat in ('d','v'):make(seat,pl)
+if '--v-square-only' in sys.argv:make('v','square')
+else:
+ for pl in ('street','square'):
+  for seat in ('d','v'):make(seat,pl)
 (ROOT/'art/support/e02_s03_pivots.json').write_text(json.dumps(piv,indent=2)+'\n')
