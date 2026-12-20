@@ -1,0 +1,71 @@
+{
+  "schema": 1,
+  "scene": "E04.S01",
+  "build": "b6f031cc4f70613c0fc006222d1c4f75a884f8a7",
+  "setup": "two separate local Chromium processes; default High, 1280x720, 1x; verified 953 retail runtime files and ordinary return of both saved seats; no Windows/Radmin claim",
+  "preparation": {
+    "previousChoicesEarned": 12,
+    "previousScenes": 17,
+    "previousPlaybackReviewed": false,
+    "bothReopenedAtMs": [
+      0,
+      0
+    ]
+  },
+  "rendezvousDeadlineSeconds": 170,
+  "outcome": "startup rendezvous timed out; two Paused/Recovery clocks at 1926ms. No visible ballot, actual decision, scene departure or full motion/audio review.",
+  "recordings": {
+    "denis": {
+      "viewportSegments": 29,
+      "audioSegments": 29,
+      "audioChunks": 283,
+      "lostAudioChunks": 0,
+      "roleAudioClosed": true,
+      "lastState": {
+        "sceneRev": 19,
+        "phase": "playing",
+        "paused": true,
+        "pauseReasons": [
+          "recovery"
+        ],
+        "elapsedMs": 1926
+      },
+      "lastRecovery": {
+        "sceneRev": 19,
+        "fromMs": 15,
+        "toMs": 1926,
+        "ready": true
+      },
+      "stageBuffer": "1280x720",
+      "softwareFrameCounterAtExit": 10
+    },
+    "vera": {
+      "viewportSegments": 29,
+      "audioSegments": 29,
+      "audioChunks": 286,
+      "lostAudioChunks": 0,
+      "roleAudioClosed": true,
+      "lastState": {
+        "sceneRev": 19,
+        "phase": "playing",
+        "paused": true,
+        "pauseReasons": [
+          "recovery"
+        ],
+        "elapsedMs": 1926
+      },
+      "lastRecovery": null,
+      "stageBuffer": "1280x720",
+      "softwareFrameCounterAtExit": 1
+    }
+  },
+  "roleObservations": {
+    "denis": "Previously hidden receiver enters on the near side and actual exposed eyes are readable in the sampled opening. Repeated pose and connection/recovery badge visible; other hand opens beside the steering rim instead of wrapping it. Independent reviewers U and M4; issue remains open.",
+    "vera": "Reviewer M3: motion and camera progressed; around 19–23 seconds into the recording, a connection pause was followed by a visible rewind to a prior pose. Long held sections followed. No ballot appeared."
+  },
+  "postOptics": "126 half-second pose probes, actual eye exposed for 31/31 P01 samples and all five device bands visible in 26/26 held poses. These measurements do not certify pacing, acting or sound.",
+  "sound": "M5: both role mixes closed with zero dropped chunks. Only short opening audio was reachable before the hold; later expected cues cannot be called absent. No subjective listening signoff.",
+  "accepted": false,
+  "worldsVisitedBeyondTarget": false,
+  "finalZIP": false
+}

@@ -1,0 +1,180 @@
+{
+  "schema": 1,
+  "kind": "closed_real_independent_role_mixes_limited_playback",
+  "scene": "E02.S03",
+  "build": "79f3a9a76ecf43892a16df42308a5e8f229bcaed",
+  "normalSpeed": true,
+  "resolution": [
+    1280,
+    720
+  ],
+  "bothRecordersClosed": true,
+  "bothRolesAtMs": 32033,
+  "authoredMs": 48000,
+  "realDriverSeconds": 326.21,
+  "phaseWallSeconds": {
+    "playing": 56.65,
+    "hold": 269.56
+  },
+  "distinctControl": {
+    "orderedPairs": 90,
+    "rawFalsePairs": [
+      [
+        "E02.L049",
+        "E02.L021"
+      ]
+    ],
+    "discardedWindowsOnChangedVoice": {
+      "3414": [
+        "E02.L021"
+      ],
+      "3840": [
+        "E02.L021"
+      ]
+    }
+  },
+  "confirmedAssetSHA256": {
+    "E02.L049": "5c3fbb8fa8c76fdae2484f3e81ba6964b334abcaf0fb76ee47bdc3c54a5b234d",
+    "E02.L025": "e58baa4b919c32218809f18a1e70904ef5d4dca3eda24c5ed31ed01a52bccaa7"
+  },
+  "seats": {
+    "denis": {
+      "sha256": "c9b46bcc2ad58152d0de687cf9e1664f8c082ee545f17cdb41becb281a6d3884",
+      "rawBytes": 671158,
+      "chunks": 315,
+      "lostChunks": 0,
+      "wallSpanMs": 361636,
+      "clockDecodedMs": 361573,
+      "stopClockResidualMs": 63,
+      "truePeakDBTP": [
+        -3.23,
+        -3.23
+      ],
+      "overFullScaleSamples": [
+        0,
+        0
+      ],
+      "attainedVoiceSequences": {
+        "E02.L018": {
+          "confirmed": true,
+          "matchedDistinctWindows": 9,
+          "eligibleDistinctWindows": 10
+        },
+        "E02.L021": {
+          "confirmed": true,
+          "matchedDistinctWindows": 4,
+          "eligibleDistinctWindows": 10
+        },
+        "E02.L049": {
+          "confirmed": true,
+          "matchedDistinctWindows": 8,
+          "eligibleDistinctWindows": 10
+        },
+        "E02.L024": {
+          "confirmed": true,
+          "matchedDistinctWindows": 11,
+          "eligibleDistinctWindows": 18
+        },
+        "E02.L025": {
+          "confirmed": true,
+          "matchedDistinctWindows": 6,
+          "eligibleDistinctWindows": 18
+        }
+      },
+      "unreachedCue": "E02.L026",
+      "foreignStrongWindowCount": 0,
+      "uniqueRepeatCandidates": [],
+      "rawRepeatWindowCount": 0,
+      "maximumObservedExtraWithinOneSourcePhrase": {
+        "extraMs": 34568,
+        "source": "E02.L018",
+        "sourceMs": [
+          1920,
+          2880
+        ],
+        "fileMs": [
+          13287,
+          48815
+        ]
+      }
+    },
+    "vera": {
+      "sha256": "b8b7e3cc0b62985a467d22c671750556d66ab7ada7e2159524d4c2d99ef95fe3",
+      "rawBytes": 739293,
+      "chunks": 358,
+      "lostChunks": 0,
+      "wallSpanMs": 361526,
+      "clockDecodedMs": 361507,
+      "stopClockResidualMs": 19,
+      "truePeakDBTP": [
+        -3.12,
+        -3.12
+      ],
+      "overFullScaleSamples": [
+        0,
+        0
+      ],
+      "attainedVoiceSequences": {
+        "E02.L018": {
+          "confirmed": true,
+          "matchedDistinctWindows": 8,
+          "eligibleDistinctWindows": 10
+        },
+        "E02.L021": {
+          "confirmed": true,
+          "matchedDistinctWindows": 8,
+          "eligibleDistinctWindows": 10
+        },
+        "E02.L049": {
+          "confirmed": true,
+          "matchedDistinctWindows": 7,
+          "eligibleDistinctWindows": 10
+        },
+        "E02.L024": {
+          "confirmed": true,
+          "matchedDistinctWindows": 15,
+          "eligibleDistinctWindows": 18
+        },
+        "E02.L025": {
+          "confirmed": true,
+          "matchedDistinctWindows": 10,
+          "eligibleDistinctWindows": 18
+        }
+      },
+      "unreachedCue": "E02.L026",
+      "foreignStrongWindowCount": 0,
+      "uniqueRepeatCandidates": [],
+      "rawRepeatWindowCount": 2,
+      "maximumObservedExtraWithinOneSourcePhrase": {
+        "extraMs": 23973,
+        "source": "E02.L021",
+        "sourceMs": [
+          1050,
+          2598
+        ],
+        "fileMs": [
+          79485,
+          105006
+        ]
+      }
+    }
+  },
+  "earReviewed": false,
+  "sceneAccepted": false,
+  "betweenRoles": {
+    "sourceUniqueWindowsWithBoth": 30,
+    "signedSkewDenisMinusVeraMsAtFirstActualOpeningLandmark": 66,
+    "signedSkewDenisMinusVeraMsAtChangedOpeningLandmark": 39,
+    "maxObservedAbsoluteSkewMs": 21476,
+    "maxSkewWitness": [
+      "E02.L018",
+      1458
+    ],
+    "clockCaveat": "Epoch plus packet-clock projection, not a physical audio interface or absolute video lip-sync measurement. Start landmarks do not summarize later holds."
+  },
+  "limits": [
+    "Only 32.033s of the scene was reached. Later cue at 37.300s cannot be marked missing. Different late source master for L025 in this recorded build.",
+    "All unique repeat candidates absent; the only raw repeat hits were identical wording shared across different known source masters. An absence of detected duplicates is not proof every sample was heard once.",
+    "Full-scene listening and artistic acceptance remain outstanding; long interruptions and inter-role divergence prevent release."
+  ]
+}

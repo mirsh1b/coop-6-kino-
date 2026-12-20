@@ -1,0 +1,153 @@
+{
+  "schema": 1,
+  "kind": "recorded_normal_rate_two_seat_mix_measurements",
+  "scene": "E04.S01",
+  "build": "b6f031cc4f70613c0fc006222d1c4f75a884f8a7",
+  "resolution": [
+    1280,
+    720
+  ],
+  "captureRate": 1,
+  "independentSeats": true,
+  "bothClocksFinalized": true,
+  "driverPhaseWallSeconds": null,
+  "reachedEndOfWholeFilm": null,
+  "targetLeftOnBoth": false,
+  "driverOutcome": null,
+  "seats": {
+    "denis": {
+      "captureSha256": "a58a14c46abbbbfadebb47d8c1e94fcd5966a1cc196f69fce8a262881c5abb2d",
+      "rawBytes": 65947,
+      "lostChunks": 0,
+      "wallSpanMs": 170517,
+      "decodedPacketClockMs": 170484,
+      "recordedSamplesMs": 169680,
+      "stopClockResidualMs": 33,
+      "maxPacketGapMs": 54.0,
+      "packetGapsOver50Ms": 1,
+      "truePeakDBTP": [
+        -8.22,
+        -8.22
+      ],
+      "samplesAboveFS": [
+        0,
+        0
+      ],
+      "expectedConfirmed": [],
+      "foreignSequenceCount": 0,
+      "foreignCandidateStrongAnchorCount": 0,
+      "repeatedSpeechAnchorCandidates": 0,
+      "maxIntraSpeechStretchByCue": {
+        "E04.L001": null,
+        "E04.L003": null,
+        "E04.L004": null,
+        "E04.L006": null
+      },
+      "physicalEffects": {
+        "FX.15": {
+          "sequenceConfirmed": false,
+          "strongWindows": 0,
+          "availableWindows": 2,
+          "maxCorrelation": 0.2485
+        },
+        "FX.20": {
+          "sequenceConfirmed": false,
+          "strongWindows": 0,
+          "availableWindows": 36,
+          "maxCorrelation": 0.136
+        }
+      },
+      "capturedChunks": 283,
+      "lastAuthoritativeMs": 1926,
+      "lastFrameClaimMs": 15,
+      "qualifiedOpeningVoice": [],
+      "notProvenInObservedInterval": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "noEvidenceForLateCues": true
+    },
+    "vera": {
+      "captureSha256": "4cce2fe650de9f644eaf1f1c834101f0179ea32930978d559fe63b4802deb5c9",
+      "rawBytes": 112226,
+      "lostChunks": 0,
+      "wallSpanMs": 170214,
+      "decodedPacketClockMs": 170225,
+      "recordedSamplesMs": 169500,
+      "stopClockResidualMs": -11,
+      "maxPacketGapMs": 34.0,
+      "packetGapsOver50Ms": 0,
+      "truePeakDBTP": [
+        -7.82,
+        -7.82
+      ],
+      "samplesAboveFS": [
+        0,
+        0
+      ],
+      "expectedConfirmed": [
+        "E04.L002"
+      ],
+      "foreignSequenceCount": 0,
+      "foreignCandidateStrongAnchorCount": 0,
+      "repeatedSpeechAnchorCandidates": 0,
+      "maxIntraSpeechStretchByCue": {
+        "E04.L002": {
+          "sourceMs": [
+            180,
+            480
+          ],
+          "inFileMs": [
+            10873,
+            11183
+          ],
+          "extraVsNaturalMs": 10,
+          "minimumCorrelation": 0.865
+        },
+        "E04.L005": null
+      },
+      "physicalEffects": {
+        "FX.15": {
+          "sequenceConfirmed": false,
+          "strongWindows": 0,
+          "availableWindows": 2,
+          "maxCorrelation": 0.234
+        },
+        "FX.20": {
+          "sequenceConfirmed": false,
+          "strongWindows": 1,
+          "availableWindows": 36,
+          "maxCorrelation": 0.8975
+        }
+      },
+      "capturedChunks": 286,
+      "lastAuthoritativeMs": 1926,
+      "lastFrameClaimMs": 1926,
+      "qualifiedOpeningVoice": [
+        "E04.L002"
+      ],
+      "notProvenInObservedInterval": [
+        "E04.L005"
+      ],
+      "noEvidenceForLateCues": true
+    }
+  },
+  "earReviewed": false,
+  "sceneAccepted": false,
+  "beforeComparison": {
+    "report": "qa/MIX_E04_RECAPTURE_PARTIAL.json",
+    "beforeBuild": "8823e4e7947ae1c90461af6ab9318b0b34c8acd6",
+    "beforeCompletion": "interrupted, no final flush",
+    "priorMaxSourceStretchMs": {
+      "denis": 14011,
+      "vera": 13917
+    },
+    "limit": "Same scene and normal 1280x720 High; different sessions. Mean rate and recorder liveness can differ. This is not a controlled diagnosis. All speech in this scene is private, not a basis for shared-speech skew."
+  },
+  "method": "Offline unprimed tests on recorded physical game bus against exact pinned OGGS. Sequence >=2 strong 320ms windows at >=.80 correlation and <=55ms spacing error. Ambiguous repeats are candidates, not audible duplicate proof. Intra-phrase pause measurements compare unambiguous consecutive anchors <=1.8 s apart. No artistic, Windows or lip-sync acceptance.",
+  "outcome": "Recorder files finalized. Playback did not complete scene: last authoritative positions 1926ms of 46000; final state recovery on both. Later unavailable cues are not missing-speech defects. Different progress and conditions prohibit before/after comparison of later pauses.",
+  "referenceControl": "All 30 ordered pairs among these 6 distinct private voice masters were compared: zero isolated strong (.80) cross-matches. E04 does not provide common speech to score between-role skew.",
+  "reproduce": "python tools/audio/compare_capture.py CAPTURE --repo . --prefix E04.L001 E04.L002 E04.L003 E04.L004 E04.L005 E04.L006 FX.15 FX.20 --out PRIVATE_REPORT.json"
+}
