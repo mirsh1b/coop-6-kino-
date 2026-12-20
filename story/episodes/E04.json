@@ -338,7 +338,14 @@
           "kind": "stage",
           "atMs": 20000,
           "durationMs": 16000,
-          "cameraId": "left"
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.stop.match",
+              true
+            ]
+          },
+          "variant": "R1"
         },
         {
           "id": "E04.S02.P06",
@@ -346,7 +353,44 @@
           "kind": "stage",
           "atMs": 20000,
           "durationMs": 16000,
-          "cameraId": "right"
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.stop.match",
+              true
+            ]
+          },
+          "variant": "R1"
+        },
+        {
+          "id": "E04.S02.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.stop.match",
+              false
+            ]
+          },
+          "variant": "R2"
+        },
+        {
+          "id": "E04.S02.P10",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 20000,
+          "durationMs": 16000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.stop.match",
+              false
+            ]
+          },
+          "variant": "R2"
         },
         {
           "id": "E04.S02.P07",

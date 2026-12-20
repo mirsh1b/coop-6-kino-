@@ -23,3 +23,30 @@ class E04(unittest.TestCase):
             self.assertEqual(bool(got & {'E04.L028','E04.L029','E04.L030','E04.L031'}),role=='V3')
             self.assertEqual(w.flag['elder.with'],'asya')
             self.assertNotIn('lie',[e['kind'] for e in w.events.values()])
+
+    def test_match_continuations_join_common_camera_through_real_clip_poses(self):
+        from pathlib import Path
+        root=BASE.parent/'assets/visual/clips'; opening=self.x['E04.S01'];s=self.x['E04.S02']
+        shots={x['id']:x for x in s['shots']}
+        for d,v in itertools.product(('D1','D2'),('V1','V2')):
+            w=World();self.assertEqual(advance(opening,w,dict(denis=d,vera=v)),s['id'])
+            matched=(d,v)==('D1','V1');self.assertIs(w.flag['stop.match'],matched)
+            for i,role in enumerate(SEATS):
+                clips=active_timeline(s,w,role)
+                want=(1+i if matched else 3+i,5+i if matched else 9+i,7+i)
+                self.assertEqual([(a,z) for a,z,_ in clips],[(0,20000),(20000,36000),(36000,53000)])
+                self.assertEqual([x[2] for x in clips],[s['id']+f'.P{n:02}' for n in want])
+                actual=[]
+                for start,end,ident in clips:
+                    var=shots[ident].get('variant');postfix='_'+var.lower() if var else ''
+                    p=root/('e04_'+ident.lower().replace('.','_')+postfix+'.json')
+                    reel=json.loads(p.read_bytes())
+                    self.assertEqual(reel['duration']*1000,end-start)
+                    actual.append(reel)
+                # Compare the real published movement at the 20s split and 36s join.
+                # Root directions are included: no cut may silently twist either person.
+                for subject in ('older','vera'):
+                    for before,after in zip(actual,actual[1:]):
+                        self.assertEqual(before['actors'][subject]['root'][-1][1:],after['actors'][subject]['root'][0][1:],(d,v,role,subject))
+                self.assertIs('e04_pharmacy_door' in actual[1]['props'],not matched)
+                self.assertIs('asya' in actual[1]['actors'],not matched)
