@@ -727,7 +727,56 @@
           "kind": "stage",
           "atMs": 0,
           "durationMs": 21000,
-          "cameraId": "left"
+          "cameraId": "left",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.trophy.real",
+                    true
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.trophy.real",
+                    false
+                  ]
+                }
+              ]
+            }
+          },
+          "variant": "N"
+        },
+        {
+          "id": "E03.S03.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 21000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.trophy.real",
+              true
+            ]
+          },
+          "variant": "R"
+        },
+        {
+          "id": "E03.S03.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 21000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.trophy.real",
+              false
+            ]
+          },
+          "variant": "S"
         },
         {
           "id": "E03.S03.P02",
@@ -735,7 +784,56 @@
           "kind": "stage",
           "atMs": 0,
           "durationMs": 21000,
-          "cameraId": "right"
+          "cameraId": "right",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.court.testimony",
+                    "mic"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.court.testimony",
+                    "paper"
+                  ]
+                }
+              ]
+            }
+          },
+          "variant": "N"
+        },
+        {
+          "id": "E03.S03.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 21000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.court.testimony",
+              "mic"
+            ]
+          },
+          "variant": "M"
+        },
+        {
+          "id": "E03.S03.P10",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 21000,
+          "cameraId": "right",
+          "when": {
+            "eq": [
+              "flag.court.testimony",
+              "paper"
+            ]
+          },
+          "variant": "P"
         },
         {
           "id": "E03.S03.P03",
