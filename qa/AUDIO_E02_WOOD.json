@@ -1,0 +1,26 @@
+{
+  "mode": "fx",
+  "assets": 1,
+  "sampleMs": 470,
+  "bytes": 2564,
+  "maxTruePeak": 0.14223,
+  "peakId": "FX.35",
+  "fail": [],
+  "warnings": [],
+  "missing": [],
+  "earReviewed": false,
+  "kind": "original_location_practical",
+  "scene": "E02.S04",
+  "cue": "FX.35",
+  "bothViewsUseSameBaseMotion": true,
+  "verticalTravelM": 0.18,
+  "contactMs": 7100,
+  "quietFabricFinish": true,
+  "noHeavyDropAndNoSecondPaperNoise": true,
+  "existingBranchesAndTimingsUnchanged": true,
+  "foregroundComparison": [
+    "E02.L029",
+    "E02.L030"
+  ],
+  "sceneAccepted": false
+}

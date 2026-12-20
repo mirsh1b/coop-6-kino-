@@ -1209,6 +1209,13 @@
           "speaker": "vera",
           "text": "Белый лист уже выбрал за человека. Мне нужен не лист, а наш ответ.",
           "bus": "speech"
+        },
+        {
+          "id": "E02.S04.F011",
+          "fxId": "FX.35",
+          "atMs": 7000,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
