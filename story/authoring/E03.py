@@ -73,6 +73,7 @@ def build():
     for i,tag in enumerate(('done','declined','open','sealed'),1):s['rules'].append(rule(A('denis',f'D{i}'),effect({'private.denis.job':tag},[event('E03.JOB.D.'+str(i),'duty','denis')])))
     for i,ok in ((1,True),(2,False)):s['rules'].append(rule(A('vera',f'V{i}'),effect({'map.checked':ok})))
     s['outcomes']=[route(ID(4))];s['edit']={'action':[[0,18000],[21000,39000],[43000,53000]],'decisionAction':True}
+    b.fx(s,8.08,36) # Same sleeve closure for both insertions, no cue can identify the private result.
     s=b.scene(4,'После очереди',53)
     for i,(ok,mark) in enumerate([(True,'Нина и Вера обходят весь забор, смотрят на запертую старую калитку с другой стороны и чертят короткий проход двумя штрихами.'),(False,'Они возвращаются к сцене коротким путём. Тёмный конец нового забора остаётся вне их наблюдения; на бумаге лишь фотография зелёной стены.')]):
         b.pair(s,1+2*i,0,20,'gate',mark,'Проглядывают движения Веры за щитком, не слышно её приватного ответа.','Карандаш или снимок остаются отдельной, видимой уликой.','Заштрихованный или неразмеченный лист сложен в синий чехол.',F('map.checked',ok),'R1' if ok else 'R2')

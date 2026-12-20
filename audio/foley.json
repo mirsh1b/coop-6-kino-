@@ -281,5 +281,13 @@
     "loop": false,
     "sha256": "5bedef9f1dfa659206e48e655fc5cebe41e48afb0ffb0d2e7b055304416f4bfc",
     "url": "/assets/audio/5bedef9f1dfa6592.ogg"
+  },
+  "FX.36": {
+    "bus": "ambience",
+    "description": "transparent-sleeve-short-soft-zipper",
+    "durationMs": 790,
+    "loop": false,
+    "sha256": "56fa8a0c8cae4949228a14d7e1f023e3ca4321f8fe17ca769993ab334c8a85e7",
+    "url": "/assets/audio/56fa8a0c8cae4949.ogg"
   }
 }

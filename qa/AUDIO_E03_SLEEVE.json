@@ -1,0 +1,24 @@
+{
+  "mode": "fx",
+  "assets": 1,
+  "sampleMs": 790,
+  "bytes": 6702,
+  "maxTruePeak": 0.06521,
+  "peakId": "FX.36",
+  "fail": [],
+  "warnings": [],
+  "missing": [],
+  "earReviewed": false,
+  "kind": "original_location_practical",
+  "scene": "E03.S03",
+  "cue": "FX.36",
+  "identicalNativeProjectionAcrossTwoSeatsAndTwoOutcomes": true,
+  "strokeBeginsMs": 8080,
+  "closureEndsMs": 8700,
+  "existingBranchesAndTimingsUnchanged": true,
+  "foregroundComparison": [
+    "E03.L019",
+    "E03.L020"
+  ],
+  "sceneAccepted": false
+}
