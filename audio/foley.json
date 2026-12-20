@@ -345,5 +345,13 @@
     "loop": false,
     "sha256": "ce704fdb822bc53514466b463d6646d3aefe90e3a06f97532fa7daeca1b1fe45",
     "url": "/assets/audio/ce704fdb822bc535.ogg"
+  },
+  "FX.44": {
+    "bus": "ambience",
+    "description": "wet-umbrella-opens-soft-crown",
+    "durationMs": 720,
+    "loop": false,
+    "sha256": "2638d930d34714322f2409354eef92845f60cf4c4a124f7708080324108a926a",
+    "url": "/assets/audio/2638d930d3471432.ogg"
   }
 }

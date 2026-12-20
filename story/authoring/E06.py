@@ -17,6 +17,8 @@ def build():
     b.say(s,16.3,4,'g11','Мне написала женщина из центра. Она готова говорить, только не рядом с общим микрофоном. Имя в эфире не повторяйте.','vera','radio')
     b.say(s,27.2,5,'lida','Сейчас у вас два входа. Разошлёте людей в разные места — потеряете время на встречу одеял с теми, кто их принёс.','both','radio')
     b.fx(s,4.7,9)  # two wet uniform collars settle after the rank tabs are fitted.
+    b.fx(s,7.05,44)  # wet umbrella crown seats at 7.450; separate from collars, no added rain loop.
+    b.fx(s,0,20,duration=42,loop=True)  # continuous wet paving for this outdoor scene, not a hold-loop or private signal.
     c=b.dec(s,1,'Куда направить первую группу?',[
        b.option(6,2,'denis','D1','К синему автобусу','Группа восемьдесят девять, к синему автобусу. Не по численности, по позывному.','both','radio'),
        b.option(7,2,'denis','D2','К тихому входу','Восемьдесят девять, через сухую сторону к тихому входу. Там передадите одеяла.','both','radio')],

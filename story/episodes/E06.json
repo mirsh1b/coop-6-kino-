@@ -162,6 +162,22 @@
           "atMs": 4700,
           "visibility": "both",
           "bus": "ambience"
+        },
+        {
+          "id": "E06.S01.F007",
+          "fxId": "FX.44",
+          "atMs": 7050,
+          "visibility": "both",
+          "bus": "ambience"
+        },
+        {
+          "id": "E06.S01.F008",
+          "fxId": "FX.20",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 42000,
+          "loop": true
         }
       ],
       "outcomes": [
