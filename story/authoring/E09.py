@@ -116,9 +116,9 @@ def build():
     g1=b.line(165,4,'g13','Метка на оригинале и край снимка совпали. В общий чат ушла учебная копия, не новый отчёт. Теперь это можно проверить.','both','radio')
     g2=b.line(166,4,'g13','Оригинал и снимок никто не сопоставил. Не буду подписывать красивую догадку, даже если на неё уже поставили реакции.','both','radio')
     for seat in ROLES:
-        b.cue(s,p1,23.8,allof(F('outside',seat),F('teams.double'),F('teams.secondWorker','timur')),who=seat)
-        b.cue(s,desk,23.8,allof(F('outside',seat),F('teams.double'),F('teams.secondWorker','lida')),who=seat)
-        b.cue(s,p2,23.8,allof(F('outside',seat),off(F('teams.double'))),who=seat)
+        b.cue(s,p1,23.8,allof(F('outside',seat),F('inside',ROLES[1-ROLES.index(seat)]),F('teams.double'),F('teams.secondWorker','timur')),who=seat)
+        b.cue(s,desk,23.8,allof(F('outside',seat),F('inside',ROLES[1-ROLES.index(seat)]),F('teams.double'),F('teams.secondWorker','lida')),who=seat)
+        b.cue(s,p2,23.8,allof(F('outside',seat),F('inside',ROLES[1-ROLES.index(seat)]),off(F('teams.double'))),who=seat)
         b.cue(s,g1,23.8,allof(F('inside',seat),F('screenshot.verified')),who=seat)
         b.cue(s,g2,23.8,allof(F('inside',seat),off(F('screenshot.verified'))),who=seat)
 
