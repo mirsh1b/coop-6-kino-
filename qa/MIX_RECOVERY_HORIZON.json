@@ -1,0 +1,78 @@
+{
+  "schema": 1,
+  "kind": "native_two_audio_graph_recovery_horizon_AB",
+  "baselineSourceBuild": "be504733f877f55111df4bbd2567f845e214419c",
+  "samePublishedAudioSHA256": "eeaedef7b3b16991f70dcf06a0b1da0322097f7fc3ce5bd7df68be9de80498cc",
+  "sourceCue": "E02.L008",
+  "ordinaryAudioImportsIdenticalAtPatchBase": true,
+  "scope": "2 independent local Chromium 151 processes per A/B arm, production native role checkpoint and role-granted original file. Same real game mixer, speaker, buses, media cookies and output path; no microphone, tones, synthetic speech or WebGL. Controlled lower-layer playback timing; this is NOT an entire gameplay screening with render/network.",
+  "recoveryRangeMs": [
+    1334,
+    2718
+  ],
+  "nextGrantedRangeMs": [
+    2718,
+    3518
+  ],
+  "noFurtherFilmMixerTickForMs": 4950,
+  "results": {
+    "baseline": {
+      "denis": {
+        "fileSha256": "31a8ce934eed4b192d79616be2cdb7efafaaef9ad6dd66e02a80414d22e9bb73",
+        "realMediaRecorderChunks": 13,
+        "lostChunks": 0,
+        "nativeGraphCount": 1,
+        "medianOpeningOriginalCorrelation": 0.952,
+        "independentOpeningHits": 3,
+        "silenceAfterAuthorizedEndDbFS_300to2600ms": -20.73,
+        "rememberedSourceMsWhenReopening": 5167.868,
+        "sourceOffsetAllowedAtReopenMs": 2518,
+        "laterAuthorizedSuffixCorrelationNearActualReopen": 0.0,
+        "laterAnchorAtCaptureMs": 4972
+      },
+      "vera": {
+        "fileSha256": "474288fecef6b4fd79874ccf6868f58a038b693855424b195c737e2f7608f3d3",
+        "realMediaRecorderChunks": 13,
+        "lostChunks": 0,
+        "nativeGraphCount": 1,
+        "medianOpeningOriginalCorrelation": 0.9525,
+        "independentOpeningHits": 5,
+        "silenceAfterAuthorizedEndDbFS_300to2600ms": -20.74,
+        "rememberedSourceMsWhenReopening": 5167.868,
+        "sourceOffsetAllowedAtReopenMs": 2518,
+        "laterAuthorizedSuffixCorrelationNearActualReopen": 0.0,
+        "laterAnchorAtCaptureMs": 5035
+      }
+    },
+    "corrected": {
+      "denis": {
+        "fileSha256": "de7990a7387fafdec3488c1b5586700e8e103a75acd8fd654134d42a7a80364f",
+        "realMediaRecorderChunks": 14,
+        "lostChunks": 0,
+        "nativeGraphCount": 1,
+        "medianOpeningOriginalCorrelation": 0.9978,
+        "independentOpeningHits": 7,
+        "silenceAfterAuthorizedEndDbFS_300to2600ms": -180.0,
+        "rememberedSourceMsWhenReopening": 2518,
+        "sourceOffsetAllowedAtReopenMs": 2518,
+        "laterAuthorizedSuffixCorrelationNearActualReopen": 0.9461,
+        "laterAnchorAtCaptureMs": 5790
+      },
+      "vera": {
+        "fileSha256": "0614558e1294b0dd09e0e4b1499a5addb3dd06e55144d327429679b8d8bbd279",
+        "realMediaRecorderChunks": 14,
+        "lostChunks": 0,
+        "nativeGraphCount": 1,
+        "medianOpeningOriginalCorrelation": 0.9978,
+        "independentOpeningHits": 7,
+        "silenceAfterAuthorizedEndDbFS_300to2600ms": -180.0,
+        "rememberedSourceMsWhenReopening": 2518,
+        "sourceOffsetAllowedAtReopenMs": 2518,
+        "laterAuthorizedSuffixCorrelationNearActualReopen": 0.9739,
+        "laterAnchorAtCaptureMs": 5802
+      }
+    }
+  },
+  "humanListening": false,
+  "gameplayAccepted": false
+}

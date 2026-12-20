@@ -28,7 +28,7 @@ export class SceneMixer {
     this.context=context; this.fetcher=fetcher; this.base=base; this.sends={};
     this.volumes={speech:1,radio:.92,ambience:.68}; this.cache=new Map();
     this.heard=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
-    this.longBed=new TakeBed(this);this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
+    this.untilMs=Infinity;this.longBed=new TakeBed(this);this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
   }
   async unlock() {
     if (!this.context) { const C=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -102,16 +102,23 @@ export class SceneMixer {
     if(long&&!this.longBed.buffer){const url=localMedia(issued.url,this.base);this.longBed.charge(this.cache.get(url)?.buffer,take.totalMs);this.cache.delete(url);}
     this.cues=tracks.filter(c=>!long||c!==issued).map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
   }
-  update(t, playing, speed=1, {waiting=false,idleMs=0,leadMs=0}={}) {
+  update(t, playing, speed=1, {waiting=false,idleMs=0,leadMs=0,untilMs=Infinity}={}) {
     this.lastPosition=t;
     if(!this.ready||this.context?.state!=='running'){this.stop();return;}
-    const pre=Math.max(0,Math.min(5000,Number(leadMs)||0))/1000;this.longBed.run(playing||waiting,pre);
+    // A recovering seat has an authoritative finite interval. The AudioContext
+    // can keep running for seconds without the next rAF; enforce the end on the
+    // audio thread itself, not just on the next film tick. Ordinary play is unbounded.
+    const edge=Number.isFinite(untilMs)?Math.max(0,untilMs):Infinity;
+    if(edge!==this.untilMs){this.stopVoices();this.untilMs=edge;}
+    const pre=Math.max(0,Math.min(5000,Number(leadMs)||0))/1000;
+    this.longBed.run(playing||waiting,pre,edge===Infinity?null:{key:String(this.key)+'@'+edge,ms:Math.max(0,edge-t)});
     if(!playing){if(this.nodes.size||this.ducked)this.stopVoices();if(waiting)this.waitBed(t,idleMs);else this.stopBed();return;}
     this.stopBed();
     const now=this.context.currentTime; let talk=false;
     for(const c of this.cues){
       const file=this.cache.get(c.url); if(!file) continue;
-      const looping=!!(c.loop&&c.fxId&&c.bus==='ambience');const limit=looping?c.durationMs:Math.min(file.buffer.duration*1000,c.durationMs||Infinity);
+      const looping=!!(c.loop&&c.fxId&&c.bus==='ambience');const full=looping?c.durationMs:Math.min(file.buffer.duration*1000,c.durationMs||Infinity);
+      const limit=Math.min(full,edge-c.atMs);if(limit<=0) continue;
       // Do not bend the pitch of spoken words in response to LAN jitter.
       const audioRate=c.bus==='ambience'?speed:1;
       if(c.atMs<=t && t<c.atMs+limit && c.bus!=='ambience') talk=true;

@@ -172,7 +172,7 @@ export class Screen{
   this.lastFrame=playing?t:0;if(playing)this.frames++;
   const idle=waiting?Math.max(0,t-this.choiceAt):0;
   if(scheduled&&t<this.gate.due){/* The audio thread is already armed. A paused rAF must not cancel it. */}
-  else this.mixer.update(tscene,playing,resuming||scheduled?1:this.clock.rate||1,{waiting,idleMs:idle});
+  else this.mixer.update(tscene,playing,resuming||scheduled?1:this.clock.rate||1,{waiting,idleMs:idle,untilMs:resuming?this.catchUp.hi:undefined});
   const activeRoleRelay=authorizedRelay(s),canRelay=!!activeRoleRelay&&waiting&&!this.localError;
   const oldDone=this.relay.done;this.relay.update(canRelay);
   if(activeRoleRelay?.own&&this.relay.done&&s.self.relayNeedsAck&&this.relayAck!==this.relay.key&&t>=(this.relayRetryAt||0)){
