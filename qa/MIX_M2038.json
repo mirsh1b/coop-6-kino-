@@ -1,0 +1,426 @@
+{
+  "schema": 1,
+  "kind": "real_two_client_game_only_audio_signal",
+  "scope": "E01.S01 to first-choice UI only; no selected outcome",
+  "input": {
+    "os": "Linux",
+    "browsers": "two independent Chrome for Testing 151 processes",
+    "quality": "High, software renderer, 480x270 on each",
+    "sourceAudioGitRevision": "66dff647bc0e7fde5cbb9af6fe7c7d25bc6f48d4",
+    "localClientChange": "M2-038 hold presentation optimisation atop local QA baseline; not a claim that the entire client matches the baseline commit",
+    "noCaptureHookAudioInjection": true
+  },
+  "method": "Compare separately recorded L/R game output to the content-verified source; normalized correlation in 320 ms windows. Strict sequences require two >=0.80 anchors at expected internal spacing, +/-55 ms. Packet integrity is not a listening review.",
+  "earReviewed": false,
+  "visualSynchronizationApproved": false,
+  "sceneAccepted": false,
+  "seats": {
+    "denis": {
+      "captureFileSha256": "5e8882e43b6d05a92c0fecee43246437ea5d9d6f4bcbf97f4ed3ee15587b296f",
+      "sizeBytes": 433318,
+      "chunks": 136,
+      "lostChunks": 0,
+      "audioPacketGapsOver50Ms": 0,
+      "maxPacketGapMs": 34.0,
+      "truePeakDBTPPerChannel": [
+        -3.0,
+        -3.0
+      ],
+      "samplesOverFullScalePerChannel": [
+        0,
+        0
+      ],
+      "lines": {
+        "E01.L001": {
+          "sequenceConfirmed": false,
+          "numberOfAnchorsAtOrAbove080": 2,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9809
+        },
+        "E01.L002": {
+          "sequenceConfirmed": true,
+          "numberOfAnchorsAtOrAbove080": 8,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9815
+        },
+        "E01.L003": {
+          "sequenceConfirmed": false,
+          "numberOfAnchorsAtOrAbove080": 0,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.3893
+        },
+        "E01.L004": {
+          "sequenceConfirmed": true,
+          "numberOfAnchorsAtOrAbove080": 4,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9983
+        },
+        "E01.L005": {
+          "sequenceConfirmed": false,
+          "numberOfAnchorsAtOrAbove080": 5,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9994
+        }
+      }
+    },
+    "vera": {
+      "captureFileSha256": "8fa769e417618f3cba4104061e1834ab41aedb4c320ce3eb3717ad0a01cfdd48",
+      "sizeBytes": 400424,
+      "chunks": 126,
+      "lostChunks": 0,
+      "audioPacketGapsOver50Ms": 0,
+      "maxPacketGapMs": 29.0,
+      "truePeakDBTPPerChannel": [
+        -2.8,
+        -2.8
+      ],
+      "samplesOverFullScalePerChannel": [
+        0,
+        0
+      ],
+      "lines": {
+        "E01.L001": {
+          "sequenceConfirmed": true,
+          "numberOfAnchorsAtOrAbove080": 5,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9834
+        },
+        "E01.L002": {
+          "sequenceConfirmed": false,
+          "numberOfAnchorsAtOrAbove080": 0,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.4979
+        },
+        "E01.L003": {
+          "sequenceConfirmed": true,
+          "numberOfAnchorsAtOrAbove080": 7,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9893
+        },
+        "E01.L004": {
+          "sequenceConfirmed": true,
+          "numberOfAnchorsAtOrAbove080": 3,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9655
+        },
+        "E01.L005": {
+          "sequenceConfirmed": true,
+          "numberOfAnchorsAtOrAbove080": 6,
+          "numberOfAnchorsWithRepeatCandidate": 0,
+          "maxCorr": 0.9935
+        }
+      }
+    }
+  },
+  "matchingCommonAnchors": [
+    {
+      "line": "E01.L001",
+      "sourceMs": 1638,
+      "minCorr": 0.9637,
+      "veraMinusDenisMs": 94
+    },
+    {
+      "line": "E01.L001",
+      "sourceMs": 3360,
+      "minCorr": 0.8744,
+      "veraMinusDenisMs": 2527
+    },
+    {
+      "line": "E01.L004",
+      "sourceMs": 1158,
+      "minCorr": 0.9196,
+      "veraMinusDenisMs": 82
+    },
+    {
+      "line": "E01.L004",
+      "sourceMs": 1920,
+      "minCorr": 0.9655,
+      "veraMinusDenisMs": -2832
+    },
+    {
+      "line": "E01.L005",
+      "sourceMs": 126,
+      "minCorr": 0.8262,
+      "veraMinusDenisMs": 1475
+    },
+    {
+      "line": "E01.L005",
+      "sourceMs": 480,
+      "minCorr": 0.9107,
+      "veraMinusDenisMs": 15
+    },
+    {
+      "line": "E01.L005",
+      "sourceMs": 2400,
+      "minCorr": 0.8441,
+      "veraMinusDenisMs": 2968
+    },
+    {
+      "line": "E01.L005",
+      "sourceMs": 2988,
+      "minCorr": 0.8651,
+      "veraMinusDenisMs": 49
+    },
+    {
+      "line": "E01.L005",
+      "sourceMs": 3360,
+      "minCorr": 0.9935,
+      "veraMinusDenisMs": -1213
+    }
+  ],
+  "sceneClockComparisons": [
+    {
+      "seat": "vera",
+      "line": "E01.L001",
+      "sourceMs": [
+        2436,
+        3360
+      ],
+      "fileMs": [
+        22113,
+        27508
+      ],
+      "minCorr": 0.8795,
+      "extraIntervalVsSourceMs": 4471,
+      "nominalScenePositionMs": [
+        3836,
+        4760
+      ],
+      "samplesAroundScenePosition": [
+        {
+          "observerElapsedSecondsRounded": 24,
+          "seats": {
+            "denis": {
+              "ack": 3765,
+              "stalled": true,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 3868,
+              "stalled": true,
+              "recovery": false,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 27,
+          "seats": {
+            "denis": {
+              "ack": 4648,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            },
+            "vera": {
+              "ack": 3868,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 29,
+          "seats": {
+            "denis": {
+              "ack": 4693,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 4681,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seat": "denis",
+      "line": "E01.L004",
+      "sourceMs": [
+        1158,
+        1638
+      ],
+      "fileMs": [
+        61705,
+        65069
+      ],
+      "minCorr": 0.9196,
+      "extraIntervalVsSourceMs": 2884,
+      "nominalScenePositionMs": [
+        16608,
+        17088
+      ],
+      "samplesAroundScenePosition": [
+        {
+          "observerElapsedSecondsRounded": 62,
+          "seats": {
+            "denis": {
+              "ack": 16244,
+              "stalled": true,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 15692,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 64,
+          "seats": {
+            "denis": {
+              "ack": 16864,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 16542,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 67,
+          "seats": {
+            "denis": {
+              "ack": 16958,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 17456,
+              "stalled": true,
+              "recovery": false,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 68,
+          "seats": {
+            "denis": {
+              "ack": 18196,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            },
+            "vera": {
+              "ack": 17456,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            }
+          }
+        }
+      ]
+    },
+    {
+      "seat": "vera",
+      "line": "E01.L005",
+      "sourceMs": [
+        960,
+        2400
+      ],
+      "fileMs": [
+        71295,
+        77215
+      ],
+      "minCorr": 0.9756,
+      "extraIntervalVsSourceMs": 4480,
+      "nominalScenePositionMs": [
+        19410,
+        20850
+      ],
+      "samplesAroundScenePosition": [
+        {
+          "observerElapsedSecondsRounded": 72,
+          "seats": {
+            "denis": {
+              "ack": 19271,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            },
+            "vera": {
+              "ack": 19351,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 75,
+          "seats": {
+            "denis": {
+              "ack": 19516,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 19912,
+              "stalled": true,
+              "recovery": false,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 77,
+          "seats": {
+            "denis": {
+              "ack": 20366,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            },
+            "vera": {
+              "ack": 20519,
+              "stalled": false,
+              "recovery": true,
+              "hold": null
+            }
+          }
+        },
+        {
+          "observerElapsedSecondsRounded": 79,
+          "seats": {
+            "denis": {
+              "ack": 20967,
+              "stalled": true,
+              "recovery": false,
+              "hold": null
+            },
+            "vera": {
+              "ack": 20690,
+              "stalled": false,
+              "recovery": false,
+              "hold": null
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "A long interval between two source matches is measured in the captured signal; it is not itself proof of silent output for the whole interval.",
+    "No repeated high-confidence anchors detected in this sample is not a guarantee of no very short repeats.",
+    "Rounded observer elapsed and per-seat displayed frame receipts correspond to approximate scene intervals. No shared absolute sync timestamp was saved for trace.json/trace.log samples, so they cannot prove onset or cause. No explicit hold reason recorded in the matched intervals; recovery/stalled flags were present on both clients.",
+    "Sample is one local software-rendered opening. Windows, physical Radmin, all other scenes/branches, normal GPU rendering and subjective listening are unverified."
+  ]
+}
