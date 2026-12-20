@@ -79,7 +79,7 @@ def published_visual_media(art,episodes):
             if not re.fullmatch(r'assets/visual/portraits/[A-Za-z0-9_-]+\.webp',p):raise ValueError('guest artwork must be a fixed local WebP')
             portraits.add(p)
         refs.add(p)
-    def visual(v):
+    def visual(v, shot_id=None):
         if not isinstance(v,dict):return
         for key in ('model','modelUrl','lite','clip','card'):
             if v.get(key):add(v[key])
@@ -89,17 +89,29 @@ def published_visual_media(art,episodes):
                     or not isinstance(d['model'],str) or not re.fullmatch(r'/?assets/visual/[A-Za-z0-9_-]{1,96}\.glb',d['model'])):
                 raise ValueError('invalid packaged dressing model')
             add(d['model'])
+        if 'archiveToneCuts' in v:
+            # Masks are applied by the host; all three real alternate takes
+            # must ship, but arbitrary hidden paths are never collected.
+            table=v['archiveToneCuts']
+            if shot_id not in ('E05.S02.P21','E05.S02.P22') or not isinstance(table,dict) or set(table)!={'clean','improv','suspect'}:
+                raise ValueError('invalid packaged archive desk table')
+            for tone,cut in table.items():
+                expected_clip=f'assets/visual/clips/e05_ledger_end_{tone}_{shot_id[-2:]}.json'
+                expected_dress=f'assets/visual/e05_ledger_end_{tone}.glb'
+                if cut!={'clip':expected_clip,'dressing':{'model':expected_dress}}:
+                    raise ValueError('invalid packaged archive desk cut')
+                add(expected_clip);add(expected_dress)
         for a in v.get('cast',[]):visual(a)
         for row in v.get('portraits',[]):add(row.get('photo'),True)
         for o in v.get('performances',{}).values():
             if o.get('clip'):add(o['clip'])
             for row in o.get('portraits',[]):add(row.get('photo'),True)
-    for v in art.get('shots',{}).values():visual(v)
+    for sid,v in art.get('shots',{}).items():visual(v,sid)
     for ep in episodes:
         for scene in ep.get('scenes',{}).values():
             for shot in scene.get('shots',[]):
                 if shot.get('url'):add(shot['url'])
-                visual(shot.get('visual'))
+                visual(shot.get('visual'),shot.get('id'))
     return refs,portraits
 
 def assert_still_webp(data):

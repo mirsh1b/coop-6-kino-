@@ -61,6 +61,8 @@ def build():
     s['edit']={'action':[[0,19500],[23000,40500],[44000,54000]],'decisionAction':True,'participation':{'g02':[[4000,47000]]}}
     b.fx(s,17.02,39,when=F('cover.pair','11')) # only the visible joint path with the shared wire basket.
     b.fx(s,21.23,42,when=F('cover.pair','12')) # single drop caught by the textile in both visible cuts.
+    b.fx(s,50.88,46) # shared power key reaches detent at exactly the indicator's off frame.
+    b.fx(s,0,23,duration=56,loop=True)  # all cuts stay inside the same archive reading room, one shared air/street bed.
     s=b.scene(3,'Одна лишняя секунда',46)
     for i,(src,mark) in enumerate([('witness','Служащая достаёт опорный оригинал сама и прикладывает к промокшей распечатке, ставит личную подпись рядом со временем.'),('official','Служащая вызывает дежурную для официального акта. Друзья самостоятельно переносят тяжёлую сухую коробку к закрытому окну учёта.'),('duplicate','Выдаётся бледная копия без заверенного времени. Архивариус просит освободить нижнюю полку; друзья несут обе коробки сами.')]):
         b.pair(s,1+i*2,0,17,'archive',mark,'На каждом пути другой носитель и иной человек подтверждает время.','Активная РД-связь на соседнем устройстве; чужое личное окно не видно.','Работа продолжается даже когда легенда раскрыта.',F('archive.source',src),'R'+str(i+1))

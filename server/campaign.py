@@ -340,6 +340,35 @@ class Campaign:
         return {**base, **_pick(selected,("clip","portraits"))}
 
     @staticmethod
+    def _closing_archive_desk(base, shot_id, world):
+        """One saved E05 result selects one physical closing take on the host.
+        IDs, timeline, choice and saves stay unchanged. No state table is projected.
+        Pre-tone saves with a valid persisted answer pair recover the existing
+        storyboard result; unknown or malformed historical state stays neutral.
+        """
+        if not base or 'archiveToneCuts' not in base:
+            return base
+        table = base['archiveToneCuts']
+        if (shot_id not in ('E05.S02.P21', 'E05.S02.P22') or not isinstance(table, dict)
+                or set(table) != {'clean', 'improv', 'suspect'}):
+            raise StoryError("invalid archive desk cut table")
+        for tone, cut in table.items():
+            if (not isinstance(cut, dict) or set(cut) != {'clip', 'dressing'}
+                    or cut['clip'] != f"assets/visual/clips/e05_ledger_end_{tone}_{shot_id[-2:]}.json"
+                    or cut['dressing'] != {'model': f'assets/visual/e05_ledger_end_{tone}.glb'}):
+                raise StoryError("invalid archive desk cut")
+        flags = world.get('flags')
+        if not isinstance(flags, dict):
+            return base
+        tone = flags.get('cover.tone')
+        if not isinstance(tone, str) or tone not in table:
+            pair = flags.get('cover.pair')
+            tone = ({'11':'clean','22':'clean','33':'clean','12':'improv','23':'improv',
+                     '32':'improv','13':'suspect','21':'suspect','31':'suspect'}.get(pair)
+                    if isinstance(pair, str) else None)
+        return {**base, **table[tone]} if tone is not None else base
+
+    @staticmethod
     def _portraits(visual, role, world, allowed, grant, stable):
         rows = visual.get("portraits", [])
         if not isinstance(rows,list):raise StoryError("invalid portrait rows")
@@ -386,6 +415,7 @@ class Campaign:
             if raw.get("url"):
                 shot["url"] = grant(raw["url"].lstrip("/"))
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
+            visual = self._closing_archive_desk(visual, raw["id"], world)
             if visual:
                 vis = {"type": "stage", "shotId": raw["id"], "role": role, **_pick(visual, ("set", "setup")),
                        **_pick(raw, ("variant", "cameraId"))}

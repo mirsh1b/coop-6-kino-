@@ -353,5 +353,13 @@
     "loop": false,
     "sha256": "2638d930d34714322f2409354eef92845f60cf4c4a124f7708080324108a926a",
     "url": "/assets/audio/2638d930d3471432.ogg"
+  },
+  "FX.46": {
+    "bus": "ambience",
+    "description": "small-power-key-crosses-detent",
+    "durationMs": 176,
+    "loop": false,
+    "sha256": "cd4f76164eab02c39f96fc260f0e07c71be24b31c51b07360d81f3ee1bf13bfd",
+    "url": "/assets/audio/cd4f76164eab02c3.ogg"
   }
 }

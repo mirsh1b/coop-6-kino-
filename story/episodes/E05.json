@@ -1099,6 +1099,22 @@
               "12"
             ]
           }
+        },
+        {
+          "id": "E05.S02.F021",
+          "fxId": "FX.46",
+          "atMs": 50880,
+          "visibility": "both",
+          "bus": "ambience"
+        },
+        {
+          "id": "E05.S02.F022",
+          "fxId": "FX.23",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 56000,
+          "loop": true
         }
       ],
       "outcomes": [
