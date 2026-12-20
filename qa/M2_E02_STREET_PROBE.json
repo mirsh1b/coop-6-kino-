@@ -1,0 +1,102 @@
+{
+  "scene": "E02.S02",
+  "accepted": false,
+  "stageCoverage": "54s, three pairs of real camera tracks; 38s newly staged by M2-041, counted once, not once per seat.",
+  "candidate": "7632654a5cab3565675c66c540f3594c7a528f6d",
+  "equivalence": "a539c1a + frozen 040/042 + 041, before 043 corrective staging; not an entire main or Windows acceptance",
+  "checkpoint": {
+    "locallyVerifiedRuntimeFiles": 846,
+    "previousScenes": 7,
+    "legalChoices": 5,
+    "preparedEarlierFilmMs": 286000,
+    "retailReopenBothMs": [
+      0,
+      0
+    ],
+    "prepOnlyVirtual": true,
+    "targetClockNotAccelerated": true
+  },
+  "platform": "Linux Chromium 151, independent browsing processes, same real unmodified runtime, opaque grants, High SwiftShader native 480x270, ordinary LAN host on loopback; no physical Windows or Radmin",
+  "lastDriverSampleNearVote": {
+    "wallS": 263.46,
+    "playingS": 81.27,
+    "holdS": 182.19
+  },
+  "lastGameSave": {
+    "generationBoth": 338,
+    "productionChecksumBoth": true,
+    "replicasIdentical": true,
+    "phase": "choice",
+    "sceneElapsedMs": 54000,
+    "actualConfirmedPictureMs": {
+      "denis": 54000,
+      "vera": 54000
+    },
+    "committedAnswers": 0
+  },
+  "actualMouseResult": "Real first option target was no longer actionable within the regular driver timeout. Last visible host observations differed: one seat not paused, other paused connection/loading. No outcome, no subsequent scene, no DOM/JS click override.",
+  "runtimeErrors": [],
+  "captures": {
+    "denis": {
+      "recordedViewport": [
+        480,
+        270
+      ],
+      "browserVideo": "VP8",
+      "videoBytes": 7169912,
+      "videoSHA256": "b37bc950fc2545a9a5b24188e0cc13b45b1f1817e7e49a251ff1d4a8d11406e8",
+      "gameMix": "Opus stereo; independent game bus",
+      "audioBytes": 1091030,
+      "audioSHA256": "08725616ca68bd9f1f98350637e053c8f5eb0d157afb495b6bd7380733a36269",
+      "audioChunks": 220,
+      "lostCaptureChunks": 0,
+      "recordedArtifactsFullyDecoded": true
+    },
+    "vera": {
+      "recordedViewport": [
+        480,
+        270
+      ],
+      "browserVideo": "VP8",
+      "videoBytes": 7042010,
+      "videoSHA256": "b84786c831e99a289646358767a0a9221c6008ce2323e4426a68b7c312739409",
+      "gameMix": "Opus stereo; independent game bus",
+      "audioBytes": 1119720,
+      "audioSHA256": "bb96afefafd3651fd757e73dae0625755934a505a79b15b9fabda93101946e1d",
+      "audioChunks": 333,
+      "lostCaptureChunks": 0,
+      "recordedArtifactsFullyDecoded": true
+    }
+  },
+  "visualReview": {
+    "checked": "two real recorded viewpoints sampled throughout (21 separately viewed frames); eight targeted images from the same real renderer/role tickets, clearly separate from the recordings",
+    "defectsBefore043": [
+      "handheld display crossed behind body during turn",
+      "reverse composition crowded by extras",
+      "plaque height at splash and bus timing needed correction"
+    ],
+    "after043": "camera/actor/blocking changed and objective continuity rerun, not yet replayed here"
+  },
+  "sound": {
+    "expectedSpeech": 6,
+    "eachSeat": true,
+    "m5Method": "signal matching, not human or artistic listening",
+    "noCompleteForeignPrivateLine": true,
+    "truePeak_dBTP": [
+      -2.57,
+      -2.72
+    ],
+    "largestObservedCommonAnchorSkewMs": 6822,
+    "largestAnchorIntervalExtensionMs": 13018,
+    "packetGapsOver50Ms": [
+      4,
+      3
+    ],
+    "largestPacketGapMs": [
+      312,
+      103
+    ],
+    "limitations": "Before M5-PAIR-CLOCK-08b the normal recorder saved per-seat start and stop metadata, not one row with graph time for every original chunk. Do not assign causal/audio-device timing from reconstructed anchor times."
+  },
+  "next": "Run 043 with two clean role sessions and M5 packet-clock fix; watch actual movement, hand contacts and sound on both clients; review connection/visible choice under load. No scene acceptance or ZIP."
+}
