@@ -4,7 +4,7 @@ import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial,rockerLight} from './look.mjs';
+import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial,rockerLight,isInteriorSet} from './look.mjs';
 // Production shot dressing is one optional, explicitly granted High GLB.
 // A world instance is not reusable across different authorized dressing.
 // Shared geometry caches still use the server's role-local stable keys.
@@ -35,6 +35,17 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='reading_hall'){
+  // Actual M1 east aperture lies at X=4.22. The stage must not inherit the
+  // street fog, daylight horizon probe or head-mounted/camera-following lamps.
+  scene.background=new T.Color('#65716d');scene.fog=null;if(environment){scene.environment=environment;scene.environmentIntensity=.30;}
+  scene.add(new T.HemisphereLight(0xc5deea,0x897150,.45));
+  const sun=addLight(scene,'dir',0xd6e8ed,1.20,[4.62,.73,3.8],[0,0,1.05]);
+  sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-5.5,right:5.5,top:4.7,bottom:-4.7,near:.20,far:16});sun.shadow.normalBias=.007;sun.shadow.bias=-.00015;
+  addLight(scene,'point',0xffc48b,7.7,[-2.83,-1.48,2.77]);addLight(scene,'point',0xffdaa4,6.1,[-2.56,2.04,2.72]);
+  const slot=new T.SpotLight(0xc5e1f4,27.0,12,.73,.60,2);slot.position.copy(B(4.62,.48,2.21));slot.target.position.copy(B(-.30,-.60,.79));scene.add(slot,slot.target);
+  return;
+ }
  if(mood==='night_duty'){
   scene.background=new T.Color('#19272c');if(environment){scene.environment=environment;scene.environmentIntensity=.17;}
   scene.add(new T.HemisphereLight(0x9eb8cf,0x645443,.26));
@@ -436,7 +447,7 @@ export async function createStage(canvas){
  const actorAsset=x=>asset(x.modelUrl,x.modelKey);
  if(!worlds.has(key)){
   const promise=Promise.all([asset(setURL,setKey),d.dressing?actorAsset(d.dressing):null,...d.cast.map(actorAsset)]).then(([sc,dress,...objs])=>{
-    const outside=d.set!=='office';if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
+    const outside=!isInteriorSet(d.set);if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
     const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}

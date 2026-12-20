@@ -18,3 +18,7 @@ test('the two night practicals follow the same physical rocker on both clients',
  const {rockerLight}=await import('../../assets/visual/look.mjs');assert.equal(rockerLight(0),1);assert(rockerLight(18*Math.PI/180)<.06);
  assert(rockerLight(.17)<rockerLight(.12));assert.equal(rockerLight(.14),rockerLight(-.14));assert.equal(rockerLight(0),1);
 });
+test('the separate reading room, night office and cab share no outdoor light probe',async()=>{
+ const {isInteriorSet}=await import('../../assets/visual/look.mjs');for(const s of ['reading_hall','night_duty','rain_cabin','office'])assert.equal(isInteriorSet(s),true);
+ for(const s of ['location','rain_street','yard'])assert.equal(isInteriorSet(s),false);
+});

@@ -89,3 +89,6 @@ export function finishCoverMaterial(source){
 // Physical rocker, from the authored open angle in radians. A dim street
 // reflection survives; no FPS/camera local clock is used for the projection.
 export function rockerLight(angle){const f=Math.max(0,Math.min(1,(Math.abs(angle)-.055)/.20));return 1-.95*f*f*(3-2*f);}
+
+// Reflection probes should approximate the physical volume, not the filename.
+export function isInteriorSet(key){return ['office','rain_cabin','night_duty','reading_hall'].includes(key);}
