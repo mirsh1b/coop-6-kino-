@@ -80,6 +80,30 @@ def hold(st,k,r,s,weights,offset=None):
     if offset:item['offset']=offset
     st[k].setdefault('holdChain',[]).append(item)
 def fixed(st,k,t):return (t,*PIV[k])
+def inherit(earlier):
+    """Continue actual last roots, active hand attachment and props. No hard cut teleports."""
+    a0,p0,_,_=earlier();a={};p={}
+    for role,actor in a0.items():
+        dest={}
+        for k in ('root','neck','spine','drop','elevation'):
+            if k in actor:dest[k]=[[0,*lookup(actor[k],60,k=='root')]]
+        for k,h in actor.get('hands',{}).items():
+            val=lookup(h['keys'],60);gr=lookup(h['grip'],60)
+            dest.setdefault('hands',{})[k]={'space':h['space'],'pad':h.get('pad','palm'),'keys':[[0,*val]],'grip':[[0,*gr]]}
+            if val[-1]>.5:
+                # The last cut has landed. Unless later respecified, withdraw a released hand naturally.
+                dest['hands'][k]['keys'].append([.8,*val[:3],0])
+                dest['hands'][k]['grip'].append([.8,.12])
+        a[role]=dest
+    for name,obj in p0.items():
+        q={}
+        for k in ('transform','visible'):
+            if k in obj:q[k]=[[0,*lookup(obj[k],60)]]
+        for h in obj.get('holdChain',[]):
+            v=lookup(h['weight'],60)[0]
+            if v>.001:q.setdefault('holdChain',[]).append({**h,'weight':[[0,v]]})
+        p[name]=q
+    return a,p
 def finish(a):
     for ac in a.values():bake(ac,60)
 def cameras(x):return [[float(t),*map(float,xyz),*map(float,target),lens] for t,xyz,target,lens in x]

@@ -31,7 +31,7 @@ const checks={
  6:[ [1,1.11,'hall_lev','r','return_box'],[2,4.7,'hall_zoya','l','coat_pocket_l'],[2,8.35,'hall_zoya','r','coat_pocket_r'],
      [3,9.3,'hall_lev','r','pencil'],[5,3.2,'hall_miron','r','blue_thread'],[6,4.9,'hall_zoya','l',null],
      [7,10.9,'denis','r','tea_cup'],[7,20.44,'denis','r','tea_cup'],[8,12.76,'vera','r','card_vera'],[8,18.1,'hall_zoya','l','card_vera'] ],
- 7:[],8:[],9:[],10:[]};
+ 7:[[1,3.0,'hall_lev','l','box_lid'],[3,3.6,'hall_miron','r','mitten_r'],[4,7.4,'hall_zoya','r','mitten_r'],[5,3.2,'hall_miron','r','mitten_l'],[6,7.1,'hall_miron','r','mitten_l'],[7,13.8,'hall_miron','r','pencil'],[8,2.65,'hall_miron','r','mitten_r']],8:[],9:[],10:[]};
 for(const [sid,v] of stages){
  const sc=(await srcModel(v.model)).clone(true),actors={},cam=new T.PerspectiveCamera(42,16/9,.025,100),c=readClip(read(v.clip),stage.curve);
  for(const d of v.cast){const a=stage.actorFrom(await srcModel(d.model),d.role,null);stage.dressVisible(a,'trainee');actors[d.role]=a;}
