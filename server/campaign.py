@@ -25,6 +25,50 @@ def _path_below(root, name):
     return path
 
 
+
+def _load_visual_units(root):
+    """Combine private per-chapter production maps without replacing a shot."""
+    art = root / "art"
+    base_file = art / "catalog.json"
+    units = art / "units"
+    # Private authored files, never public static routes. Read only normal
+    # chapter names, not editor backups, temporary fragments or directories.
+    if units.is_symlink() or art.is_symlink():
+        raise StoryError("invalid private art directory")
+    extras = sorted(units.glob("E[0-9][0-9].json"))
+
+    def unique(pairs):
+        obj = {}
+        for name, value in pairs:
+            if name in obj:
+                raise StoryError("duplicate key in private art")
+            obj[name] = value
+        return obj
+
+    def read(path):
+        value = json.loads(_path_below(root, path.relative_to(root).as_posix()).read_text(
+            encoding="utf-8-sig"), object_pairs_hook=unique)
+        if not isinstance(value, dict):
+            raise StoryError("object expected in private art")
+        return value
+
+    base = read(base_file) if base_file.is_file() else {}
+    if not extras:
+        return base  # existing stand-alone catalog format, including no artwork yet
+    if base and (type(base.get("schema")) is not int or base["schema"] != 1
+                 or not isinstance(base.get("shots"), dict)):
+        raise StoryError("invalid private art catalog")
+    shots = dict(base.get("shots", {}))
+    for file in extras:
+        group = read(file)
+        if type(group.get("schema")) is not int or group["schema"] != 1 or not isinstance(group.get("shots"), dict):
+            raise StoryError("invalid private art unit")
+        for shot, row in group["shots"].items():
+            if not key(shot).startswith(file.stem + ".") or shot in shots or not isinstance(row, dict):
+                raise StoryError("conflicting private art shot")
+            shots[shot] = row
+    return dict(base, schema=1, shots=shots)
+
 def visible(row, role, world, answers):
     # Test the audience first: even malformed foreign entries mustn't disclose
     # their text, IDs, preload links or condition results to this seat.
@@ -80,7 +124,10 @@ class Campaign:
         assets = []
         for relative in ("audio/catalog.json", "audio/foley.json", "art/catalog.json", "story/cast.json", "story/ranks.json"):
             file = root / relative
-            assets.append(_object_file(file) if file.is_file() else {})
+            if relative == "art/catalog.json":
+                assets.append(_load_visual_units(root))
+            else:
+                assets.append(_object_file(file) if file.is_file() else {})
         return cls(data, *assets)
 
     def chapter_number(self, scene_id):
