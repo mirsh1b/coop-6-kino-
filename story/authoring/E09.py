@@ -39,6 +39,7 @@ def build():
     winsD=anyof(state('vera','wounded'),allof(off(state('denis','wounded')),anyof(allof(A('denis','D1'),A('vera','V1')),allof(A('denis','D1'),A('vera','V2'),off(F('clearance','vera'))),allof(A('denis','D2'),A('vera','V1'),F('clearance','denis')))))
     s['outcomes']=[route('E09.S02D',winsD,setinside('denis')),route('E09.S02V',{},setinside('vera'))];E(s,[(0,18),(22,36)],False,[(20,41)])
     signals=['Ты куртку из машины забрал?','У нас опять принтер жуёт бумагу.','Не забудь вернуть термос.']
+    b.fx(s,.55,51) # open runoff into the shallow zinc cart, receding as the two cameras approach their tables.
     c2resp=[]
     for i,inside in enumerate(ROLES):
         outside=ROLES[1-i]; sid='E09.S02'+('D' if i==0 else 'V');s=b.scene(sid,'С двух сторон двери',47);base=20+30*i
