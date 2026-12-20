@@ -1,0 +1,625 @@
+{
+  "schema": 1,
+  "kind": "actual_two_independent_game_mixes",
+  "scope": "E02.S02, existing D1/V1 and listener flag true path; normal game entry from controlled prior save to the decision at 54000 ms, Linux two independent Chromium processes, 480x270 High. Not a complete episode, human listening or Windows/Radmin.",
+  "build": "7632654a5cab3565675c66c540f3594c7a528f6d",
+  "captureSecondsAtNormalRate": 263.46,
+  "observedDriverSeconds": {
+    "playing": 81.27,
+    "hold": 182.19
+  },
+  "referenceMethod": "Exact Git-issued Oggs decoded independently; normalized correlation on 320 ms voice windows. A qualified sequence needs two >=.80 anchors at expected internal spacing +/-55 ms. Measure audio peaks channel by channel, not via a stereo downmix.",
+  "audioResults": {
+    "denis": {
+      "captureSha256": "08725616ca68bd9f1f98350637e053c8f5eb0d157afb495b6bd7380733a36269",
+      "bytes": 1091030,
+      "capturedChunks": 220,
+      "lostChunks": 0,
+      "capturedAudioClockEvents": 2,
+      "wallSpanMs": 300781,
+      "decodedPTSClockMs": 298166,
+      "unexplainedWallMinusStreamAtStopMs": 2615,
+      "packetGapsOver50Ms": 4,
+      "maxPacketGapMs": 312.0,
+      "truePeakDBTPPerChannel": [
+        -2.57,
+        -2.57
+      ],
+      "samplesOverFS": [
+        0,
+        0
+      ],
+      "sequenceConfirmedExpected": [
+        "E02.L008",
+        "E02.L010",
+        "E02.L012",
+        "E02.L014",
+        "E02.L015",
+        "E02.L017"
+      ],
+      "nonmatchingCandidates": [
+        "E02.L009",
+        "E02.L011",
+        "E02.L013",
+        "E02.L016"
+      ],
+      "foreignSequenceCount": 0,
+      "rawRepeatAnchorRows": 0,
+      "maxStrongIntraLineExtension": {
+        "line": "E02.L012",
+        "sourceMs": [
+          4320,
+          4998
+        ],
+        "fileMs": [
+          89597,
+          100041
+        ],
+        "extraVsNaturalMs": 9766,
+        "minCorrelation": 0.9111,
+        "localStateChangesAroundProjectedInterval": [
+          {
+            "streamProjectedMs": 87271,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 13542
+          },
+          {
+            "streamProjectedMs": 91318,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 14384
+          },
+          {
+            "streamProjectedMs": 92947,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "connection",
+              "loading",
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 14384
+          },
+          {
+            "streamProjectedMs": 93786,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery"
+            ],
+            "moviePositionMs": 14384
+          },
+          {
+            "streamProjectedMs": 94883,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery"
+            ],
+            "moviePositionMs": 14384
+          },
+          {
+            "streamProjectedMs": 96682,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 14645
+          },
+          {
+            "streamProjectedMs": 98162,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 16174
+          }
+        ]
+      }
+    },
+    "vera": {
+      "captureSha256": "bb96afefafd3651fd757e73dae0625755934a505a79b15b9fabda93101946e1d",
+      "bytes": 1119720,
+      "capturedChunks": 333,
+      "lostChunks": 0,
+      "capturedAudioClockEvents": 2,
+      "wallSpanMs": 300677,
+      "decodedPTSClockMs": 300590,
+      "unexplainedWallMinusStreamAtStopMs": 87,
+      "packetGapsOver50Ms": 3,
+      "maxPacketGapMs": 103.0,
+      "truePeakDBTPPerChannel": [
+        -2.72,
+        -2.72
+      ],
+      "samplesOverFS": [
+        0,
+        0
+      ],
+      "sequenceConfirmedExpected": [
+        "E02.L008",
+        "E02.L010",
+        "E02.L012",
+        "E02.L014",
+        "E02.L015",
+        "E02.L016"
+      ],
+      "nonmatchingCandidates": [
+        "E02.L009",
+        "E02.L011",
+        "E02.L013",
+        "E02.L017"
+      ],
+      "foreignSequenceCount": 0,
+      "rawRepeatAnchorRows": 1,
+      "maxStrongIntraLineExtension": {
+        "line": "E02.L008",
+        "sourceMs": [
+          3060,
+          4356
+        ],
+        "fileMs": [
+          24176,
+          38490
+        ],
+        "extraVsNaturalMs": 13018,
+        "minCorrelation": 0.9532,
+        "localStateChangesAroundProjectedInterval": [
+          {
+            "streamProjectedMs": 22515,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery"
+            ],
+            "moviePositionMs": 1632
+          },
+          {
+            "streamProjectedMs": 24611,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 1881
+          },
+          {
+            "streamProjectedMs": 26291,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 2909
+          },
+          {
+            "streamProjectedMs": 29089,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery"
+            ],
+            "moviePositionMs": 2909
+          },
+          {
+            "streamProjectedMs": 29871,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery"
+            ],
+            "moviePositionMs": 2909
+          },
+          {
+            "streamProjectedMs": 30127,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 2909
+          },
+          {
+            "streamProjectedMs": 32602,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 4158
+          },
+          {
+            "streamProjectedMs": 35871,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "connection",
+              "loading",
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 4158
+          },
+          {
+            "streamProjectedMs": 37508,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery"
+            ],
+            "moviePositionMs": 4158
+          },
+          {
+            "streamProjectedMs": 38069,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 4158
+          }
+        ]
+      }
+    }
+  },
+  "matchedCommonWindows": 50,
+  "largestCommonStreamDifference": {
+    "line": "E02.L012",
+    "sourceMs": 4320,
+    "veraMinusDenisStreamEpochMs": 6822,
+    "minimumCorrelation": 0.9331
+  },
+  "commonWindows": [
+    {
+      "line": "E02.L008",
+      "sourceMs": 180,
+      "veraMinusDenisStreamEpochMs": 13,
+      "minimumCorrelation": 0.8244
+    },
+    {
+      "line": "E02.L008",
+      "sourceMs": 480,
+      "veraMinusDenisStreamEpochMs": 23,
+      "minimumCorrelation": 0.976
+    },
+    {
+      "line": "E02.L008",
+      "sourceMs": 1638,
+      "veraMinusDenisStreamEpochMs": 3703,
+      "minimumCorrelation": 0.9376
+    },
+    {
+      "line": "E02.L008",
+      "sourceMs": 1920,
+      "veraMinusDenisStreamEpochMs": 3703,
+      "minimumCorrelation": 0.9724
+    },
+    {
+      "line": "E02.L008",
+      "sourceMs": 2598,
+      "veraMinusDenisStreamEpochMs": -2747,
+      "minimumCorrelation": 0.9305
+    },
+    {
+      "line": "E02.L008",
+      "sourceMs": 3060,
+      "veraMinusDenisStreamEpochMs": -6342,
+      "minimumCorrelation": 0.9745
+    },
+    {
+      "line": "E02.L008",
+      "sourceMs": 4800,
+      "veraMinusDenisStreamEpochMs": -16,
+      "minimumCorrelation": 0.9759
+    },
+    {
+      "line": "E02.L010",
+      "sourceMs": 978,
+      "veraMinusDenisStreamEpochMs": 35,
+      "minimumCorrelation": 0.9325
+    },
+    {
+      "line": "E02.L010",
+      "sourceMs": 2118,
+      "veraMinusDenisStreamEpochMs": 4124,
+      "minimumCorrelation": 0.9875
+    },
+    {
+      "line": "E02.L010",
+      "sourceMs": 2400,
+      "veraMinusDenisStreamEpochMs": 4124,
+      "minimumCorrelation": 0.9314
+    },
+    {
+      "line": "E02.L010",
+      "sourceMs": 2880,
+      "veraMinusDenisStreamEpochMs": 25,
+      "minimumCorrelation": 0.9521
+    },
+    {
+      "line": "E02.L010",
+      "sourceMs": 3840,
+      "veraMinusDenisStreamEpochMs": 3019,
+      "minimumCorrelation": 0.9104
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 1158,
+      "veraMinusDenisStreamEpochMs": -16,
+      "minimumCorrelation": 0.9401
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 1440,
+      "veraMinusDenisStreamEpochMs": -16,
+      "minimumCorrelation": 0.8884
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 2598,
+      "veraMinusDenisStreamEpochMs": -15,
+      "minimumCorrelation": 0.9022
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 2916,
+      "veraMinusDenisStreamEpochMs": 2825,
+      "minimumCorrelation": 0.9665
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 4320,
+      "veraMinusDenisStreamEpochMs": 6822,
+      "minimumCorrelation": 0.9331
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 4998,
+      "veraMinusDenisStreamEpochMs": 535,
+      "minimumCorrelation": 0.9111
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 5352,
+      "veraMinusDenisStreamEpochMs": -5531,
+      "minimumCorrelation": 0.8137
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 5922,
+      "veraMinusDenisStreamEpochMs": -5531,
+      "minimumCorrelation": 0.8946
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 6438,
+      "veraMinusDenisStreamEpochMs": -5414,
+      "minimumCorrelation": 0.9399
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 7398,
+      "veraMinusDenisStreamEpochMs": -13,
+      "minimumCorrelation": 0.9676
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 7680,
+      "veraMinusDenisStreamEpochMs": -13,
+      "minimumCorrelation": 0.8921
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 8358,
+      "veraMinusDenisStreamEpochMs": 18,
+      "minimumCorrelation": 0.9711
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 8784,
+      "veraMinusDenisStreamEpochMs": 18,
+      "minimumCorrelation": 0.9593
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 9246,
+      "veraMinusDenisStreamEpochMs": -2878,
+      "minimumCorrelation": 0.8941
+    },
+    {
+      "line": "E02.L012",
+      "sourceMs": 9600,
+      "veraMinusDenisStreamEpochMs": 1815,
+      "minimumCorrelation": 0.9433
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 198,
+      "veraMinusDenisStreamEpochMs": -26,
+      "minimumCorrelation": 0.8356
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 1158,
+      "veraMinusDenisStreamEpochMs": -40,
+      "minimumCorrelation": 0.9625
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 1440,
+      "veraMinusDenisStreamEpochMs": -40,
+      "minimumCorrelation": 0.9734
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 3078,
+      "veraMinusDenisStreamEpochMs": 16,
+      "minimumCorrelation": 0.9668
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 3378,
+      "veraMinusDenisStreamEpochMs": 16,
+      "minimumCorrelation": 0.814
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 4446,
+      "veraMinusDenisStreamEpochMs": -14,
+      "minimumCorrelation": 0.9796
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 5460,
+      "veraMinusDenisStreamEpochMs": 2853,
+      "minimumCorrelation": 0.9833
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 6918,
+      "veraMinusDenisStreamEpochMs": 58,
+      "minimumCorrelation": 0.8966
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 7200,
+      "veraMinusDenisStreamEpochMs": 58,
+      "minimumCorrelation": 0.9987
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 7770,
+      "veraMinusDenisStreamEpochMs": 48,
+      "minimumCorrelation": 0.9816
+    },
+    {
+      "line": "E02.L014",
+      "sourceMs": 8160,
+      "veraMinusDenisStreamEpochMs": 1333,
+      "minimumCorrelation": 0.9991
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 72,
+      "veraMinusDenisStreamEpochMs": 1188,
+      "minimumCorrelation": 0.9505
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 1512,
+      "veraMinusDenisStreamEpochMs": 2019,
+      "minimumCorrelation": 0.9557
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 1920,
+      "veraMinusDenisStreamEpochMs": -4,
+      "minimumCorrelation": 0.8294
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 2490,
+      "veraMinusDenisStreamEpochMs": -2895,
+      "minimumCorrelation": 0.8068
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 4020,
+      "veraMinusDenisStreamEpochMs": 1348,
+      "minimumCorrelation": 0.855
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 4320,
+      "veraMinusDenisStreamEpochMs": -2594,
+      "minimumCorrelation": 0.9874
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 4800,
+      "veraMinusDenisStreamEpochMs": -11,
+      "minimumCorrelation": 0.9732
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 5316,
+      "veraMinusDenisStreamEpochMs": -593,
+      "minimumCorrelation": 0.9958
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 5958,
+      "veraMinusDenisStreamEpochMs": -26,
+      "minimumCorrelation": 0.9143
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 6366,
+      "veraMinusDenisStreamEpochMs": -26,
+      "minimumCorrelation": 0.9767
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 6918,
+      "veraMinusDenisStreamEpochMs": -26,
+      "minimumCorrelation": 0.9824
+    },
+    {
+      "line": "E02.L015",
+      "sourceMs": 7716,
+      "veraMinusDenisStreamEpochMs": 86,
+      "minimumCorrelation": 0.9587
+    }
+  ],
+  "falseSingleAnchor": {
+    "privateLine": "E02.L016",
+    "privateSourceMs": 4998,
+    "authorizedCommonLine": "E02.L010",
+    "commonSourceMs": 3282,
+    "sourceToSourceCorrelation": 0.8427,
+    "againstActualCapture": {
+      "denis:60107": {
+        "common": {
+          "correlation": 0.9965,
+          "fileMs": 60107.5
+        },
+        "private": {
+          "correlation": 0.8386,
+          "fileMs": 60107.38
+        }
+      },
+      "vera:60282": {
+        "common": {
+          "correlation": 0.999,
+          "fileMs": 60282.0
+        },
+        "private": {
+          "correlation": 0.842,
+          "fileMs": 60282.0
+        }
+      },
+      "vera:244020": {
+        "common": {
+          "correlation": 0.8521,
+          "fileMs": 244015.5
+        },
+        "private": {
+          "correlation": 0.9967,
+          "fileMs": 244019.75
+        }
+      }
+    },
+    "interpretation": "One shared 320-ms acoustic fragment appeared on both seats early. At each early recording point, the common source matches .9965/.9990; the private one matches only .8386/.8420. On Vera only late in the actual private line, her source matches .9967. This isolated fragment is not evidence that the full private line leaked or replayed. No independent repeated sequence found."
+  },
+  "limits": "Recorder start epochs + decoded packet PTS, not physical speaker time. Only start/stop metadata persisted in this build, and capture-vs-wall divergence is reported for each role. Phase flags are aligned approximately, not proof of cause for any individual dropout. Server reported both final frames; this does not establish smooth viewing, acting, lip-sync or privacy outside the tested route.",
+  "sceneAccepted": false,
+  "earReviewed": false
+}
