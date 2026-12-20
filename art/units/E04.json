@@ -1,0 +1,517 @@
+{
+  "schema": 1,
+  "shots": {
+    "E04.S01.P01": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s01_p01.json"
+    },
+    "E04.S01.P02": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s01_p02.json"
+    },
+    "E04.S01.P03": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s01_p03.json"
+    },
+    "E04.S01.P04": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s01_p04.json"
+    },
+    "E04.S01.P05": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s01_p05.json"
+    },
+    "E04.S01.P06": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s01_p06.json"
+    },
+    "E04.S02.P01": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R1": {
+          "clip": "assets/visual/clips/e04_e04_s02_p01_r1.json"
+        }
+      }
+    },
+    "E04.S02.P02": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R1": {
+          "clip": "assets/visual/clips/e04_e04_s02_p02_r1.json"
+        }
+      }
+    },
+    "E04.S02.P03": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R2": {
+          "clip": "assets/visual/clips/e04_e04_s02_p03_r2.json"
+        }
+      }
+    },
+    "E04.S02.P04": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R2": {
+          "clip": "assets/visual/clips/e04_e04_s02_p04_r2.json"
+        }
+      }
+    },
+    "E04.S02.P05": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R1": {
+          "clip": "assets/visual/clips/e04_e04_s02_p05_r1.json"
+        }
+      }
+    },
+    "E04.S02.P06": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R1": {
+          "clip": "assets/visual/clips/e04_e04_s02_p06_r1.json"
+        }
+      }
+    },
+    "E04.S02.P09": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R2": {
+          "clip": "assets/visual/clips/e04_e04_s02_p09_r2.json"
+        }
+      }
+    },
+    "E04.S02.P10": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R2": {
+          "clip": "assets/visual/clips/e04_e04_s02_p10_r2.json"
+        }
+      }
+    },
+    "E04.S02.P07": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s02_p07.json"
+    },
+    "E04.S02.P08": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s02_p08.json"
+    },
+    "E04.S03.P07": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R1": {
+          "clip": "assets/visual/clips/e04_e04_s03_p07_r1.json"
+        }
+      }
+    },
+    "E04.S03.P08": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R1": {
+          "clip": "assets/visual/clips/e04_e04_s03_p08_r1.json"
+        }
+      }
+    },
+    "E04.S03.P09": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R2": {
+          "clip": "assets/visual/clips/e04_e04_s03_p09_r2.json"
+        }
+      }
+    },
+    "E04.S03.P10": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "variantOnly": true,
+      "performances": {
+        "R2": {
+          "clip": "assets/visual/clips/e04_e04_s03_p10_r2.json"
+        }
+      }
+    },
+    "E04.S03.P03": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s03_p03.json"
+    },
+    "E04.S03.P04": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s03_p04.json"
+    },
+    "E04.S03.P05": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s03_p05.json"
+    },
+    "E04.S03.P06": {
+      "set": "rain_street",
+      "setup": "measured",
+      "model": "assets/visual/e04_road.glb",
+      "cast": [
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e04_e04_s03_p06.json"
+    }
+  }
+}

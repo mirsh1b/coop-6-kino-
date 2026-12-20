@@ -25,7 +25,7 @@ def window(data,start,end):
   if hi>lo and (a[0]<start or b[0]>end) and a[1:]!=b[1:]:
    n=max(1,math.ceil((hi-lo)/.25));times.update(lo+(hi-lo)*i/n for i in range(1,n))
  return [[round(t-start,6),*at(data,t)] for t in sorted(times)]
-def roots(name):return dict(model='assets/visual/'+name+'.glb',lite='assets/visual/lod/'+name+'.glb')
+def roots(name):return dict(model='assets/visual/'+name+'.glb')
 def add(reels,chapter,shot,variant,actors,props,camera,start,end):
  assert camera and end>start and all(r in MODELS for r in actors);clip={'version':1,'clock':'shot','duration':(end-start),'camera':camera,'actors':window(actors,start,end),'props':window(props,start,end)}
  fp='assets/visual/clips/e04_'+shot.lower().replace('.','_')+(('_'+variant.lower()) if variant else '')+'.json'
@@ -38,8 +38,7 @@ def add(reels,chapter,shot,variant,actors,props,camera,start,end):
  reels[fp]=clip
 def produce(root):
  root=Path(root);data=json.loads((root/'story/episodes/E04.json').read_text());reels={};chapter={'schema':1,'shots':{}}
- lenses={}
- for path in (root/'tests/client/authoring').glob('e04_*cameras.json'):lenses.update(json.loads(path.read_text())['tracks'])
+ lenses=json.loads((root/'tools/art_units/e04_lenses.json').read_text())['tracks']
  actors,props=s01()
  for actor in actors.values():bake(actor,46)
  for shot in data['scenes']['E04.S01']['shots']:
@@ -81,7 +80,7 @@ if __name__=='__main__':
  if o.activate:
   for row in chapter['shots'].values():
    for target in [row,*row['cast']]:
-    for k in ('model','lite'):
-     if not (o.root/target[k]).is_file():raise ValueError('do not publish an unavailable stage: '+target[k])
+    if not (o.root/target['model']).is_file():raise ValueError('do not publish an unavailable stage: '+target['model'])
+  (o.root/'art/units').mkdir(parents=True,exist_ok=True)
   (o.root/'art/units/E04.json').write_text(json.dumps(chapter,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
  print('directed clips',len(reels),'mounted',o.activate)
