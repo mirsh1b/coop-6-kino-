@@ -1,6 +1,7 @@
 """Private screenplay, episode five. The nested nine-pair scene is one joint decision."""
 import pathlib,sys
 from draft import *
+import E05_hall
 ROOT=pathlib.Path(__file__).resolve().parents[1]
 # Distinct action, not merely a different assessment or response score.
 LEGENDS={
@@ -110,6 +111,7 @@ def build():
     b.say(s,15.2,52,'g02','Обе дорожки на общий стол. Одна из них не про дело. Услышал. Обещание запомню отдельно от отметки вашего дежурного.','both','radio',when=F('tape.shared',True))
     b.say(s,25.4,49,'archivist','Заберёте ваш пакет? Подпишу «двое, которые сначала объясняли, а потом держали». Это я сама видела.')
     b.say(s,33.2,50,'vera','Лучше так, чем наоборот.')
-    s['outcomes']=[route('E06.S01')];s['edit']={'action':[[0,20500],[23500,33000]],'decisionAction':False,'participation':{'g02':[[0,30000]]}}
+    s['outcomes']=[route(ID(6))];s['edit']={'action':[[0,20500],[23500,33000]],'decisionAction':False,'participation':{'g02':[[0,30000]]}}
+    E05_hall.append(b)
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)

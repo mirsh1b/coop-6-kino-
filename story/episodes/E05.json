@@ -2438,7 +2438,7 @@
         {
           "when": {},
           "effects": {},
-          "next": "E06.S01"
+          "next": "E05.S06"
         }
       ],
       "edit": {
@@ -2461,6 +2461,726 @@
             ]
           ]
         }
+      }
+    },
+    "E05.S06": {
+      "id": "E05.S06",
+      "chapter": "E05",
+      "title": "Медный напёрсток",
+      "durationMs": 60000,
+      "shots": [
+        {
+          "id": "E05.S06.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S06.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S06.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S06.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S06.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S06.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S06.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S06.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E05.S06.Q001",
+          "lineId": "E05.L053",
+          "atMs": 2400,
+          "visibility": "both",
+          "speaker": "hall_zoya",
+          "text": "Пальто вернули. А я не за пальто пришла. В левом кармане был напёрсток.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S06.Q002",
+          "lineId": "E05.L054",
+          "atMs": 13200,
+          "visibility": "both",
+          "speaker": "hall_lev",
+          "text": "Я сложил всё с нижней полки в сухие ящики. Да, без описи. На той полке уже стояла вода.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S06.Q003",
+          "lineId": "E05.L055",
+          "atMs": 24300,
+          "visibility": "denis",
+          "speaker": "hall_miron",
+          "text": "Видите синюю нитку? Я ею стянул пакет, когда у коробки разошлось дно.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S06.Q004",
+          "lineId": "E05.L056",
+          "atMs": 24300,
+          "visibility": "vera",
+          "speaker": "hall_zoya",
+          "text": "Он медный. Я им не шью давно. Без него дома окно стучит.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S06.Q005",
+          "lineId": "E05.L057",
+          "atMs": 39600,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Давайте без очереди к микрофону. Кому нужна вещь, покажет место на столе. Фамилии по залу не читаем.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E05.S07"
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            12000
+          ],
+          [
+            15000,
+            34000
+          ],
+          [
+            38000,
+            52000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {}
+      }
+    },
+    "E05.S07": {
+      "id": "E05.S07",
+      "chapter": "E05",
+      "title": "Одна пара",
+      "durationMs": 60000,
+      "shots": [
+        {
+          "id": "E05.S07.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S07.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S07.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S07.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S07.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S07.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S07.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S07.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E05.S07.Q001",
+          "lineId": "E05.L058",
+          "atMs": 2500,
+          "visibility": "both",
+          "speaker": "hall_lev",
+          "text": "Подпишите за весь ящик, и я перестану занимать у вас полдня.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S07.Q002",
+          "lineId": "E05.L059",
+          "atMs": 13000,
+          "visibility": "both",
+          "speaker": "hall_zoya",
+          "text": "За чужие варежки? На правой заштопан палец. Я бы сразу узнала, если б сама штопала.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S07.Q003",
+          "lineId": "E05.L060",
+          "atMs": 24200,
+          "visibility": "both",
+          "speaker": "hall_miron",
+          "text": "Это мои. Я шью некрасиво, зато не продувает. Дайте сюда правую. Левая в рукаве.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S07.Q004",
+          "lineId": "E05.L061",
+          "atMs": 39200,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Теперь у нас не ящик без хозяина. У нас одна пара у человека и всё остальное ещё на столе.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S07.Q005",
+          "lineId": "E05.L062",
+          "atMs": 49000,
+          "visibility": "both",
+          "speaker": "hall_lev",
+          "text": "Первую строчку я испортил. Следующую напишу как надо.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E05.S08"
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            11000
+          ],
+          [
+            13500,
+            34500
+          ],
+          [
+            39000,
+            52000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {}
+      }
+    },
+    "E05.S08": {
+      "id": "E05.S08",
+      "chapter": "E05",
+      "title": "Вес без описи",
+      "durationMs": 60000,
+      "shots": [
+        {
+          "id": "E05.S08.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S08.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S08.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S08.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S08.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S08.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S08.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S08.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E05.S08.Q001",
+          "lineId": "E05.L063",
+          "atMs": 2600,
+          "visibility": "both",
+          "speaker": "hall_miron",
+          "text": "Сейчас кто-нибудь скажет, что я всё это домой унёс. Я ведь и правда вынес пакет из зала.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S08.Q002",
+          "lineId": "E05.L064",
+          "atMs": 14200,
+          "visibility": "both",
+          "speaker": "hall_zoya",
+          "text": "Я сказала: «Не было в кармане». Про тебя не сказала ни слова. Подвинь стул, я покажу.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S08.Q003",
+          "lineId": "E05.L065",
+          "atMs": 27000,
+          "visibility": "denis",
+          "speaker": "hall_lev",
+          "text": "На моём листе тоже не написано, что было внутри. Тут только вес.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S08.Q004",
+          "lineId": "E05.L066",
+          "atMs": 27000,
+          "visibility": "vera",
+          "speaker": "hall_zoya",
+          "text": "Если найдётся, не стучите им по столу. На боку вмятинка, вот где узнаю.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S08.Q005",
+          "lineId": "E05.L067",
+          "atMs": 41200,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Отдельно запишем, что видели, и отдельно, чего пока не нашли. Остаться и рассказать можно. Уходить тоже можно.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E05.S09"
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            2000,
+            11000
+          ],
+          [
+            13000,
+            33000
+          ],
+          [
+            38000,
+            54000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {}
+      }
+    },
+    "E05.S09": {
+      "id": "E05.S09",
+      "chapter": "E05",
+      "title": "Под картоном",
+      "durationMs": 60000,
+      "shots": [
+        {
+          "id": "E05.S09.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S09.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S09.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S09.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S09.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S09.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S09.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S09.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E05.S09.Q001",
+          "lineId": "E05.L068",
+          "atMs": 2400,
+          "visibility": "both",
+          "speaker": "hall_lev",
+          "text": "Подождите. На дне ещё картон. Я сам его переверну. Не хочу, чтоб опять получилась чужая подпись.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S09.Q002",
+          "lineId": "E05.L069",
+          "atMs": 14300,
+          "visibility": "both",
+          "speaker": "hall_miron",
+          "text": "Не трясите. Там мелочь покатилась. Я ладонь подставлю.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S09.Q003",
+          "lineId": "E05.L070",
+          "atMs": 25500,
+          "visibility": "both",
+          "speaker": "hall_zoya",
+          "text": "А вот и вмятинка. Мне его муж отдал, когда раму переставляли. Сам-то он решил, что забыл куда положил.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S09.Q004",
+          "lineId": "E05.L071",
+          "atMs": 39000,
+          "visibility": "both",
+          "speaker": "denis",
+          "text": "Вам в пакет или прямо в руку?",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S09.Q005",
+          "lineId": "E05.L072",
+          "atMs": 46600,
+          "visibility": "both",
+          "speaker": "hall_zoya",
+          "text": "В руку. Я уже один раз положила в надёжное место.",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E05.S10"
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            14000
+          ],
+          [
+            15000,
+            35000
+          ],
+          [
+            42000,
+            53000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {}
+      }
+    },
+    "E05.S10": {
+      "id": "E05.S10",
+      "chapter": "E05",
+      "title": "Три корешка",
+      "durationMs": 60000,
+      "shots": [
+        {
+          "id": "E05.S10.P01",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S10.P02",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 0,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S10.P03",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S10.P04",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 12000,
+          "durationMs": 12000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S10.P05",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S10.P06",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 24000,
+          "durationMs": 14000,
+          "cameraId": "right"
+        },
+        {
+          "id": "E05.S10.P07",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "left"
+        },
+        {
+          "id": "E05.S10.P08",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 38000,
+          "durationMs": 22000,
+          "cameraId": "right"
+        }
+      ],
+      "cues": [
+        {
+          "id": "E05.S10.Q001",
+          "lineId": "E05.L073",
+          "atMs": 2400,
+          "visibility": "both",
+          "speaker": "hall_miron",
+          "text": "Можете записать, как у меня дно разошлось. Только не надо того, чего я не видел.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S10.Q002",
+          "lineId": "E05.L074",
+          "atMs": 14200,
+          "visibility": "both",
+          "speaker": "hall_lev",
+          "text": "И про полку запишите от меня. Коробки переставлял я. Мирон одну подхватил уже здесь.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S10.Q003",
+          "lineId": "E05.L075",
+          "atMs": 24000,
+          "visibility": "both",
+          "speaker": "hall_zoya",
+          "text": "А от меня напишите: своё получила. Оставшиеся вещи пусть здесь полежат, никто за другого расписываться не будет.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S10.Q004",
+          "lineId": "E05.L076",
+          "atMs": 37400,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Квитанции остаются у вас. Мы оставим только то, что вы каждый согласились сказать.",
+          "bus": "speech"
+        },
+        {
+          "id": "E05.S10.Q005",
+          "lineId": "E05.L077",
+          "atMs": 49000,
+          "visibility": "both",
+          "speaker": "hall_lev",
+          "text": "Чай совсем холодный. Ничего. За холодный тоже по отдельности распишемся?",
+          "bus": "speech"
+        }
+      ],
+      "outcomes": [
+        {
+          "when": {},
+          "effects": {},
+          "next": "E06.S01"
+        }
+      ],
+      "edit": {
+        "action": [
+          [
+            0,
+            10000
+          ],
+          [
+            12000,
+            33000
+          ],
+          [
+            42000,
+            56000
+          ]
+        ],
+        "decisionAction": false,
+        "participation": {}
       }
     }
   }

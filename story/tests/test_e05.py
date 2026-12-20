@@ -26,6 +26,6 @@ class E05(unittest.TestCase):
         w.actor['denis']='lida'
         self.assertFalse(any(c.get('lineId')=='E05.L034' and visible(c,w,'denis') for c in self.x['E05.S04']['cues']))
     def test_normal_edit(self):
-        self.assertEqual(sum(ranges_ms(v['edit']['action']) for v in self.x.values()),195000)
-        self.assertEqual(sum(ranges_ms(v['edit']['participation']['g02']) for v in self.x.values()),180000)
-        self.assertEqual(sum(v['durationMs'] for v in self.x.values()),240000)
+        self.assertEqual(sum(ranges_ms(v['edit']['action']) for v in self.x.values()),420000)
+        self.assertEqual(sum(ranges_ms(v['edit']['participation'].get('g02',[])) for v in self.x.values()),180000)
+        self.assertEqual(sum(v['durationMs'] for v in self.x.values()),540000)
