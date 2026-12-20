@@ -76,14 +76,20 @@ class Pharmacy(unittest.TestCase):
                 self.assertGreaterEqual(obj[0][0],0);self.assertLessEqual(obj[-1][0],duration)
                 self.assertLessEqual(len(obj),192);self.assertTrue(all(math.isfinite(z) for r in obj for z in r))
         for c in self.reels.values():scan(c,c['duration'])
-def asset_checks(paths):
+def asset_checks(paths,ray=False):
     _,els=pharmacy.produce(ROOT)
     for p in paths:
         h=header(Path(p));nodes={x.get('name') for x in h['nodes']}
         missing=set.union(*(set(v['props']) for v in els.values()))-nodes
         if missing:raise AssertionError((p,sorted(missing)))
         print(Path(p).name,len(nodes),'nodes; all pharmacy props found')
+        if ray:
+            from e04_final_sightlines import screen_hits
+            for fp,clip in els.items():
+                blocked=screen_hits(p,clip['camera'],.1)
+                if blocked:raise AssertionError((fp,blocked[:10]))
+            print('4 x 191 optical samples clear of opaque static set')
 if __name__=='__main__':
-    args=argparse.ArgumentParser();args.add_argument('--glb',action='append',default=[]);z=args.parse_args()
-    asset_checks(z.glb);unittest.main(argv=[sys.argv[0]])
+    args=argparse.ArgumentParser();args.add_argument('--glb',action='append',default=[]);args.add_argument('--ray',action='store_true');z=args.parse_args()
+    asset_checks(z.glb,z.ray);unittest.main(argv=[sys.argv[0]])
 
