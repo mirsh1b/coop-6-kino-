@@ -12,6 +12,7 @@ export function readClip(raw,makeCurve){
  if(Object.keys(raw.actors||{}).length>20||Object.keys(raw.props||{}).length>55)throw Error('Слишком много объектов в записи.');
  for(const [id,a] of Object.entries(raw.actors||{})){
   if(!/^[a-z][a-z0-9_]{0,30}$/.test(id))throw Error('Неизвестный актёр.');
+  if(a.costume!==undefined&&a.costume!=='everyday')throw Error('Неизвестный сценический костюм.');
   validate(a.root,4,id);const seg=[];for(let i=0;i<a.root.length-1;i++){const A=a.root[i],B=a.root[i+1];seg.push(Math.hypot(B[1]-A[1],B[2]-A[2])>.025?makeCurve([[A[1],A[2]],[B[1],B[2]]]):null);}
   for(const name of ['spine','neck'])if(a[name])validate(a[name],4,name);
   if(a.elbows){for(const [side,v] of Object.entries(a.elbows)){if(!['r','l'].includes(side))throw Error('Неизвестный локоть.');validate(v,4,'опора локтя');}}

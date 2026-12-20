@@ -152,7 +152,7 @@ function actorFrom(source,role,shadowTexture){
  const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
  return {role,group,mesh,bones,rests,shape,optics,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips};
 }
-function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
+function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=tier==='everyday'?tier:Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
  for(const [k,meshes] of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===name;
  for(const o of a.carrier)o.visible=name==='patrol';}
 const legNames=['l','r']; 
@@ -304,7 +304,7 @@ function perform(a,m,ctx,t,st,setup,variant){
  mesh.updateWorldMatrix(true,true);
  const local=(x,y,z)=>group.localToWorld(V(x,y,z));
  const usePaper=role==='denis'&&['record','partner','radio','printer'].includes(setup);const recordFrame=usePaper?sheetFrame(st):null;
- const useRadio=role==='vera'&&['record','partner','radio','printer'].includes(setup);
+ const useRadio=a.worn!=='everyday'&&role==='vera'&&['record','partner','radio','printer'].includes(setup);
  const dock=world(b.spine_03).add(V(.108,.089,.111).multiplyScalar(a.scale).applyQuaternion(frame(group)));
  const attachment=useRadio?H(st,4.35,6.20)*(1-H(st,16.75,18.05)):0;
  const liftRadio=useRadio?H(st,6.20,8.35)*(1-H(st,14.20,16.65)):0;
@@ -350,7 +350,7 @@ function perform(a,m,ctx,t,st,setup,variant){
  }
  if(inYard&&variant==='C'&&role==='anton')paperGrip(a,blueFrame(t),H(t,6.95,7.90),'r');
  if(usePaper)paperGrip(a,recordFrame,H(st,6.55,7.70));
- a.radio.visible=useRadio;for(const m of a.mounted)m.visible=!useRadio;
+ a.radio.visible=useRadio;for(const m of a.mounted)m.visible=!useRadio&&a.worn!=='everyday';
  if(useRadio){
    grip(a,attachment);const palm=world(b.hand_l).lerp(world(b.middle_01_l),.62);
    const p=group.worldToLocal(palm).add(V(-.018,.006,.003)),dockLocal=group.worldToLocal(dock);
@@ -485,6 +485,6 @@ export async function createStage(canvas){
   const a=map.image;const scale=Math.min((c.width-12)/a.width,(c.height-8)/a.height),wi=a.width*scale,hi=a.height*scale;g.drawImage(a,(c.width-wi)/2,(c.height-hi)/2,wi,hi);
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:true});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
- for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],c.uniformTier);active={w,d,cardMap,clip};},draw,
+ for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
  dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }
