@@ -159,10 +159,7 @@ def handhelds():
   q=[v(0,a,h),v(.27,a,h-.042),v(.27,b,h-.042),v(.47,a,h-.155),v(.47,b,h-.155),v(.47,(a+b)/2,h-.185)]
   put(n,'wax' if j%2 else 'weave',q,[(0,1,2),(1,3,5,2),(2,5,4)])
  # The van is a distant silhouette parked, not a duplicate car in a bench shot.
- n=prop('e04_van',(6.7,-.64,0));x,y=6.7,-.64
- box((x,y,.78),(3.1,1.38,.77),'glaze',n);box((x+.08,y,1.42),(2.62,1.34,.54),'label',n);box((x-.70,y-.68,1.42),(.76,.028,.37),'frost',n)
- for dx in (-.99,.99):
-  for dy in (-.69,.69):rod((x+dx,y+dy-.06,.34),(x+dx,y+dy+.06,.34),.28,'rubber',n,24)
+ prop('e04_van',(6.7,-.64,0))
 def finish():
  for name,b in bins.items():
   g=prop_at=pivot.get(name,Vector((0,0,0)));v=[Vector(a)-g for a in b['v']];me=bpy.data.meshes.new(name);me.from_pydata(v,[],b['f']);me.update()
@@ -180,7 +177,7 @@ def source_sets():
  # Windshield/cockpit is selected by metre bounds, not by shape approximation.
  # Protect UVs/materials/normals: cut non-car faces off the original local mesh.
  def append(path):
-  before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=str(path),import_pack_images=True);return list(set(bpy.data.objects)-before)
+  before=set(bpy.data.objects);bpy.ops.import_scene.gltf(filepath=str(path),import_pack_images=True);return sorted(set(bpy.data.objects)-before,key=lambda o:o.name)
  full=append(AS/'set04.glb');par=bpy.data.objects.new('e04_car',None);bpy.context.collection.objects.link(par);par.location=(-4.425,-3.03,0);par.rotation_euler.z=pi/2
  for i,o in enumerate(full):
   if o.type!='MESH':continue
@@ -215,6 +212,7 @@ def apply_material_aliases():
    for slot in ob.material_slots:
     if slot.material and slot.material.name.split('.')[0]=='clear_glass':slot.material=P['clear_glass']
 if __name__=='__main__':
- street();pharmacy();handhelds();finish();source_sets();apply_material_aliases();bpy.context.view_layer.update()
+ sys.path.insert(0,str(Path(__file__).resolve().parent));import e04_road_tail as tail
+ world=sys.modules[__name__];street();pharmacy();handhelds();ranges=tail.details(world);finish();tail.morphs(world,ranges);tail.text(world);source_sets();apply_material_aliases();bpy.context.view_layer.update()
  bpy.ops.export_scene.gltf(filepath=str(dest),export_format='GLB',export_animations=False,export_morph=True,export_morph_normal=False,export_extras=True,export_lights=False,export_cameras=False)
  print('E04 stage built:',dest,dest.stat().st_size)
