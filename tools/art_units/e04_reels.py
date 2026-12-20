@@ -49,6 +49,7 @@ def produce(root):
    # One falling bead, not a repeating danger or audio cue. Reset offscreen.
    p['e04_drip']={'transform':[[0,0,0,0,0,0,0,1],[28.68,0,0,0,0,0,0,.7],[28.86,0,0,-.08,0,0,0,1],[29.02,0,0,-.37,0,0,0,1],[29.20,0,0,-.96,0,0,0,1],[29.43,0,0,-2.16,0,0,0,1]],'visible':[[0,0],[28.66,0],[28.67,1],[29.43,1],[29.44,0],[46,0]]}
   add(reels,chapter,sid,'',a,p,lenses[sid]['camera'],start,end)
+  if owner==DE:chapter['shots'][sid]['set']='rain_cabin'  # same physical street car, interior practicals and cab reflections
  from e04_second import s02,s02_common,extend_encounter
  variants=s02();shared=s02_common()
  for va,(cast,gear) in variants.items():

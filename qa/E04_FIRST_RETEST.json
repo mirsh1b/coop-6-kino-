@@ -1,0 +1,84 @@
+{
+  "scene": "E04.S01",
+  "sourceBuild": "40976a0ad352ef67255c7e1548b0f184b03d3f5e",
+  "review": "independent real local Chromium clients with separate legitimate restored seats and recordings, high only; 1x scene time; no Radmin or Windows evidence",
+  "accepted": false,
+  "route": "default valid route through 12 prior joint decisions; reached scene structurally only, prior footage NOT counted",
+  "roles": {
+    "denis": {
+      "lastDisplayedMs": 46000,
+      "lastPhase": "choice",
+      "stageBuffer": "640x360",
+      "backend": "software",
+      "reportedRenderedCount": 170,
+      "audioChunks": 239,
+      "lostAudioChunks": 0
+    },
+    "vera": {
+      "lastDisplayedMs": 46000,
+      "lastPhase": "choice",
+      "stageBuffer": "640x360",
+      "backend": "software",
+      "reportedRenderedCount": 190,
+      "audioChunks": 191,
+      "lostAudioChunks": 0
+    }
+  },
+  "wallBeforeDecisionAttemptSeconds": 165.55,
+  "wallHoldSeconds": 106.45,
+  "phaseAtExit": "choice, legal UI selection not completed; actionability timeout waiting for the visible button to remain stable",
+  "runtimeErrors": [],
+  "pairedAudio": "2 independent actual Opus game mixes; M5 found 4/2 expected private voices, FX.15 and FX.20 role-correct, no leakage or clipping; long wall-time stretches remain unaccepted; acting not artistically heard",
+  "stageFindings": [
+    {
+      "view": "denis",
+      "shot": "E04.S01.P01",
+      "sceneMs": [
+        0,
+        2800
+      ],
+      "surface": "head restraint cab_part_24 at .65m on initial sightline; cab_part_4 at .40m on +2.8s sightline. Recorded diffuse body/fabric masks face, and the handset rises above right ear."
+    },
+    {
+      "view": "denis",
+      "shot": "E04.S01.P03",
+      "sceneMs": [
+        15000,
+        17800
+      ],
+      "surface": "upholstery ray intersection at .71/.66m during genuine side view"
+    },
+    {
+      "view": "denis",
+      "shot": "E04.S01.P05",
+      "sceneMs": [
+        31000
+      ],
+      "surface": "opaque vehicle frame at .46m on initial optical axis"
+    },
+    {
+      "view": "vera",
+      "shot": "E04.S01.P06",
+      "sceneMs": [
+        39250,
+        45000
+      ],
+      "surface": "lens at .272/.157m from nearest head, back of head obscures the distant subject"
+    }
+  ],
+  "repair": "M4-038: measured cameras, optional seated elbow/palm-lock, right receiver contact, actual interior light",
+  "postFixStatic": {
+    "method": "same true host checkpoint, normal two-seat buttons; only framebuffer after an actual High submission and following rAF, no overlays",
+    "ms": 0,
+    "shot": "E04.S01.P01",
+    "role": "denis",
+    "size": [
+      704,
+      396
+    ],
+    "beforePixelSha256": "d36a4bb077e35929f6b66c316f08781ceaef9e0e3bc04a2e6233aa945299bcc6",
+    "afterWorkingPixelSha256": "0fbfbe916fc8e17b31bd1ef12864125c85921c3c6662b42bbe545d03d902b9bd",
+    "remaining": "one corrected still, not a paced two-client A/V replay; wrist/finger acting remains under review"
+  },
+  "technicalFollowup": "There is no claim of chapter acceptance. Two-user repeated motion/audio check at the integrated repair is pending."
+}

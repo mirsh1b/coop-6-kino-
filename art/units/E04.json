@@ -2,7 +2,7 @@
   "schema": 1,
   "shots": {
     "E04.S01.P01": {
-      "set": "rain_street",
+      "set": "rain_cabin",
       "setup": "measured",
       "model": "assets/visual/e04_road.glb",
       "cast": [
@@ -26,7 +26,7 @@
       "clip": "assets/visual/clips/e04_e04_s01_p02.json"
     },
     "E04.S01.P03": {
-      "set": "rain_street",
+      "set": "rain_cabin",
       "setup": "measured",
       "model": "assets/visual/e04_road.glb",
       "cast": [
@@ -50,7 +50,7 @@
       "clip": "assets/visual/clips/e04_e04_s01_p04.json"
     },
     "E04.S01.P05": {
-      "set": "rain_street",
+      "set": "rain_cabin",
       "setup": "measured",
       "model": "assets/visual/e04_road.glb",
       "cast": [

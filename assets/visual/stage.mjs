@@ -327,14 +327,27 @@ function perform(a,m,ctx,t,st,setup,variant){
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
   const contact=inYard?yardHands(role,variant,t,s):null;if(contact)target.lerp(contact[0],contact[1]);
+  // Optional measured elbow pole for seated performers: a wrist target alone cannot tell whether the elbow rests beside the ribs or points horizontally across a face.
+  if(m.elbows?.[s])pole=m.elbows[s];
   if(m.hands?.[s]){const hand=m.hands[s],v=hand.values,q=hand.space==='world'?B(v[0],v[1],v[2]):local(v[0],v[2],-v[1]);target.lerp(q,clamp(v[3]));}
   solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
-  const hh=m.hands?.[s];if(hh?.pad==='palm'){const bone=b['hand_'+s];const palm=world(bone).lerp(world(b['middle_01_'+s]),.68);const wgt=clamp(hh.values[3]);if(wgt>0)solve(b['upperarm_'+s],b['lowerarm_'+s],bone,target.clone().sub(palm.sub(world(bone)).multiplyScalar(wgt)),pole);}
+  const hh=m.hands?.[s];if(hh?.pad==='palm'||hh?.pad==='palm_locked'){const bone=b['hand_'+s];const palm=world(bone).lerp(world(b['middle_01_'+s]),.68);const wgt=clamp(hh.values[3]);if(wgt>0)solve(b['upperarm_'+s],b['lowerarm_'+s],bone,target.clone().sub(palm.sub(world(bone)).multiplyScalar(wgt)),pole);}
   // Relax finger knuckles slightly rather than leaving an outstretched star pose.
   for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
     const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
  }
  for(const side of ['l','r'])if(m.hands?.[side]?.grip)handsetGrip(a,side,m.hands[side].grip);
+ // A dressed wrist can rotate after the first IK pass. Preserve that actual
+ // grip orientation, then place the anatomical palm (not its wrist joint) at
+ // its measured contact. Only shots explicitly requesting this mode use it.
+ for(const side of ['l','r']){const h=m.hands?.[side];if(h?.pad!=='palm_locked')continue;
+  const [x,y,z,weight]=h.values,blend=clamp(weight);if(blend<=0)continue;
+  const end=b['hand_'+side],kn=b['middle_01_'+side],q=frame(end),now=world(end),palm=now.clone().lerp(world(kn),.68);
+  const target=palm.clone().lerp(h.space==='world'?B(x,y,z):local(x,z,-y),blend);
+  const pole=m.elbows?.[side]||local((side==='l'?1:-1)*.49,height*.58,-.16);
+  solve(b['upperarm_'+side],b['lowerarm_'+side],end,target.sub(palm.sub(now)),pole);
+  end.quaternion.copy(frame(end.parent).invert().multiply(q));end.updateWorldMatrix(true,true);
+ }
  if(inYard&&variant==='C'&&role==='anton')paperGrip(a,blueFrame(t),H(t,6.95,7.90),'r');
  if(usePaper)paperGrip(a,recordFrame,H(st,6.55,7.70));
  a.radio.visible=useRadio;for(const m of a.mounted)m.visible=!useRadio;
