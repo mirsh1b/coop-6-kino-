@@ -13,5 +13,12 @@ export class CatchUp {
       this.rev=rev;this.lo=lo;this.hi=hi;this.base=Math.min(hi,Math.max(lo,previous,lastShown?.rev===rev?lastShown.ms:lo));this.at=now;this.moving=false;
     }return true;
   }
+  // A real frame can be submitted before the hold response and witnessed on
+  // its next compositor beat, after sync() took the old cursor. Do not draw
+  // behind that now-proven frame. Never issue an ACK or skip the unseen suffix.
+  witnessed(mark,scope,now){
+    if(!this.active||mark?.rev!==this.rev||(mark.scope??null)!==(scope??null)||!Number.isFinite(mark.ms))return;
+    const floor=Math.min(this.hi,mark.ms);if(floor>this.position(now)){this.base=floor;this.at=now;}
+  }
   play(allowed,now){if(!this.active)return 0;const pos=this.position(now);const run=!!allowed&&pos<this.hi;if(run!==this.moving){this.base=pos;this.at=now;this.moving=run;}return pos;}
 }

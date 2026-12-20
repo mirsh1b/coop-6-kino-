@@ -159,7 +159,7 @@ export class Screen{
   // ACK the previous completed render on the next compositor beat, never the
   // server's speculative elapsed value or an unprepared camera transition.
   const confirmed=promotePresentation(this.pendingPresent,s.sceneRev,{hidden:document.hidden,covered:!$('hold').hidden,needsLoad:s.self.needsLoad,offline:this.offline});
-  if(confirmed){this.renderAck=confirmed;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
+  if(confirmed){this.renderAck=confirmed;this.catchUp.witnessed(confirmed,s.sceneTag,t);if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
   this.pendingPresent=null;
   // An unresponsive poll must not allow the camera to drift several unseen
   // seconds into danger. Freeze near the last presented frame, not at wall time.

@@ -34,9 +34,13 @@ for await(const line of readline.createInterface({input:process.stdin})){
   // playable receipt. Never substitute this witness for a host-confirmable ACK.
   s.picture.draw(q.rec.toMs,{forceFinalFrame:true});s.firstPresented=mark();
   s.s.self.recovery=q.rec;s.catchUp.sync(q.rec,s.rev,s.renderAck,0);s.catchUp.play(true,0);
+ }else if(q.cmd==='queue-visible'){
+  s.picture.draw(q.at,{forceFinalFrame:true});s.pendingPresent=mark();
+ }else if(q.cmd==='enter'){
+  s.s.self.recovery=q.rec;s.catchUp.sync(q.rec,s.rev,s.renderAck,0);s.catchUp.play(true,0);
  }else if(q.cmd==='beat'){
   Screen.prototype.frame.call(s,q.now);
  }else throw Error('unknown fixture command');
  const sent=new URLSearchParams(pollQuery({fresh:false,forceFull:false,previous:s.s,displayed:s.renderAck}));
- answer({sentMs:Number(sent.get('playedMs')),scopeMatches:sent.get('ackTag')===s.s.sceneTag,pendingMs:s.pendingPresent?.ms??null,submits:seat.count});
+ answer({sentMs:Number(sent.get('playedMs')),scopeMatches:sent.get('ackTag')===s.s.sceneTag,pendingMs:s.pendingPresent?.ms??null,physicalMs:s.picture.lastSubmitted?.time??null,submits:seat.count});
 }

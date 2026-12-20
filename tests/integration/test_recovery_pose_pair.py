@@ -42,4 +42,19 @@ class PairedRecovery(unittest.TestCase):
      self.assertFalse(poll('denis',second)['paused']);now[0]+=64
      self.assertEqual(game.state(users['vera'])['elapsedMs'],1990)
      self.assertEqual(game.s['world']['history'],{})
+     # Another unconfirmed, already-submitted frame straddles the next recovery
+     # response. Once witnessed on this visible beat, do not rewind below it.
+     now[0]+=880;poll('vera',send('vera','draw',at=2870))
+     game.action(users['denis'],{'type':'hold','reason':'drift','value':True,'rev':rev})
+     game.action(users['denis'],{'type':'hold','reason':'drift','value':False,'rev':rev})
+     rec=game.state(users['denis'])['self']['recovery']
+     self.assertEqual((rec['fromMs'],rec['toMs']),(1926,2870))
+     queued=send('denis','queue-visible',at=2600);self.assertEqual(queued['sentMs'],1926)
+     send('denis','enter',rec=rec)
+     beat=send('denis','beat',now=25)
+     self.assertEqual((beat['sentMs'],beat['physicalMs']),(2600,2600))
+     self.assertTrue(poll('denis',beat)['paused'])  # remaining suffix is still owed
+     tail=send('denis','beat',now=295);self.assertEqual(tail['physicalMs'],2870)
+     end=send('denis','beat',now=312);self.assertEqual(end['sentMs'],2870)
+     self.assertFalse(poll('denis',end)['paused'])
     finally:worker.stdin.close()
