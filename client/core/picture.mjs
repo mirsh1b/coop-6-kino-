@@ -1,3 +1,4 @@
+import {ChoiceInputPriority} from './input-priority.mjs';
 import {GRAPHICS_PROFILE} from './quality.mjs';
 import {localMedia} from './mixer.mjs';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -26,13 +27,13 @@ async function loaded(el,event,signal){
 export class Picture {
  constructor({canvas,still,film,loader=()=>import('/assets/visual/stage.mjs')}){
   this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.stage=null;this.scene=null;this.pose=null;
-  this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
-  this.canvas.addEventListener?.('webglcontextlost',()=>{this.lastSubmitted=null;this.presentation=null;});
-  this.canvas.addEventListener?.('webglcontextrestored',()=>{this.lastSubmitted=null;this.presentation=null;});
+  this.inputPriority=new ChoiceInputPriority();this.choiceSurface=null;this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
+  this.canvas.addEventListener?.('webglcontextlost',()=>{this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;});
+  this.canvas.addEventListener?.('webglcontextrestored',()=>{this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;});
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
  async prepare(scene,pose,signal){
-  const gen=++this.generation;this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
+  const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
@@ -73,9 +74,9 @@ export class Picture {
  async activate(s){if(!s)throw Error('В монтажной шкале есть пропуск.');const gen=this.generation,key=clipKey(s);if(key===this.currentKey)return;this.pendingKey=key;
   if(s.kind==='stage'){await this.stage.prepare(this.prepared.get(key));if(gen!==this.generation||this.pendingKey!==key)return;this.show(this.canvas);}
   else{const node=this.media.get(localMedia(s.url));if(!node)throw Error('План не был предзагружен.');this.show(node);}
-  this.currentKey=key;this.pendingKey='';this.lastSubmitted=null;this.current=s;this.lastVideoSync=-Infinity;
+  this.currentKey=key;this.pendingKey='';this.choiceSurface=null;this.lastSubmitted=null;this.current=s;this.lastVideoSync=-Infinity;
  }
- draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,now=performance.now()}={}){
+ draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,interactiveChoice=false,now=performance.now()}={}){
   this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
   const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key)this.activate(s).catch(e=>{this.problem=e;});return this.current;}
   const local=clamp(time-s.atMs,0,s.durationMs),timeline=visualTimeline(this.scene,s,time,local);
@@ -86,8 +87,14 @@ export class Picture {
    // Do not stamp a new presentation, even for the last frame of a scene.
    const last=this.lastSubmitted,w=this.canvas.clientWidth||this.canvas.width,h=this.canvas.clientHeight||this.canvas.height;
    if(retainShown&&!waiting&&last?.shot===s&&last.time===time&&last.speaker===speaker&&last.mouth===mouth&&last.w===w&&last.h===h&&this.stage.canRetainFrame?.())return s;
+   const softBallot=waiting&&interactiveChoice&&!playing&&this.canvas.dataset?.stageBackend==='software';
+   const wall=softBallot?performance.now():0;
+   if(softBallot){this.inputPriority.beat(wall);const surface=this.choiceSurface;
+    if(this.inputPriority.defer(wall)&&surface?.shot===s&&surface.w===w&&surface.h===h&&surface.bw===this.canvas.width&&surface.bh===this.canvas.height&&surface.dpr===(globalThis.devicePixelRatio||1)&&!this.canvas.hidden&&this.stage.canRetainFrame?.())return s;
+   }else{this.choiceSurface=null;this.inputPriority.clear();}
    const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,...timeline,paused:!playing&&!waiting});
    if(submitted===true&&this.canvas.width>0&&this.canvas.height>0){
+    if(softBallot){this.inputPriority.submitted(wall,performance.now());this.choiceSurface={shot:s,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1};}
     this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.stageBackend||this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');
     this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1,seq:this.sequence};
    }
@@ -111,5 +118,5 @@ export class Picture {
   if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
   return a;
  }
- reset(){this.generation++;this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
+ reset(){this.generation++;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
 }

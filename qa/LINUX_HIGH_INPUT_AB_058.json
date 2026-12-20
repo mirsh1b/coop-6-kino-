@@ -1,0 +1,262 @@
+{
+  "base": "85a82bfb6a5f034c645150091fb71a359a7238a1",
+  "candidatePatchSha256": "783be0ea21c9a5fa8547c5cfd0e5a57dc64cadf7742ccbca898635b69edd3a33",
+  "protocol": "One new localhost session per arm, two independent Chromium processes on Linux, full High/software at native 800x450 and normal authored speed. Same 180s observation for the two panels and unchanged 12s click/15s peer-state limits. Each seat can make only one ordinary select + one ordinary confirm. Identical read-only diagnostics in both arms: local handler counters, passive browser request and response status, main-thread long tasks, independent static host RTT. No vote retries or forced inputs. Single comparison, not a population performance claim.",
+  "arms": {
+    "stock-panel180": {
+      "passed": false,
+      "stop": "votes",
+      "wallSeconds": 152.73,
+      "confirmedHigh": true,
+      "errors": 0,
+      "voteSteps": [
+        {
+          "role": "denis",
+          "action": "select",
+          "completed": true,
+          "ms": 56
+        },
+        {
+          "role": "denis",
+          "action": "confirm",
+          "completed": true,
+          "ms": 6738
+        },
+        {
+          "role": "denis",
+          "action": "wait_peer",
+          "completed": false,
+          "ms": 15004
+        }
+      ],
+      "votePosts": {
+        "denis": {
+          "issued": 1,
+          "failed": 0,
+          "responses": {
+            "409": 1
+          }
+        },
+        "vera": {
+          "issued": 0,
+          "failed": 0,
+          "responses": {}
+        }
+      },
+      "atChoice": {
+        "denis": {
+          "drawCounter": 90,
+          "presentedMs": 24000
+        },
+        "vera": {
+          "drawCounter": 90,
+          "presentedMs": 24000
+        }
+      },
+      "afterVoteLocal": {},
+      "host": {
+        "matchingReplicas": true,
+        "validCopies": 2,
+        "generation": 125,
+        "phase": "choice",
+        "rev": 2,
+        "persistedOutcome": false,
+        "endpointOrPostCutReceiptsMs": {
+          "denis": 24000,
+          "vera": 24000
+        },
+        "recoverySeatsAtClose": []
+      },
+      "mainThreadLongTasksAtChoice": {
+        "denis": {
+          "available": true,
+          "n": 100,
+          "totalMs": 100877,
+          "maxMs": 3430,
+          "over400": 93
+        },
+        "vera": {
+          "available": true,
+          "n": 103,
+          "totalMs": 114959,
+          "maxMs": 3395,
+          "over400": 98
+        }
+      },
+      "mainThreadLongTasksAtClose": {
+        "denis": {
+          "available": true,
+          "n": 123,
+          "totalMs": 121541,
+          "maxMs": 3430,
+          "over400": 116
+        },
+        "vera": {
+          "available": true,
+          "n": 116,
+          "totalMs": 132213,
+          "maxMs": 3395,
+          "over400": 111
+        }
+      },
+      "independentHost": {
+        "requestType": "unauthenticated static HEAD",
+        "responses": {
+          "n": 305,
+          "p50Ms": 1.14,
+          "p95Ms": 16.61,
+          "maxMs": 102.89
+        },
+        "observerWakeDelay": {
+          "n": 305,
+          "p50Ms": 0.19,
+          "p95Ms": 4.79,
+          "maxMs": 16.57
+        },
+        "failed": 0
+      }
+    },
+    "candidate-panel180": {
+      "passed": true,
+      "stop": "passed",
+      "wallSeconds": 141.59,
+      "confirmedHigh": true,
+      "errors": 0,
+      "voteSteps": [
+        {
+          "role": "denis",
+          "action": "select",
+          "completed": true,
+          "ms": 47
+        },
+        {
+          "role": "denis",
+          "action": "confirm",
+          "completed": true,
+          "ms": 42
+        },
+        {
+          "role": "denis",
+          "action": "wait_peer",
+          "completed": true,
+          "ms": 25
+        },
+        {
+          "role": "vera",
+          "action": "select",
+          "completed": true,
+          "ms": 45
+        },
+        {
+          "role": "vera",
+          "action": "confirm",
+          "completed": true,
+          "ms": 35
+        }
+      ],
+      "votePosts": {
+        "denis": {
+          "issued": 1,
+          "failed": 0,
+          "responses": {
+            "200": 1
+          }
+        },
+        "vera": {
+          "issued": 1,
+          "failed": 0,
+          "responses": {
+            "200": 1
+          }
+        }
+      },
+      "atChoice": {
+        "denis": {
+          "drawCounter": 90,
+          "presentedMs": 24000
+        },
+        "vera": {
+          "drawCounter": 90,
+          "presentedMs": 24000
+        }
+      },
+      "afterVoteLocal": {
+        "denis": {
+          "rev": 3,
+          "phase": "playing",
+          "presentedMs": 990
+        },
+        "vera": {
+          "rev": 3,
+          "phase": "playing",
+          "presentedMs": 61
+        }
+      },
+      "host": {
+        "matchingReplicas": true,
+        "validCopies": 2,
+        "generation": 135,
+        "phase": "playing",
+        "rev": 3,
+        "persistedOutcome": true,
+        "endpointOrPostCutReceiptsMs": {
+          "denis": 7
+        },
+        "recoverySeatsAtClose": [
+          "denis",
+          "vera"
+        ]
+      },
+      "mainThreadLongTasksAtChoice": {
+        "denis": {
+          "available": true,
+          "n": 102,
+          "totalMs": 112122,
+          "maxMs": 3725,
+          "over400": 95
+        },
+        "vera": {
+          "available": true,
+          "n": 95,
+          "totalMs": 120320,
+          "maxMs": 3689,
+          "over400": 91
+        }
+      },
+      "mainThreadLongTasksAtClose": {
+        "denis": {
+          "available": true,
+          "n": 112,
+          "totalMs": 119786,
+          "maxMs": 3725,
+          "over400": 103
+        },
+        "vera": {
+          "available": true,
+          "n": 100,
+          "totalMs": 125938,
+          "maxMs": 3689,
+          "over400": 95
+        }
+      },
+      "independentHost": {
+        "requestType": "unauthenticated static HEAD",
+        "responses": {
+          "n": 283,
+          "p50Ms": 1.37,
+          "p95Ms": 19.32,
+          "maxMs": 145.28
+        },
+        "observerWakeDelay": {
+          "n": 283,
+          "p50Ms": 0.32,
+          "p95Ms": 4.87,
+          "maxMs": 35.35
+        },
+        "failed": 0
+      }
+    }
+  },
+  "interpretation": "Stock received a real 409 paused for the sole first-role POST; the second seat was not yet instructed to click. The candidate received exactly one HTTP 200 per seat, advanced both visible local projections and persisted the outcome in both validated copies. Recovery was still active after the cut; not a smooth-playback, audio, Windows or Radmin pass.",
+  "pilotExcluded": "The preceding 120s panel-observation pilot did not complete both panel waits or attempt input. It was not counted as either comparison arm."
+}
