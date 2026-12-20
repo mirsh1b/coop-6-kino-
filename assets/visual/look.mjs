@@ -2,7 +2,6 @@
 // No sequence, role data, downloaded texture or silhouette is stored in this module.
 import * as T from './vendor/three.mjs';
 const sat=x=>Math.max(0,Math.min(1,x));
-export function qualityChoice(setting,software){return ['auto','compat','high'].includes(setting)?(setting==='auto'?(software?'compat':'high'):setting):(software?'compat':'high');}
 // A studio negative / two long windows / strip softbox. Values are linear
 // radiance, not an image pasted behind the actors. Reflection varies by normal.
 export function lightProbe(renderer,exterior){

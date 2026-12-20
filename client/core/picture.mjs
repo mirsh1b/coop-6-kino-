@@ -1,4 +1,4 @@
-import {validQuality,readQuality,deferProfileChange} from './quality.mjs';
+import {GRAPHICS_PROFILE} from './quality.mjs';
 import {localMedia} from './mixer.mjs';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 export function shotsAt(shots,time,end=Infinity){
@@ -24,8 +24,8 @@ async function loaded(el,event,signal){
  return new Promise((ok,no)=>{const done=fn=>v=>{el.removeEventListener(event,on);el.removeEventListener('error',bad);signal?.removeEventListener('abort',cancel);clearTimeout(timer);fn(v);},on=done(ok),bad=done(()=>no(Error('Не удалось декодировать изображение'))),cancel=done(()=>no(new DOMException('Aborted','AbortError')));const timer=setTimeout(bad,12000);el.addEventListener(event,on,{once:true});el.addEventListener('error',bad,{once:true});signal?.addEventListener('abort',cancel,{once:true});});
 }
 export class Picture {
- constructor({canvas,still,film,quality=readQuality,loader=()=>import('/assets/visual/stage.mjs')}){
-  this.quality=quality;this.appliedQuality=null;this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.stage=null;this.scene=null;this.pose=null;
+ constructor({canvas,still,film,loader=()=>import('/assets/visual/stage.mjs')}){
+  this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.stage=null;this.scene=null;this.pose=null;
   this.generation=0;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
@@ -35,13 +35,7 @@ export class Picture {
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
-  const requested=validQuality(this.quality());
-  if(hasStage&&this.stage&&this.appliedQuality!==requested&&!deferProfileChange(this.appliedQuality,requested,this.scene,scene)){
-    // Context attributes (MSAA in particular) cannot be changed in place. Do
-    // this at a host-mediated prepared scene boundary, not mid-shot/take.
-    this.stage.dispose?.();this.stage=null;const old=this.canvas;if(old.cloneNode&&old.replaceWith){const fresh=old.cloneNode(false);for(const k of Object.keys(fresh.dataset))if(k.startsWith('stage')&&k!=='stageProfile')delete fresh.dataset[k];old.replaceWith(fresh);this.canvas=fresh;}
-  }
-  if(hasStage&&!this.stage){if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=requested;const mod=await this.loader();if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');this.stage=await mod.createStage(this.canvas);this.appliedQuality=requested;}
+  if(hasStage&&!this.stage){if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=GRAPHICS_PROFILE;const mod=await this.loader();if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');this.stage=await mod.createStage(this.canvas);}
   // Prepare only THIS projection. A private cast/clip never enters a global preload.
   for(const s of scene.shots){if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
    if(s.kind==='stage'){

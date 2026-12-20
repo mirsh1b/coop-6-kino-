@@ -1,7 +1,7 @@
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
 import {demandDrift,promotePresentation} from './display-gate.mjs';
-import {bindQuality} from './quality.mjs';
+import {highQualityError} from './quality.mjs';
 import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
 const $=id=>document.getElementById(id);
 const any=(a,k)=>(a||[]).includes(k);const fmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
@@ -9,7 +9,7 @@ function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);r
 function savePref(k,v){try{localStorage.setItem('p52.pref.'+k,String(v));}catch{}}
 export class Screen{
  constructor({mixer,action}){
-  this.hasPicture=false;this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();const quality=bindQuality({lobby:$('quality-lobby'),cinema:$('quality-screen'),hint:$('quality-note'),field:$('stage')});this.picture=new Picture({quality,canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
+  this.hasPicture=false;this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
   this.rev=null;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.offline=false;this.busy=false;this.key='';this.selected=null;this.holdsInFlight=new Set();this.lastFrame=0;this.choiceAt=0;this.touched=performance.now();this.frames=0;this.tag='';this.showing=false;this.raf=0;this.viewShot=null;this.noticeUntil=0;this.renderAck=null;this.pendingPresent=null;this.continuous=false;
   $('camera').addEventListener('click',()=>this.switchCamera());$('pause').addEventListener('click',()=>this.manual());$('fullscreen').addEventListener('click',()=>this.fullscreen());
   $('preferences').addEventListener('click',()=>{if(!$('prefs').open)$('prefs').showModal();});
@@ -71,7 +71,7 @@ export class Screen{
    await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(`${id}:${s.sceneTag||s.self.role}`,cues,signal,{take:s.scene.take,owner:s.self.role})]);
    if(signal.aborted||id!==this.rev)return;this.prepared=true;this.loading=false;this.localError='';
    this.drawPreflight();if(this.picture.problem)throw this.picture.problem;this.updateUI();
-  }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.loading=false;this.prepared=false;this.localError='Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
+  }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.loading=false;this.prepared=false;this.localError=highQualityError(e)||'Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
   this.updateUI();
  }
  drawPreflight(){const s=this.s;if(!s?.scene||!this.prepared||document.hidden||this.offline||this.preflight)return;
@@ -157,7 +157,7 @@ export class Screen{
 
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
   const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
-  if(this.picture.problem){this.localError='Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
+  if(this.picture.problem){this.localError=highQualityError(this.picture.problem)||'Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
   const shown=this.picture.presentation;if(shown){this.hasPicture=true;this.lastShownAt=performance.now();}
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,scope:s.sceneTag||null,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
    if(playing&&shown.kind!=='still')this.meter.frame(t,{rev:s.sceneRev,kind:shown.kind,width:shown.width,height:shown.height,backend:shown.backend,viewportWidth:innerWidth,viewportHeight:innerHeight,dropped:shown.dropped});}

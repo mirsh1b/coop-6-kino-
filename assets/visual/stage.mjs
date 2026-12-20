@@ -4,7 +4,7 @@ import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {qualityChoice,lightProbe,finishMaterial} from './look.mjs';
+import {lightProbe,finishMaterial} from './look.mjs';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const H=(t,a,b)=>{let v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
@@ -20,16 +20,16 @@ function addLight(parent,kind,color,intensity,pos,target){
  if(light.isDirectionalLight){light.target.position.copy(B(...target));parent.add(light.target);}
  return light;
 }
-function sceneLights(scene,ext,portable,environment){
+function sceneLights(scene,ext,environment){
  scene.background=new T.Color(ext?'#a8b8ba':'#556362');scene.fog=ext?new T.FogExp2('#bdc4bd',.018):null;
  if(environment){scene.environment=environment;scene.environmentIntensity=ext?.58:.45;}
  // Distinct soft sources: amber front key, cold upper window, warm practical and
  // a long cool rim. Enough fill to see dark cloth without flattening eyelids.
- const sky=new T.HemisphereLight(ext?0xbcd8ea:0xc9dce6,ext?0x8c7968:0x695a4d,portable?(ext?1.39:1.15):(ext?.84:.46));scene.add(sky);
- const key=addLight(scene,'dir',ext?0xffdcaf:0xf7e9dd,portable?(ext?2.16:2.08):(ext?2.35:1.88),ext?[-5.8,-2.5,6.1]:[-3.52,-.72,3.18],[0,1.52,1.06]);
- if(!portable){key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4.8,right:4.8,top:4.5,bottom:-4.5,near:.15,far:23});key.shadow.normalBias=.009;key.shadow.bias=-.00016;key.shadow.radius=2.;}
+ const sky=new T.HemisphereLight(ext?0xbcd8ea:0xc9dce6,ext?0x8c7968:0x695a4d,ext?.84:.46);scene.add(sky);
+ const key=addLight(scene,'dir',ext?0xffdcaf:0xf7e9dd,ext?2.35:1.88,ext?[-5.8,-2.5,6.1]:[-3.52,-.72,3.18],[0,1.52,1.06]);
+ {key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4.8,right:4.8,top:4.5,bottom:-4.5,near:.15,far:23});key.shadow.normalBias=.009;key.shadow.bias=-.00016;key.shadow.radius=2.;}
  addLight(scene,'dir',ext?0xd4e7ef:0xcce7ff,ext?.76:1.02,ext?[3.5,3.1,4.7]:[-.65,3.45,3.12],[0,1.28,1.18]);
- if(!ext){addLight(scene,'point',0xffcc95,portable?6.6:8.25,[2.52,5.63,2.1]);addLight(scene,'point',0xffe7c7,portable?2.9:3.85,[1.95,-.53,2.73]);}
+ if(!ext){addLight(scene,'point',0xffcc95,8.25,[2.52,5.63,2.1]);addLight(scene,'point',0xffe7c7,3.85,[1.95,-.53,2.73]);}
 }
 function sameGate(s){return [(s.modelKey||s.modelUrl),...(s.cast||[]).map(x=>x.role+':'+(x.modelKey||x.modelUrl))].join('|');}
 function aim(parent,child,dir){let boneDir=world(child).sub(world(parent)).normalize();
@@ -280,9 +280,9 @@ function perform(a,m,ctx,t,st,setup,variant){
   for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;e[j.lookLeft]=Math.max(0,sx);e[j.lookRight]=Math.max(0,-sx);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
  mesh.updateWorldMatrix(true,true);soleContact(a); 
 }
-function setupWorld(setSource,sources,d,shadowTex,portable,environment){
+function setupWorld(setSource,sources,d,shadowTex,environment){
  const scene=new T.Scene(),ext=d.set!=='office';
- sceneLights(scene,ext,portable,environment);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=!portable;}});
+ sceneLights(scene,ext,environment);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name))o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -343,55 +343,43 @@ function cameraFor(cam,w,d,t,st){
 }
 export async function createStage(canvas){
  if(!(canvas instanceof HTMLCanvasElement))throw TypeError('ожидался игровой canvas');
- // Choose expensive MSAA before the drawing context exists. The probe never
- // uploads models; explicitly release it so tab reloads do not exhaust GL contexts.
- const tmp=document.createElement('canvas'),probe=tmp.getContext('webgl2',{antialias:false,powerPreference:'high-performance'});
- if(!probe)throw Error('Для постановки нужен WebGL 2.');
- const inf=probe.getExtension('WEBGL_debug_renderer_info'),gpu=inf?probe.getParameter(inf.UNMASKED_RENDERER_WEBGL):'';
+ // One real context for this canvas. The adapter label is diagnostic only;
+ // even a software adapter renders full materials, shadows, meshes and native pixels.
+ let renderer;
+ try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});}
+ catch(cause){throw Object.assign(Error('WebGL 2 недоступен.',{cause}),{code:'high-context'});}
+ const gl=renderer.getContext(),inf=gl.getExtension('WEBGL_debug_renderer_info'),gpu=inf?gl.getParameter(inf.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|softpipe|software renderer|microsoft basic render driver/i.test(gpu);
- const quality=qualityChoice(canvas.dataset.graphicsQuality,software),portable=quality==='compat';
- probe.getExtension('WEBGL_lose_context')?.loseContext();
- const renderer=new T.WebGLRenderer({canvas,antialias:!portable,alpha:false,powerPreference:'high-performance',stencil:false});
  renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
- renderer.shadowMap.enabled=!portable;renderer.shadowMap.type=T.PCFSoftShadowMap;
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
  const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map(),clips=new Map(),environments=new Map();
- let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null,pixels=portable?800:Infinity,frameCount=0,prevInterval=0,lastAdapt=0,sampleN=0;
- canvas.dataset.stageBackend=software?'software':'hardware';canvas.dataset.stageQuality=quality;const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
- function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h+','+pixels;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(Math.min(1,pixels/w));renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
+ let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null,frameCount=0;
+ canvas.dataset.stageBackend=software?'software':'hardware';canvas.dataset.stageQuality='high';const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
+ function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(1);renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
   const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
-  const g=await loader.parseAsync(data,''),lite=new Map();
-  function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=portable?1:Math.min(8,renderer.capabilities.getMaxAnisotropy());finishMaterial(m,!portable);
-   if(!portable||!m.isMeshStandardMaterial||m.name==='clear_glass')return m;
-   if(!lite.has(m)){const v=new T.MeshLambertMaterial({name:m.name,color:m.color,map:m.map,alphaMap:m.alphaMap,alphaTest:m.alphaTest,opacity:m.opacity,side:m.side,
-      emissive:m.emissive,emissiveMap:m.emissiveMap,emissiveIntensity:m.emissiveIntensity,vertexColors:m.vertexColors,
-      flatShading:m.flatShading,fog:m.fog});lite.set(m,v);}return lite.get(m);}
+  const g=await loader.parseAsync(data,'');
+  function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return finishMaterial(m,true);}
   g.scene.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(material):material(n.material);});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
   assets.set(k,promise);} return assets.get(k);}
  async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
  async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
  async function load(d){if(closed)throw Error('Постановка закрыта.');if(!d?.modelUrl||!d.cast?.length)throw Error('Не опубликована геометрия для выбранного плана.');
  const key=sameGate(d);
- const setURL=portable&&d.liteUrl?d.liteUrl:d.modelUrl,setKey=portable&&d.liteUrl?d.liteKey:d.modelKey;
- const actorAsset=x=>portable&&x.liteUrl?asset(x.liteUrl,x.liteKey):asset(x.modelUrl,x.modelKey);
+ const setURL=d.modelUrl,setKey=d.modelKey;
+ const actorAsset=x=>asset(x.modelUrl,x.modelKey);
  if(!worlds.has(key)){
   const promise=Promise.all([asset(setURL,setKey),...d.cast.map(actorAsset)]).then(([sc,...objs])=>{
-    const outside=d.set!=='office';if(!portable&&!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
-    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,portable,environments.get(outside)?.texture);
+    const outside=d.set!=='office';if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
+    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
  const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl)]))]);return [w,c,clip,portraits];}
- function draw(ms,ctx={}){if(!active||closed)return false;const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
- // The hardware path preserves native pixels. Software partners render the same
- // authored key times/positions at a bounded internal resolution; menus stay native.
+ function draw(ms,ctx={}){if(!active||closed)return false;if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context'});const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
+ // Animation keeps its authored cadence; the full-size frame is never silently downscaled.
  const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
  if(!ctx.finalFrame&&previousClip===d&&stamp>=lastPose&&stamp-lastPose<step-.7&&wall-previousWall<250)return false;
- const dt=wall-previousWall;
- if(portable&&!ctx.paused&&!ctx.waiting&&previousClip===d&&dt>0&&dt<350){
-  prevInterval=sampleN?prevInterval*.85+dt*.15:dt;sampleN++;
-  if(wall-lastAdapt>1800&&sampleN>8){lastAdapt=wall;if(prevInterval>44&&pixels>544)pixels=Math.max(544,pixels-128);else if(prevInterval<36&&pixels<896)pixels=Math.min(896,pixels+64);}}
- 
  previousClip=d;lastPose=stamp;previousWall=wall;
  const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}

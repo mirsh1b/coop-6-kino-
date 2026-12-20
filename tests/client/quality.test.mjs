@@ -1,5 +1,16 @@
-import {test} from 'node:test';import assert from 'node:assert/strict';import {bindQuality,validQuality,deferProfileChange} from '../../client/core/quality.mjs';import {Picture} from '../../client/core/picture.mjs';
-const node=()=>({dataset:{},hidden:false,value:'',addEventListener(n,f){this.listener=f;}});
-test('all display preferences remain local; default Auto and deliberate High work before or during watching',()=>{let saved=null;const a=node(),b=node(),hint={};const value=bindQuality({lobby:a,cinema:b,hint,field:node(),store:{getItem:()=>saved,setItem:(k,x)=>saved=x}});assert.equal(value(),'auto');a.value='high';a.listener({currentTarget:a});assert.equal(b.value,'high');assert.equal(saved,'high');b.value='compat';b.listener({currentTarget:b});assert.equal(a.value,'compat');assert.equal(validQuality('gpu-guess'),'auto');});
-test('changing quality does not rebuild a living continuous take; next scene gets a new renderer with requested profile',async()=>{let q='auto',backend=[];const canvas=node(),st=node(),fi=node();const p=new Picture({canvas,still:st,film:fi,quality:()=>q,loader:async()=>({createStage:async c=>{backend.push(c.dataset.graphicsQuality);return {preload:async()=>{},prepare:async()=>{},draw:()=>true,dispose:()=>{}};}})});
- const s=(id,offset,take)=>({id,durationMs:1000,shots:[{id:id+'.P',atMs:0,durationMs:1000,kind:'stage'}],...(take?{take:{id:'K',offsetMs:offset,totalMs:2000}}:{})});const owner={role:'vera'};await p.prepare(s('first',0,true),owner);q='high';assert.ok(deferProfileChange('auto','high',s('a',0,true),s('b',1000,true)));await p.prepare(s('second',1000,true),owner);assert.deepEqual(backend,['auto']);await p.prepare(s('after',0,false),owner);assert.deepEqual(backend,['auto','high']);});
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {GRAPHICS_PROFILE,highQualityError} from '../../client/core/quality.mjs';
+import {Picture} from '../../client/core/picture.mjs';
+
+test('room controls and old preferences cannot lower the retail stage; one stage survives a continuous take',async()=>{
+ const node=()=>({dataset:{graphicsQuality:'compat'},hidden:false});
+ const canvas=node(),created=[];
+ const picture=new Picture({canvas,still:node(),film:node(),quality:()=> 'compat',loader:async()=>({createStage:async c=>{created.push(c.dataset.graphicsQuality);return {preload:async()=>{},prepare:async()=>{},draw:()=>true};}})});
+ const scene=(id,offsetMs)=>({id,durationMs:1000,take:{id:'K',offsetMs,totalMs:2000},shots:[{id:id+'.P',atMs:0,durationMs:1000,kind:'stage'}]});
+ await picture.prepare(scene('first',0),{role:'denis'});await picture.prepare(scene('second',1000),{role:'vera'});
+ assert.equal(GRAPHICS_PROFILE,'high');assert.deepEqual(created,['high']);
+});
+test('renderer creation errors must give a WebGL 2 remedy, never conflate a missing asset with that error',()=>{
+ assert.match(highQualityError({code:'high-context'}),/WebGL 2/);assert.equal(highQualityError(Error('private asset not loaded')),null);
+});
