@@ -1,0 +1,403 @@
+{
+  "kind": "matched hosted Windows paired diagnostic; separate clean extracts, independently isolated real Edge seats; not physical Radmin or artistic acceptance",
+  "revision": "8c74352fe8896bf5df6b1fb8be54870808453ba1",
+  "run": 50645970929,
+  "job": 156276527134,
+  "archive": {
+    "files": 905,
+    "sha256": "bfd417388410574ab9642817879f4d912a8ebf509e357d49e0c43b746cc840a5"
+  },
+  "viewport": [
+    800,
+    450
+  ],
+  "summary": "Only the separately named synthetic stage reaches a confirmed shared outcome. Full High fails during repeated readiness cycles despite successful actual compositor receipts on each seat; first choice not verified. Do not equate any draw or server HTTP 200 with a presented transition.",
+  "modes": {
+    "flat": {
+      "result": {
+        "mode": "flat",
+        "check": "passed",
+        "passed": true,
+        "profileVerified": true,
+        "bothChoicePanels": true,
+        "errors": 0,
+        "seconds": 33.84
+      },
+      "host": {
+        "validCopies": 2,
+        "sameSnapshot": true,
+        "replicas": {
+          "primary": "valid",
+          "mirror": "valid"
+        },
+        "snapshots": [
+          {
+            "replica": "primary",
+            "generation": 19,
+            "phase": "playing",
+            "sceneRev": 3,
+            "elapsedMs": 0,
+            "confirmed": {},
+            "recovery": {},
+            "firstDecisionResolved": true,
+            "outcomeCode": "E01.S02A"
+          },
+          {
+            "replica": "mirror",
+            "generation": 19,
+            "phase": "playing",
+            "sceneRev": 3,
+            "elapsedMs": 0,
+            "confirmed": {},
+            "recovery": {},
+            "firstDecisionResolved": true,
+            "outcomeCode": "E01.S02A"
+          }
+        ]
+      },
+      "seats": {
+        "denis": {
+          "renderer": "qa-flat/qa-fixture",
+          "realDrawCount": 1642,
+          "display": {
+            "phase": "playing",
+            "rev": 3,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": false,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 7,
+            "rafAgeMs": 7,
+            "sampleAgeMs": 20,
+            "ack": 477,
+            "queued": 494,
+            "pfFirstCalls": 1,
+            "pfRepeatCalls": 0,
+            "pfFirstNew": 1,
+            "pfRepeatNew": 0,
+            "pfFirstMaxMs": 0,
+            "pfRepeatMaxMs": 0,
+            "pfLostResets": 0,
+            "pfLoadResets": 0,
+            "pfLostHadZero": 0,
+            "pfLoadHadZero": 0,
+            "pfAccepted": 1,
+            "pfWaitBeat": 1,
+            "pfCovered": 0,
+            "pfNoTicket": 0,
+            "pfStale": 0,
+            "pfMuted": 0,
+            "pfOffline": 0,
+            "pfRetainedCheck": 0,
+            "pfRetainedAccepted": 0
+          },
+          "lastHealth": [
+            {
+              "n": 103,
+              "sent": 30048,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 24000,
+              "recover": true,
+              "full": false,
+              "ms": 4,
+              "outcome": "ok"
+            },
+            {
+              "n": 104,
+              "sent": 30324,
+              "fresh": false,
+              "rev": 3,
+              "playedMs": 177,
+              "recover": true,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 105,
+              "sent": 30598,
+              "fresh": false,
+              "rev": 3,
+              "playedMs": 444,
+              "recover": true,
+              "full": false,
+              "ms": 4,
+              "outcome": "ok"
+            }
+          ]
+        },
+        "vera": {
+          "renderer": "qa-flat/qa-fixture",
+          "realDrawCount": 1642,
+          "display": {
+            "phase": "playing",
+            "rev": 3,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": false,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 7,
+            "rafAgeMs": 7,
+            "sampleAgeMs": 14,
+            "ack": 479,
+            "queued": 495,
+            "pfFirstCalls": 1,
+            "pfRepeatCalls": 0,
+            "pfFirstNew": 1,
+            "pfRepeatNew": 0,
+            "pfFirstMaxMs": 0,
+            "pfRepeatMaxMs": 0,
+            "pfLostResets": 0,
+            "pfLoadResets": 0,
+            "pfLostHadZero": 0,
+            "pfLoadHadZero": 0,
+            "pfAccepted": 1,
+            "pfWaitBeat": 1,
+            "pfCovered": 0,
+            "pfNoTicket": 0,
+            "pfStale": 0,
+            "pfMuted": 0,
+            "pfOffline": 0,
+            "pfRetainedCheck": 0,
+            "pfRetainedAccepted": 0
+          },
+          "lastHealth": [
+            {
+              "n": 100,
+              "sent": 28544,
+              "fresh": false,
+              "recover": false,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 101,
+              "sent": 28818,
+              "fresh": false,
+              "recover": false,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 102,
+              "sent": 29092,
+              "fresh": false,
+              "rev": 3,
+              "playedMs": 462,
+              "recover": true,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            }
+          ]
+        }
+      }
+    },
+    "high": {
+      "result": {
+        "mode": "high",
+        "check": "pair_draw",
+        "passed": false,
+        "profileVerified": false,
+        "bothChoicePanels": false,
+        "errors": 0,
+        "seconds": 126.7
+      },
+      "host": {
+        "validCopies": 2,
+        "sameSnapshot": true,
+        "replicas": {
+          "primary": "valid",
+          "mirror": "valid"
+        },
+        "snapshots": [
+          {
+            "replica": "primary",
+            "generation": 34,
+            "phase": "loading",
+            "sceneRev": 2,
+            "elapsedMs": 0,
+            "confirmed": {
+              "denis": 0,
+              "vera": 0
+            },
+            "recovery": {},
+            "firstDecisionResolved": false,
+            "outcomeCode": null
+          },
+          {
+            "replica": "mirror",
+            "generation": 34,
+            "phase": "loading",
+            "sceneRev": 2,
+            "elapsedMs": 0,
+            "confirmed": {
+              "denis": 0,
+              "vera": 0
+            },
+            "recovery": {},
+            "firstDecisionResolved": false,
+            "outcomeCode": null
+          }
+        ]
+      },
+      "seats": {
+        "denis": {
+          "renderer": "software/high",
+          "realDrawCount": 20,
+          "display": {
+            "phase": "loading",
+            "rev": 2,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": true,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 7634,
+            "rafAgeMs": 6,
+            "sampleAgeMs": 2,
+            "ack": 1,
+            "pfFirstCalls": 1,
+            "pfRepeatCalls": 9,
+            "pfFirstNew": 1,
+            "pfRepeatNew": 5,
+            "pfFirstMaxMs": 420,
+            "pfRepeatMaxMs": 7,
+            "pfLostResets": 3,
+            "pfLoadResets": 5,
+            "pfLostHadZero": 3,
+            "pfLoadHadZero": 2,
+            "pfAccepted": 6,
+            "pfWaitBeat": 6,
+            "pfCovered": 0,
+            "pfNoTicket": 196,
+            "pfStale": 0,
+            "pfMuted": 0,
+            "pfOffline": 0,
+            "pfRetainedCheck": 0,
+            "pfRetainedAccepted": 0
+          },
+          "lastHealth": [
+            {
+              "n": 49,
+              "sent": 103741,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 7,
+              "recover": true,
+              "full": false,
+              "ms": 3,
+              "outcome": "ok"
+            },
+            {
+              "n": 50,
+              "sent": 115563,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 1,
+              "recover": true,
+              "full": false,
+              "ms": 4175,
+              "outcome": "ok"
+            },
+            {
+              "n": 51,
+              "sent": 125306,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 1,
+              "recover": true,
+              "full": false,
+              "ms": 6,
+              "outcome": "ok"
+            }
+          ]
+        },
+        "vera": {
+          "renderer": "software/high",
+          "realDrawCount": 10,
+          "display": {
+            "phase": "loading",
+            "rev": 2,
+            "ready": true,
+            "offline": false,
+            "hidden": false,
+            "needsLoad": false,
+            "stalled": false,
+            "recovery": false,
+            "recoveryReady": false,
+            "playingFrameAgeMs": 15569,
+            "rafAgeMs": 8,
+            "sampleAgeMs": 6,
+            "ack": 1,
+            "pfFirstCalls": 1,
+            "pfRepeatCalls": 8,
+            "pfFirstNew": 1,
+            "pfRepeatNew": 6,
+            "pfFirstMaxMs": 1263,
+            "pfRepeatMaxMs": 250,
+            "pfLostResets": 4,
+            "pfLoadResets": 5,
+            "pfLostHadZero": 4,
+            "pfLoadHadZero": 1,
+            "pfAccepted": 6,
+            "pfWaitBeat": 7,
+            "pfCovered": 1,
+            "pfNoTicket": 531,
+            "pfStale": 0,
+            "pfMuted": 0,
+            "pfOffline": 0,
+            "pfRetainedCheck": 0,
+            "pfRetainedAccepted": 0
+          },
+          "lastHealth": [
+            {
+              "n": 58,
+              "sent": 108751,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 7,
+              "recover": true,
+              "full": false,
+              "ms": 5876,
+              "outcome": "timeout"
+            },
+            {
+              "n": 59,
+              "sent": 115122,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 1,
+              "recover": true,
+              "full": true,
+              "ms": 2986,
+              "outcome": "ok"
+            },
+            {
+              "n": 60,
+              "sent": 124054,
+              "fresh": false,
+              "rev": 2,
+              "playedMs": 1,
+              "recover": true,
+              "full": false,
+              "ms": 275,
+              "outcome": "ok"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
