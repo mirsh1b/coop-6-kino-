@@ -1,0 +1,68 @@
+{
+  "protocol": "Sequential two-arm test of the existing shipping LAN client/server on Linux via a localhost listener; two independent Chromium processes per arm, both real High/software; stock then scratch-only GPU fence; single run per arm. Full viewport 800x450. Times are timeouts, not performance or mean session latency.",
+  "source": "8823e4e7947ae1c90461af6ab9318b0b34c8acd6",
+  "browser": "151.0.7922.34",
+  "arms": {
+    "original": {
+      "result": {
+        "passed": false,
+        "check": "votes",
+        "failureKind": "TimeoutError",
+        "seconds": 155.84,
+        "profileVerified": true,
+        "bothChoicePanels": true,
+        "errors": 0
+      },
+      "stampedDrawCountersAtChoice": {
+        "denis": 90,
+        "vera": 90
+      },
+      "host": {
+        "validCopies": 2,
+        "sameSnapshot": true
+      },
+      "lastScene": {
+        "phase": "choice",
+        "sceneRev": 2,
+        "elapsedMs": 24000,
+        "confirmed": {
+          "denis": 24000,
+          "vera": 24000
+        },
+        "firstDecisionResolved": false
+      },
+      "lastStagedScriptSha256": "c701daad71234274ef87cd5d8a18b6e0655cfa3972213a1f292ac0f49bd94789"
+    },
+    "patched": {
+      "result": {
+        "passed": false,
+        "check": "votes",
+        "failureKind": "TimeoutError",
+        "seconds": 159.54,
+        "profileVerified": true,
+        "bothChoicePanels": true,
+        "errors": 0
+      },
+      "stampedDrawCountersAtChoice": {
+        "denis": 100,
+        "vera": 90
+      },
+      "host": {
+        "validCopies": 2,
+        "sameSnapshot": true
+      },
+      "lastScene": {
+        "phase": "choice",
+        "sceneRev": 2,
+        "elapsedMs": 24000,
+        "confirmed": {
+          "denis": 24000,
+          "vera": 24000
+        },
+        "firstDecisionResolved": false
+      },
+      "lastStagedScriptSha256": "6cc8ac11773f33f1e78861c5897b1f9b2f47e151cce58ef7b7fab24ef45df1b5"
+    }
+  },
+  "conclusion": "Candidate did not resolve the first paired vote and was not promoted. This run does not establish Windows, Radmin, visual or audio acceptance."
+}

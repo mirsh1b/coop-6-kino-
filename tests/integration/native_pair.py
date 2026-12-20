@@ -28,6 +28,35 @@ def accepted_mode(s,mode):
  if not (s.get('draws') or 0)>0:return False
  return ((s.get('quality')=='high' and s.get('backend') in ('hardware','software')) if mode=='high' else (mode=='flat' and s.get('quality')=='qa-fixture' and s.get('backend')=='qa-flat'))
 
+# Observe controls only after a failed vote. No option IDs/text, payloads, cookies or screenshots.
+CONTROL_FIELDS=('sheetVisible','confirmVisible','confirmDisabled','answerTarget','confirmTarget','peerWait','overlay','prefsOpen','transportHold')
+def control_status(raw):
+ if not isinstance(raw,dict):return {'sampled':False}
+ d={k:raw[k] for k in CONTROL_FIELDS if type(raw.get(k)) is bool}
+ for k in ('options','selected'):
+  if type(raw.get(k)) is int and 0<=raw[k]<=64:d[k]=raw[k]
+ return {'sampled':True,**d}
+async def sample_controls(page,index):
+ try:
+  raw=await asyncio.wait_for(page.evaluate("""i=>{
+    const q=s=>document.querySelector(s),sheet=q('#choice-sheet'),btn=q('#confirm'),opts=[...document.querySelectorAll('#answers button')];
+    const visible=n=>!!(n&&!n.hidden&&n.getClientRects().length&&getComputedStyle(n).visibility!=='hidden');
+    const hit=n=>{if(!visible(n))return false;const b=n.getBoundingClientRect(),at=document.elementFromPoint(b.x+b.width/2,b.y+b.height/2);return !!at&&(at===n||n.contains(at))};
+    return {options:opts.length,selected:opts.filter(n=>n.getAttribute('aria-pressed')==='true').length,sheetVisible:visible(sheet),confirmVisible:visible(btn),
+      confirmDisabled:!!btn?.disabled,answerTarget:hit(opts[i]),confirmTarget:hit(btn),peerWait:visible(q('#choice-wait')),overlay:visible(q('#hold')),
+      prefsOpen:!!q('#prefs')?.open,transportHold:!!sheet?.hasAttribute('data-transport-hold')};
+  }""",index),5)
+  return control_status(raw)
+ except Exception:return {'sampled':False}
+async def vote_step(report,seat,kind,operation):
+ # No extra browser operation or wait on the success path: only mark the existing action.
+ step={'role':seat,'action':kind,'completed':False};report.setdefault('voteTrace',[]).append(step)
+ t=time.monotonic()
+ try:
+  await operation
+  step['completed']=True
+ finally:step['ms']=round((time.monotonic()-t)*1000)
+
 async def test(a):
  origin=local_origin(a.origin);output=Path(a.output);output.parent.mkdir(parents=True,exist_ok=True)
  if output.exists():raise ValueError('fresh output required')
@@ -61,8 +90,9 @@ async def test(a):
     report['check']='ballots';await asyncio.gather(*(p.locator('#choice-sheet').wait_for(state='visible',timeout=a.timeout*1000) for p in pages));report['bothChoicePanels']=True;await snapshot('choiceDraw');report['hostBeforeVotes']=pair_result(a.save_dir)
     report['check']='votes'
     for i,p in enumerate(pages):
-     await p.locator('#answers button').nth(a.index).click();await p.locator('#confirm').click()
-     if i==0:await p.locator('#choice-wait').wait_for(state='visible',timeout=15000)
+     await vote_step(report,SEATS[i],'select',p.locator('#answers button').nth(a.index).click())
+     await vote_step(report,SEATS[i],'confirm',p.locator('#confirm').click())
+     if i==0:await vote_step(report,SEATS[i],'wait_peer',p.locator('#choice-wait').wait_for(state='visible',timeout=15000))
     report['check']='next_draw';await asyncio.gather(*(p.wait_for_function("rev => {const d=window.p52PollHealth?.().display;return d && d.phase==='playing' && d.rev>rev && Number(d.ack)>0 && !document.querySelector('#stage').hidden;}",arg=start_rev[0],polling=400,timeout=a.timeout*1000) for p in pages));await snapshot('nextDraw')
     report['check']='saved_outcome';saved=pair_result(a.save_dir)
     if saved.get('validCopies')==2 and not saved.get('sameSnapshot'):
@@ -73,6 +103,7 @@ async def test(a):
     report.update(check='passed',passed=True,outcomeCode=next(iter(cases)))
    finally:
     await snapshot('lastView');report['hostFinal']=pair_result(a.save_dir)
+    if report['check']=='votes':report['lastControls']=dict(zip(SEATS,await asyncio.gather(*(sample_controls(p,a.index) for p in pages))))
     for b in browsers:
      try:await asyncio.wait_for(b.close(),8)
      except Exception:pass
@@ -81,5 +112,11 @@ async def test(a):
   report['seconds']=round(time.monotonic()-start,2);output.write_text(json.dumps(report,indent=2),encoding='utf-8')
  return report
 
+# The Windows runner streams stdout but removes its disposable extraction, so expose
+# these already-sanitized fields without printing the full browser/save report.
+def console_summary(r):
+ keys=('mode','check','passed','profileVerified','bothChoicePanels','errors','seconds','voteTrace','lastControls')
+ return {k:r[k] for k in keys if k in r}
+
 if __name__=='__main__':
- p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--browser',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('flat','high'),required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--save-dir',type=Path,required=True);p.add_argument('--index',type=int,choices=(0,1),default=0);p.add_argument('--width',type=int,default=800);p.add_argument('--height',type=int,default=450);p.add_argument('--timeout',type=int,default=135);a=p.parse_args();r=asyncio.run(test(a));print(json.dumps({k:r.get(k) for k in ('mode','check','passed','profileVerified','bothChoicePanels','errors','seconds')}));sys.exit(0 if r['passed'] else 1)
+ p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--browser',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('flat','high'),required=True);p.add_argument('--output',type=Path,required=True);p.add_argument('--save-dir',type=Path,required=True);p.add_argument('--index',type=int,choices=(0,1),default=0);p.add_argument('--width',type=int,default=800);p.add_argument('--height',type=int,default=450);p.add_argument('--timeout',type=int,default=135);a=p.parse_args();r=asyncio.run(test(a));print(json.dumps(console_summary(r)));sys.exit(0 if r['passed'] else 1)
