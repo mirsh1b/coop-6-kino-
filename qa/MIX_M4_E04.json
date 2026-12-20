@@ -1,0 +1,239 @@
+{
+  "schema": 1,
+  "kind": "actual_two_independent_game_mixes",
+  "scope": "E04.S01 / 46s normal-speed scene at the first choice, not a whole game. All six dialogue IDs here are role-scoped, so a cross-seat common-speech skew does not exist.",
+  "build": "40976a0ad352ef67255c7e1548b0f184b03d3f5e",
+  "captureResolution": [
+    640,
+    360
+  ],
+  "os": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "driverPhaseWallSeconds": {
+    "playing": 59.1,
+    "hold": 106.45
+  },
+  "referenceMethod": "Compare exact build-issued Oggs to separate role-specific recorded Windows-free Chromium WAV/Opus streams; speech sequences require two 320 ms matches >=.80 at expected internal spacing +/-55 ms. Real room noise and one impulse additionally compared to both tracks. Loop is expected to repeat; do not score reappearance as a duplicated phrase.",
+  "seats": {
+    "denis": {
+      "captureSha256": "c012e68ab62c8c1511a91a22f12e35880d44f0e8dfa0c6ca18434381494383b0",
+      "bytes": 785843,
+      "capturedChunks": 239,
+      "lostChunks": 0,
+      "capturedAudioClockEvents": 2,
+      "wallSpanMs": 191076,
+      "decodedPTSClockMs": 189705,
+      "unexplainedWallMinusStreamAtStopMs": 1371,
+      "packetGapsOver50Ms": 1,
+      "maxPacketGapMs": 62.0,
+      "truePeakDBTPPerChannel": [
+        -3.53,
+        -3.53
+      ],
+      "samplesOverFS": [
+        0,
+        0
+      ],
+      "sequenceConfirmedExpected": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "noForeignSequenceFrom": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "foreignAnchorsAbove080": 0,
+      "repeatedStrongSourceAnchors": 0,
+      "maxStrongIntraLineExtension": {
+        "line": "E04.L006",
+        "sourceMs": [
+          4854,
+          5958
+        ],
+        "fileMs": [
+          151246,
+          159011
+        ],
+        "extraVsNaturalMs": 6661,
+        "minCorrelation": 0.9636,
+        "localStateChangesAroundProjectedInterval": [
+          {
+            "streamProjectedMs": 150173,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 38263
+          },
+          {
+            "streamProjectedMs": 153102,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 39443
+          },
+          {
+            "streamProjectedMs": 154171,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "connection",
+              "loading",
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 39443
+          },
+          {
+            "streamProjectedMs": 155574,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 39443
+          },
+          {
+            "streamProjectedMs": 157823,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery"
+            ],
+            "moviePositionMs": 39443
+          },
+          {
+            "streamProjectedMs": 158102,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 39550
+          }
+        ]
+      },
+      "physicalEffects": {
+        "FX.15": {
+          "availableWindows": 2,
+          "matchedWindowsAt080": 2,
+          "maxCorrelation": 0.961
+        },
+        "FX.20": {
+          "availableWindows": 36,
+          "matchedWindowsAt080": 0,
+          "maxCorrelation": 0.1754
+        }
+      }
+    },
+    "vera": {
+      "captureSha256": "493b417630e47960aa8f5e5aca1e7dcc635c941e3ec7712fdb25824b3546cd9f",
+      "bytes": 1870327,
+      "capturedChunks": 191,
+      "lostChunks": 0,
+      "capturedAudioClockEvents": 2,
+      "wallSpanMs": 193520,
+      "decodedPTSClockMs": 192512,
+      "unexplainedWallMinusStreamAtStopMs": 1008,
+      "packetGapsOver50Ms": 1,
+      "maxPacketGapMs": 223.0,
+      "truePeakDBTPPerChannel": [
+        -4.39,
+        -4.39
+      ],
+      "samplesOverFS": [
+        0,
+        0
+      ],
+      "sequenceConfirmedExpected": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "noForeignSequenceFrom": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "foreignAnchorsAbove080": 0,
+      "repeatedStrongSourceAnchors": 0,
+      "maxStrongIntraLineExtension": {
+        "line": "E04.L005",
+        "sourceMs": [
+          1920,
+          2880
+        ],
+        "fileMs": [
+          91757,
+          98960
+        ],
+        "extraVsNaturalMs": 6243,
+        "minCorrelation": 0.9603,
+        "localStateChangesAroundProjectedInterval": [
+          {
+            "streamProjectedMs": 89829,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 22113
+          },
+          {
+            "streamProjectedMs": 94973,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery",
+              "drift"
+            ],
+            "moviePositionMs": 23983
+          },
+          {
+            "streamProjectedMs": 94993,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "loading",
+              "recovery"
+            ],
+            "moviePositionMs": 23983
+          },
+          {
+            "streamProjectedMs": 95823,
+            "kind": "playing",
+            "paused": true,
+            "reasons": [
+              "recovery"
+            ],
+            "moviePositionMs": 23983
+          },
+          {
+            "streamProjectedMs": 98058,
+            "kind": "playing",
+            "paused": false,
+            "reasons": [],
+            "moviePositionMs": 23983
+          }
+        ]
+      },
+      "physicalEffects": {
+        "FX.15": {
+          "availableWindows": 2,
+          "matchedWindowsAt080": 0,
+          "maxCorrelation": 0.4101
+        },
+        "FX.20": {
+          "availableWindows": 36,
+          "matchedWindowsAt080": 34,
+          "maxCorrelation": 0.9984
+        }
+      }
+    }
+  },
+  "limits": "Audibility of private roles and FX is technical for this one route only. Two start/stop software clock events per seat; server phase changes near a projected interval do not establish the precise cause. There is no common line here for an absolute cross-seat speech comparison. No audio perception, acting, on-device timing, or lip-sync acceptance.",
+  "sceneAccepted": false,
+  "earReviewed": false
+}
