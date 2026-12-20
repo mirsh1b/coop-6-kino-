@@ -57,7 +57,9 @@ def generate(root=ROOT,activate=True):
   for unit in units.values():
    for s in unit['shots'].values():
     for path in [s['model'],*[a['model'] for a in s['cast']]]:assert (root/path).is_file()
-  for path,obj in [*units.items(),*clips.items()]:
+  from merge_unit import write as merge_unit
+  for path,update in units.items():merge_unit(root,Path(path).stem,update,update['shots'],replace=True)
+  for path,obj in clips.items():
    dest=root/path;dest.parent.mkdir(exist_ok=True,parents=True);dest.write_text(json.dumps(obj,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
  return units,clips
 if __name__=='__main__':u,c=generate();print(len(u),'units,',len(c),'distinct directed lenses')

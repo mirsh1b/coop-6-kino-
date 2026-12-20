@@ -11,7 +11,7 @@ class DirectedTransport(unittest.TestCase):
  def test_immutable_camera_score_and_role_selection(self):
   c=Campaign.from_disk(ROOT)
   for ep,dur in [('E06',6),('E07',8)]:
-   unit=self.units['art/units/'+ep+'.json'];self.assertEqual(unit,json.loads((ROOT/'art/units'/f'{ep}.json').read_text()));score=[]
+   unit=self.units['art/units/'+ep+'.json'];mounted=json.loads((ROOT/'art/units'/f'{ep}.json').read_text());self.assertEqual(unit['schema'],mounted['schema']);self.assertTrue(all(mounted['shots'].get(k)==v for k,v in unit['shots'].items()));score=[]
    for i,role in [(9,'denis'),(10,'vera')]:
     sid=f'{ep}.S05.P{i:02}';row=unit['shots'][sid];clip=self.clips[row['clip']];self.assertEqual(clip,json.loads((ROOT/row['clip']).read_text()));self.assertEqual(clip['duration'],dur);self.assertEqual(clip['camera'][0][0],0);self.assertEqual(clip['camera'][-1][0],dur);self.assertEqual(set(clip['actors']),{a['role'] for a in row['cast']});self.assertNotIn('denis',clip['actors']);self.assertNotIn('vera',clip['actors'])
     projection=c.project(ep+'.S05',role,initial_world(),{},lambda p:'checked:'+p);seen={s['id']:s for s in projection['shots']};self.assertIn(sid,seen);self.assertNotIn(f"{ep}.S05.P{19-i:02}",seen);self.assertEqual(seen[sid]['visual']['clipUrl'],'checked:'+row['clip']);self.assertEqual(seen[sid]['visual']['modelUrl'],'checked:'+row['model']);score.append(clip)
