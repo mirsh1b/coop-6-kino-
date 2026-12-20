@@ -20,6 +20,7 @@
     "g14": "cis:ru_gamat",
     "g15": "utrobin:1",
     "gleb": "cis:ru_sibday",
+    "hall_zoya": "utrobin:0",
     "inspector": "cis:ru_aigul",
     "kin_anton": "cis:ru_vika",
     "kin_asya": "cis:ru_albina",
@@ -34,6 +35,9 @@
     "older": "vosk:3",
     "timur": "cis:ru_igor",
     "vera": "cis:ru_oksana"
+  },
+  "additionalSources": {
+    "hall_zoya": "Original fictional reading hall role. Utrobin low multispeaker source #0 (female), distinct from prior role #1, source revision 0e9a39581aac24f21487004f7e4f6c4c8c441de2."
   },
   "basis": "stable production source-speaker identifiers, not a perceptual audition signoff",
   "sourceRevision": "c076be339ba5b4637b1f98f2175a79a90b04298b"

@@ -499,6 +499,31 @@
     "sha256": "1e2183efbed142b763c73ac3a4c30ea8027b02bffd96d7d4e7672b66b4cdec1e",
     "voiceId": "cis:ru_sibday"
   },
+  "hall_zoya": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 10768,
+    "file": "c12335ba97dcdfa1.ogg",
+    "recipe": "f6912b19c435d1dc3d0dba4c9bc4380c03a1d4e0fd6062ea4de5102fe1539147",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3145,
+        "take": "direct"
+      },
+      {
+        "atMs": 3565,
+        "endMs": 6684,
+        "take": "comic"
+      },
+      {
+        "atMs": 7104,
+        "endMs": 10768,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "c12335ba97dcdfa17b70a68e689a646ec6f33a31d451c27d7d2dbd92b0d5551f",
+    "voiceId": "utrobin:0"
+  },
   "inspector": {
     "auditoryReview": "not_reviewed",
     "durationMs": 11714,

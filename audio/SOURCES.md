@@ -18,6 +18,8 @@
 
 Вне игрового репозитория подготовьте приватный каталог моделей. Скачивание намеренное и опциональное: `python tools/audio/fetch_studio.py --dir /PATH/OUTSIDE/REPO --group cis piper vosk super utrobin accents`. Для уже готовых Ogg этот шаг не нужен. URL с привязанными версиями и SHA-256, а также размеры перечислены в `tools/audio/studio_inputs.json`. Для повторного рендера в Python 3.12: numpy, scipy, ffmpeg с libopus, CPU torch 2.7.1, piper-tts 1.9.2, vosk-tts 0.3.61, tokenizers 0.21.4, supertonic 1.3.1, onnxruntime 1.32.0. `python tools/audio/render_lines.py --models /PATH/OUTSIDE/REPO story/production/lines-E01-pilot.tsv` записывает только строки с изменившимся составом/текстом/режиссурой. `python tools/audio/auditions.py --models /PATH/OUTSIDE/REPO` создаёт три пробы для каждой роли отдельно от игры. Хранить тестовые записи, приёмочные пробы и манифесты с текстами вне статической раздачи браузеру.
 
+Женский голос 0 той же зафиксированной модели UtrobinTTS отведён новой вымышленной посетительнице читального зала; мужской голос 1 остаётся у прежней роли. Это разные исходные дикторы из указанной карточки Apache 2.0, а не сдвиг высоты или заимствование голоса реального человека.
+
 ### Silero CIS Base text of notice
 
 MIT License
