@@ -51,3 +51,20 @@ export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;
  else m.envMapIntensity=.68;
  return m;
 }
+
+// Window transmission in lens-independent coordinates. Both screens see the
+// same aperture. Four rounded panes, weathered vertical mullions and soft blind
+// shadows fall with distance instead of being painted on an actor or a wall.
+export function officeWindowMap(size=128){
+ const data=new Uint8Array(size*size*4),edge=(x,w)=>{const a=Math.max(0,Math.min(1,x/w));return a*a*(3-2*a);};
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const u=(x+.5)/size,v=(y+.5)/size;
+  const frame=edge(.473-Math.abs(u-.5),.055)*edge(.374-Math.abs(v-.5),.065);
+  const post=Math.min(...[.255,.50,.745].map(a=>Math.abs(u-a)));
+  const cross=edge(Math.abs(v-.635)-.006,.032),bar=.27+.73*edge(post-.009,.023);
+  const blind=.82+.18*edge(Math.abs(Math.sin((v+u*.026)*6*Math.PI))-.05,.42);
+  const pass=frame*bar*(.47+.53*cross)*blind,o=(y*size+x)*4;
+  data[o]=data[o+1]=data[o+2]=Math.round(255*pass);data[o+3]=255;
+ }
+ const tex=new T.DataTexture(data,size,size,T.RGBAFormat,T.UnsignedByteType);tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex;
+}

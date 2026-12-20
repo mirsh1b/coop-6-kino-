@@ -4,7 +4,7 @@ import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {lightProbe,finishMaterial} from './look.mjs';
+import {lightProbe,finishMaterial,officeWindowMap} from './look.mjs';
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const H=(t,a,b)=>{let v=clamp((t-a)/(b-a));return v*v*(3-2*v);};
@@ -22,13 +22,21 @@ function addLight(parent,kind,color,intensity,pos,target){
 }
 function sceneLights(scene,ext,environment){
  scene.background=new T.Color(ext?'#a8b8ba':'#556362');scene.fog=ext?new T.FogExp2('#bdc4bd',.018):null;
- if(environment){scene.environment=environment;scene.environmentIntensity=ext?.58:.45;}
+ if(environment){scene.environment=environment;scene.environmentIntensity=ext?.58:.39;}
  // Distinct soft sources: amber front key, cold upper window, warm practical and
  // a long cool rim. Enough fill to see dark cloth without flattening eyelids.
- const sky=new T.HemisphereLight(ext?0xbcd8ea:0xc9dce6,ext?0x8c7968:0x695a4d,ext?.84:.46);scene.add(sky);
- const key=addLight(scene,'dir',ext?0xffdcaf:0xf7e9dd,ext?2.35:1.88,ext?[-5.8,-2.5,6.1]:[-3.52,-.72,3.18],[0,1.52,1.06]);
+ const sky=new T.HemisphereLight(ext?0xbcd8ea:0xc9dce6,ext?0x8c7968:0x695a4d,ext?.84:.33);scene.add(sky);
+ const key=addLight(scene,'dir',ext?0xffdcaf:0xf7e9dd,ext?2.35:1.36,ext?[-5.8,-2.5,6.1]:[-3.17,1.56,3.42],[0,1.52,1.06]);
  {key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-4.8,right:4.8,top:4.5,bottom:-4.5,near:.15,far:23});key.shadow.normalBias=.009;key.shadow.bias=-.00016;key.shadow.radius=2.;}
- addLight(scene,'dir',ext?0xd4e7ef:0xcce7ff,ext?.76:1.02,ext?[3.5,3.1,4.7]:[-.65,3.45,3.12],[0,1.28,1.18]);
+ addLight(scene,'dir',ext?0xd4e7ef:0xcce7ff,ext?.76:.68,ext?[3.5,3.1,4.7]:[-.65,3.45,3.12],[0,1.28,1.18]);
+ if(!ext){
+  // The actual three-bay window is at y=3.58. Keep an unpatterned soft fill
+  // for faces, and let this cooler source put locally motivated light beyond it.
+  const source=new T.SpotLight(0xc6deff,47.0,11,0.70,.47,2);
+  source.name='office-window-transmission';source.position.copy(B(-2.01,4.35,2.77));
+  source.target.position.copy(B(-.65,.43,.73));source.map=officeWindowMap();
+  scene.add(source,source.target);
+ }
  if(!ext){addLight(scene,'point',0xffcc95,8.25,[2.52,5.63,2.1]);addLight(scene,'point',0xffe7c7,3.85,[1.95,-.53,2.73]);}
 }
 function sameGate(s){return [(s.modelKey||s.modelUrl),...(s.cast||[]).map(x=>x.role+':'+(x.modelKey||x.modelUrl))].join('|');}
@@ -397,5 +405,5 @@ export async function createStage(canvas){
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:true});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }
