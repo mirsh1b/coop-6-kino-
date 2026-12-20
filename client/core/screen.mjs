@@ -1,5 +1,6 @@
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
+import {PreflightTelemetry} from './poll-health.mjs';
 import {demandDrift,promotePresentation,mayRetainPose} from './display-gate.mjs';
 import {highQualityError} from './quality.mjs';
 import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
@@ -9,7 +10,7 @@ function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);r
 function savePref(k,v){try{localStorage.setItem('p52.pref.'+k,String(v));}catch{}}
 export class Screen{
  constructor({mixer,action}){
-  this.hasPicture=false;this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
+  this.hasPicture=false;this.preflightMetrics=new PreflightTelemetry();this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
   this.rev=null;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.offline=false;this.busy=false;this.key='';this.selected=null;this.holdsInFlight=new Set();this.lastFrame=0;this.choiceAt=0;this.touched=performance.now();this.frames=0;this.tag='';this.showing=false;this.raf=0;this.viewShot=null;this.noticeUntil=0;this.renderAck=null;this.pendingPresent=null;this.continuous=false;
   $('camera').addEventListener('click',()=>this.switchCamera());$('pause').addEventListener('click',()=>this.manual());$('fullscreen').addEventListener('click',()=>this.fullscreen());
   $('preferences').addEventListener('click',()=>{if(!$('prefs').open)$('prefs').showModal();});
@@ -30,20 +31,20 @@ export class Screen{
  switchCamera(){if(!this.s?.scene||!this.prepared||this.s.paused)return;this.picture.nextCamera(this.clock.position());this.touched=performance.now();}
  autoHold(reason,value,extra={}){const s=this.s;if(!s?.scene||this.offline)return;const present=any(s.self.holds,reason),key=`${s.sceneRev}:${reason}`;
   if(present===value||this.holdsInFlight.has(key))return;this.holdsInFlight.add(key);this.action({type:'hold',reason,value,rev:s.sceneRev,...extra}).catch(e=>{if(!['stale_scene','stale_start'].includes(e.code))this.notice(e.message);}).finally(()=>this.holdsInFlight.delete(key));}
- lost(){if(!this.showing||this.offline)return;this.offline=true;this.pendingPresent=null;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
+ lost(){if(!this.showing||this.offline)return;this.preflightMetrics.reset('lost',this.firstPresented?.ms===0);this.offline=true;this.pendingPresent=null;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
  close(){if(!this.showing)return;this.showing=false;this.hasPicture=false;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.clock=new SceneClock();this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
-  if(changed){this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
+  if(changed){this.preflightMetrics=new PreflightTelemetry();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
   this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
   if(s.takeBed){const rc=s.self?.recovery;const missing=rc?Math.max(0,rc.toMs-(this.catchUp.active?this.catchUp.position(now):rc.fromMs)):0;
    this.mixer.alignTake({id:s.takeBed.id,activeMs:Math.max(0,s.takeBed.activeMs-missing)});}
   if(s.scene?.take&&s.paused&&(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x)))this.mixer.longBed.stop();
-  if(old&&!old.self?.needsLoad&&s.self?.needsLoad){this.acked=false;this.firstPresented=null;this.preflight=null;}
+  if(old&&!old.self?.needsLoad&&s.self?.needsLoad){if(!changed)this.preflightMetrics.reset('load',this.firstPresented?.ms===0);this.acked=false;this.firstPresented=null;this.preflight=null;}
   const priorStart=this.gate.id,gateState=this.gate.inspect(s,now,this.clock.sampleAgeMs||0);if(gateState==='cancel'||gateState==='offer-new'||(gateState==='go'&&priorStart&&priorStart!==this.gate.id))this.mixer.stop();
   const roleRelay=authorizedRelay(s);if(roleRelay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,roleRelay).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
   else if(this.relay.cue)this.relay.reset(true);
@@ -76,7 +77,7 @@ export class Screen{
  }
  drawPreflight(){const s=this.s;if(!s?.scene||!this.prepared||document.hidden||this.offline||this.preflight)return;
   const pos=this.catchUp.active?this.catchUp.position(performance.now()):(s.phase==='loading'&&s.elapsedMs===0?0:this.clock.position());
-  this.picture.draw(pos,{playing:false,forceFinalFrame:true});const a=this.picture.presentation;if(!this.picture.problem&&a&&a.width>0&&a.height>0&&!this.picture.pendingKey){this.hasPicture=true;const ticket={rev:s.sceneRev,scope:s.sceneTag||null,ms:a.ms,afterBeat:false};this.preflight=ticket;requestAnimationFrame(()=>{if(this.preflight===ticket)ticket.afterBeat=true;});}
+  const prior=this.picture.presentation?.seq,started=performance.now();this.picture.draw(pos,{playing:false,forceFinalFrame:true});const a=this.picture.presentation;this.preflightMetrics.draw(!!a&&a.seq!==prior,performance.now()-started);if(!this.picture.problem&&a&&a.width>0&&a.height>0&&!this.picture.pendingKey){this.hasPicture=true;const ticket={rev:s.sceneRev,scope:s.sceneTag||null,ms:a.ms,afterBeat:false};this.preflight=ticket;requestAnimationFrame(()=>{if(this.preflight===ticket)ticket.afterBeat=true;});}
  }
  async signalLoaded(){if(this.acked||!this.prepared||this.firstPresented?.rev!==this.rev||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;this.acked=true;try{await this.action({type:'loaded',rev:this.rev,...(this.firstPresented.ms===0?{startReady:true}:{})});}
  catch(e){this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}}
@@ -126,7 +127,7 @@ export class Screen{
   if(!this.prepared||!s.scene||this.localError||s.phase==='finished'||document.hidden){this.lastFrame=0;this.meter.close();return;}
   // A submitted frame first has to survive one compositor opportunity, outside
   // the loading overlay. Only then may a seat advertise startReady.
-  if(!this.firstPresented&&(s.self.needsLoad||s.phase==='loading')){const a=this.preflight;if(a&&!a.afterBeat)return;this.preflight=null;
+  if(!this.firstPresented&&(s.self.needsLoad||s.phase==='loading')){const a=this.preflight;this.preflightMetrics.considered(a,s.sceneRev,!this.offline,$('hold').hidden,this.mixer.context?.state==='running');if(a&&!a.afterBeat)return;this.preflight=null;
    if(a?.rev===s.sceneRev&&!this.offline&&$('hold').hidden&&this.mixer.context?.state==='running'){this.firstPresented=a;if(s.self.needsLoad&&!this.acked)this.signalLoaded();}
    else{this.drawPreflight();this.updateUI();}return;
   }
