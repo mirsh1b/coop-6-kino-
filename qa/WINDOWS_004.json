@@ -1,0 +1,40 @@
+{
+  "build": "d3707d0e6578babd99eb73ee5a2c4a9cd4a449ed",
+  "run": 50484562865,
+  "job": 155773704939,
+  "platform": "hosted Windows Server x64",
+  "twoRealEdgeProcesses": true,
+  "cleanExtractionAndRealStartup": true,
+  "outcomeReached": false,
+  "runtimeErrorsObserved": 0,
+  "lastReportedHostSceneMs": [
+    23157,
+    23712
+  ],
+  "lastReportedPhase": [
+    "playing",
+    "playing"
+  ],
+  "drawnFrameCounts": [
+    2020,
+    1940
+  ],
+  "lastNonemptyClientClaimsMs": [
+    24000,
+    24000
+  ],
+  "latestClaimFresh": [
+    false,
+    false
+  ],
+  "savedHostReceiptsRead": false,
+  "staticProbe": {
+    "responses": 36,
+    "failures": 65,
+    "watchWakeP95Ms": 4375
+  },
+  "conclusion": "Candidate stalls before first choice. A client claimed the cut end, not necessarily received by the host. Heavy scheduling disruption was measured; causality is unresolved.",
+  "next": "Separate package and single-file diagnostic-render extractor; observe normal DOM controls and final validated mirrored saves without reading network responses for every poll.",
+  "physicalRadminValidated": false,
+  "artisticApproval": false
+}
