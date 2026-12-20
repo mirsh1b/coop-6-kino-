@@ -42,6 +42,19 @@ class Other:
             v=instances[k]; words=text.replace('+','')
             chunks=[c.audio_float_array for c in v.synthesize(words,SynthesisConfig(normalize_audio=False))]
             return resample(np.concatenate(chunks),v.config.sample_rate)
+        if group=='tinyru':
+            if name!='M':raise ValueError('unapproved tinyru speaker '+name)
+            if group not in instances:
+                from tiny_voca_ru.infer import OnnxSynthesizer
+                graph=self.dir/'tinyru'/'onnx'/'model.onnx'
+                verify(graph,'52427c7cba5cd0ae92634d93fd52ed7fb42935617bb3393f0d89a9d069210f42')
+                synth=OnnxSynthesizer(graph,providers=['CPUExecutionProvider'])
+                # Keep the pinned frontend and identical graph/input schema, but bound
+                # the offline synthesis session instead of using the default machine-wide pool.
+                synth.session=ort_session(graph,self.threads)
+                instances[group]=synth
+            result=instances[group].synthesize(text,voice='M',stress='none',speed=1.,pitch_shift=0.,seed=0)
+            return resample(result.audio,result.sample_rate)
         if group=='utrobin':
             if group not in instances:
                 d=self.dir/'utral';verify(d/'model.onnx','03ee7618a7c7930dde43489153a6e21f6619eec6a5497aed551ddd29b10eb15c')

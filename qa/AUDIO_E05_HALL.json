@@ -1,0 +1,256 @@
+{
+  "scope": "Offline technical evidence for E05.S06–S10 only. Not a real-time two-seat run or a listening acceptance.",
+  "scriptTsvSha256": "7aa44252734c18c54771dbc15d31adba7f2d2e819664eb63eabfd4999f456ff6",
+  "sourceAlignment": {
+    "exactTextSpeakerBusRows": 25,
+    "uniqueNewOgg": 25,
+    "oldCastMappingsUnchanged": 34,
+    "distinctStableVoiceIds": 37
+  },
+  "dialogueDecode": {
+    "mode": "speech",
+    "assets": 25,
+    "sampleMs": 157231,
+    "bytes": 918786,
+    "maxTruePeak": 0.87645,
+    "peakId": "E05.L068",
+    "fail": [],
+    "warnings": [],
+    "missing": [],
+    "earReviewed": false
+  },
+  "threeNewActorAuditions": {
+    "mode": "casting",
+    "assets": 3,
+    "sampleMs": 31153,
+    "bytes": 168707,
+    "maxTruePeak": 0.87946,
+    "peakId": "hall_lev",
+    "fail": [],
+    "warnings": [],
+    "missing": [],
+    "earReviewed": false
+  },
+  "openRussianAsrTriage": {
+    "model": "Vosk vosk-model-small-ru-0.22, open transcription, no reference grammar; mono 16 kHz via FFmpeg",
+    "modelArchiveSha256": "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4",
+    "normalization": "Lowercase; punctuation and stress marks ignored; ё→е. Edit-distance token errors are ASR disagreement, not automatically a wrong recording.",
+    "wordErrorByActor": {
+      "denis": {
+        "edits": 0,
+        "referenceWords": 26,
+        "rate": 0.0
+      },
+      "hall_lev": {
+        "edits": 12,
+        "referenceWords": 89,
+        "rate": 0.135
+      },
+      "hall_miron": {
+        "edits": 9,
+        "referenceWords": 67,
+        "rate": 0.134
+      },
+      "hall_zoya": {
+        "edits": 23,
+        "referenceWords": 115,
+        "rate": 0.2
+      },
+      "vera": {
+        "edits": 1,
+        "referenceWords": 47,
+        "rate": 0.021
+      }
+    },
+    "triage": "Compare E05.L059 and E05.L056 against their master recordings with a listener; they have the largest word error proportion. Source attribution/intonation and actor distinction by ear remain unreviewed.",
+    "rowFields": [
+      "line",
+      "actor",
+      "durationMs",
+      "asrEdits",
+      "referenceWords"
+    ],
+    "rows": [
+      [
+        "E05.L053",
+        "hall_zoya",
+        5653,
+        2,
+        13
+      ],
+      [
+        "E05.L054",
+        "hall_lev",
+        8345,
+        4,
+        18
+      ],
+      [
+        "E05.L055",
+        "hall_miron",
+        4554,
+        2,
+        12
+      ],
+      [
+        "E05.L056",
+        "hall_zoya",
+        4889,
+        5,
+        12
+      ],
+      [
+        "E05.L057",
+        "vera",
+        8286,
+        1,
+        17
+      ],
+      [
+        "E05.L058",
+        "hall_lev",
+        5130,
+        0,
+        11
+      ],
+      [
+        "E05.L059",
+        "hall_zoya",
+        6820,
+        8,
+        15
+      ],
+      [
+        "E05.L060",
+        "hall_miron",
+        6196,
+        4,
+        14
+      ],
+      [
+        "E05.L061",
+        "denis",
+        7472,
+        0,
+        19
+      ],
+      [
+        "E05.L062",
+        "hall_lev",
+        5162,
+        0,
+        8
+      ],
+      [
+        "E05.L063",
+        "hall_miron",
+        5711,
+        0,
+        18
+      ],
+      [
+        "E05.L064",
+        "hall_zoya",
+        6735,
+        1,
+        16
+      ],
+      [
+        "E05.L065",
+        "hall_lev",
+        5578,
+        0,
+        12
+      ],
+      [
+        "E05.L066",
+        "hall_zoya",
+        5774,
+        0,
+        13
+      ],
+      [
+        "E05.L067",
+        "vera",
+        9945,
+        0,
+        17
+      ],
+      [
+        "E05.L068",
+        "hall_lev",
+        9506,
+        3,
+        16
+      ],
+      [
+        "E05.L069",
+        "hall_miron",
+        3949,
+        2,
+        8
+      ],
+      [
+        "E05.L070",
+        "hall_zoya",
+        7764,
+        3,
+        19
+      ],
+      [
+        "E05.L071",
+        "denis",
+        2261,
+        0,
+        7
+      ],
+      [
+        "E05.L072",
+        "hall_zoya",
+        4032,
+        1,
+        10
+      ],
+      [
+        "E05.L073",
+        "hall_miron",
+        4920,
+        1,
+        15
+      ],
+      [
+        "E05.L074",
+        "hall_lev",
+        7372,
+        2,
+        14
+      ],
+      [
+        "E05.L075",
+        "hall_zoya",
+        7740,
+        3,
+        17
+      ],
+      [
+        "E05.L076",
+        "vera",
+        6626,
+        0,
+        13
+      ],
+      [
+        "E05.L077",
+        "hall_lev",
+        6811,
+        3,
+        10
+      ]
+    ]
+  },
+  "notCertified": [
+    "Human listening / acting, emotion, intelligibility or equivalent quality across TTS models",
+    "Mouth contact, subtitle placement, ambient balance and audibility on the real two-seat E05 routes",
+    "Windows/Radmin, delivered video or acceptance of any scene"
+  ]
+}

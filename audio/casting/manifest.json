@@ -499,6 +499,56 @@
     "sha256": "1e2183efbed142b763c73ac3a4c30ea8027b02bffd96d7d4e7672b66b4cdec1e",
     "voiceId": "cis:ru_sibday"
   },
+  "hall_lev": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 11607,
+    "file": "e930cd0f3f52af53.ogg",
+    "recipe": "9ef35bc621d9d1ff50f9c4d4c220e784bab3a6313aeedbe14ed5f8c71c3fdcdd",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 3585,
+        "take": "direct"
+      },
+      {
+        "atMs": 4005,
+        "endMs": 7403,
+        "take": "comic"
+      },
+      {
+        "atMs": 7823,
+        "endMs": 11607,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "e930cd0f3f52af53da7229c32a78c7314e860f1910bd2b4bd31f1ed229e84273",
+    "voiceId": "cis:bel_anatoliy"
+  },
+  "hall_miron": {
+    "auditoryReview": "not_reviewed",
+    "durationMs": 8778,
+    "file": "882872f9d8d7e576.ogg",
+    "recipe": "12302b63a5298fe0a862f2a7e151d58fc578d7745fe3ec003d4e8fe243388df9",
+    "sections": [
+      {
+        "atMs": 0,
+        "endMs": 2472,
+        "take": "direct"
+      },
+      {
+        "atMs": 2892,
+        "endMs": 5690,
+        "take": "comic"
+      },
+      {
+        "atMs": 6110,
+        "endMs": 8778,
+        "take": "pressure"
+      }
+    ],
+    "sha256": "882872f9d8d7e57685aeeb6186c6f57a7e3cf33c5e22a92e84a4f7bd14f205c0",
+    "voiceId": "tinyru:M"
+  },
   "hall_zoya": {
     "auditoryReview": "not_reviewed",
     "durationMs": 10768,

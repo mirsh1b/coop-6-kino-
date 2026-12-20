@@ -20,6 +20,8 @@
     "g14": "cis:ru_gamat",
     "g15": "utrobin:1",
     "gleb": "cis:ru_sibday",
+    "hall_lev": "cis:bel_anatoliy",
+    "hall_miron": "tinyru:M",
     "hall_zoya": "utrobin:0",
     "inspector": "cis:ru_aigul",
     "kin_anton": "cis:ru_vika",
@@ -37,6 +39,8 @@
     "vera": "cis:ru_oksana"
   },
   "additionalSources": {
+    "hall_lev": "Fixed Silero CIS Base speaker bel_anatoliy reads the Russian grapheme text; no prior role uses Anatoliy under any language label. No pitch, speed, morph or imported reference audio.",
+    "hall_miron": "Fixed tiny-voca-ru M; original synthetic Russian male preset trained on the credited synthetic corpus. No participant or public figure recordings.",
     "hall_zoya": "Original fictional reading hall role. Utrobin low multispeaker source #0 (female), distinct from prior role #1, source revision 0e9a39581aac24f21487004f7e4f6c4c8c441de2."
   },
   "basis": "stable production source-speaker identifiers, not a perceptual audition signoff",

@@ -231,5 +231,53 @@
     "bytes": 20954156,
     "sha256": "aa460ebba90de00fbbf3d41d121961f605b98667e45efb7920f127473b15515e",
     "license": "external development reference only"
+  },
+  {
+    "group": "tinyru",
+    "url": "https://huggingface.co/egnch/tiny-voca-ru/resolve/406538817cc365e55b6571c12b81ca74e4cb878c/onnx/model.onnx",
+    "path": "tinyru/onnx/model.onnx",
+    "bytes": 21398935,
+    "sha256": "52427c7cba5cd0ae92634d93fd52ed7fb42935617bb3393f0d89a9d069210f42",
+    "license": "Apache-2.0 weights/code; CC BY 4.0 synthetic training data, see NOTICE"
+  },
+  {
+    "group": "tinyru",
+    "url": "https://huggingface.co/egnch/tiny-voca-ru/resolve/406538817cc365e55b6571c12b81ca74e4cb878c/onnx/model.json",
+    "path": "tinyru/onnx/model.json",
+    "bytes": 928,
+    "sha256": "7d2e5e81352cc4bf84dad569dc52ce5d1e444e3010685564bdb68b38c68d5ee7",
+    "license": "Apache-2.0 weights/code; CC BY 4.0 synthetic training data, see NOTICE"
+  },
+  {
+    "group": "tinyru",
+    "url": "https://huggingface.co/egnch/tiny-voca-ru/resolve/406538817cc365e55b6571c12b81ca74e4cb878c/config.json",
+    "path": "tinyru/config.json",
+    "bytes": 1438,
+    "sha256": "e027ccd4cc2bef4d2989ef47902740ec389b8481f52f0c450ccc421709ed86cc",
+    "license": "Apache-2.0 weights/code; CC BY 4.0 synthetic training data, see NOTICE"
+  },
+  {
+    "group": "tinyru",
+    "url": "https://huggingface.co/egnch/tiny-voca-ru/resolve/406538817cc365e55b6571c12b81ca74e4cb878c/LICENSE",
+    "path": "tinyru/LICENSE",
+    "bytes": 11358,
+    "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
+    "license": "Apache-2.0 weights/code; CC BY 4.0 synthetic training data, see NOTICE"
+  },
+  {
+    "group": "tinyru",
+    "url": "https://huggingface.co/egnch/tiny-voca-ru/resolve/406538817cc365e55b6571c12b81ca74e4cb878c/NOTICE",
+    "path": "tinyru/NOTICE",
+    "bytes": 1167,
+    "sha256": "b4aa174906ece3851ad63e42f219e00ea289a30ffc37b8d11b812de15b60e3dd",
+    "license": "Apache-2.0 weights/code; CC BY 4.0 synthetic training data, see NOTICE"
+  },
+  {
+    "group": "tinyru",
+    "url": "https://huggingface.co/egnch/tiny-voca-ru/resolve/406538817cc365e55b6571c12b81ca74e4cb878c/README.md",
+    "path": "tinyru/README.md",
+    "bytes": 6740,
+    "sha256": "685421013e5828e99e34185d35812ad961afefadaec71ea253531f1bcfaa2de8",
+    "license": "Apache-2.0 weights/code; CC BY 4.0 synthetic training data, see NOTICE"
   }
 ]

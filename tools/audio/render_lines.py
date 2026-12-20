@@ -26,7 +26,9 @@ class Studio:
             torch.set_num_threads(self.threads)
             self.engines['cis']=torch.package.PackageImporter(str(p)).load_pickle('tts_models','model')
         if group=='cis':
-            return self.engines[group].apply_tts(text=text,speaker=name,sample_rate=RATE).detach().cpu().numpy()
+            # The distinct Belarus-labelled actor reads a Russian sheet, not translated Belarusian.
+            options = {'lang':'ru'} if name=='bel_anatoliy' else {}
+            return self.engines[group].apply_tts(text=text,speaker=name,sample_rate=RATE,**options).detach().cpu().numpy()
         if self.other is None:
             from studio_more import Other
             self.other=Other(self.dir,self.threads);self.other.words=self.words
