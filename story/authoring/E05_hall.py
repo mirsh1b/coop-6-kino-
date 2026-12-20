@@ -371,5 +371,10 @@ def append(b):
         for line,scene,at,speaker,audience,text,note in LINES:
             if scene == n:
                 b.say(s,at,line,speaker,text,audience,'speech',direction=note)
+        # One quiet local room tone per cut scene; only contacts seen by both players are shared.
+        b.fx(s,0,23,duration=60,loop=True)
+        for scene,at,fx in ((6,1.1,24),(7,41.0,25),(9,17.4,26)):
+            if scene==n:
+                b.fx(s,at,fx)
         s['outcomes']=[route(b.sid(n+1) if n<10 else 'E06.S01')]
         s['edit']={'action':ACTION[i],'decisionAction':False,'participation':{}}

@@ -2579,6 +2579,22 @@
           "speaker": "vera",
           "text": "Давайте без очереди к микрофону. Кому нужна вещь, покажет место на столе. Фамилии по залу не читаем.",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S06.F006",
+          "fxId": "FX.23",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 60000,
+          "loop": true
+        },
+        {
+          "id": "E05.S06.F007",
+          "fxId": "FX.24",
+          "atMs": 1100,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
@@ -2723,6 +2739,22 @@
           "speaker": "hall_lev",
           "text": "Первую строчку я испортил. Следующую напишу как надо.",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S07.F006",
+          "fxId": "FX.23",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 60000,
+          "loop": true
+        },
+        {
+          "id": "E05.S07.F007",
+          "fxId": "FX.25",
+          "atMs": 41000,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
@@ -2867,6 +2899,15 @@
           "speaker": "vera",
           "text": "Отдельно запишем, что видели, и отдельно, чего пока не нашли. Остаться и рассказать можно. Уходить тоже можно.",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S08.F006",
+          "fxId": "FX.23",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 60000,
+          "loop": true
         }
       ],
       "outcomes": [
@@ -3011,6 +3052,22 @@
           "speaker": "hall_zoya",
           "text": "В руку. Я уже один раз положила в надёжное место.",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S09.F006",
+          "fxId": "FX.23",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 60000,
+          "loop": true
+        },
+        {
+          "id": "E05.S09.F007",
+          "fxId": "FX.26",
+          "atMs": 17400,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
@@ -3155,6 +3212,15 @@
           "speaker": "hall_lev",
           "text": "Чай совсем холодный. Ничего. За холодный тоже по отдельности распишемся?",
           "bus": "speech"
+        },
+        {
+          "id": "E05.S10.F006",
+          "fxId": "FX.23",
+          "atMs": 0,
+          "visibility": "both",
+          "bus": "ambience",
+          "durationMs": 60000,
+          "loop": true
         }
       ],
       "outcomes": [

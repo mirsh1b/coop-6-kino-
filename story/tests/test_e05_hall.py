@@ -42,10 +42,22 @@ class ReadingHall(unittest.TestCase):
    self.assertEqual(cast[r],crew[r]['name']);self.assertEqual(crew[r]['role'],'episodic')
   for sid in EXTRA:
    for q in self.sc[sid]['cues']:
+    if 'lineId' not in q:continue
     row=lines.pop(q['lineId'])
     self.assertEqual((row['text'],row['audience'],row['speaker']),(q['text'],q['visibility'],q['speaker']))
     self.assertIn(q['speaker'],cast)
   self.assertFalse(lines)
+ def test_one_shared_room_bed_and_single_synchronized_sounds_of_visible_contacts(self):
+  contacts={'E05.S06':('FX.24',1100),'E05.S07':('FX.25',41000),'E05.S09':('FX.26',17400)}
+  for sid in EXTRA:
+   s=self.sc[sid];fx=[c for c in s['cues'] if 'fxId' in c]
+   for seat in SEATS:
+    heard=[c for c in fx if visible(c,World(),seat)]
+    self.assertEqual(len([c for c in heard if c.get('loop')]),1)
+    bed=next(c for c in heard if c.get('loop'))
+    self.assertEqual((bed['fxId'],bed['atMs'],bed['durationMs']),('FX.23',0,60000))
+    self.assertEqual([(c['fxId'],c['atMs']) for c in heard if not c.get('loop')],
+                     [contacts[sid]] if sid in contacts else [])
  def test_checked_in_art_and_audio_requests_rebuild_exactly(self):
   path=str(BASE/'authoring');sys.path.insert(0,path)
   try:
