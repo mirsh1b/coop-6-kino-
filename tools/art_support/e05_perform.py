@@ -1,0 +1,139 @@
+"""Private, measured E05 performance in Blender XYZ metres; not rendered acceptance.
+A single physical score becomes two separately cropped camera tickets. Neither raw
+stage, off-camera private actors, nor another person's dialogue or card is projected.
+Run: python tools/art_support/e05_perform.py --chapters 6 [7 ...] --write
+"""
+from bisect import bisect_right
+from copy import deepcopy
+from pathlib import Path
+import math,json,sys,argparse
+ROOT=Path(__file__).resolve().parents[2]
+sys.path.insert(0,str(ROOT/'tools/art_units'))
+from e04_balance import bake,simplify
+D,V,L,Z,M='denis','vera','hall_lev','hall_zoya','hall_miron'
+MODELS={D:1,V:2,L:21,Z:22,M:23}
+SET='assets/visual/e05_reading.glb'
+SPLITS=(0.,12.,24.,38.,60.)
+ANCH=json.loads((ROOT/'art/support/e05_reading.json').read_text())
+PIV={k:tuple(v) for k,v in ANCH['pivots'].items()}
+HE={D:1.80,V:1.70,L:1.76,Z:1.62,M:1.85}
+BOX=('return_box','box_lid','box_insert','blue_thread','thimble')
+COAT=('wool_coat','coat_pocket_l','coat_pocket_r')
+def rnd(n):return round(n,5)
+def lookup(keys,t,angular=False):
+    if t<=keys[0][0]:return keys[0][1:]
+    if t>=keys[-1][0]:return keys[-1][1:]
+    j=bisect_right([k[0] for k in keys],t);a,b=keys[j-1:j+1];v=(t-a[0])/(b[0]-a[0]);f=v*v*(3-2*v)
+    result=[x+(y-x)*f for x,y in zip(a[1:],b[1:])]
+    if angular:result[2]=a[3]+((b[3]-a[3]+540)%360-180)*f
+    return result
+def put(keys,t,*v):
+    if not all(math.isfinite(a) for a in (t,*v)):raise ValueError((t,v))
+    keys[:]=[k for k in keys if k[0]!=t]+[[t,*v]];keys.sort(key=lambda k:k[0])
+def clipnode(node,start,end,name=''):
+    if isinstance(node,dict):return {k:clipnode(v,start,end,k) for k,v in node.items()}
+    if not isinstance(node,list) or not node:return node
+    if isinstance(node[0],dict):return [clipnode(r,start,end) for r in node]
+    if not isinstance(node[0],list):return node
+    times={start,end,*[k[0] for k in node if start<k[0]<end]}
+    for a,b in zip(node,node[1:]):
+        if a[1:]==b[1:]:continue
+        lo,hi=max(a[0],start),min(b[0],end)
+        if hi>lo and (a[0]<start or b[0]>end): # preserve eased trajectory where clipped by an edit
+            count=math.ceil((hi-lo)/.45);times.update(lo+(hi-lo)*i/count for i in range(1,count))
+    return [[rnd(t-start),*[rnd(x) for x in lookup(node,t,name=='root')]] for t in sorted(times)]
+def face_to(x,y,tx,ty):return rnd(math.degrees(math.atan2(tx-x,-(ty-y))))
+def base_props():
+    return {k:{'transform':[[0,0,0,0,0,0,0,1.]]} for k in PIV}
+def moved(st,k,t,x,y,z,rx=0,ry=0,rz=0):
+    a=PIV[k];put(st[k]['transform'],t,x-a[0],y-a[1],z-a[2],rx,ry,rz,1)
+def relative(st,k,t,x=0,y=0,z=0,rx=0,ry=0,rz=0):
+    put(st[k]['transform'],t,x,y,z,rx,ry,rz,1)
+def shifts(st,keys,seq):
+    for k in keys:
+        for t,x,y,z in seq:relative(st,k,t,x,y,z)
+def hidden(st,k,t,on):
+    put(st[k].setdefault('visible',[]),t,int(not on))
+def location(st,k,t):
+    return tuple(x+y for x,y in zip(PIV[k],lookup(st[k]['transform'],t)[:3]))
+def prop_path(st,k,*seq):
+    for p in seq:moved(st,k,*p)
+def root(a,r,*seq):
+    for p in seq:
+        v=(p[0],p[1],p[2],face_to(p[1],p[2],p[3],p[4])) if len(p)==5 else p;put(a[r]['root'],*v)
+def turn(a,r,t,tx,ty):
+    x,y,_=lookup(a[r]['root'],t,True);root(a,r,(t,x,y,tx,ty))
+def look(a,r,*seq):
+    for p in seq:put(a[r].setdefault('neck',[]),*p)
+def lean(a,r,*seq):
+    for p in seq:put(a[r].setdefault('spine',[]),*p)
+def drop(a,r,*seq):
+    for p in seq:put(a[r].setdefault('drop',[]),*p)
+def stand(marks):
+    return {r:{'root':[[0,*v]],'spine':[[0,2,0,0]],'neck':[[0,2,0,0]]} for r,v in marks.items()}
+def hand(a,r,s,*seq):
+    h=a[r].setdefault('hands',{}).setdefault(s,{'space':'world','pad':'palm','keys':[],'grip':[]})
+    for t,x,y,z,alpha,grip in seq:
+        put(h['keys'],t,x,y,z,alpha);put(h['grip'],t,grip)
+def hold(st,k,r,s,weights,offset=None):
+    item={'actor':r,'hand':s,'socket':'palm','weight':weights}
+    if offset:item['offset']=offset
+    st[k].setdefault('holdChain',[]).append(item)
+def fixed(st,k,t):return (t,*PIV[k])
+def finish(a):
+    for ac in a.values():bake(ac,60)
+def cameras(x):return [[float(t),*map(float,xyz),*map(float,target),lens] for t,xyz,target,lens in x]
+def make_reels(ch,a,p,cams,private=None):
+    private=private or {};finish(a);out={};rows={}
+    for i,beats in enumerate(zip(SPLITS,SPLITS[1:])):
+        start,end=beats
+        for seatnum,r in enumerate((D,V)):
+            n=1+i*2+seatnum;sid=f'E05.S{ch:02}.P{n:02}'
+            allow,prop_allow=private.get(n,(tuple(a),tuple(p)))
+            aa={k:v for k,v in a.items() if k in allow}
+            pp=deepcopy(p)
+            for k,v in pp.items():
+                if k not in prop_allow:
+                    # Clear nonparticipating default objects physically: no transfer key or foreign grip leaks.
+                    pp[k]={'visible':[[0,0]]}
+                elif 'holdChain' in v:
+                    v['holdChain']=[h for h in v['holdChain'] if h['actor'] in aa]
+                    if not v['holdChain']:del v['holdChain']
+            clip={'version':1,'clock':'shot','duration':end-start,'camera':cameras(cams[n]),'actors':clipnode(aa,start,end),'props':clipnode(pp,start,end)}
+            for actor in clip['actors'].values():
+                for foot,keys in actor.get('feet',{}).items():
+                    if len(keys)>192:
+                        # Preserve bounded world-space foot placement; the schema's cap is fixed.
+                        reduced=simplify(keys,.0075)
+                        if len(reduced)>192:raise ValueError('divide the shot or reduce travel; do not lower accuracy')
+                        actor['feet'][foot]=reduced
+            fp=f'assets/visual/clips/e05_h{ch:02}_{n:02}.json'
+            cast=[{'role':k,'model':f'assets/visual/actor{MODELS[k]:02}.glb'} for k in aa]
+            rows[sid]={'set':'reading_hall','setup':'measured','model':SET,'cast':cast,'clip':fp}
+            out[fp]=clip
+    return rows,out
+def write(rows,clips,root=ROOT):
+    target=root/'art/units/E05.json';target.parent.mkdir(parents=True,exist_ok=True)
+    unit=json.loads(target.read_text()) if target.exists() else {'schema':1,'shots':{}}
+    if unit.get('schema')!=1:raise ValueError('unknown existing E05 unit format')
+    for r in rows.values():
+        for p in [r['model'],*[q['model'] for q in r['cast']]]:
+            if not (root/p).is_file():raise ValueError('cannot stage a missing full asset '+p)
+    for k,v in clips.items():
+        dest=root/k;dest.parent.mkdir(parents=True,exist_ok=True);dest.write_text(json.dumps(v,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
+    unit['shots'].update(rows);unit['shots']=dict(sorted(unit['shots'].items()))
+    target.write_text(json.dumps(unit,ensure_ascii=False,indent=2,allow_nan=False)+'\n')
+def produce(chapter):
+    if chapter==6:from e05_s06 import score
+    elif chapter==7:from e05_s07 import score
+    elif chapter==8:from e05_s08 import score
+    elif chapter==9:from e05_s09 import score
+    elif chapter==10:from e05_s10 import score
+    else:raise ValueError(chapter)
+    return make_reels(chapter,*score())
+if __name__=='__main__':
+    args=argparse.ArgumentParser();args.add_argument('--chapters',nargs='+',type=int,required=True);args.add_argument('--write',action='store_true');q=args.parse_args()
+    for ch in q.chapters:
+        rows,clips=produce(ch)
+        if q.write:write(rows,clips)
+        print(f'E05.S{ch:02}: {len(rows)} independently scoped measured clips')
