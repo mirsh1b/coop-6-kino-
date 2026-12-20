@@ -1,0 +1,131 @@
+{
+  "schema": 1,
+  "scene": "E04.S01",
+  "evidence": "partial_two_real_role_streams",
+  "build": "8823e4e7947ae1c90461af6ab9318b0b34c8acd6",
+  "revisionProvenance": "Pinned by operator from original clean capture checkout; no final capture manifest.",
+  "size": [
+    1280,
+    720
+  ],
+  "quality": "High",
+  "partial": true,
+  "sceneAccepted": false,
+  "earReviewed": false,
+  "coverage": "Only source-correlated time inside two disconnected recorder prefixes. No full-scene or player-perceived timing claim.",
+  "lastDriverProgress": {
+    "playingWallS": 47.19,
+    "heldWallS": 127.02,
+    "declaredSceneS": 46,
+    "elapsedWallS": 174.21
+  },
+  "method": "Original Git build cues; sequence-confirmed if two 320 ms PCM windows at correlation >=.80 preserve natural spacing within 55 ms. Intra-phrase stretch uses unambiguous single-hit windows. L/R true peak 4x oversampling; no synthetic audio or microphone.",
+  "reproduce": "python3 tools/audio/compare_capture.py CAPTURE --repo . --partial-build 8823e4e7947ae1c90461af6ab9318b0b34c8acd6 --prefix E04.L001 E04.L002 E04.L003 E04.L004 E04.L005 E04.L006 FX.15 FX.20 --out PRIVATE_REPORT.json",
+  "comparison": {
+    "priorReport": "qa/MIX_M4_E04.json",
+    "priorBuild": "40976a0ad352ef67255c7e1548b0f184b03d3f5e",
+    "priorResolution": [
+      640,
+      360
+    ],
+    "comparisonRestriction": "Pauses on both roles coincide in the new recording. Run conditions and recorder completeness differ, so this is not a controlled regression measurement; no common speech in this scene."
+  },
+  "seats": {
+    "denis": {
+      "captureSha256": "2168914d3ca786e144504c79b877e91e42ce257885ca8a7abd063bf96f4c5cff",
+      "bytes": 589347,
+      "recorderStartMarker": true,
+      "recorderStopMarker": false,
+      "endEpochMs": null,
+      "wallSpanMs": null,
+      "decodedAudioMs": 193140,
+      "packetClockMs": 197946,
+      "over50msPacketGaps": 4,
+      "maxPacketGapMs": 133.0,
+      "truePeakDBTP": [
+        -3.3,
+        -3.3
+      ],
+      "samplesAboveFS": [
+        0,
+        0
+      ],
+      "expectedConfirmedPreviously": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "observedSequences": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004"
+      ],
+      "notConfirmedInAvailablePrefix": [
+        "E04.L006"
+      ],
+      "foreignStrongWindowCount": 0,
+      "repeatedStrongSpeechAnchorCount": 0,
+      "maxObservedIntraSpeechStretch": {
+        "id": "E04.L004",
+        "sourceMs": [
+          5760,
+          6438
+        ],
+        "captureMs": [
+          153911,
+          168600
+        ],
+        "extraMs": 14011,
+        "minimumCorr": 0.912
+      },
+      "priorMaximumStretchMs": 6661
+    },
+    "vera": {
+      "captureSha256": "c67625a8e86b765db42fa460bb13b337022d1c95413862895187b7899bde56cf",
+      "bytes": 1326555,
+      "recorderStartMarker": true,
+      "recorderStopMarker": false,
+      "endEpochMs": null,
+      "wallSpanMs": null,
+      "decodedAudioMs": 190620,
+      "packetClockMs": 195644,
+      "over50msPacketGaps": 2,
+      "maxPacketGapMs": 118.0,
+      "truePeakDBTP": [
+        -4.34,
+        -4.34
+      ],
+      "samplesAboveFS": [
+        0,
+        0
+      ],
+      "expectedConfirmedPreviously": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "observedSequences": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "notConfirmedInAvailablePrefix": [],
+      "foreignStrongWindowCount": 0,
+      "repeatedStrongSpeechAnchorCount": 0,
+      "maxObservedIntraSpeechStretch": {
+        "id": "E04.L005",
+        "sourceMs": [
+          3858,
+          4410
+        ],
+        "captureMs": [
+          154264,
+          168733
+        ],
+        "extraMs": 13917,
+        "minimumCorr": 0.993
+      },
+      "priorMaximumStretchMs": 6243
+    }
+  },
+  "limits": "The final cue not correlated in the first role is not classified as missing because the capture was truncated. No proof of completed playback, seamless output, ear listening, lip sync, hardware Radmin/Windows, or AV synchronization; the slot and the release remain unaccepted."
+}

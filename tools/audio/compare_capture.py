@@ -35,15 +35,47 @@ def anchors(y):
         if es.max()/L>.00009:count+=1;yield b,q[b:b+L]
     if not count and len(q)>=L:
         a=(len(q)-L)//2;yield a,q[a:a+L]
+def capture_origin(folder, partial_build=None):
+    """Normal reports must have their own manifest. Partial evidence needs a full external Git pin."""
+    manifest=folder/'technical.json'
+    if partial_build is not None and not re.fullmatch(r'[0-9a-f]{40}',partial_build):
+        raise ValueError('partial analysis needs the complete witnessed Git revision')
+    if not manifest.is_file():
+        if not partial_build: raise ValueError('missing final capture manifest')
+        return {},partial_build,False
+    info=json.loads(manifest.read_text())
+    rev=info.get('build') or info.get('revision')
+    if not isinstance(rev,str) or not re.fullmatch(r'[0-9a-fA-F]{7,40}',rev):
+        raise ValueError('invalid revision in capture manifest')
+    if partial_build and not partial_build.startswith(rev.lower()):
+        raise ValueError('partial revision disagrees with capture manifest')
+    return info,partial_build or rev,True
+
+def capture_bounds(events,allow_partial):
+    starts=[v['t0EpochMs'] for v in events if v['kind']=='start']
+    stops=[v['observedEpochMs'] for v in events if v['kind']=='stop']
+    if len(starts)!=1 or len(stops)>1 or (not stops and not allow_partial):
+        raise ValueError('incomplete or ambiguous recorder clocks')
+    if stops and stops[0]<starts[0]: raise ValueError('stop predates start')
+    return starts[0],stops[0] if stops else None
+
 def analyze(args):
-    folder=args.capture.resolve();info=json.loads((folder/'technical.json').read_text());build=info.get('build') or info.get('revision');assert isinstance(build,str) and re.fullmatch('[a-fA-F0-9]{7,40}',build),'capture needs a concrete clean Git sha';
-    cat=json.loads(git(args.repo,build,'audio/catalog.json'));keys=[i for i in cat if any(i.startswith(k) for k in args.prefix)];assert keys
+    folder=args.capture.resolve();partial_build=getattr(args,'partial_build',None)
+    info,build,has_manifest=capture_origin(folder,partial_build)
+    cat=json.loads(git(args.repo,build,'audio/catalog.json'))
+    if any(p.startswith('FX.') for p in args.prefix):
+        cat.update(json.loads(git(args.repo,build,'audio/foley.json')))
+    keys=[i for i in cat if any(i.startswith(k) for k in args.prefix)];assert keys
     sources={};results={};L=round(FOOT*SR)
     with tempfile.TemporaryDirectory() as t:
         for k in keys:
             c=cat[k];raw=git(args.repo,build,c['url'].lstrip('/'));assert hashlib.sha256(raw).hexdigest()==c['sha256'];f=Path(t)/(k+'.ogg');f.write_bytes(raw);sources[k]=list(anchors(pcm_file(f,SR,False)))
         for seat in ('denis','vera'):
-            p=folder/seat/'game-mix.webm';events=[json.loads(line) for line in (p.parent/'audio-clock.jsonl').read_text().splitlines()];start=next(x['t0EpochMs'] for x in events if x['kind']=='start');stop=next(x['observedEpochMs'] for x in events if x['kind']=='stop');x=pcm_file(p,SR,True);mix=Mix(x,L)
+            p=folder/seat/'game-mix.webm'
+            with p.open('rb') as src: input_sha=hashlib.file_digest(src,'sha256').hexdigest()
+            events=[json.loads(line) for line in (p.parent/'audio-clock.jsonl').read_text().splitlines()]
+            start,stop=capture_bounds(events,bool(partial_build))
+            x=pcm_file(p,SR,True);mix=Mix(x,L)
             # Do NOT use -ac 1 to measure headroom: FFmpeg's stereo-to-mono matrix
             # amplifies coherent content by sqrt(2). Measure each actual L/R sample stream.
             raw=run(['ffmpeg','-v','error','-i',str(p),'-c:a','pcm_f32le','-ar','48000','-f','f32le','-']);pcm=np.frombuffer(raw,'<f4').reshape(-1,2)
@@ -71,10 +103,15 @@ def analyze(args):
                                     qualified.append(bb['inFileMs']-a['sourceMs'])
                     if len(aa)>=2:rep.append({'sourceMs':a['sourceMs'],'inFileMs':sorted(z['inFileMs'] for z in aa)})
                 lines[k]={'confirmedBySequence':bool(qualified),'firstStableOffsetMs':min(qualified) if qualified else None,'duplicateWindowCandidates':rep,'strongAnchors':len(offsets),'availableAnchors':len(rows),'maxCorr':round(float(best),4),'firstSourceMs':next((r['sourceMs'] for r in rows if r['matches']),None),'lastSourceMs':next((r['sourceMs']+round(FOOT*1000) for r in reversed(rows) if r['matches']),None),'inferredOffsetMs':round(float(np.median(offsets))) if offsets else None,'offsetSpanMs':max(offsets)-min(offsets) if offsets else None,'anchors':rows}
-            results[seat]=dict(startEpochMs=start,endEpochMs=stop,wallSpanMs=round(stop-start),rawDecodedMs=round(len(pcm)/48),clockDecodedMs=round(len(x)/8),largestPacketGapMs=max(gaps) if gaps else 0,gapsOver50ms=sum(v>50 for v in gaps),maxTruePeakPerChannel=[round(v,5) for v in tps],samplesAboveFullScalePerChannel=[int(v) for v in np.sum(np.abs(pcm)>1,axis=0)],lines=lines)
-    return dict(build=build,actualTwoMixes=len(results)==2,seatIsolationReported=info.get('twoIndependentSeats'),perSeatCaptureReported=sorted((info.get('audioCapture') or info.get('capturedAudio') or {}).keys())==['denis','vera'],sampleRate=SR,threshold=MIN_SCORE,anchorMs=round(FOOT*1000),caution='Signal evidence only. Distinguish recorder pauses/clock stalls from game playback and from human-perceived delay.',seats=results)
+            with p.open('rb') as src:
+                if hashlib.file_digest(src,'sha256').hexdigest()!=input_sha:
+                    raise ValueError('recorder data changed during analysis; rerun after it has stopped')
+            results[seat]=dict(sha256=input_sha,startEpochMs=start,endEpochMs=stop,wallSpanMs=round(stop-start) if stop is not None else None,rawDecodedMs=round(len(pcm)/48),clockDecodedMs=round(len(x)/8),largestPacketGapMs=max(gaps) if gaps else 0,gapsOver50ms=sum(v>50 for v in gaps),maxTruePeakPerChannel=[round(v,5) for v in tps],samplesAboveFullScalePerChannel=[int(v) for v in np.sum(np.abs(pcm)>1,axis=0)],lines=lines)
+    return dict(build=build,revisionSource='manifest' if has_manifest else 'external_pin',
+                captureHasFinalManifest=has_manifest,recordersHaveStopMarkers=all(s['endEpochMs'] is not None for s in results.values()),
+                partialEvidence=not has_manifest or any(s['endEpochMs'] is None for s in results.values()),actualTwoMixes=len(results)==2,seatIsolationReported=info.get('twoIndependentSeats'),perSeatCaptureReported=sorted((info.get('audioCapture') or info.get('capturedAudio') or {}).keys())==['denis','vera'],sampleRate=SR,threshold=MIN_SCORE,anchorMs=round(FOOT*1000),caution='Signal evidence only. Distinguish recorder pauses/clock stalls from game playback and from human-perceived delay.',seats=results)
 if __name__=='__main__':
-    a=argparse.ArgumentParser(description=__doc__);a.add_argument('capture',type=Path);a.add_argument('--repo',type=Path,default=ROOT);a.add_argument('--prefix',nargs='+',required=True);a.add_argument('--out',type=Path,required=True);args=a.parse_args();d=analyze(args);args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(d,indent=2)+'\n');
+    a=argparse.ArgumentParser(description=__doc__);a.add_argument('capture',type=Path);a.add_argument('--repo',type=Path,default=ROOT);a.add_argument('--partial-build',help='Explicit full revision for one interrupted recording. Never implies scene acceptance.');a.add_argument('--prefix',nargs='+',required=True);a.add_argument('--out',type=Path,required=True);args=a.parse_args();d=analyze(args);args.out.parent.mkdir(parents=True,exist_ok=True);args.out.write_text(json.dumps(d,indent=2)+'\n');
     for k,s in d['seats'].items():
         print(k,{a:b for a,b in s.items() if a!='lines'})
         for id,h in s['lines'].items():print(id,('confirmed sequence' if h['confirmedBySequence'] else 'not sequence-confirmed'),str(h['strongAnchors'])+'/'+str(h['availableAnchors']),'max',h['maxCorr'],'first stable source t0',h['firstStableOffsetMs'],'ms; isolated hits alone are not proof')
