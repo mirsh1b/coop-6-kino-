@@ -1,10 +1,42 @@
-import json,pathlib,re,unittest
-ROOT=pathlib.Path(__file__).resolve().parents[2]
+"""Every published E04 lens must match its actual authoring source."""
+import json
+import pathlib
+import sys
+import unittest
+
+ROOT = pathlib.Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools/art_units'))
+from e04_final_pharmacy import produce as pharmacy
+from e04_final_cabin import produce as cabin
+
+
 class AuthoredLenses(unittest.TestCase):
- def test_all_sourced_cameras_match_independent_published_clips(self):
-  src=json.loads((ROOT/'tools/art_units/e04_lenses.json').read_text())['tracks'];checked=set()
-  for p in (ROOT/'assets/visual/clips').glob('e04_e04_s*_p*.json'):
-   m=re.fullmatch(r'e04_e04_s(\d+)_p(\d+)(?:_(r[12]))?',p.stem);self.assertIsNotNone(m);k=f'E04.S{m[1]}.P{m[2]}';row=src[k];var=m[3]
-   if var:row=row['variantTracks'][var.upper()]
-   clip=json.loads(p.read_bytes());self.assertEqual(row['camera'],clip['camera']);ts=[r[0] for r in row['camera']];self.assertEqual(ts,sorted(ts));self.assertTrue(all(len(r)==8 for r in row['camera']));self.assertEqual(ts[0],0);self.assertEqual(ts[-1],clip['duration']);checked.add(k)
-  self.assertEqual(len(checked),24)
+    def test_all_sourced_cameras_match_independent_published_clips(self):
+        tracks = json.loads((ROOT / 'tools/art_units/e04_lenses.json').read_text())['tracks']
+        expected = {}
+        for shot, row in tracks.items():
+            stem = 'e04_' + shot.lower().replace('.', '_')
+            if 'variantTracks' in row:
+                for variant, authored in row['variantTracks'].items():
+                    expected[stem + '_' + variant.lower()] = authored['camera']
+            else:
+                expected[stem] = row['camera']
+        # The final two scenes are authored by their own generators. Never skip
+        # them or treat the published camera itself as the reference data.
+        for producer in (pharmacy, cabin):
+            for name, clip in producer(ROOT)[1].items():
+                stem = pathlib.Path(name).stem
+                self.assertNotIn(stem, expected)
+                expected[stem] = clip['camera']
+
+        clips = {p.stem: p for p in (ROOT / 'assets/visual/clips').glob('e04_e04_s*_p*.json')}
+        self.assertEqual(clips.keys(), expected.keys())
+        for stem, p in clips.items():
+            with self.subTest(clip=stem):
+                clip = json.loads(p.read_bytes())
+                camera = clip['camera']
+                self.assertEqual(expected[stem], camera)
+                self.assertTrue(all(len(r) == 8 for r in camera))
+                ticks = [r[0] for r in camera]
+                self.assertEqual(ticks, sorted(set(ticks)))
+                self.assertEqual((ticks[0], ticks[-1]), (0, clip['duration']))
