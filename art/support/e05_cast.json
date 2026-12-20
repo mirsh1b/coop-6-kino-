@@ -1,0 +1,10 @@
+{
+  "schema": 1,
+  "sourceNotice": "art/SOURCES.md: first-party CC0 MakeHuman core graphics and CC0 MakeHuman system assets. Original reshaping, clothes, sewing and controls; no real person scans, guest likenesses or external URLs at run time.",
+  "fabric": "Original small-scale weave maps from the room build tools/art_support/e05_reading.py.",
+  "people": {
+    "hall_lev":{"model":"assets/visual/actor21.glb","source":"assets/visual/actor04.glb","heightM":1.76,"silhouette":"Reading frames and temples, side-swept short hair, fitted bindery apron, two straps and a breast pocket."},
+    "hall_zoya":{"model":"assets/visual/actor22.glb","source":"assets/visual/actor13.glb","heightM":1.62,"silhouette":"Tucked bob with low bun and pins, folded mulberry scarf with tapered end, modest enamel fastening."},
+    "hall_miron":{"model":"assets/visual/actor23.glb","source":"assets/visual/actor18.glb","heightM":1.85,"silhouette":"Curls and a knitted cap with 32 raised ribs, side pockets and flaps with brass snaps."}
+  }
+}
