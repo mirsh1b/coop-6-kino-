@@ -27,6 +27,7 @@ def build():
     b.say(s,32.4,5,'g02','Тогда мы разобрались во дворе, а бумага всё равно пошла в отдел вместо меня. Сейчас мне надо догнать бумагу.','both','radio',when=F('pap.release',True))
     b.say(s,41,6,'archivist','Записываю посетителей. Как вас обоих представить коллегам, пока вы несёте эти коробки?')
     b.fx(s,19.5,16,'vera')  # archival feed beside the right-hand desk; left officer is holding the door.
+    b.fx(s,14.25,32) # the common opening cup seats on its pad at 14.350 s; separate from the private feed.
     c=b.dec(s,1,'Как представиться у стойки?',[
        b.option(7,2,'denis','D1','Мастер по заявке принтера','Я по заявке на принтер. На контрольном листе номер не ваш.'),
        b.option(8,2,'denis','D2','Фотограф для юбилея','Я из студии, делаю семейные фотографии к юбилею архива.'),

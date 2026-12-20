@@ -129,6 +129,13 @@
           "atMs": 19500,
           "visibility": "vera",
           "bus": "ambience"
+        },
+        {
+          "id": "E05.S01.F008",
+          "fxId": "FX.32",
+          "atMs": 14250,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

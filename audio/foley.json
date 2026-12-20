@@ -249,5 +249,13 @@
     "loop": false,
     "sha256": "fa7ad320e93b7901f476bbe980ca9547bb1920c0b5fc496f18e609f840a36b07",
     "url": "/assets/audio/fa7ad320e93b7901.ogg"
+  },
+  "FX.32": {
+    "bus": "ambience",
+    "description": "filled-ceramic-cup-on-thin-brass-pad",
+    "durationMs": 480,
+    "loop": false,
+    "sha256": "c11508b0eb8cf7a2ba4c6fe658ac88450c489081e2f507b4d226b67f06975ebd",
+    "url": "/assets/audio/c11508b0eb8cf7a2.ogg"
   }
 }
