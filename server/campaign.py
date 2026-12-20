@@ -390,6 +390,16 @@ class Campaign:
                 vis = {"type": "stage", "shotId": raw["id"], "role": role, **_pick(visual, ("set", "setup")),
                        **_pick(raw, ("variant", "cameraId"))}
                 self._models(visual, vis, grant, stable)
+                if "dressing" in visual:
+                    # One fixed local high prop set for a currently visible plan, never the source row or raw path.
+                    dressing=visual["dressing"]
+                    if (not vis.get("modelUrl") or not isinstance(dressing,dict) or set(dressing)!={"model"}
+                            or not isinstance(dressing["model"],str)
+                            or not re.fullmatch(r"/?assets/visual/[A-Za-z0-9_-]{1,96}\.glb",dressing["model"])):
+                        raise StoryError("invalid dressing model")
+                    layer={}
+                    self._models(dressing,layer,grant,stable)
+                    vis["dressing"]=layer
                 portraits=self._portraits(visual, role, world, allowed, grant, stable)
                 if portraits:vis["portraits"]=portraits
                 if visual.get("clip"):

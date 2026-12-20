@@ -83,6 +83,12 @@ def published_visual_media(art,episodes):
         if not isinstance(v,dict):return
         for key in ('model','modelUrl','lite','clip','card'):
             if v.get(key):add(v[key])
+        if 'dressing' in v:
+            d=v['dressing']
+            if (not (v.get('model') or v.get('modelUrl')) or not isinstance(d,dict) or set(d)!={'model'}
+                    or not isinstance(d['model'],str) or not re.fullmatch(r'/?assets/visual/[A-Za-z0-9_-]{1,96}\.glb',d['model'])):
+                raise ValueError('invalid packaged dressing model')
+            add(d['model'])
         for a in v.get('cast',[]):visual(a)
         for row in v.get('portraits',[]):add(row.get('photo'),True)
         for o in v.get('performances',{}).values():
