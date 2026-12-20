@@ -25,6 +25,6 @@ export async function makeDesk(name){
    const goal=scenery.getObjectByName(id),p=point(id,v),uv=p.clone().project(cam),delta=p.clone().sub(cam.position);sight.set(cam.position,delta.clone().normalize());sight.near=cam.near;sight.far=delta.length()+.045;
    const hit=sight.intersectObjects([scenery,...Object.values(cast).map(a=>a.mesh)],true).find(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return !h.object.material?.transparent||h.object.material.opacity>.72;});
    let on=false;for(let o=hit?.object;o;o=o.parent)if(o===goal){on=true;break;}
-   return [on,+uv.x.toFixed(3),+uv.y.toFixed(3),hit?.object?.name||'none'];}
+   return [on,+uv.x.toFixed(3),+uv.y.toFixed(3),hit?.object?.name||'none',hit?.object?.material?.name||'none'];}
  };
 }
