@@ -1,5 +1,6 @@
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
+import {ballotDisplay} from './choices.mjs';
 import {PreflightTelemetry} from './poll-health.mjs';
 import {demandDrift,promotePresentation,mayRetainPose} from './display-gate.mjs';
 import {highQualityError} from './quality.mjs';
@@ -82,15 +83,19 @@ export class Screen{
  async signalLoaded(){if(this.acked||!this.prepared||this.firstPresented?.rev!==this.rev||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;this.acked=true;try{await this.action({type:'loaded',rev:this.rev,...(this.firstPresented.ms===0?{startReady:true}:{})});}
  catch(e){this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}}
  answersClear(){this.key='';this.selected=null;this.busy=false;$('answers').replaceChildren();$('choice-sheet').hidden=true;$('choice-wait').hidden=true;$('confirm').disabled=true;}
+ ballot(){return ballotDisplay(this.s,{prepared:this.prepared,offline:this.offline,problem:this.localError,relaying:!!authorizedRelay(this.s)&&!this.relay.done,shownKey:this.key});}
  renderChoices(){const s=this.s,d=s.decision;const open=s.phase==='choice'&&!s.paused&&this.prepared&&!this.offline&&!this.localError;
   const relaying=!!authorizedRelay(s)&&!this.relay.done;const waiting=open&&!relaying&&(s.self.submitted||!d||d.waitPeerAudio);$('choice-wait').hidden=!waiting;if(waiting){$('choice-wait').lastElementChild.textContent=d?.waitPeerAudio?'Напарник дослушивает передачу.':s.self.submitted?'Ваш ответ принят. Ждём напарника.':'Сейчас отвечает напарник.';}
-  if(!open||s.self.submitted||!d||relaying||d.waitPeerAudio){$('choice-sheet').hidden=true;return;}
-  const sig=JSON.stringify([s.sceneRev,d.key,d.options]);if(sig!==this.key){this.key=sig;this.selected=null;$('choice-prompt').textContent=d.prompt||'Ваше решение';$('answers').replaceChildren();
+  const view=this.ballot(),sheet=$('choice-sheet'),confirm=$('confirm');if(!view){sheet.hidden=true;confirm.disabled=true;return;}
+  const {sig,locked}=view;if(sig!==this.key){this.key=sig;this.selected=null;$('choice-prompt').textContent=d.prompt||'Ваше решение';$('answers').replaceChildren();
    for(const option of d.options){const b=document.createElement('button');b.type='button';b.textContent=option.label;b.setAttribute('aria-pressed','false');
-    b.addEventListener('click',()=>{if(this.busy||this.s?.self.submitted)return;this.selected=option.id;for(const x of $('answers').children)x.setAttribute('aria-pressed',String(x===b));$('confirm').disabled=false;});$('answers').append(b);} }
-  $('confirm').disabled=!this.selected||this.busy;for(const b of $('answers').children)b.disabled=this.busy;$('choice-sheet').hidden=false;
+    b.addEventListener('click',()=>{const current=this.ballot();if(this.busy||!current||current.sig!==sig)return;this.selected=option.id;this.renderChoices();});$('answers').append(b);} }
+  // Selection is local. Never auto-send it when the remote seat returns.
+  const bs=$('answers').children;for(let i=0;i<bs.length;i++){bs[i].disabled=this.busy;bs[i].setAttribute('aria-pressed',String(d.options[i]?.id===this.selected));}
+  confirm.disabled=locked||!this.selected||this.busy;const label=locked?'Ждём соединения':'Подтвердить';if(confirm.firstElementChild.textContent!==label)confirm.firstElementChild.textContent=label;
+  sheet.toggleAttribute('data-transport-hold',locked);sheet.hidden=false;
  }
- async choose(){const s=this.s,d=s?.decision;if(this.busy||!d||!this.selected||s.paused||s.self.submitted||d.waitPeerAudio||(d.relay&&!this.relay.done))return;this.busy=true;this.renderChoices();
+ async choose(){const s=this.s,d=s?.decision,v=this.ballot();if(this.busy||!v||v.locked||v.sig!==this.key||!d.options.some(o=>o.id===this.selected))return;this.busy=true;this.renderChoices();
   const key=d.key;try{await this.action({type:'choice',key,option:this.selected,rev:s.sceneRev});}
   catch(e){this.notice(e.message);}finally{this.busy=false;if(this.s)this.renderChoices();}}
  overlay(mode,title='',info='',button=''){
