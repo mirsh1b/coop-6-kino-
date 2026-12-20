@@ -10,9 +10,10 @@ export class PollHealth{
 // New object per scene/projection. No identifiers, text, URL, graph or timestamps.
 const bump=(s,k)=>s[k]=Math.min(1e7,s[k]+1);
 export class PreflightTelemetry {
- constructor(){this.s=Object.fromEntries(['pfFirstCalls','pfRepeatCalls','pfFirstNew','pfRepeatNew','pfFirstMaxMs','pfRepeatMaxMs','pfLostResets','pfLoadResets','pfLostHadZero','pfLoadHadZero','pfAccepted','pfWaitBeat','pfCovered','pfNoTicket','pfStale','pfMuted','pfOffline'].map(k=>[k,0]));}
+ constructor(){this.s=Object.fromEntries(['pfFirstCalls','pfRepeatCalls','pfFirstNew','pfRepeatNew','pfFirstMaxMs','pfRepeatMaxMs','pfLostResets','pfLoadResets','pfLostHadZero','pfLoadHadZero','pfAccepted','pfWaitBeat','pfCovered','pfNoTicket','pfStale','pfMuted','pfOffline','pfRetainedCheck','pfRetainedAccepted'].map(k=>[k,0]));}
  reset(kind,knownZero){const k=kind==='lost'?'pfLost':kind==='load'?'pfLoad':null;if(!k)return;bump(this.s,k+'Resets');if(knownZero)bump(this.s,k+'HadZero');}
  draw(newlySubmitted,span){const s=this.s,type=s.pfFirstCalls?'pfRepeat':'pfFirst';bump(s,type+'Calls');if(newlySubmitted)bump(s,type+'New');if(Number.isFinite(span))s[type+'MaxMs']=Math.min(1e7,Math.max(s[type+'MaxMs'],Math.round(Math.max(0,span))));}
  considered(ticket,rev,online,uncovered,audible){const s=this.s;if(!ticket){bump(s,'pfNoTicket');return;}if(!ticket.afterBeat){bump(s,'pfWaitBeat');return;}if(ticket.rev!==rev){bump(s,'pfStale');return;}if(!online){bump(s,'pfOffline');return;}if(!uncovered){bump(s,'pfCovered');return;}if(!audible){bump(s,'pfMuted');return;}bump(s,'pfAccepted');}
+ retained(accepted){bump(this.s,accepted?'pfRetainedAccepted':'pfRetainedCheck');}
  snapshot(){return {...this.s};}
 }

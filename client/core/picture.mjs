@@ -27,6 +27,8 @@ export class Picture {
  constructor({canvas,still,film,loader=()=>import('/assets/visual/stage.mjs')}){
   this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.stage=null;this.scene=null;this.pose=null;
   this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
+  this.canvas.addEventListener?.('webglcontextlost',()=>{this.lastSubmitted=null;this.presentation=null;});
+  this.canvas.addEventListener?.('webglcontextrestored',()=>{this.lastSubmitted=null;this.presentation=null;});
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
  async prepare(scene,pose,signal){
@@ -87,7 +89,7 @@ export class Picture {
    const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,...timeline,paused:!playing&&!waiting});
    if(submitted===true&&this.canvas.width>0&&this.canvas.height>0){
     this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.stageBackend||this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');
-    this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,w,h};
+    this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1,seq:this.sequence};
    }
   }catch(e){this.problem=e;}}
   else if(['video','clip'].includes(s.kind)){const n=this.media.get(localMedia(s.url));const duration=Number.isFinite(n.duration)?n.duration:local/1000;
@@ -100,6 +102,14 @@ export class Picture {
    if(playing&&n.paused&&!n.ended){n.play().catch(e=>{this.problem=e;});}else if(!playing&&!n.paused)n.pause();
   }else if(['image','still','portrait'].includes(s.kind)){const n=this.media.get(localMedia(s.url));if(n?.complete&&n.naturalWidth)this.stamp(time,'still',n.naturalWidth,n.naturalHeight,'image');}
   return s;
+ }
+ // Return the previous *submission object*, never a new presented timestamp.
+ // Source changes and context loss clear it; a resize or another shot cannot
+ // turn an old physical canvas image into a newly authorized opening frame.
+ zeroSurface(){const a=this.lastSubmitted,c=this.canvas;
+  if(!a||a.time!==0||a.speaker!==null||a.mouth!==0||a.shot!==this.current||a.shot!==this.pick(0)||a.shot?.kind!=='stage'||this.problem||this.pendingKey)return null;
+  if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
+  return a;
  }
  reset(){this.generation++;this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
 }

@@ -51,7 +51,7 @@ class ResponseLag:
 def sanitized_poll_health(raw):
  """Untrusted Chromium diagnostics -> public CI: no free text or arbitrary keys."""
  if not isinstance(raw,dict):return {'available':False}
- numbers={'n','sent','rev','playedMs','ms','ack','queued','rafAgeMs','sampleAgeMs','playingFrameAgeMs','pfFirstCalls','pfRepeatCalls','pfFirstNew','pfRepeatNew','pfFirstMaxMs','pfRepeatMaxMs','pfLostResets','pfLoadResets','pfLostHadZero','pfLoadHadZero','pfAccepted','pfWaitBeat','pfCovered','pfNoTicket','pfStale','pfMuted','pfOffline'}
+ numbers={'n','sent','rev','playedMs','ms','ack','queued','rafAgeMs','sampleAgeMs','playingFrameAgeMs','pfFirstCalls','pfRepeatCalls','pfFirstNew','pfRepeatNew','pfFirstMaxMs','pfRepeatMaxMs','pfLostResets','pfLoadResets','pfLostHadZero','pfLoadHadZero','pfAccepted','pfWaitBeat','pfCovered','pfNoTicket','pfStale','pfMuted','pfOffline','pfRetainedCheck','pfRetainedAccepted'}
  flags={'fresh','recover','full','ready','offline','hidden','needsLoad','stalled','recovery','recoveryReady'}
  enums={'phase':{'lobby','loading','playing','choice','finished'},'outcome':{'ok','obsolete','network','timeout','error','unauthorized','http'},'hold':{'manual','connection','background','drift','media','loading','recovery','cold','waiting','paused','none'}}
  def safe(row):
