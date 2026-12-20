@@ -1779,7 +1779,15 @@
           "kind": "stage",
           "atMs": 29000,
           "durationMs": 6000,
-          "cameraId": "left"
+          "cameraId": "left",
+          "when": {
+            "not": {
+              "eq": [
+                "flag.map.checked",
+                true
+              ]
+            }
+          }
         },
         {
           "id": "E03.S05.P08",
@@ -1788,6 +1796,20 @@
           "atMs": 29000,
           "durationMs": 6000,
           "cameraId": "right"
+        },
+        {
+          "id": "E03.S05.P09",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 29000,
+          "durationMs": 6000,
+          "cameraId": "left",
+          "when": {
+            "eq": [
+              "flag.map.checked",
+              true
+            ]
+          }
         }
       ],
       "cues": [
