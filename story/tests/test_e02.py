@@ -26,3 +26,31 @@ class E02(unittest.TestCase):
         self.assertIs(w.flag['clock.ok'],False)
         w,*_=self.play2({'E02.C02':{'denis':'D1','vera':'V1'}})
         self.assertIs(w.flag['clock.ok'],True)
+
+    def test_server_projects_one_matching_response_to_each_seat_on_resume(self):
+        # Drive the shipping interpreter: both answers are permanent seat
+        # records even in old saves. A missing historical pair keeps its old
+        # response, without guessing how either player voted or mutating state.
+        from server.campaign import Campaign
+        from server.rules import initial_world
+        campaign=Campaign.from_disk(BASE.parent)
+        def received(world):
+            saved=json.dumps(world,sort_keys=True)
+            result=[]
+            for seat in SEATS:
+                cues=campaign.project('E02.S03',seat,world,{},lambda p:'/'+p)['cues']
+                result.append([q['lineId'] for q in cues if q['atMs']==11600])
+            self.assertEqual(json.dumps(world,sort_keys=True),saved)
+            return result
+        expected={('D1','V1'):'E02.L022',('D1','V2'):'E02.L049',
+                  ('D2','V1'):'E02.L023',('D2','V2'):'E02.L023'}
+        for (d,v),line in expected.items():
+            w=initial_world(); answers={'denis':d,'vera':v}
+            for seat in SEATS:
+                allowed=campaign.options('E02.S02',seat,w,{})['options']
+                self.assertIn(answers[seat],[o['id'] for o in allowed])
+            self.assertEqual(campaign.transition('E02.S02',w,answers),'E02.S03')
+            self.assertEqual(received(json.loads(json.dumps(w))),[[line],[line]])
+        for result,line in ((True,'E02.L022'),(False,'E02.L023')):
+            w=initial_world();w['flags']['clock.ok']=result
+            self.assertEqual(received(w),[[line],[line]])

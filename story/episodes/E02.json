@@ -772,9 +772,66 @@
           "text": "С громким ударом у вас два разных двора. Если нужна третья уверенная версия, просите демку подъезда.",
           "bus": "radio",
           "when": {
-            "eq": [
-              "flag.clock.ok",
-              false
+            "all": [
+              {
+                "eq": [
+                  "flag.clock.ok",
+                  false
+                ]
+              },
+              {
+                "not": {
+                  "all": [
+                    {
+                      "eq": [
+                        "flag.E02.C02.denis",
+                        "D1"
+                      ]
+                    },
+                    {
+                      "eq": [
+                        "flag.E02.C02.vera",
+                        "V2"
+                      ]
+                    }
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "E02.S03.Q010",
+          "lineId": "E02.L049",
+          "atMs": 11600,
+          "visibility": "both",
+          "speaker": "vera",
+          "text": "Звон тот же. Время взяла с подписи клипа. За секунду не поручусь.",
+          "bus": "speech",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.clock.ok",
+                  false
+                ]
+              },
+              {
+                "all": [
+                  {
+                    "eq": [
+                      "flag.E02.C02.denis",
+                      "D1"
+                    ]
+                  },
+                  {
+                    "eq": [
+                      "flag.E02.C02.vera",
+                      "V2"
+                    ]
+                  }
+                ]
+              }
             ]
           }
         },
