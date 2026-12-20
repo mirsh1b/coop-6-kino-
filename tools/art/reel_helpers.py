@@ -26,6 +26,9 @@ def pair(cat,chapter,scene,initial,slug,setNo,actors,props,sec,lenses,clock='sho
   number=initial+i;ID=f'{chapter}.{scene}.P{number:02}';name=slug+('d' if i==0 else 'v')+'.json'
   clip=dict(version=1,clock=clock,duration=sec,camera=cam,actors=actors,props=props)
   if extra:clip.update(extra[i])
+  if setNo=='set05':
+   from park_footprint import arrange
+   arrange(clip)
   (DIR/name).write_text(json.dumps(clip,separators=(',',':'),allow_nan=False)+'\n')
   path='assets/visual/clips/'+name;record=dict(set='office' if setNo in ['set01','set10','set12'] else 'location',setup='measured',model='assets/visual/'+setNo+'.glb',lite='assets/visual/lod/'+setNo+'.glb',cast=cast)
   if scope:

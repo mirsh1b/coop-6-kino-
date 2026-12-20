@@ -9,3 +9,8 @@ test('window transmission has real corner falloff and separated bays, independen
  const tex=officeWindowMap(128),a=tex.image.data,p=(u,v)=>a[4*(Math.floor(v*128)*128+Math.floor(u*128))];
  assert.equal(p(.01,.15),0);assert(p(.36,.44)>160);assert(p(.50,.44)<p(.36,.44)*.48);assert(p(.36,.635)<p(.36,.44)*.70);tex.dispose();
 });
+test('the cloth keeps a physically distinct rough response without repainting the inflatable',async()=>{
+ const {finishCoverMaterial}=await import('../../assets/visual/look.mjs');const basic=new T.MeshStandardMaterial({name:'pool',color:0x368b9f,roughness:.5});const cover=finishCoverMaterial(basic);
+ assert.notEqual(cover,basic);assert.equal(basic.roughness,.5);assert(cover.roughness>.74);assert.notEqual(cover.color.getHex(),basic.color.getHex());assert.equal(cover.customProgramCacheKey(),'p52-coated-cloth-2');
+ const s={vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>'};cover.onBeforeCompile(s);assert.match(s.fragmentShader,/fwidth\(freq.x\)/);
+});

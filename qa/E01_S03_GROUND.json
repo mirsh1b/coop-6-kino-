@@ -1,0 +1,23 @@
+{
+  "id": "E01.S03.P02",
+  "role": "vera",
+  "actualScreenMs": 0,
+  "profile": "High/High",
+  "route": "E01.S02A to E01.S03 at normal speed through the real decisions and presented-end barrier. Recheck resumed both same-profile seats in a duplicate of the authenticated A save.",
+  "sourceDimensions": [
+    704,
+    396
+  ],
+  "cropCoordinates": [
+    326,
+    208,
+    622,
+    390
+  ],
+  "before": "7e6808d3bb86ffbdf1e10666e7067a1aa9623956a1b4f0c9b81602f25070918b",
+  "after": "a080ac753c8a39c71835dd3fd1b4657109e7a15b8af2d67c7f55d6e140242201",
+  "diagnosis": "Raised plastic surface intersected the front performer’s feet; both left the ground visually. A genuine post-change frame shows the near performer’s shoes and the separate folded sheet edge. Shoulder and gripping motion still needs a complete repeat, and there is no two-seat Windows/Radmin artistic acceptance.",
+  "newIssue": "separate from V012: ground-sheet penetration at 0.000 seconds, High, Vera; do not close V012 unless the separate earlier guest-screen issue is independently verified.",
+  "screenshotsNeverRetimed": true,
+  "audioOrSceneAccepted": false
+}

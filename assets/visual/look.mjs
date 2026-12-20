@@ -68,3 +68,20 @@ export function officeWindowMap(size=128){
  }
  const tex=new T.DataTexture(data,size,size,T.RGBAFormat,T.UnsignedByteType);tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.needsUpdate=true;return tex;
 }
+
+// Weathered coated textile, distinct from the glossy inflatable items that use
+// the same two source pigments. Evaluated in metres; the fine warp fades below
+// a screen pixel instead of sparkling when the camera moves.
+export function finishCoverMaterial(source){
+ if(!source?.isMeshStandardMaterial)return source;
+ const m=source.clone(),stripe=m.name==='pool2';m.name+= '_coated_cloth';m.color.set(stripe?0x648f94:0x426f78);m.roughness=.82;m.metalness=.015;m.envMapIntensity=.49;
+ m.customProgramCacheKey=()=> 'p52-coated-cloth-2';m.onBeforeCompile=shader=>{
+ shader.vertexShader=shader.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vStageMeters;').replace('#include <begin_vertex>','#include <begin_vertex>\nvStageMeters=(modelMatrix*vec4(position,1.)).xyz;');
+ shader.fragmentShader=shader.fragmentShader.replace('#include <common>','#include <common>\n'+common);
+ const tint=`vec2 uv=vStageMeters.xz;float faded=f52(uv*vec2(2.7,3.8)+2.5);
+ float broad=sin(uv.y*23.+f52(uv*5.)*2.9)*.5+.5;vec2 freq=uv*vec2(285.,235.);
+ float clear=1.-smoothstep(.22,.80,max(fwidth(freq.x),fwidth(freq.y)));float yarn=cos(freq.x*6.283)*cos(freq.y*6.283)*clear;
+ diffuseColor.rgb*=.72+.35*faded+.105*broad+.044*yarn;diffuseColor.rgb+=vec3(.010,.008,.004)*smoothstep(.55,.78,faded);`;
+ shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+tint).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(.5-broad)*.14-yarn*.05,.62,.94);');
+ };m.needsUpdate=true;return m;
+}

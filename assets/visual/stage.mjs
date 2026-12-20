@@ -4,7 +4,7 @@ import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {lightProbe,finishMaterial,officeWindowMap} from './look.mjs';
+import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial} from './look.mjs';
 // Production shot dressing is one optional, explicitly granted High GLB.
 // A world instance is not reusable across different authorized dressing.
 // Shared geometry caches still use the server's role-local stable keys.
@@ -411,7 +411,7 @@ export async function createStage(canvas){
   const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
   const g=await loader.parseAsync(data,'');
   function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return finishMaterial(m,true);}
-  g.scene.traverse(n=>{if(n.isMesh)n.material=Array.isArray(n.material)?n.material.map(material):material(n.material);});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
+  g.scene.traverse(n=>{if(n.isMesh){const convert=m=>{const out=material(m);return n.name==='pool_cover'||n.parent?.name==='pool_cover'?finishCoverMaterial(out):out;};n.material=Array.isArray(n.material)?n.material.map(convert):convert(n.material);}});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
   assets.set(k,promise);} return assets.get(k);}
  async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
  async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
