@@ -3,9 +3,10 @@ blender -b -t 2 -P tools/art_support/e05_detail.py
 """
 from pathlib import Path
 from math import sin,cos,pi
-import bpy,json,math,struct,tempfile
+import bpy,json,math,struct,tempfile,sys
 from mathutils import Vector
-ROOT=Path(__file__).resolve().parents[2];out=ROOT/'assets/visual/e05_hall_desk.glb'
+ROOT=Path(__file__).resolve().parents[2];receipts='--receipts' in sys.argv
+base='e05_hall_receipts' if receipts else 'e05_hall_desk';out=ROOT/('assets/visual/'+base+'.glb')
 bpy.ops.object.select_all(action='SELECT');bpy.ops.object.delete();materials={}
 def col(s):return tuple((a/12.92 if a<=.04045 else ((a+.055)/1.055)**2.4) for a in (int(s[i:i+2],16)/255 for i in [0,2,4]))+(1,)
 def material(n,c,r,m=0,e=0):
@@ -27,6 +28,7 @@ for im in doc['images']:
   else:
    sep=n.new('ShaderNodeSeparateColor');l.new(tex.outputs['Color'],sep.inputs['Color']);l.new(sep.outputs['Green'],n['Principled BSDF'].inputs['Roughness'])
 piv={'table_mic':(.84,-.237,.803),'mic_on':(.864,-.274,.828),'empty_packet':(-1.18,-.07,.803),'column_stroke':(-.67,.43,.807),'crossed_stroke':(-.67,.43,.807),'mark_m':(-.095,-.23,.810),'mark_z':(.42,-.19,.810),'bag_zip':(1.16,-.08,1.021)}
+if receipts:piv.update({'fresh_receipt':(-.175,-.051,.8046),'new_mark_m':(-.175,-.051,.807),'mark_lev':(-.67,.43,.808)})
 groups={k:[] for k in piv}
 def part(k,mat):
  o=bpy.context.object;o.data.materials.append(materials[mat]);groups[k].append(o);return o
@@ -76,6 +78,15 @@ for k,rawpts in {'column_stroke':[(.014,-.068),(.015,-.044),(.014,.007),(.015,.0
 'mark_m':[(-.03,.004),(-.018,-.003),(-.012,.007),(.003,-.004),(.021,.005)],
 'mark_z':[(-.025,.001),(-.016,.005),(-.007,-.004),(.011,.005),(.027,.001)]}.items():
  x,y,z=piv[k];ribbon(k,'pencil',[(x+dx,y+dy,z+.0007) for dx,dy in rawpts],.00065)
+if receipts:
+ # A truly blank sheet with one gently warped edge. Existing marked card remains next to, not underneath, its successor.
+ k='fresh_receipt';x,y,z=piv[k]
+ surface(k,'tan',[(x-.097,y-.060,z+.001),(x+.097,y-.06,z+.002),(x+.098,y+.061,z+.0008),(x-.094,y+.06,z+.0012)],[(0,1,2,3)])
+ for sign in (-1,1):
+  xx=x+sign*.095;rod(k,'paper',(xx,y-.058,z+.001),(xx,y+.059,z+.0008),.00062,6)
+ for k,rawpts in {'new_mark_m':[(-.044,-.003),(-.035,.001),(-.028,-.008),(-.018,.006),(-.008,-.007),(.013,-.009),(.029,-.006)],
+                  'mark_lev':[(-.040,-.011),(-.03,.004),(-.022,-.007),(-.013,-.005),(.001,.002),(.012,-.006),(.029,-.002)]}.items():
+  x,y,z=piv[k];ribbon(k,'pencil',[(x+dx,y+dy,z+.0006) for dx,dy in rawpts],.00068)
 # Two brass-toned sewn clips and a pull running along the mouth of the canvas bag.
 k='bag_zip';x,y,z=piv[k]
 for s in (-1,1):
@@ -86,5 +97,5 @@ for k,parts in groups.items():
  for ob in parts:ob.select_set(True)
  bpy.context.view_layer.objects.active=parts[0];bpy.ops.object.join();o=bpy.context.object;o.name=k;bpy.context.scene.cursor.location=piv[k];bpy.ops.object.origin_set(type='ORIGIN_CURSOR',center='MEDIAN')
 bpy.ops.export_scene.gltf(filepath=str(out),export_format='GLB',export_cameras=False,export_lights=False,export_animations=False,export_extras=False)
-(ROOT/'art/support/e05_detail.json').write_text(json.dumps({'schema':1,'asset':'assets/visual/e05_hall_desk.glb','pivots':piv,'source':'Original Blender geometry, details, materials; two packed procedural fibre maps from the authored reading room. No commercial fonts or copyrighted recording used.'},indent=2)+'\n')
+(ROOT/('art/support/e05_receipts.json' if receipts else 'art/support/e05_detail.json')).write_text(json.dumps({'schema':1,'asset':'assets/visual/'+base+'.glb','pivots':piv,'source':'Original Blender geometry, details, materials; two packed procedural fibre maps from the authored reading room. No commercial fonts or copyrighted recording used.'},indent=2)+'\n')
 print(out,out.stat().st_size)
