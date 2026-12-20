@@ -85,3 +85,7 @@ export function finishCoverMaterial(source){
  shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n'+tint).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+(.5-broad)*.14-yarn*.05,.62,.94);');
  };m.needsUpdate=true;return m;
 }
+
+// Physical rocker, from the authored open angle in radians. A dim street
+// reflection survives; no FPS/camera local clock is used for the projection.
+export function rockerLight(angle){const f=Math.max(0,Math.min(1,(Math.abs(angle)-.055)/.20));return 1-.95*f*f*(3-2*f);}

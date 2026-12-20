@@ -14,3 +14,7 @@ test('the cloth keeps a physically distinct rough response without repainting th
  assert.notEqual(cover,basic);assert.equal(basic.roughness,.5);assert(cover.roughness>.74);assert.notEqual(cover.color.getHex(),basic.color.getHex());assert.equal(cover.customProgramCacheKey(),'p52-coated-cloth-2');
  const s={vertexShader:'#include <common>\n#include <begin_vertex>',fragmentShader:'#include <common>\n#include <color_fragment>\n#include <roughnessmap_fragment>'};cover.onBeforeCompile(s);assert.match(s.fragmentShader,/fwidth\(freq.x\)/);
 });
+test('the two night practicals follow the same physical rocker on both clients',async()=>{
+ const {rockerLight}=await import('../../assets/visual/look.mjs');assert.equal(rockerLight(0),1);assert(rockerLight(18*Math.PI/180)<.06);
+ assert(rockerLight(.17)<rockerLight(.12));assert.equal(rockerLight(.14),rockerLight(-.14));assert.equal(rockerLight(0),1);
+});

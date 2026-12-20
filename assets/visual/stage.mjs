@@ -4,7 +4,7 @@ import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial} from './look.mjs';
+import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial,rockerLight} from './look.mjs';
 // Production shot dressing is one optional, explicitly granted High GLB.
 // A world instance is not reusable across different authorized dressing.
 // Shared geometry caches still use the server's role-local stable keys.
@@ -35,6 +35,21 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='night_duty'){
+  scene.background=new T.Color('#19272c');if(environment){scene.environment=environment;scene.environmentIntensity=.17;}
+  scene.add(new T.HemisphereLight(0x9eb8cf,0x645443,.26));
+  const practicals=[];
+  const mount=(colour,intens,pos,targ,spread=.55)=>{
+   const spot=new T.SpotLight(colour,intens,8,spread,.64,2);spot.position.copy(B(...pos));spot.target.position.copy(B(...targ));
+   spot.castShadow=true;spot.shadow.mapSize.set(1024,1024);spot.shadow.bias=-.00015;spot.shadow.normalBias=.003;spot.shadow.camera.near=.04;spot.shadow.camera.far=8;scene.add(spot,spot.target);practicals.push([spot,intens]);return spot;
+  };
+  mount(0xffbb78,9.1,[-3.13,2.53,1.22],[-2.08,3.37,.67]);
+  mount(0xffd8a2,7.3,[-1.27,2.02,1.46],[-2.02,3.42,.74]);
+  const ceiling=addLight(scene,'point',0xffd3a5,12,[-.62,.12,2.76]);practicals.push([ceiling,12]);const hall=addLight(scene,'point',0xb7d2c7,2.9,[2.40,5.51,2.13]);practicals.push([hall,2.9]);
+  // The travelling glass reflects the exterior regardless of the switch.
+  addLight(scene,'dir',0xa8c5dd,.42,[-2.35,5.05,3.1],[-1.3,1.40,1.1]);
+  return {update(w){const rocker=w.n.e04_duty_switch?.o;if(!rocker)return;const amount=rockerLight(rocker.rotation.x);for(const [l,base] of practicals)l.intensity=base*amount;}};
+ }
  if(mood==='rain_cabin'){
   // Seen from strictly inside the same parked car: warm near-field ceiling
   // practical, cool side-window transmission and a subdued dashboard bounce.
@@ -332,7 +347,7 @@ function perform(a,m,ctx,t,st,setup,variant){
 }
 function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
+ const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -341,7 +356,7 @@ function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
  const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
  paper.visible=false;paper.castShadow=true;scene.add(paper);
- return {scene,scenery,actors,n,paper,d,defaults,portraitSurfaces:new Map()};
+ return {scene,scenery,actors,n,paper,d,defaults,lightRig,portraitSurfaces:new Map()};
 }
 function paperAndProps(w,d,t,st){
  const o=w.n;
@@ -433,7 +448,7 @@ export async function createStage(canvas){
  previousClip=d;lastPose=stamp;previousWall=wall;
  const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
- paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
+ paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
  for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}
  // Shared geometry retains dark display material when a different shot/seat has
