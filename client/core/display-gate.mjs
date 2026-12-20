@@ -8,3 +8,10 @@ export function demandDrift(clock,state){return !!(clock?.stalled&&state?.phase=
 export function promotePresentation(pending,rev,{hidden=false,covered=false,needsLoad=false,offline=false}={}){
  return pending?.rev===rev&&!hidden&&!covered&&!needsLoad&&!offline?pending:null;
 }
+
+// Matching the current scoped receipt only permits retaining the previous pose.
+// The caller still checks exact shot, sample, expression, surface and context.
+export function mayRetainPose(confirmed,first,rev,scope,time){
+ const matches=a=>a?.rev===rev&&(a.scope||null)===(scope||null)&&a.ms===Math.round(time);
+ return Number.isFinite(time)&&(matches(confirmed)||matches(first));
+}

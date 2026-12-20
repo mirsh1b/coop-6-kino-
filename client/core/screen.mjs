@@ -1,6 +1,6 @@
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
-import {demandDrift,promotePresentation} from './display-gate.mjs';
+import {demandDrift,promotePresentation,mayRetainPose} from './display-gate.mjs';
 import {highQualityError} from './quality.mjs';
 import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
 const $=id=>document.getElementById(id);
@@ -18,7 +18,7 @@ export class Screen{
   const cc=$('caption-toggle');cc.checked=preference('captions','1')==='1';this.captions.enabled=cc.checked;cc.addEventListener('change',()=>{this.captions.enabled=cc.checked;savePref('captions',cc.checked?'1':'0');});
   $('confirm').addEventListener('click',()=>this.choose());$('hold-button').addEventListener('click',()=>this.onOverlay()?.catch?.(e=>this.notice(e.message)));
   $('frame').addEventListener('pointermove',()=>{this.touched=performance.now();});$('frame').addEventListener('pointerup',()=>{this.touched=performance.now();});
-  document.addEventListener('visibilitychange',()=>{if(this.s?.scene&&this.showing){if(document.hidden){this.saveCursor();this.catchUp.play(false,performance.now());this.mixer.stop();this.relay.hold();this.clock.holdAt(this.renderAck?.ms??this.clock.position());}this.autoHold('background',document.hidden);}});
+  document.addEventListener('visibilitychange',()=>{if(this.s?.scene&&this.showing){if(document.hidden){this.pendingPresent=null;this.preflight=null;this.saveCursor();this.catchUp.play(false,performance.now());this.mixer.stop();this.relay.hold();this.clock.holdAt(this.renderAck?.ms??this.clock.position());}this.autoHold('background',document.hidden);}});
   window.addEventListener('keydown',e=>{if(!this.showing||e.repeat||e.ctrlKey||e.altKey||e.metaKey||$('prefs').open||/^(INPUT|SELECT|BUTTON|TEXTAREA)$/.test(e.target.tagName))return;
    if(e.code==='KeyF'){e.preventDefault();this.fullscreen();}else if(e.code==='KeyP'||e.code==='Space'){e.preventDefault();this.manual();}else if(e.code==='KeyC'){e.preventDefault();this.switchCamera();}});
  }
@@ -30,7 +30,7 @@ export class Screen{
  switchCamera(){if(!this.s?.scene||!this.prepared||this.s.paused)return;this.picture.nextCamera(this.clock.position());this.touched=performance.now();}
  autoHold(reason,value,extra={}){const s=this.s;if(!s?.scene||this.offline)return;const present=any(s.self.holds,reason),key=`${s.sceneRev}:${reason}`;
   if(present===value||this.holdsInFlight.has(key))return;this.holdsInFlight.add(key);this.action({type:'hold',reason,value,rev:s.sceneRev,...extra}).catch(e=>{if(!['stale_scene','stale_start'].includes(e.code))this.notice(e.message);}).finally(()=>this.holdsInFlight.delete(key));}
- lost(){if(!this.showing||this.offline)return;this.offline=true;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
+ lost(){if(!this.showing||this.offline)return;this.offline=true;this.pendingPresent=null;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
  close(){if(!this.showing)return;this.showing=false;this.hasPicture=false;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
@@ -76,7 +76,7 @@ export class Screen{
  }
  drawPreflight(){const s=this.s;if(!s?.scene||!this.prepared||document.hidden||this.offline||this.preflight)return;
   const pos=this.catchUp.active?this.catchUp.position(performance.now()):(s.phase==='loading'&&s.elapsedMs===0?0:this.clock.position());
-  this.picture.draw(pos,{playing:false,forceFinalFrame:true});const a=this.picture.presentation;if(!this.picture.problem&&a&&a.width>0&&a.height>0&&!this.picture.pendingKey){this.hasPicture=true;const ticket={rev:s.sceneRev,ms:a.ms,afterBeat:false};this.preflight=ticket;requestAnimationFrame(()=>{if(this.preflight===ticket)ticket.afterBeat=true;});}
+  this.picture.draw(pos,{playing:false,forceFinalFrame:true});const a=this.picture.presentation;if(!this.picture.problem&&a&&a.width>0&&a.height>0&&!this.picture.pendingKey){this.hasPicture=true;const ticket={rev:s.sceneRev,scope:s.sceneTag||null,ms:a.ms,afterBeat:false};this.preflight=ticket;requestAnimationFrame(()=>{if(this.preflight===ticket)ticket.afterBeat=true;});}
  }
  async signalLoaded(){if(this.acked||!this.prepared||this.firstPresented?.rev!==this.rev||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;this.acked=true;try{await this.action({type:'loaded',rev:this.rev,...(this.firstPresented.ms===0?{startReady:true}:{})});}
  catch(e){this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}}
@@ -93,7 +93,7 @@ export class Screen{
   const key=d.key;try{await this.action({type:'choice',key,option:this.selected,rev:s.sceneRev});}
   catch(e){this.notice(e.message);}finally{this.busy=false;if(this.s)this.renderChoices();}}
  overlay(mode,title='',info='',button=''){
-  $('sync-pill').hidden=true;this.overlayMode=mode;const node=$('hold');node.hidden=!mode;if(!mode)return;$('hold-title').textContent=title;$('hold-info').textContent=info;
+  $('sync-pill').hidden=true;this.overlayMode=mode;if(mode)this.pendingPresent=null;const node=$('hold');node.hidden=!mode;if(!mode)return;$('hold-title').textContent=title;$('hold-info').textContent=info;
   $('hold-button').hidden=!button;$('hold-button').textContent=button;
   const last=mode==='manual'&&this.captions.last;const ln=$('last-line');ln.hidden=!last;ln.textContent=last?(last.speakerLabel?last.speakerLabel+': ':'')+last.text:'';
  }
@@ -133,6 +133,11 @@ export class Screen{
   const resuming=this.catchUp.active&&s.self.recovery?.ready&&this.prepared&&!this.offline&&!s.self.needsLoad;
   const scheduled=this.gate.stage==='go'&&!this.gate.late&&this.gate.queued&&!this.offline&&!s.self.needsLoad;
   const ordinary=!this.offline&&!this.catchUp.active&&(this.gate.id?scheduled&&t>=this.gate.due:s.phase==='playing'&&!s.paused);
+  // ACK the previous completed render on the next compositor beat, never the
+  // server's speculative elapsed value or an unprepared camera transition.
+  const confirmed=promotePresentation(this.pendingPresent,s.sceneRev,{hidden:document.hidden,covered:!$('hold').hidden,needsLoad:s.self.needsLoad,offline:this.offline});
+  if(confirmed){this.renderAck=confirmed;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
+  this.pendingPresent=null;
   // An unresponsive poll must not allow the camera to drift several unseen
   // seconds into danger. Freeze near the last presented frame, not at wall time.
   if(ordinary&&!this.clock.stalled&&t-this.clock.lastSample>1100&&this.renderAck?.rev===s.sceneRev){this.clock.holdAt(this.renderAck.ms,t);this.mixer.stop();this.autoHold('drift',true);}
@@ -143,11 +148,6 @@ export class Screen{
   if(playing&&this.lastFrame>0&&t-this.lastFrame>=100){if(performance.getEntriesByName('p52:late-frame').length>=160)performance.clearMarks('p52:late-frame');performance.mark('p52:late-frame',{detail:{delayMs:Math.round(t-this.lastFrame),sceneRev:s.sceneRev}});}
   this.lastFrame=playing?t:0;if(playing)this.frames++;
   const idle=waiting?Math.max(0,t-this.choiceAt):0;
-  // ACK the previous completed render on the next compositor beat, never the
-  // server's speculative elapsed value or an unprepared camera transition.
-  const confirmed=promotePresentation(this.pendingPresent,s.sceneRev,{hidden:document.hidden,covered:!$('hold').hidden,needsLoad:s.self.needsLoad,offline:this.offline});
-  if(confirmed){this.renderAck=confirmed;if(t-this.lastMarkAt>300){this.saveCursor();this.lastMarkAt=t;}}
-  this.pendingPresent=null;
   if(scheduled&&t<this.gate.due){/* The audio thread is already armed. A paused rAF must not cancel it. */}
   else this.mixer.update(tscene,playing,resuming||scheduled?1:this.clock.rate||1,{waiting,idleMs:idle});
   const activeRoleRelay=authorizedRelay(s),canRelay=!!activeRoleRelay&&waiting&&!this.localError;
@@ -156,7 +156,7 @@ export class Screen{
    const ackKey=this.relay.key;this.relayAck=ackKey;this.action({type:'relay_done',rev:s.sceneRev,key:activeRoleRelay.key}).catch(e=>{if(this.relayAck===ackKey){this.relayAck=null;this.relayRetryAt=performance.now()+800;}if(e.code!=='connection'&&e.code!=='stale_scene')this.notice(e.message);});}
 
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
-  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
+  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,retainShown:mayRetainPose(this.renderAck,this.firstPresented,s.sceneRev,s.sceneTag,tscene),...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError=highQualityError(this.picture.problem)||'Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
   const shown=this.picture.presentation;if(shown){this.hasPicture=true;this.lastShownAt=performance.now();}
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,scope:s.sceneTag||null,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};

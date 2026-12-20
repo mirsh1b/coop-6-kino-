@@ -19,3 +19,20 @@ test('archival offset is local to the authorized shot; it cannot overwrite prese
 });
 
 test('both player views use the present or historical uniform projected for each visible actor, independent of geometry cache',async()=>{for(const role of ['denis','vera']){const submitted=[];const p=new Picture({canvas:stub(),still:stub(),film:stub(),loader:async()=>({createStage:async()=>({preload:async()=>{},prepare:async d=>submitted.push(d.cast.map(a=>[a.role,a.uniformTier])),draw:()=>true})})});for(const [i,tier] of ['trainee','patrol','elite','trainee'].entries()){const cast=['denis','vera'].map(role=>({role,modelKey:'persistent-'+role,uniformTier:tier}));await p.prepare({id:'rank-'+i,durationMs:1000,shots:[{id:'p',atMs:0,durationMs:1000,kind:'stage',frame:i===3?'archive':'live',cameraId:role,visual:{modelKey:'same-room',cast}}]},{role,character:role});assert.deepEqual(submitted.at(-1),[['denis',tier],['vera',tier]]);}assert.equal(submitted.length,4);}});
+
+test('an acknowledged frozen High pose is retained without another submit or fabricated receipt; changed shot, sample, expression, viewport and idle still render',async()=>{
+ const canvas={hidden:false,width:480,height:270,clientWidth:480,clientHeight:270,dataset:{}};let sends=0,valid=true;
+ const p=new Picture({canvas,film:stub(),still:stub(),loader:async()=>({createStage:async()=>({preload:async()=>{},prepare:async()=>{},draw:()=>{sends++;return true},canRetainFrame:()=>valid})})});
+ const base={durationMs:1000,shots:[{id:'one',kind:'stage',atMs:0,durationMs:1000}]};
+ await p.prepare(base,{role:'denis'});p.draw(0,{forceFinalFrame:true});assert.equal(p.presentation.ms,0);
+ for(let i=0;i<80;i++)p.draw(0,{retainShown:true});assert.equal(p.presentation,null);assert.equal(sends,1);
+ p.draw(0,{retainShown:false,forceFinalFrame:true});assert.equal(sends,2);
+ p.draw(998,{retainShown:true,playing:true});assert.equal(sends,3);p.draw(1000,{retainShown:true,playing:true});assert.equal(sends,4);
+ p.draw(1000,{retainShown:true,playing:true});assert.equal(p.presentation,null);assert.equal(sends,4);
+ p.draw(1000,{retainShown:true,waiting:true,idleMs:40});assert.equal(sends,5);p.draw(1000,{retainShown:true,playing:true});assert.equal(sends,6);
+ p.draw(1000,{retainShown:true,speaker:'vera',mouth:.65});assert.equal(sends,7);
+ canvas.clientWidth=720;p.draw(1000,{retainShown:true,speaker:'vera',mouth:.65});assert.equal(sends,8);
+ valid=false;p.draw(1000,{retainShown:true,speaker:'vera',mouth:.65});assert.equal(sends,9);
+ valid=true;await p.prepare({...base,shots:[{...base.shots[0],id:'two'}]},{role:'vera'});p.draw(1000,{retainShown:true});assert.equal(sends,10);
+ canvas.width=0;p.draw(900,{playing:true});assert.equal(p.presentation,null);
+});
