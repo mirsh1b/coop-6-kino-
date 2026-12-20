@@ -165,6 +165,16 @@ class Game:
         self.s = backup
         self.awaiting, self.holds, self.seen, self.startup = remembered
         self.projections.clear()
+        # A real rollback might have traversed a new scope or minted temporary
+        # media tickets. Reauthorize from the restored state, never reuse those.
+        self.media.by_seat.clear()
+        # A committed native action may legitimately be the next request, before
+        # either client polls again. Leave an *empty* restored-scope registry,
+        # so freshly authorized reply audio can be issued without reviving tickets.
+        if backup["scene"] is not None:
+            for role in ROLES:
+                self.media.begin(role, (backup["campaignId"], backup["sceneRev"], backup["world"]["actors"][role]))
+
 
     def _start_available(self, now):
         return (not self.awaiting and not self.s["manual"] and not any(self.holds.values()) and
@@ -476,6 +486,31 @@ class Game:
                     return self._snapshot(role, now)  # acknowledgement response lost after transition
             if typ in ("choice", "loaded", "hold", "relay_done", "arm") and (type(body.get("rev")) is not int or body["rev"] != s["sceneRev"]):
                 raise Reject(409, "stale_scene", "Сцена уже изменилась. Состояние будет обновлено.")
+            # Reject timing races *before* a transaction or media/authority
+            # mutation. A native vote may cross a peer's disconnect; an arm or
+            # drift command may still carry an otherwise legitimate expired offer.
+            # Do not recreate either projection or resurrect an old grant here.
+            if typ == "arm":
+                c = self.startup
+                if c.released and c.finished_id is not None and body.get("id") == c.finished_id:
+                    return self._snapshot(role, now)
+                if (not c.plan or body.get("id") != c.plan["id"] or
+                        c.plan["rev"] != s["sceneRev"]):
+                    raise Reject(409, "stale_start", "План старта изменился. Обновите состояние.")
+                if role in c.armed:
+                    return self._snapshot(role, now)
+                if phase != "loading" or not self._start_available(now) or not c.ready.get(role):
+                    raise Reject(409, "not_armed", "Сначала дождитесь готовности обоих клиентов.")
+            elif (typ == "hold" and "startId" in body and
+                    body.get("reason") in ("background", "drift", "media") and
+                    phase in ("playing", "loading", "choice")):
+                c = self.startup
+                if (body["reason"] != "drift" or not c.plan or
+                        c.plan["id"] != body["startId"] or not c.released):
+                    raise Reject(409, "stale_start", "План старта изменился. Обновите состояние.")
+            elif (typ == "choice" and phase == "choice" and role not in s["answers"] and
+                    body.get("key") == self.c.scenes[s["scene"]]["decision"]["key"] and self._reasons(now)):
+                raise Reject(409, "paused", "Сначала дождитесь возобновления общей сцены.")
             checkpoint = None
             backup, temp = copy.deepcopy(s), self._ephemeral()
             try:
@@ -510,23 +545,12 @@ class Game:
                     if phase == "loading" and not self.awaiting and not c.eligible:
                         s["phase"] = "playing"
                 elif typ == "arm":
-                    c=self.startup
-                    if c.released and c.finished_id is not None and body.get("id")==c.finished_id:
-                        return self._snapshot(role,now)
-                    if not c.plan or body.get("id")!=c.plan["id"] or c.plan["rev"]!=s["sceneRev"]:
-                        raise Reject(409,"stale_start","План старта изменился. Обновите состояние.")
-                    if role in c.armed:return self._snapshot(role,now)
-                    if phase!="loading" or not self._start_available(now) or not c.ready.get(role):
-                        raise Reject(409,"not_armed","Сначала дождитесь готовности обоих клиентов.")
-                    c.arm(role,now,self.wall())
+                    self.startup.arm(role,now,self.wall())
                 elif typ == "hold":
                     if body.get("reason") not in ("background", "drift", "media"):
                         raise Reject(400, "bad_reason", "Неизвестная причина паузы.")
                     if phase not in ("playing", "loading", "choice"):
                         raise Reject(409, "not_playing", "Фильм ещё не начался.")
-                    if "startId" in body and (body["reason"]!="drift" or not self.startup.plan or
-                            self.startup.plan["id"]!=body["startId"] or not self.startup.released):
-                        raise Reject(409,"stale_start","План старта изменился. Обновите состояние.")
                     if body["value"]:
                         self.holds[role].add(body["reason"])
                         if body["reason"] == "drift":
@@ -556,8 +580,6 @@ class Game:
                         if s["answers"][role] != body.get("option"):
                             raise Reject(409, "locked", "Подтверждённое решение нельзя изменить.")
                         return self._snapshot(role, now)
-                    if self._reasons(now):
-                        raise Reject(409, "paused", "Сначала дождитесь возобновления общей сцены.")
                     gate = s["relayGate"]
                     if gate and not gate["done"] and gate["owner"] != role:
                         raise Reject(409, "peer_audio", "Дождитесь окончания реплики.")
