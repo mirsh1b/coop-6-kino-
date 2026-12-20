@@ -14,3 +14,11 @@ export function ballotDisplay(s,{prepared,offline,problem,relaying,shownKey}){
  }
  return {sig,locked};
 }
+
+// Bounded, numeric counters only. No options, grants, private text or URLs.
+// Zero handlers after a trusted click is different from a rejected host POST.
+export class ChoiceDelivery {
+ constructor(){this.counts={voteHandlers:0,voteGuarded:0,voteStarted:0,voteAcked:0,votePaused:0,voteTransport:0,voteRejected:0};}
+ mark(k){if(Object.hasOwn(this.counts,k))this.counts[k]=Math.min(1e7,this.counts[k]+1);}
+ snapshot(){return {...this.counts};}
+}

@@ -1,7 +1,7 @@
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
 import {coldScope,coldEntry} from './cold-surface.mjs';
-import {ballotDisplay} from './choices.mjs';
+import {ballotDisplay,ChoiceDelivery} from './choices.mjs';
 import {PreflightTelemetry} from './poll-health.mjs';
 import {demandDrift,promotePresentation,mayRetainPose} from './display-gate.mjs';
 import {highQualityError} from './quality.mjs';
@@ -12,7 +12,7 @@ function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);r
 function savePref(k,v){try{localStorage.setItem('p52.pref.'+k,String(v));}catch{}}
 export class Screen{
  constructor({mixer,action}){
-  this.heldZero=null;this.hasPicture=false;this.preflightMetrics=new PreflightTelemetry();this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
+  this.heldZero=null;this.hasPicture=false;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
   this.rev=null;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.offline=false;this.busy=false;this.key='';this.selected=null;this.holdsInFlight=new Set();this.lastFrame=0;this.choiceAt=0;this.touched=performance.now();this.frames=0;this.tag='';this.showing=false;this.raf=0;this.viewShot=null;this.noticeUntil=0;this.renderAck=null;this.pendingPresent=null;this.continuous=false;
   $('camera').addEventListener('click',()=>this.switchCamera());$('pause').addEventListener('click',()=>this.manual());$('fullscreen').addEventListener('click',()=>this.fullscreen());
   $('preferences').addEventListener('click',()=>{if(!$('prefs').open)$('prefs').showModal();});
@@ -39,7 +39,7 @@ export class Screen{
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.clock=new SceneClock();this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
-  if(changed){this.heldZero=null;this.preflightMetrics=new PreflightTelemetry();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
+  if(changed){this.heldZero=null;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
   this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
@@ -109,9 +109,11 @@ export class Screen{
   confirm.disabled=locked||!this.selected||this.busy;const label=locked?'Ждём соединения':'Подтвердить';if(confirm.firstElementChild.textContent!==label)confirm.firstElementChild.textContent=label;
   sheet.toggleAttribute('data-transport-hold',locked);sheet.hidden=false;
  }
- async choose(){const s=this.s,d=s?.decision,v=this.ballot();if(this.busy||!v||v.locked||v.sig!==this.key||!d.options.some(o=>o.id===this.selected))return;this.busy=true;this.renderChoices();
-  const key=d.key;try{await this.action({type:'choice',key,option:this.selected,rev:s.sceneRev});}
-  catch(e){this.notice(e.message);}finally{this.busy=false;if(this.s)this.renderChoices();}}
+ async choose(){const s=this.s,d=s?.decision,v=this.ballot(),m=this.voteMetrics;m.mark('voteHandlers');
+  if(this.busy||!v||v.locked||v.sig!==this.key||!d.options.some(o=>o.id===this.selected)){m.mark('voteGuarded');return;}
+  this.busy=true;this.renderChoices();m.mark('voteStarted');
+  const key=d.key;try{await this.action({type:'choice',key,option:this.selected,rev:s.sceneRev});m.mark('voteAcked');}
+  catch(e){m.mark(e.code==='paused'?'votePaused':e.code==='connection'?'voteTransport':'voteRejected');this.notice(e.message);}finally{this.busy=false;if(this.s)this.renderChoices();}}
  overlay(mode,title='',info='',button=''){
   $('sync-pill').hidden=true;this.overlayMode=mode;if(mode)this.pendingPresent=null;const node=$('hold');node.hidden=!mode;if(!mode)return;$('hold-title').textContent=title;$('hold-info').textContent=info;
   $('hold-button').hidden=!button;$('hold-button').textContent=button;
