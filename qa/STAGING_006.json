@@ -1,0 +1,1812 @@
+{
+  "scope": "authored stage positions at this revision only; confirms full model/cast/clip/dressing references, not presentation, all possible player decisions, timing, audio or visual acceptance",
+  "totals": {
+    "declaredStageShots": 667,
+    "highStageGrants": 117,
+    "canonicalScenes": 61,
+    "completeModelGrants": 12,
+    "partialModelGrants": 3
+  },
+  "storyNodes": 70,
+  "chapters": {
+    "E01": {
+      "declaredStageShots": 57,
+      "highStageGrants": 57,
+      "canonicalScenes": 6,
+      "completeModelGrants": 6,
+      "partialModelGrants": 0
+    },
+    "E02": {
+      "declaredStageShots": 34,
+      "highStageGrants": 12,
+      "canonicalScenes": 5,
+      "completeModelGrants": 2,
+      "partialModelGrants": 0
+    },
+    "E03": {
+      "declaredStageShots": 36,
+      "highStageGrants": 0,
+      "canonicalScenes": 5,
+      "completeModelGrants": 0,
+      "partialModelGrants": 0
+    },
+    "E04": {
+      "declaredStageShots": 38,
+      "highStageGrants": 24,
+      "canonicalScenes": 5,
+      "completeModelGrants": 3,
+      "partialModelGrants": 0
+    },
+    "E05": {
+      "declaredStageShots": 92,
+      "highStageGrants": 8,
+      "canonicalScenes": 10,
+      "completeModelGrants": 1,
+      "partialModelGrants": 0
+    },
+    "E06": {
+      "declaredStageShots": 50,
+      "highStageGrants": 2,
+      "canonicalScenes": 5,
+      "completeModelGrants": 0,
+      "partialModelGrants": 1
+    },
+    "E07": {
+      "declaredStageShots": 72,
+      "highStageGrants": 14,
+      "canonicalScenes": 5,
+      "completeModelGrants": 0,
+      "partialModelGrants": 2
+    },
+    "E08": {
+      "declaredStageShots": 106,
+      "highStageGrants": 0,
+      "canonicalScenes": 6,
+      "completeModelGrants": 0,
+      "partialModelGrants": 0
+    },
+    "E09": {
+      "declaredStageShots": 86,
+      "highStageGrants": 0,
+      "canonicalScenes": 6,
+      "completeModelGrants": 0,
+      "partialModelGrants": 0
+    },
+    "E10": {
+      "declaredStageShots": 96,
+      "highStageGrants": 0,
+      "canonicalScenes": 8,
+      "completeModelGrants": 0,
+      "partialModelGrants": 0
+    }
+  },
+  "nodes": {
+    "E01.S01": {
+      "canonical": "E01.S01",
+      "declaredStageShots": 5,
+      "highStageGrants": 5,
+      "roleCounts": {
+        "denis": [
+          3,
+          3
+        ],
+        "vera": [
+          3,
+          3
+        ]
+      },
+      "missing": []
+    },
+    "E01.S02A": {
+      "canonical": "E01.S02",
+      "declaredStageShots": 3,
+      "highStageGrants": 3,
+      "roleCounts": {
+        "denis": [
+          2,
+          2
+        ],
+        "vera": [
+          2,
+          2
+        ]
+      },
+      "missing": []
+    },
+    "E01.S02B": {
+      "canonical": "E01.S02",
+      "declaredStageShots": 3,
+      "highStageGrants": 3,
+      "roleCounts": {
+        "denis": [
+          2,
+          2
+        ],
+        "vera": [
+          2,
+          2
+        ]
+      },
+      "missing": []
+    },
+    "E01.S02C": {
+      "canonical": "E01.S02",
+      "declaredStageShots": 3,
+      "highStageGrants": 3,
+      "roleCounts": {
+        "denis": [
+          2,
+          2
+        ],
+        "vera": [
+          2,
+          2
+        ]
+      },
+      "missing": []
+    },
+    "E01.S02D": {
+      "canonical": "E01.S02",
+      "declaredStageShots": 3,
+      "highStageGrants": 3,
+      "roleCounts": {
+        "denis": [
+          2,
+          2
+        ],
+        "vera": [
+          2,
+          2
+        ]
+      },
+      "missing": []
+    },
+    "E01.S03": {
+      "canonical": "E01.S03",
+      "declaredStageShots": 6,
+      "highStageGrants": 6,
+      "roleCounts": {
+        "denis": [
+          3,
+          3
+        ],
+        "vera": [
+          3,
+          3
+        ]
+      },
+      "missing": []
+    },
+    "E01.S04": {
+      "canonical": "E01.S04",
+      "declaredStageShots": 14,
+      "highStageGrants": 14,
+      "roleCounts": {
+        "denis": [
+          7,
+          7
+        ],
+        "vera": [
+          7,
+          7
+        ]
+      },
+      "missing": []
+    },
+    "E01.S05": {
+      "canonical": "E01.S05",
+      "declaredStageShots": 8,
+      "highStageGrants": 8,
+      "roleCounts": {
+        "denis": [
+          4,
+          4
+        ],
+        "vera": [
+          4,
+          4
+        ]
+      },
+      "missing": []
+    },
+    "E01.S06": {
+      "canonical": "E01.S06",
+      "declaredStageShots": 12,
+      "highStageGrants": 12,
+      "roleCounts": {
+        "denis": [
+          6,
+          6
+        ],
+        "vera": [
+          6,
+          6
+        ]
+      },
+      "missing": []
+    },
+    "E02.S01": {
+      "canonical": "E02.S01",
+      "declaredStageShots": 6,
+      "highStageGrants": 6,
+      "roleCounts": {
+        "denis": [
+          3,
+          3
+        ],
+        "vera": [
+          3,
+          3
+        ]
+      },
+      "missing": []
+    },
+    "E02.S02": {
+      "canonical": "E02.S02",
+      "declaredStageShots": 6,
+      "highStageGrants": 6,
+      "roleCounts": {
+        "denis": [
+          3,
+          3
+        ],
+        "vera": [
+          3,
+          3
+        ]
+      },
+      "missing": []
+    },
+    "E02.S03": {
+      "canonical": "E02.S03",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E02.S03.P01",
+        "E02.S03.P02",
+        "E02.S03.P03",
+        "E02.S03.P04",
+        "E02.S03.P05",
+        "E02.S03.P06"
+      ]
+    },
+    "E02.S04": {
+      "canonical": "E02.S04",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E02.S04.P01",
+        "E02.S04.P02",
+        "E02.S04.P03",
+        "E02.S04.P04",
+        "E02.S04.P05",
+        "E02.S04.P06"
+      ]
+    },
+    "E02.S04K": {
+      "canonical": "E02.S04",
+      "declaredStageShots": 2,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          1
+        ],
+        "vera": [
+          0,
+          1
+        ]
+      },
+      "missing": [
+        "E02.S04K.P01",
+        "E02.S04K.P02"
+      ]
+    },
+    "E02.S04R": {
+      "canonical": "E02.S04",
+      "declaredStageShots": 2,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          1
+        ],
+        "vera": [
+          0,
+          1
+        ]
+      },
+      "missing": [
+        "E02.S04R.P01",
+        "E02.S04R.P02"
+      ]
+    },
+    "E02.S05": {
+      "canonical": "E02.S05",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E02.S05.P01:R1",
+        "E02.S05.P02:R1",
+        "E02.S05.P03:R2",
+        "E02.S05.P04:R2",
+        "E02.S05.P05",
+        "E02.S05.P06"
+      ]
+    },
+    "E03.S01": {
+      "canonical": "E03.S01",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E03.S01.P01",
+        "E03.S01.P02",
+        "E03.S01.P03",
+        "E03.S01.P04",
+        "E03.S01.P05",
+        "E03.S01.P06"
+      ]
+    },
+    "E03.S02": {
+      "canonical": "E03.S02",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E03.S02.P01:R1",
+        "E03.S02.P02:R1",
+        "E03.S02.P03:R2",
+        "E03.S02.P04:R2",
+        "E03.S02.P05",
+        "E03.S02.P06",
+        "E03.S02.P07",
+        "E03.S02.P08"
+      ]
+    },
+    "E03.S03": {
+      "canonical": "E03.S03",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E03.S03.P01",
+        "E03.S03.P02",
+        "E03.S03.P03",
+        "E03.S03.P04",
+        "E03.S03.P05",
+        "E03.S03.P06"
+      ]
+    },
+    "E03.S04": {
+      "canonical": "E03.S04",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E03.S04.P01:R1",
+        "E03.S04.P02:R1",
+        "E03.S04.P03:R2",
+        "E03.S04.P04:R2",
+        "E03.S04.P05",
+        "E03.S04.P06",
+        "E03.S04.P07",
+        "E03.S04.P08"
+      ]
+    },
+    "E03.S05": {
+      "canonical": "E03.S05",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E03.S05.P01",
+        "E03.S05.P02",
+        "E03.S05.P03:R1",
+        "E03.S05.P04:R1",
+        "E03.S05.P05:R2",
+        "E03.S05.P06:R2",
+        "E03.S05.P07",
+        "E03.S05.P08"
+      ]
+    },
+    "E04.S01": {
+      "canonical": "E04.S01",
+      "declaredStageShots": 6,
+      "highStageGrants": 6,
+      "roleCounts": {
+        "denis": [
+          3,
+          3
+        ],
+        "vera": [
+          3,
+          3
+        ]
+      },
+      "missing": []
+    },
+    "E04.S02": {
+      "canonical": "E04.S02",
+      "declaredStageShots": 10,
+      "highStageGrants": 10,
+      "roleCounts": {
+        "denis": [
+          5,
+          5
+        ],
+        "vera": [
+          5,
+          5
+        ]
+      },
+      "missing": []
+    },
+    "E04.S03": {
+      "canonical": "E04.S03",
+      "declaredStageShots": 8,
+      "highStageGrants": 8,
+      "roleCounts": {
+        "denis": [
+          4,
+          4
+        ],
+        "vera": [
+          4,
+          4
+        ]
+      },
+      "missing": []
+    },
+    "E04.S04": {
+      "canonical": "E04.S04",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E04.S04.P01:R1",
+        "E04.S04.P02:R1",
+        "E04.S04.P03:R2",
+        "E04.S04.P04:R2",
+        "E04.S04.P05",
+        "E04.S04.P06",
+        "E04.S04.P07",
+        "E04.S04.P08"
+      ]
+    },
+    "E04.S05": {
+      "canonical": "E04.S05",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E04.S05.P01",
+        "E04.S05.P02",
+        "E04.S05.P03",
+        "E04.S05.P04",
+        "E04.S05.P05",
+        "E04.S05.P06"
+      ]
+    },
+    "E05.S01": {
+      "canonical": "E05.S01",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E05.S01.P01",
+        "E05.S01.P02",
+        "E05.S01.P03",
+        "E05.S01.P04",
+        "E05.S01.P05",
+        "E05.S01.P06"
+      ]
+    },
+    "E05.S02": {
+      "canonical": "E05.S02",
+      "declaredStageShots": 22,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          11
+        ],
+        "vera": [
+          0,
+          11
+        ]
+      },
+      "missing": [
+        "E05.S02.P01:11",
+        "E05.S02.P02:11",
+        "E05.S02.P03:12",
+        "E05.S02.P04:12",
+        "E05.S02.P05:13",
+        "E05.S02.P06:13",
+        "E05.S02.P07:21",
+        "E05.S02.P08:21",
+        "E05.S02.P09:22",
+        "E05.S02.P10:22",
+        "E05.S02.P11:23",
+        "E05.S02.P12:23",
+        "E05.S02.P13:31",
+        "E05.S02.P14:31",
+        "E05.S02.P15:32",
+        "E05.S02.P16:32",
+        "E05.S02.P17:33",
+        "E05.S02.P18:33",
+        "E05.S02.P19",
+        "E05.S02.P20",
+        "E05.S02.P21",
+        "E05.S02.P22"
+      ]
+    },
+    "E05.S03": {
+      "canonical": "E05.S03",
+      "declaredStageShots": 10,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          5
+        ],
+        "vera": [
+          0,
+          5
+        ]
+      },
+      "missing": [
+        "E05.S03.P01:R1",
+        "E05.S03.P02:R1",
+        "E05.S03.P03:R2",
+        "E05.S03.P04:R2",
+        "E05.S03.P05:R3",
+        "E05.S03.P06:R3",
+        "E05.S03.P07",
+        "E05.S03.P08",
+        "E05.S03.P09",
+        "E05.S03.P10"
+      ]
+    },
+    "E05.S04": {
+      "canonical": "E05.S04",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E05.S04.P01",
+        "E05.S04.P02",
+        "E05.S04.P03",
+        "E05.S04.P04",
+        "E05.S04.P05",
+        "E05.S04.P06"
+      ]
+    },
+    "E05.S05": {
+      "canonical": "E05.S05",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E05.S05.P01:R1",
+        "E05.S05.P02:R1",
+        "E05.S05.P03:R2",
+        "E05.S05.P04:R2",
+        "E05.S05.P07:R3",
+        "E05.S05.P08:R3",
+        "E05.S05.P05",
+        "E05.S05.P06"
+      ]
+    },
+    "E05.S06": {
+      "canonical": "E05.S06",
+      "declaredStageShots": 8,
+      "highStageGrants": 8,
+      "roleCounts": {
+        "denis": [
+          4,
+          4
+        ],
+        "vera": [
+          4,
+          4
+        ]
+      },
+      "missing": []
+    },
+    "E05.S07": {
+      "canonical": "E05.S07",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E05.S07.P01",
+        "E05.S07.P02",
+        "E05.S07.P03",
+        "E05.S07.P04",
+        "E05.S07.P05",
+        "E05.S07.P06",
+        "E05.S07.P07",
+        "E05.S07.P08"
+      ]
+    },
+    "E05.S08": {
+      "canonical": "E05.S08",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E05.S08.P01",
+        "E05.S08.P02",
+        "E05.S08.P03",
+        "E05.S08.P04",
+        "E05.S08.P05",
+        "E05.S08.P06",
+        "E05.S08.P07",
+        "E05.S08.P08"
+      ]
+    },
+    "E05.S09": {
+      "canonical": "E05.S09",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E05.S09.P01",
+        "E05.S09.P02",
+        "E05.S09.P03",
+        "E05.S09.P04",
+        "E05.S09.P05",
+        "E05.S09.P06",
+        "E05.S09.P07",
+        "E05.S09.P08"
+      ]
+    },
+    "E05.S10": {
+      "canonical": "E05.S10",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E05.S10.P01",
+        "E05.S10.P02",
+        "E05.S10.P03",
+        "E05.S10.P04",
+        "E05.S10.P05",
+        "E05.S10.P06",
+        "E05.S10.P07",
+        "E05.S10.P08"
+      ]
+    },
+    "E06.S01": {
+      "canonical": "E06.S01",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          5
+        ],
+        "vera": [
+          0,
+          5
+        ]
+      },
+      "missing": [
+        "E06.S01.P01",
+        "E06.S01.P02",
+        "E06.S01.P03",
+        "E06.S01.P04",
+        "E06.S01.P05",
+        "E06.S01.P06",
+        "E06.S01.P90",
+        "E06.S01.P91"
+      ]
+    },
+    "E06.S02": {
+      "canonical": "E06.S02",
+      "declaredStageShots": 11,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          6
+        ],
+        "vera": [
+          0,
+          6
+        ]
+      },
+      "missing": [
+        "E06.S02.P01:R1",
+        "E06.S02.P02:R1",
+        "E06.S02.P03:R2",
+        "E06.S02.P04:R2",
+        "E06.S02.P05:B1",
+        "E06.S02.P06:B1",
+        "E06.S02.P07:B2",
+        "E06.S02.P08:B2",
+        "E06.S02.P09",
+        "E06.S02.P10",
+        "E06.S02.P90"
+      ]
+    },
+    "E06.S03": {
+      "canonical": "E06.S03",
+      "declaredStageShots": 11,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          6
+        ],
+        "vera": [
+          0,
+          6
+        ]
+      },
+      "missing": [
+        "E06.S03.P01:R1",
+        "E06.S03.P02:R1",
+        "E06.S03.P03:R2",
+        "E06.S03.P04:R2",
+        "E06.S03.P05:R3",
+        "E06.S03.P06:R3",
+        "E06.S03.P07",
+        "E06.S03.P08",
+        "E06.S03.P09",
+        "E06.S03.P10",
+        "E06.S03.P90"
+      ]
+    },
+    "E06.S04": {
+      "canonical": "E06.S04",
+      "declaredStageShots": 10,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          5
+        ],
+        "vera": [
+          0,
+          5
+        ]
+      },
+      "missing": [
+        "E06.S04.P01:R1",
+        "E06.S04.P02:R1",
+        "E06.S04.P03:R2",
+        "E06.S04.P04:R2",
+        "E06.S04.P05:R3",
+        "E06.S04.P06:R3",
+        "E06.S04.P07",
+        "E06.S04.P08",
+        "E06.S04.P09",
+        "E06.S04.P10"
+      ]
+    },
+    "E06.S05": {
+      "canonical": "E06.S05",
+      "declaredStageShots": 10,
+      "highStageGrants": 2,
+      "roleCounts": {
+        "denis": [
+          1,
+          5
+        ],
+        "vera": [
+          1,
+          5
+        ]
+      },
+      "missing": [
+        "E06.S05.P01",
+        "E06.S05.P02",
+        "E06.S05.P03:R1",
+        "E06.S05.P04:R1",
+        "E06.S05.P05:R2",
+        "E06.S05.P06:R2",
+        "E06.S05.P07:R3",
+        "E06.S05.P08:R3"
+      ]
+    },
+    "E07.S01": {
+      "canonical": "E07.S01",
+      "declaredStageShots": 20,
+      "highStageGrants": 12,
+      "roleCounts": {
+        "denis": [
+          8,
+          14
+        ],
+        "vera": [
+          8,
+          14
+        ]
+      },
+      "missing": [
+        "E07.S01.P30:A",
+        "E07.S01.P31:B",
+        "E07.S01.P32:C",
+        "E07.S01.P33:D",
+        "E07.S01.P15",
+        "E07.S01.P16",
+        "E07.S01.P17",
+        "E07.S01.P18"
+      ]
+    },
+    "E07.S02": {
+      "canonical": "E07.S02",
+      "declaredStageShots": 17,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          9
+        ],
+        "vera": [
+          0,
+          9
+        ]
+      },
+      "missing": [
+        "E07.S02.P01:R1",
+        "E07.S02.P02:R1",
+        "E07.S02.P03:R2",
+        "E07.S02.P04:R2",
+        "E07.S02.P05",
+        "E07.S02.P06",
+        "E07.S02.P07",
+        "E07.S02.P08",
+        "E07.S02.P90",
+        "E07.S02.P01.HQ:R1",
+        "E07.S02.P02.HQ:R1",
+        "E07.S02.P03.HQ:R2",
+        "E07.S02.P04.HQ:R2",
+        "E07.S02.P05.HQ:HQ",
+        "E07.S02.P06.HQ:HQ",
+        "E07.S02.P07.HQ:HQ",
+        "E07.S02.P08.HQ:HQ"
+      ]
+    },
+    "E07.S03": {
+      "canonical": "E07.S03",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E07.S03.P01:R1",
+        "E07.S03.P02:R1",
+        "E07.S03.P03:R2",
+        "E07.S03.P04:R2",
+        "E07.S03.P05",
+        "E07.S03.P06",
+        "E07.S03.P07",
+        "E07.S03.P08"
+      ]
+    },
+    "E07.S04": {
+      "canonical": "E07.S04",
+      "declaredStageShots": 17,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          9
+        ],
+        "vera": [
+          0,
+          9
+        ]
+      },
+      "missing": [
+        "E07.S04.P01:R1",
+        "E07.S04.P02:R1",
+        "E07.S04.P03:R2",
+        "E07.S04.P04:R2",
+        "E07.S04.P05",
+        "E07.S04.P06",
+        "E07.S04.P07",
+        "E07.S04.P08",
+        "E07.S04.P90",
+        "E07.S04.P01.HQ:R1",
+        "E07.S04.P02.HQ:R1",
+        "E07.S04.P03.HQ:R2",
+        "E07.S04.P04.HQ:R2",
+        "E07.S04.P05.HQ:HQ",
+        "E07.S04.P06.HQ:HQ",
+        "E07.S04.P07.HQ:HQ",
+        "E07.S04.P08.HQ:HQ"
+      ]
+    },
+    "E07.S05": {
+      "canonical": "E07.S05",
+      "declaredStageShots": 10,
+      "highStageGrants": 2,
+      "roleCounts": {
+        "denis": [
+          1,
+          5
+        ],
+        "vera": [
+          1,
+          5
+        ]
+      },
+      "missing": [
+        "E07.S05.P01",
+        "E07.S05.P02",
+        "E07.S05.P03:H1",
+        "E07.S05.P04:H1",
+        "E07.S05.P05:H2",
+        "E07.S05.P06:H2",
+        "E07.S05.P07:H3",
+        "E07.S05.P08:H3"
+      ]
+    },
+    "E08.S01": {
+      "canonical": "E08.S01",
+      "declaredStageShots": 5,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E08.S01.P01",
+        "E08.S01.P02",
+        "E08.S01.P03",
+        "E08.S01.P04",
+        "E08.S01.P90"
+      ]
+    },
+    "E08.S02": {
+      "canonical": "E08.S02",
+      "declaredStageShots": 4,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          2
+        ],
+        "vera": [
+          0,
+          2
+        ]
+      },
+      "missing": [
+        "E08.T01.M:Npre_Tpre",
+        "E08.T01.K:Npre_Tpre",
+        "E08.T01.R:Npre_Tpre",
+        "E08.T01.V:Npre_Tpre"
+      ]
+    },
+    "E08.S03": {
+      "canonical": "E08.S03",
+      "declaredStageShots": 12,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          6
+        ],
+        "vera": [
+          0,
+          6
+        ]
+      },
+      "missing": [
+        "E08.T01.M:Nsafe_Tpre",
+        "E08.T01.M:Nwound_Tpre",
+        "E08.T01.M:Nloss_Tpre",
+        "E08.T01.K:Nsafe_Tpre",
+        "E08.T01.K:Nwound_Tpre",
+        "E08.T01.K:Nloss_Tpre",
+        "E08.T01.R:Nsafe_Tpre",
+        "E08.T01.R:Nwound_Tpre",
+        "E08.T01.R:Nloss_Tpre",
+        "E08.T01.V:Nsafe_Tpre",
+        "E08.T01.V:Nwound_Tpre",
+        "E08.T01.V:Nloss_Tpre"
+      ]
+    },
+    "E08.S04": {
+      "canonical": "E08.S04",
+      "declaredStageShots": 36,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          18
+        ],
+        "vera": [
+          0,
+          18
+        ]
+      },
+      "missing": [
+        "E08.T01.M:Nsafe_Tsafe",
+        "E08.T01.M:Nsafe_Twound",
+        "E08.T01.M:Nsafe_Tloss",
+        "E08.T01.M:Nwound_Tsafe",
+        "E08.T01.M:Nwound_Twound",
+        "E08.T01.M:Nwound_Tloss",
+        "E08.T01.M:Nloss_Tsafe",
+        "E08.T01.M:Nloss_Twound",
+        "E08.T01.M:Nloss_Tloss",
+        "E08.T01.K:Nsafe_Tsafe",
+        "E08.T01.K:Nsafe_Twound",
+        "E08.T01.K:Nsafe_Tloss",
+        "E08.T01.K:Nwound_Tsafe",
+        "E08.T01.K:Nwound_Twound",
+        "E08.T01.K:Nwound_Tloss",
+        "E08.T01.K:Nloss_Tsafe",
+        "E08.T01.K:Nloss_Twound",
+        "E08.T01.K:Nloss_Tloss",
+        "E08.T01.R:Nsafe_Tsafe",
+        "E08.T01.R:Nsafe_Twound",
+        "E08.T01.R:Nsafe_Tloss",
+        "E08.T01.R:Nwound_Tsafe",
+        "E08.T01.R:Nwound_Twound",
+        "E08.T01.R:Nwound_Tloss",
+        "E08.T01.R:Nloss_Tsafe",
+        "E08.T01.R:Nloss_Twound",
+        "E08.T01.R:Nloss_Tloss",
+        "E08.T01.V:Nsafe_Tsafe",
+        "E08.T01.V:Nsafe_Twound",
+        "E08.T01.V:Nsafe_Tloss",
+        "E08.T01.V:Nwound_Tsafe",
+        "E08.T01.V:Nwound_Twound",
+        "E08.T01.V:Nwound_Tloss",
+        "E08.T01.V:Nloss_Tsafe",
+        "E08.T01.V:Nloss_Twound",
+        "E08.T01.V:Nloss_Tloss"
+      ]
+    },
+    "E08.S05": {
+      "canonical": "E08.S05",
+      "declaredStageShots": 41,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          21
+        ],
+        "vera": [
+          0,
+          21
+        ]
+      },
+      "missing": [
+        "E08.S05.P01",
+        "E08.S05.P02",
+        "E08.S05.P90",
+        "E08.T01.R:Nsafe_Tsafe",
+        "E08.T01.R:Nsafe_Twound",
+        "E08.T01.R:Nsafe_Tloss",
+        "E08.T01.R:Nwound_Tsafe",
+        "E08.T01.R:Nwound_Twound",
+        "E08.T01.R:Nwound_Tloss",
+        "E08.T01.R:Nloss_Tsafe",
+        "E08.T01.R:Nloss_Twound",
+        "E08.T01.R:Nloss_Tloss",
+        "E08.T01.V:Nsafe_Tsafe",
+        "E08.T01.V:Nsafe_Twound",
+        "E08.T01.V:Nsafe_Tloss",
+        "E08.T01.V:Nwound_Tsafe",
+        "E08.T01.V:Nwound_Twound",
+        "E08.T01.V:Nwound_Tloss",
+        "E08.T01.V:Nloss_Tsafe",
+        "E08.T01.V:Nloss_Twound",
+        "E08.T01.V:Nloss_Tloss",
+        "E08.T01.M:Nsafe_Tsafe",
+        "E08.T01.M:Nsafe_Twound",
+        "E08.T01.M:Nsafe_Tloss",
+        "E08.T01.M:Nwound_Tsafe",
+        "E08.T01.M:Nwound_Twound",
+        "E08.T01.M:Nwound_Tloss",
+        "E08.T01.M:Nloss_Tsafe",
+        "E08.T01.M:Nloss_Twound",
+        "E08.T01.M:Nloss_Tloss",
+        "E08.T01.K:Nsafe_Tsafe",
+        "E08.T01.K:Nsafe_Twound",
+        "E08.T01.K:Nsafe_Tloss",
+        "E08.T01.K:Nwound_Tsafe",
+        "E08.T01.K:Nwound_Twound",
+        "E08.T01.K:Nwound_Tloss",
+        "E08.T01.K:Nloss_Tsafe",
+        "E08.T01.K:Nloss_Twound",
+        "E08.T01.K:Nloss_Tloss",
+        "E08.S05.P05",
+        "E08.S05.P06"
+      ]
+    },
+    "E08.S06": {
+      "canonical": "E08.S06",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E08.S06.P01:R1",
+        "E08.S06.P02:R1",
+        "E08.S06.P03:R2",
+        "E08.S06.P04:R2",
+        "E08.S06.P05:R3",
+        "E08.S06.P06:R3",
+        "E08.S06.P07",
+        "E08.S06.P08"
+      ]
+    },
+    "E09.S01": {
+      "canonical": "E09.S01",
+      "declaredStageShots": 14,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          7
+        ],
+        "vera": [
+          0,
+          7
+        ]
+      },
+      "missing": [
+        "E09.S01.P01",
+        "E09.S01.P02",
+        "E09.S01.P03",
+        "E09.S01.P04",
+        "E09.S01.P05",
+        "E09.S01.P06",
+        "E09.S01.P07:T",
+        "E09.S01.P08:T",
+        "E08.T01.M:PRE",
+        "E08.T01.K:PRE",
+        "E08.T01.R:PRE",
+        "E08.T01.V:PRE",
+        "E09.S01.P09:Z",
+        "E09.S01.P10:Z"
+      ]
+    },
+    "E09.S02D": {
+      "canonical": "E09.S02",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E09.S02D.P01:ID",
+        "E09.S02D.P02:ID",
+        "E09.S02D.P03:ID",
+        "E09.S02D.P04:ID",
+        "E09.S02D.P05:ID",
+        "E09.S02D.P06:ID"
+      ]
+    },
+    "E09.S02V": {
+      "canonical": "E09.S02",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E09.S02V.P01:IV",
+        "E09.S02V.P02:IV",
+        "E09.S02V.P03:IV",
+        "E09.S02V.P04:IV",
+        "E09.S02V.P05:IV",
+        "E09.S02V.P06:IV"
+      ]
+    },
+    "E09.S03": {
+      "canonical": "E09.S03",
+      "declaredStageShots": 12,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          6
+        ],
+        "vera": [
+          0,
+          6
+        ]
+      },
+      "missing": [
+        "E09.S03.P01:ID",
+        "E09.S03.P02:ID",
+        "E09.S03.P03:IV",
+        "E09.S03.P04:IV",
+        "E09.S03.P05:ID",
+        "E09.S03.P06:ID",
+        "E09.S03.P07:IV",
+        "E09.S03.P08:IV",
+        "E09.S03.P09:ID",
+        "E09.S03.P10:ID",
+        "E09.S03.P11:IV",
+        "E09.S03.P12:IV"
+      ]
+    },
+    "E09.S04": {
+      "canonical": "E09.S04",
+      "declaredStageShots": 18,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          9
+        ],
+        "vera": [
+          0,
+          9
+        ]
+      },
+      "missing": [
+        "E09.S04.P01:ID",
+        "E09.S04.P02:ID",
+        "E09.S04.P03:IV",
+        "E09.S04.P04:IV",
+        "E09.S04.P05:A",
+        "E09.S04.P06:A",
+        "E09.S04.P07:B",
+        "E09.S04.P08:B",
+        "E09.S04.P09:C",
+        "E09.S04.P10:C",
+        "E09.S04.P11:D",
+        "E09.S04.P12:D",
+        "E09.S04.P13:E",
+        "E09.S04.P14:E",
+        "E09.S04.P15:ID",
+        "E09.S04.P16:ID",
+        "E09.S04.P17:IV",
+        "E09.S04.P18:IV"
+      ]
+    },
+    "E09.S05": {
+      "canonical": "E09.S05",
+      "declaredStageShots": 10,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          5
+        ],
+        "vera": [
+          0,
+          5
+        ]
+      },
+      "missing": [
+        "E09.S05.P01:ID",
+        "E09.S05.P02:ID",
+        "E09.S05.P03:IV",
+        "E09.S05.P04:IV",
+        "E09.S05.P05:L",
+        "E09.S05.P06:L",
+        "E09.S05.P07:W",
+        "E09.S05.P08:W",
+        "E09.S05.P09:S",
+        "E09.S05.P10:S"
+      ]
+    },
+    "E09.S06": {
+      "canonical": "E09.S06",
+      "declaredStageShots": 20,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          10
+        ],
+        "vera": [
+          0,
+          10
+        ]
+      },
+      "missing": [
+        "E09.S06.P01:S",
+        "E09.S06.P02:S",
+        "E09.S06.P03:W",
+        "E09.S06.P04:W",
+        "E09.S06.P05:L",
+        "E09.S06.P06:L",
+        "E09.S06.P07:DT",
+        "E09.S06.P08:DT",
+        "E09.S06.P09:DA",
+        "E09.S06.P10:DA",
+        "E09.S06.P11:DL",
+        "E09.S06.P12:DL",
+        "E09.S06.P13:VT",
+        "E09.S06.P14:VT",
+        "E09.S06.P15:VA",
+        "E09.S06.P16:VA",
+        "E09.S06.P17:VL",
+        "E09.S06.P18:VL",
+        "E09.S06.P19:B",
+        "E09.S06.P20:B"
+      ]
+    },
+    "E10.S01": {
+      "canonical": "E10.S01",
+      "declaredStageShots": 10,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          5
+        ],
+        "vera": [
+          0,
+          5
+        ]
+      },
+      "missing": [
+        "E10.S01.P01",
+        "E10.S01.P02",
+        "E10.S01.P03:A",
+        "E10.S01.P04:A",
+        "E10.S01.P05:B",
+        "E10.S01.P06:B",
+        "E10.S01.P07:A",
+        "E10.S01.P08:A",
+        "E10.S01.P09:B",
+        "E10.S01.P10:B"
+      ]
+    },
+    "E10.S02": {
+      "canonical": "E10.S02",
+      "declaredStageShots": 14,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          7
+        ],
+        "vera": [
+          0,
+          7
+        ]
+      },
+      "missing": [
+        "E10.S02.P01:R",
+        "E10.S02.P02:R",
+        "E10.S02.P03:C",
+        "E10.S02.P04:C",
+        "E10.S02.P05:P",
+        "E10.S02.P06:P",
+        "E10.S02.P07:cell",
+        "E10.S02.P08:cell",
+        "E10.S02.P09:lens",
+        "E10.S02.P10:lens",
+        "E10.S02.P11:correction",
+        "E10.S02.P12:correction",
+        "E10.S02.P13",
+        "E10.S02.P14"
+      ]
+    },
+    "E10.S03": {
+      "canonical": "E10.S03",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E10.S03.P01:W",
+        "E10.S03.P02:W",
+        "E10.S03.P03:P",
+        "E10.S03.P04:P",
+        "E10.S03.P05",
+        "E10.S03.P06"
+      ]
+    },
+    "E10.S04": {
+      "canonical": "E10.S04",
+      "declaredStageShots": 6,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          3
+        ],
+        "vera": [
+          0,
+          3
+        ]
+      },
+      "missing": [
+        "E10.S04.P01",
+        "E10.S04.P02",
+        "E10.S04.P03",
+        "E10.S04.P04",
+        "E10.S04.P05",
+        "E10.S04.P06"
+      ]
+    },
+    "E10.S05": {
+      "canonical": "E10.S05",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E10.S05.P01",
+        "E10.S05.P02",
+        "E10.S05.P03:M",
+        "E10.S05.P04:M",
+        "E10.S05.P05:W",
+        "E10.S05.P06:W",
+        "E10.S05.P07",
+        "E10.S05.P08"
+      ]
+    },
+    "E10.S06A": {
+      "canonical": "E10.S06",
+      "declaredStageShots": 2,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          1
+        ],
+        "vera": [
+          0,
+          1
+        ]
+      },
+      "missing": [
+        "E10.S06A.P01:A",
+        "E10.S06A.P02:A"
+      ]
+    },
+    "E10.S06B": {
+      "canonical": "E10.S06",
+      "declaredStageShots": 2,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          1
+        ],
+        "vera": [
+          0,
+          1
+        ]
+      },
+      "missing": [
+        "E10.S06B.P01:B",
+        "E10.S06B.P02:B"
+      ]
+    },
+    "E10.S06C": {
+      "canonical": "E10.S06",
+      "declaredStageShots": 2,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          1
+        ],
+        "vera": [
+          0,
+          1
+        ]
+      },
+      "missing": [
+        "E10.S06C.P01:C",
+        "E10.S06C.P02:C"
+      ]
+    },
+    "E10.S06D": {
+      "canonical": "E10.S06",
+      "declaredStageShots": 2,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          1
+        ],
+        "vera": [
+          0,
+          1
+        ]
+      },
+      "missing": [
+        "E10.S06D.P01:D",
+        "E10.S06D.P02:D"
+      ]
+    },
+    "E10.S07": {
+      "canonical": "E10.S07",
+      "declaredStageShots": 36,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          36
+        ],
+        "vera": [
+          0,
+          36
+        ]
+      },
+      "missing": [
+        "E10.PR.DA:DA",
+        "E10.PR.DB:DB",
+        "E10.PR.DC:DC",
+        "E10.PR.DD:DD",
+        "E10.PR.VA:VA",
+        "E10.PR.VB:VB",
+        "E10.PR.VC:VC",
+        "E10.PR.VD:VD",
+        "E10.PR.HHA:HHA",
+        "E10.PR.HHB:HHB",
+        "E10.PR.HHC:HHC",
+        "E10.PR.HHD:HHD",
+        "E10.PR.HDA:HDA",
+        "E10.PR.HDB:HDB",
+        "E10.PR.HDC:HDC",
+        "E10.PR.HDD:HDD",
+        "E10.PR.HVA:HVA",
+        "E10.PR.HVB:HVB",
+        "E10.PR.HVC:HVC",
+        "E10.PR.HVD:HVD",
+        "E10.PR.MA:MA",
+        "E10.PR.MB:MB",
+        "E10.PR.MC:MC",
+        "E10.PR.MD:MD",
+        "E10.PR.FA:FA",
+        "E10.PR.FB:FB",
+        "E10.PR.FC:FC",
+        "E10.PR.FD:FD",
+        "E10.PR.XA:XA",
+        "E10.PR.XB:XB",
+        "E10.PR.XC:XC",
+        "E10.PR.XD:XD",
+        "E10.PR.PA:PA",
+        "E10.PR.PB:PB",
+        "E10.PR.PC:PC",
+        "E10.PR.PD:PD"
+      ]
+    },
+    "E10.S08": {
+      "canonical": "E10.S08",
+      "declaredStageShots": 8,
+      "highStageGrants": 0,
+      "roleCounts": {
+        "denis": [
+          0,
+          4
+        ],
+        "vera": [
+          0,
+          4
+        ]
+      },
+      "missing": [
+        "E10.S08.P01",
+        "E10.S08.P03",
+        "E10.S08.P05",
+        "E10.S08.P07",
+        "E10.S08.P02",
+        "E10.S08.P04",
+        "E10.S08.P06",
+        "E10.S08.P08"
+      ]
+    }
+  },
+  "newSignedReviews": 0,
+  "revision": "28b7720ce0855bad2297f36a95fd0a21af5a401d"
+}
