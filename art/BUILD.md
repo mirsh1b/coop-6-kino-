@@ -35,3 +35,13 @@ It prepares tiled, metric plaster and lightly finished veneer, separately graded
 microrelief and specular roughness for both original leads; Blender packs everything into
 the GLBs. These steps need NumPy/SciPy/Pillow on the production workstation, not in the game.
 The four eye morphs rotate around separate anatomical centres rather than sliding a texture.
+
+## E04: continuous rain street and pharmacy
+
+`tools/art/e04_world.py` authors the night street, the two distinct waiting places, the real shop interior, the opening door, two chairs, a folding umbrella and separate handhelds in metres. From the project root run:
+
+    blender -b --factory-startup --threads 2 --python-exit-code 1 --python tools/art/e04_world.py -- full
+    blender -b --factory-startup --threads 2 --python-exit-code 1 --python tools/art/e04_world.py -- lite
+    python tools/art/test_e04_set.py -v
+
+These are independent fully embedded exports of the same physical set, not photographs or game-ready animations on their own. The original, fitted car from our set04 is extracted within its local dimensions and transformed to the measured driver mark. The two distant architecture modules and their original embedded textures are taken from the already licensed set02 storefront and apartment in [scene-modules.json](sources/scene-modules.json); no new third-party materials or downloads are required. The shop door pivots at (-4.64, 3.54, 0), with a physical open wall beyond it. Items intended to exist only in the current shot start hidden and become visible only when the current granted clip animates them. Ordinary set furniture remains in place. The test only checks geometry, bind points and named morphs; it cannot judge the footage.

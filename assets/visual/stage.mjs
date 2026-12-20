@@ -20,7 +20,23 @@ function addLight(parent,kind,color,intensity,pos,target){
  if(light.isDirectionalLight){light.target.position.copy(B(...target));parent.add(light.target);}
  return light;
 }
-function sceneLights(scene,ext,environment){
+function sceneLights(scene,ext,environment,mood){
+ if(mood==='rain_street'){
+  // One continuous world: cool reflected wet street, warm pharmacy and canopy.
+  // Local lamps have finite range; nothing is attached to either film camera.
+  scene.background=new T.Color('#293742');scene.fog=new T.FogExp2('#485964',.024);
+  if(environment){scene.environment=environment;scene.environmentIntensity=.23;}
+  scene.add(new T.HemisphereLight(0xc1d4e6,0x645e51,.68));
+  const night=addLight(scene,'dir',0xb6cfe1,1.04,[.2,-4.7,7.8],[-1.85,1.90,1.15]);
+  {night.castShadow=true;night.shadow.mapSize.set(1536,1536);Object.assign(night.shadow.camera,{left:-7,right:7,top:6,bottom:-6,near:.18,far:23});night.shadow.normalBias=.008;night.shadow.bias=-.00015;}
+  addLight(scene,'point',0xffc28c,34,[-4.34,4.59,2.77]);
+  addLight(scene,'point',0xffd69a,27,[-5.48,2.88,2.94]);
+  addLight(scene,'point',0xb5dde4,21,[4.96,-2.36,3.54]);
+  addLight(scene,'point',0xffdeac,5.1,[-4.00,-3.12,1.79]);
+  return;
+ }
+
+
  scene.background=new T.Color(ext?'#a8b8ba':'#556362');scene.fog=ext?new T.FogExp2('#bdc4bd',.018):null;
  if(environment){scene.environment=environment;scene.environmentIntensity=ext?.58:.39;}
  // Distinct soft sources: amber front key, cold upper window, warm practical and
@@ -290,10 +306,10 @@ function perform(a,m,ctx,t,st,setup,variant){
 }
 function setupWorld(setSource,sources,d,shadowTex,environment){
  const scene=new T.Scene(),ext=d.set!=='office';
- sceneLights(scene,ext,environment);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
+ sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
- scenery.traverse(o=>{if(conditional.has(o.name))o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
+ scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
  const n={};for(const k of ['door','sheet','rail','pool_cover','bluecopy','reel','reelfill','reelhandle']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
