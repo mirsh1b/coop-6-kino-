@@ -312,11 +312,17 @@ pivot('tea_cup',(cx,cy,top));profile('tea_cup',(cx,cy,top),[(.060,.004),(.067,.0
 profile('tea_cup',(cx,cy,top+.011),[(.026,.001),(.031,.005),(.041,.045),(.043,.073),(.041,.075),(.036,.073),(.034,.022)],'ceramic',30)
 tube('tea_cup',[(cx+.037+.026*sin(a*pi/12),cy,top+.050+.025*cos(a*pi/12)) for a in range(13)],.0065,'ceramic')
 # One brass thimble, with embossed rings and a stippled crown; sized for a real finger.
+sys.path.insert(0,str(ROOT/'tools/art_support'))
+from e05_coat import dent,forms
 th=(bx+.09,by-.045,bz+.019);pivot('thimble',th)
-profile('thimble',th,[(.012,0),(.0126,.002),(.011,.005),(.0102,.017),(.0084,.021),(.0032,.0223)],'copper',24)
+profile('thimble',th,[(.012,0),(.0126,.002),(.011,.005),(.01085,.007),(.01070,.009),(.01063,.011),(.01048,.0122),(.01043,.0134),(.01030,.0152),(.0102,.017),(.0084,.021),(.0032,.0223)],'copper',48)
 for h in (.002,.006,.013,.017):
     radius=.012-(h*.11)
     tube('thimble',[(th[0]+radius*cos(i*pi/12),th[1]+radius*sin(i*pi/12),th[2]+h) for i in range(25)],.00062,'gilt',5)
+# A real asymmetric dent, also indents the actual raised bands; it never becomes a second copper object.
+v0=buckets['thimble'][0]
+for index,xyz in enumerate(v0):
+    d=dent(*(xyz[k]-th[k] for k in range(3)));v0[index]=tuple(th[k]+d[k] for k in range(3))
 # Napkin is folded and creased. A single pair of wool mittens, distinct handed thumbs.
 nx,ny=.556,-.215;pivot('napkin',(nx,ny,top))
 for i in range(5):
@@ -336,16 +342,12 @@ agx,agy=1.16,-.08;pivot('cloth_bag',(agx,agy,top));profile('cloth_bag',(agx,agy,
 for sg in (-1,1):tube('cloth_bag',[(agx+.084*cos(pi*a/12),agy+sg*.047,top+.21+.124*sin(pi*a/12)) for a in range(13)],.006,'walnut')
 # A wool coat draped from a chair back. Its cut and separate cloth panels stay readable in medium shots.
 kx,ky=1.93,.90;pivot('wool_coat',(kx,ky,.86))
-for side in (-1,1):
-    grid=[]
-    for j in range(9):
-        v=j/8;row=[]
-        for i in range(7):
-            u=i/6;row.append((kx+side*(.015+.236*u+.047*v),ky-.072+.245*v+.020*sin(u*12+v*.9),.879-.578*v+.018*sin(u*13+1.4)*v+.055*sin(pi*u)*(1-v)))
-        grid.append(row)
-    for a,b in zip(grid,grid[1:]):
-        for i in range(6):face('wool_coat',[a[i],a[i+1],b[i+1],b[i]],'wool',smooth=True)
-    tube('wool_coat',[(kx+side*.225,ky-.03,.880),(kx+side*.269,ky+.012,.727),(kx+side*.251,ky+.073,.577)],.047,'wool',12)
+coat_shape={}
+def cloth_face(pairs,mat):
+    rest=[p[0] for p in pairs]
+    for base,dressed in pairs:coat_shape[tuple(round(x,7) for x in base)]=dressed
+    pts=[(x+kx,y+ky,z+.86) for x,y,z in rest];face('wool_coat',pts,mat,smooth=True)
+forms(cloth_face)
 
 # Two angled pocket bags can turn out independently in the opening performance.
 for side,g in ((-1,'coat_pocket_l'),(1,'coat_pocket_r')):
@@ -383,6 +385,9 @@ for g,(verts,faces,used,uv) in buckets.items():
     indices={v:i for i,v in enumerate(palette)};mesh.polygons.foreach_set('material_index',[indices[v] for v in used]);mesh.polygons.foreach_set('use_smooth',fsmooth[g])
     layer=mesh.uv_layers.new(name='MetreUV');layer.data.foreach_set('uv',[x for pair in uv for x in pair])
     ob=bpy.data.objects.new(g,mesh);bpy.context.collection.objects.link(ob);ob.location=center
+    if g=='wool_coat':
+        ob.shape_key_add(name='Basis',from_mix=False);worn=ob.shape_key_add(name='worn',from_mix=False)
+        for i,k in enumerate(unique):worn.data[i].co=coat_shape[k]
 bpy.ops.export_scene.gltf(filepath=str(OUT),export_format='GLB',export_cameras=False,export_lights=False,export_yup=True,export_animations=False,export_extras=False)
 # Blender's node exporter sometimes simplifies Multiply-with-a-constant to texture only.
 # Restore the *linear* material tint on exported glTF entries explicitly: cloth and
