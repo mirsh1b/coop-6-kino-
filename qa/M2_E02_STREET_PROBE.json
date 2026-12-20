@@ -98,5 +98,38 @@
     ],
     "limitations": "Before M5-PAIR-CLOCK-08b the normal recorder saved per-seat start and stop metadata, not one row with graph time for every original chunk. Do not assign causal/audio-device timing from reconstructed anchor times."
   },
-  "next": "Run 043 with two clean role sessions and M5 packet-clock fix; watch actual movement, hand contacts and sound on both clients; review connection/visible choice under load. No scene acceptance or ZIP."
+  "next": "Run 043 with two clean role sessions and M5 packet-clock fix; watch actual movement, hand contacts and sound on both clients; review connection/visible choice under load. No scene acceptance or ZIP.",
+  "voteRetest": {
+    "candidate": "be504733f877f55111df4bbd2567f845e214419c",
+    "equivalentTo": "same E02 game baseline + public M2-043/044 + M2-046; not a replay of preceding film",
+    "method": "unmodified copy of both checksummed saves made by the two actual High clients above, their own original identities, separate real Chromium 151 processes, same immutable role projections, native 480x270 High/SwiftShader; only mouse hit-testing and clicks, no endpoint/state/clock injection",
+    "earlier": {
+      "generationBoth": 338,
+      "rev": 9,
+      "confirmedMs": [
+        54000,
+        54000
+      ],
+      "historyLength": 5,
+      "votesSent": 0
+    },
+    "after": {
+      "nativeAudioUnlocksS": 1.2,
+      "actualPostSeconds": {
+        "denis": 8.8,
+        "vera": 8.88
+      },
+      "observedHostResultS": 9.09,
+      "distinctNativeVotes": 2,
+      "newSharedResult": 1,
+      "generationBoth": 345,
+      "historyLengthBoth": 6,
+      "revBoth": 10,
+      "phase": "loading",
+      "validProductionChecksumsBoth": true,
+      "bothDrewHigh": true,
+      "pageErrors": 0
+    },
+    "limits": "Choice retest only; next actual presented frame, corrected moving composition and complete A/V continuity are NOT certified. Linux loopback is not Windows/Radmin. Driver now reports an answer only after a matching HTTP 200; no forced pointer, DOM-initiated vote or fabricated outcome."
+  }
 }
