@@ -161,5 +161,21 @@
     "loop": true,
     "sha256": "b6570f2aca3ee796bd29bee6b38b251a57bc74f81efe23bf0e254d73325a96b6",
     "url": "/assets/audio/b6570f2aca3ee796.ogg"
+  },
+  "FX.21": {
+    "bus": "ambience",
+    "description": "passenger-launch-leaves-berth",
+    "durationMs": 6000,
+    "loop": false,
+    "sha256": "85ce5024fb60925522d67df5b4b06414c38f303a070a08634b196e8b519efe19",
+    "url": "/assets/audio/85ce5024fb609255.ogg"
+  },
+  "FX.22": {
+    "bus": "ambience",
+    "description": "distant-civil-airliner-behind-glass",
+    "durationMs": 6800,
+    "loop": false,
+    "sha256": "3e93f045a2e35c8d84c80474b0bc0d3c46e1e7040d17f056c317b6bf1d87dc4c",
+    "url": "/assets/audio/3e93f045a2e35c8d.ogg"
   }
 }
