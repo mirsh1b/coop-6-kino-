@@ -1,0 +1,92 @@
+{
+  "scene": "E01.S01",
+  "accepted": false,
+  "site": "Linux x86_64; Chromium 151.0.7922.34; SwiftShader only; localhost",
+  "procedure": "Launch standard host with empty save and two independent browser processes. Select independent seats via the normal lobby. No endpoint interception or game-clock control. Actual two audio outputs captured separately. Native buffer 480×270, full geometry/PBR/shadows, requested High; never reduce quality for this probe.",
+  "baseline": "e439f648b6e15ff4665afa9ea209a1d354872f9e plus M2-037 (U: ccd706e)",
+  "changed": "same checkout + M2-038 (U: b0e1c89)",
+  "actualBefore": {
+    "lastSampleWallSeconds": 105,
+    "phaseBoth": "loading",
+    "elapsedMs": 0,
+    "drawCount": [
+      40,
+      40
+    ],
+    "lastDisplayReceiptMs": [
+      null,
+      null
+    ],
+    "mirrorGeneration": 35
+  },
+  "actualAfter": {
+    "firstObservedBothPlayingWallSeconds": 13,
+    "firstObservedBothChoiceWallSeconds": 91,
+    "elapsedMs": 24000,
+    "drawCountAtChoice": [
+      100,
+      90
+    ],
+    "lastDisplayReceiptMs": [
+      24000,
+      24000
+    ],
+    "mirrorGeneration": 103,
+    "bothChoicePanelsVisible": true,
+    "normalMouseChoiceConfirmed": false,
+    "mouseObservation": "Native click alternated between visible and hidden/covered; timed out. No verified outcome or next-scene claim."
+  },
+  "saveVerification": "For each run, both session.json and session.mirror.json passed production SaveStore._valid, returned identical generation and state. No role identities, tokens, private text or raw saves included.",
+  "browserErrors": [
+    0,
+    0
+  ],
+  "audio": {
+    "roleOrder": [
+      "denis",
+      "vera"
+    ],
+    "independentRecorderChunks": [
+      136,
+      126
+    ],
+    "lostChunks": [
+      0,
+      0
+    ],
+    "mixedAudioSHA256": [
+      "5e8882e43b6d05a92c0fecee43246437ea5d9d6f4bcbf97f4ed3ee15587b296f",
+      "8fa769e417618f3cba4104061e1834ab41aedb4c320ce3eb3717ad0a01cfdd48"
+    ],
+    "M5SignalCheck": "Own private phrase present, opposite absent; no overloaded samples, packet gaps over 50ms or duplicate strong snippet anchors. Shared snippets were 15–2968ms apart; gaps between source anchors prolonged by 1.26–4.48s. Not continuous, no artistic listening."
+  },
+  "nativeChoiceLayoutControl": {
+    "media": "synthetic local tone and 2D fixture; not High or scene acceptance",
+    "isolatedRealHostAndDOM": true,
+    "test": "python tests/client/choice_targets_browser.py",
+    "sizes": [
+      [
+        [
+          480,
+          270
+        ],
+        [
+          1920,
+          1080
+        ]
+      ],
+      [
+        [
+          1280,
+          720
+        ],
+        [
+          480,
+          270
+        ]
+      ]
+    ],
+    "result": "All option centers belonged to the respective button/child. Each seat used normal mouse and confirm; exactly one joint result in each case."
+  },
+  "limitations": "No before photo (loading), no Windows or real VPN, no artistic sound review, no confirmation that High UI stays responsive through the outcome. These are sample times, not a 1× normal-hardware timing claim. Windows #5 at a different resolution remains a separate cold-start failure."
+}
