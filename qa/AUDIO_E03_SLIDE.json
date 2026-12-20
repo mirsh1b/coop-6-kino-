@@ -1,0 +1,28 @@
+{
+  "mode": "fx",
+  "assets": 1,
+  "sampleMs": 720,
+  "bytes": 5061,
+  "maxTruePeak": 0.112,
+  "peakId": "FX.33",
+  "fail": [],
+  "warnings": [],
+  "missing": [],
+  "earReviewed": false,
+  "schema": 1,
+  "work": "U5-060",
+  "kind": "original_single_slide_then_contact",
+  "scene": "E03.S02",
+  "normalOriginMs": 45880,
+  "principalContactMs": 46200,
+  "unchangedSceneMs": 55000,
+  "roleAndPreviousBranchProjections": 4,
+  "foregroundVoiceMasksChecked": [
+    "E03.L015",
+    "E03.L016"
+  ],
+  "duckGain": 0.272,
+  "originalAudioOnly": true,
+  "scope": "Shared dark metallic slide and contact; no extra sound from the stationary object. Measured final fixture in source/Ogg. Motion-and-listening retest outstanding.",
+  "sceneAccepted": false
+}

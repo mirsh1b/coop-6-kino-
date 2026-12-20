@@ -538,6 +538,13 @@
               false
             ]
           }
+        },
+        {
+          "id": "E03.S02.F013",
+          "fxId": "FX.33",
+          "atMs": 45880,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [

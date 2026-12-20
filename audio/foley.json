@@ -257,5 +257,13 @@
     "loop": false,
     "sha256": "c11508b0eb8cf7a2ba4c6fe658ac88450c489081e2f507b4d226b67f06975ebd",
     "url": "/assets/audio/c11508b0eb8cf7a2.ogg"
+  },
+  "FX.33": {
+    "bus": "ambience",
+    "description": "steel-spacer-slides-to-transport-box-wall",
+    "durationMs": 720,
+    "loop": false,
+    "sha256": "df6da8b106572e4eff428acf734f53cbea028c3718e7912980fae2032ae9b264",
+    "url": "/assets/audio/df6da8b106572e4e.ogg"
   }
 }
