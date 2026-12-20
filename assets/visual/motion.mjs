@@ -20,6 +20,8 @@ export function readClip(raw,makeCurve){
  for(const [id,p] of Object.entries(raw.props||{})){if(!/^[a-z][a-z0-9_]{0,32}$/.test(id))throw Error('Неизвестный реквизит.');
  if(p.holdChain&&(!Array.isArray(p.holdChain)||p.holdChain.length>5))throw Error('Слишком много передач.');for(const hold of (p.holdChain||[])){if(!actors.has(hold.actor)||!['l','r'].includes(hold.hand)||!['palm','device'].includes(hold.socket||'device'))throw Error('Не задан участник передачи.');validate(hold.weight,2,'передача');if(hold.offset&&(!Array.isArray(hold.offset)||hold.offset.length!==3||hold.offset.some(x=>!Number.isFinite(x)||Math.abs(x)>.5)))throw Error('Неверное смещение хвата.');}
  if(p.held){if(p.held.socket&&!['palm','device'].includes(p.held.socket))throw Error('Неизвестный хват.');if(!actors.has(p.held.actor)||!['l','r'].includes(p.held.hand))throw Error('Не задан держатель предмета.');validate(p.held.weight,2,'хват');}
+ if(p.worn!==undefined){const h=p.worn,vec=(a,max)=>a===undefined||(Array.isArray(a)&&a.length===3&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=max));
+  if(!h||typeof h!=='object'||Array.isArray(h)||Object.keys(h).some(k=>!['actor','bone','offset','rotation'].includes(k))||!actors.has(h.actor)||['constructor','prototype','__proto__'].includes(h.actor)||!['lowerarm_r','upperarm_l'].includes(h.bone)||!vec(h.offset,.45)||!vec(h.rotation,180)||['held','holdChain','transform'].some(k=>Object.hasOwn(p,k)))throw Error('Неверное крепление костюма в плане.');}
  if(p.transform)validate(p.transform,8,id);if(p.visible)validate(p.visible,2,id);for(const q of Object.values(p.morph||{}))validate(q,2,id); props.set(id,p);}
  return {clock:raw.clock,duration:raw.duration,camera:raw.camera,cameraRoll:raw.cameraRoll,actors,props};
 }
@@ -46,7 +48,15 @@ export function applyProps(w,c,t,T,B){for(const [id,p] of c.props){
    if(h.offset)pos.add(B(...h.offset).applyQuaternion(targetQ));
    o.position.lerp(pos,hold);o.quaternion.slerp(targetQ.multiply(entry.q),hold);
   }}
- if(p.visible)o.visible=sample(p.visible,t)[0]>.5;else if(o.userData?.stageGrantOnly===true)o.visible=true;
+ // Cloth/kit mounts follow this authorized performer's posed joint in THIS frame.
+ // Offsets are physical metres in the glTF bone axes, never rig-scale units.
+ let wearerVisible=true;if(p.worn){const h=p.worn,a=Object.hasOwn(w.actors,h.actor)?w.actors[h.actor]:null;wearerVisible=a?.group?.visible===true;
+  if(wearerVisible){const bone=Object.hasOwn(a.bones,h.bone)?a.bones[h.bone]:null;if(!bone?.isBone){o.visible=false;throw Error('В загруженном костюме нет опорного сустава.');}
+   const q=bone.getWorldQuaternion(new T.Quaternion()),pos=bone.getWorldPosition(new T.Vector3()).add(new T.Vector3(...(h.offset||[0,0,0])).applyQuaternion(q));
+   const [x,y,z]=(h.rotation||[0,0,0]).map(rads);q.multiply(new T.Quaternion().setFromEuler(new T.Euler(x,y,z,'XYZ'))).multiply(entry.q);
+   o.position.copy(o.parent?o.parent.worldToLocal(pos):pos);o.quaternion.copy(o.parent?o.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(q):q);
+  }}
+ if(p.worn)o.visible=wearerVisible&&(!p.visible||sample(p.visible,t)[0]>.5);else if(p.visible)o.visible=sample(p.visible,t)[0]>.5;else if(o.userData?.stageGrantOnly===true)o.visible=true;
  // No double radio in the parked car. perform() resets mounted accessories
  // each frame; hiding a loose replacement leaves the original dock intact.
  if(o.visible&&o.userData?.stageReplaces==='vera:radio')for(const mesh of w.actors?.vera?.mounted||[])mesh.visible=false;
