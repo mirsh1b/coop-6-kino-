@@ -58,7 +58,7 @@ def dress(seat):
  for j,(yy,base) in enumerate(profile):
   v=j/(len(profile)-1)
   for i in range(19):
-   u=(i-9)/9;folded.append((-.36+.043*u,-.111+v*.238,.704+.010*math.sin(13*u+3*v)+.008*math.cos(17*v)))
+   u=(i-9)/9;folded.append((-.022+.34*u,-.034+(v-.5)*.112,.637+.067*abs(u)**1.4+.006*math.sin(13*u+3*v)+.003*math.cos(17*v)))
    edge=max(0,(abs(u)-.74)/.26);sidefall=(.19+.13*max(0,(base-.7)))
    spread.append((.423*u+.010*math.sin(5*v+u)*edge,yy+.005*math.sin(3*u+5*v),base-sidefall*edge+.010*math.sin(17*u+v)*math.sin(3*v)))
    if i<18 and j<len(profile)-1:

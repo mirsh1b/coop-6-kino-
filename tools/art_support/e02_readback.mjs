@@ -13,7 +13,7 @@ function materialFree(b){const n=b.readUInt32LE(12),doc=JSON.parse(b.subarray(20
 async function model(p){if(!cache.has(p))cache.set(p,new GLTFLoader().parseAsync(materialFree(fs.readFileSync(path.join(root,p))),'').then(o=>o.scene));return cache.get(p);}
 const planned={
  3:{1:[[3,'denis','head'],[14,'denis','head']],2:[[2,'street_red_echo'],[17,'sq_wrap']],3:[[5.9,'sq_arrow'],[6.5,'sq_arrow'],[7,'sq_arrow'],[7.5,'sq_arrow'],[8,'sq_arrow'],[8.5,'sq_arrow'],[9,'sq_arrow'],[9.5,'sq_arrow']],4:[[7,'@',-1.85,3.55,1.36],[7,'@',1.72,3.55,1.36]],5:[[3.9,'sq_phone_d']],6:[[4,'sq_display'],[6.1,'sq_display'],[15,'sq_far_window',.127,-.050,.091]]},
- 4:{1:[[2,'chair',0,0,.65],[4.5,'chair',0,0,.65],[7.8,'room_stub'],[9,'room_stub'],[13.3,'room_stub'],[16,'room_stub']],2:[[.2,'street_bus',-2.0,0,1.25],[9,'chair',0,0,.55],[15,'@',1.72,3.55,1.05]]}
+ 4:{1:[[2,'chair',0,0,.65],[4.5,'chair',0,0,.65],[7.8,'room_stub'],[9,'room_stub'],[13.3,'room_stub'],[16,'room_stub']],2:[[.2,'street_bus',-2.0,0,1.25],[9,'chair',0,0,.55],[15,'@',1.72,3.55,1.05]],3:[[3,'desk_reel'],[6.1,'desk_plug'],[11.8,'denis','head'],[16.65,'denis','hand_r']],4:[[6.9,'room_docket',0,.040,.004],[8.75,'room_docket',0,.040,.004],[10.9,'room_docket',0,.040,.004],[15.8,'room_docket',0,.040,.004]]}
 };
 const shots=read('art/units/E02.json').shots,report={scene:E,readbacks:[],contacts:[]};
 for(const [idx,cases] of Object.entries(planned[E])){
@@ -51,5 +51,14 @@ if(E===3){
  assert.ok(report.readbacks.some(q=>q.mark==='sq_far_window'),'physical bounds for distant window');
  for(const q of report.contacts)assert.ok(q.error<.090,q.sid+' '+q.role+'/'+q.hand+' high-weight grip misses at '+q.t+'m '+q.error);
  report.note='CPU actual-mesh sightlines and half-second posed hand samples. No audiovisual/Windows acceptance.';
+}
+if(E===4&&!process.argv.includes('--report-only')){
+ for(const r of report.readbacks){
+  assert.ok(Math.abs(r.xy[0])<.98&&Math.abs(r.xy[1])<.95,r.sid+' protected mark out of frame at '+r.t);
+  if(r.mark==='chair'&&r.sid.endsWith('P02'))assert.ok(!r.blocked||r.blocked.endsWith('/room_cover'),'covered chair obscured by unrelated scenery or performer');
+  else assert.equal(r.blocked,null,r.sid+' '+r.mark+' obstructed at '+r.t);
+ }
+ for(const q of report.contacts)assert.ok(q.error<.095,q.sid+' high-weight grip misses at '+q.t+'m '+q.error);
+ report.note='First pair: 18 shared film seconds, two different lenses. Actual posed-ray samples; not audiovisual approval.';
 }
 console.log(JSON.stringify(report,null,2));

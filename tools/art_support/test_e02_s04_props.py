@@ -23,5 +23,5 @@ class Room(unittest.TestCase):
    m=g['meshes'][n['room_cover']['mesh']];self.assertEqual(m['extras']['targetNames'],['spread'])
    p=m['primitives'][0];src=g['accessors'][p['attributes']['POSITION']];delta=g['accessors'][p['targets'][0]['POSITION']]
    self.assertEqual(src['count'],delta['count']);self.assertGreaterEqual(src['count'],180)
-   self.assertGreater(delta['max'][0]-delta['min'][0],.70);self.assertGreater(delta['max'][1],.50)
+   self.assertGreater(delta['max'][0]-delta['min'][0],.16);self.assertGreater(delta['max'][2]-delta['min'][2],.54);self.assertGreater(delta['max'][1],.50)
 if __name__=='__main__':unittest.main()
