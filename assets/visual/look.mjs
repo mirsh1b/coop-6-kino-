@@ -44,6 +44,11 @@ export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;
  if(meterMaterials[key]&&!m.map)grainMaterial(m,meterMaterials[key]);
  if(/_skin$/.test(key)){m.roughness=m.roughnessMap?1:.64;m.metalness=0;m.envMapIntensity=.36;}
  else if(/low.poly/.test(key)){m.roughness=.165;m.metalness=0;m.envMapIntensity=1.;}
+ else if(/^actor2[12]_hair_(cards|fiber|stubble)$/.test(key)){
+  m.roughness=Math.max(.89,m.roughness);m.metalness=0;m.envMapIntensity=.205;
+  if(key.endsWith('_cards')){m.alphaTest=key.startsWith('actor22_')?.16:.19;m.alphaToCoverage=true;}
+  if(key.endsWith('_stubble')) m.alphaToCoverage=true;
+ }
  else if(/ponytail|short0|braid|hair|eyebrow/.test(key)){m.roughness=.76;m.envMapIntensity=.50;}
  else if(/weave|suit|coat|tape|vest/.test(key)){m.roughness=.84;m.envMapIntensity=.42;}
  else if(/steel|alloy|foil|chrome/.test(key))m.envMapIntensity=1.15;

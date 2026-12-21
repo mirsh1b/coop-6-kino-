@@ -1,0 +1,80 @@
+{
+  "geometry": [
+    {
+      "actor": 21,
+      "strands": 36,
+      "shifted": 958,
+      "maximumSilhouetteShiftMm": 17.478,
+      "templeIntersectingBefore": 106,
+      "templeIntersectingAfter": 0,
+      "clearanceScalpMm": 2.194,
+      "preservedJoints": 53,
+      "faceRigClothOriginalBufferBytes": 2895584,
+      "binaryExact": true,
+      "beforeSHA256": "8744e824fc340b6914821ae009c8d162178e94ada377fca66642277a053b0c17",
+      "afterSHA256": "fdeefb112c5e739336a38f391e8d4c00b02a612e2a39584f6e1bf449df853b64"
+    },
+    {
+      "actor": 22,
+      "strands": 44,
+      "shifted": 1345,
+      "maximumSilhouetteShiftMm": 9.375,
+      "templeIntersectingBefore": 7,
+      "templeIntersectingAfter": 0,
+      "clearanceScalpMm": 2.078,
+      "preservedJoints": 53,
+      "faceRigClothOriginalBufferBytes": 2645284,
+      "binaryExact": true,
+      "beforeSHA256": "1f401c70d4ee872938aabc36f8bc81e5b6e5346c338635865cdaabe073777289",
+      "afterSHA256": "570fa7fc14111b8f3fc06331c11f8b68e6414aa42ba87f9bbfba34377c95ce6e"
+    }
+  ],
+  "shots": [
+    {
+      "shot": "E05.S06.P01",
+      "seat": "denis",
+      "ms": 0,
+      "physicalResolution": [
+        704,
+        396
+      ],
+      "quality": "High",
+      "adapter": "software",
+      "isolatedProductionRenderer": true,
+      "audio": false,
+      "roi": [
+        214,
+        16,
+        277,
+        80
+      ],
+      "changedPixelsGt3": 1152
+    },
+    {
+      "shot": "E05.S06.P02",
+      "seat": "vera",
+      "ms": 0,
+      "physicalResolution": [
+        704,
+        396
+      ],
+      "quality": "High",
+      "adapter": "software",
+      "isolatedProductionRenderer": true,
+      "audio": false,
+      "roi": [
+        211,
+        0,
+        350,
+        112
+      ],
+      "changedPixelsGt3": 814
+    }
+  ],
+  "scope": "hair geometry and High hair rendering of actors 21/22; no face, rig, clothing, scene, audio or lighting change",
+  "open": [
+    "remaining temple wisps/colour contrast in D crop",
+    "some pixels on V fringe edge",
+    "whole-scene AV / exposed hand contact not certified"
+  ]
+}
