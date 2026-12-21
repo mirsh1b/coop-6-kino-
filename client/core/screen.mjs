@@ -65,9 +65,11 @@ export class Screen{
   if(!this.mixer.ready||this.mixer.context?.state!=='running'){
    if(s.phase!=='loading'&&s.phase!=='lobby')this.autoHold('media',true);this.updateUI();return;
   }
-  if(gateState==='late'){this.clock.holdAt(0,now);this.mixer.stop();this.autoHold('drift',true,{startId:this.gate.id});}
   if(this.gate.stage==='offer'&&this.firstPresented?.rev===this.rev&&!document.hidden&&!this.gate.armed){const id=this.gate.id;this.gate.armed=true;this.action({type:'arm',id,rev:this.rev}).catch(e=>{if(this.gate.id===id)this.gate.armed=false;if(!['stale_start','not_armed','connection'].includes(e.code))this.notice(e.message);});}
-  if(gateState==='go'&&!this.gate.queued&&this.prepared&&this.firstPresented&&!document.hidden){this.gate.queued=true;this.mixer.update(0,true,1,{leadMs:this.gate.lead(now)});}
+  if(gateState==='go'&&this.prepared&&this.firstPresented?.rev===this.rev&&!document.hidden&&!this.localError&&this.gate.release(s,this.clock.sampleAgeMs||0)){
+   this.clock.startFromZero(now);this.mixer.update(0,true,1);
+  }
+  if(this.gate.late&&s.phase==='playing'&&!s.paused&&!s.self.needsLoad){this.clock.holdAt(0,now);this.mixer.stop();this.autoHold('drift',true,{startId:this.gate.id});}
   if(cmd==='resync'&&!this.gate.id){if(this.renderAck?.rev===s.sceneRev)this.clock.holdAt(this.renderAck.ms,now);this.mixer.stop();}
   if(!this.gate.id&&demandDrift(this.clock,s))this.autoHold('drift',true);
   // Network transitions can arrive between costly software frames. Schedule
@@ -165,8 +167,8 @@ export class Screen{
    else{this.drawPreflight();this.updateUI();}return;
   }
   const resuming=this.catchUp.active&&s.self.recovery?.ready&&this.prepared&&!this.offline&&!s.self.needsLoad;
-  const scheduled=this.gate.stage==='go'&&!this.gate.late&&this.gate.queued&&!this.offline&&!s.self.needsLoad;
-  const ordinary=!this.offline&&!this.catchUp.active&&(this.gate.id?scheduled&&t>=this.gate.due:s.phase==='playing'&&!s.paused);
+  const released=this.gate.stage==='go'&&!this.gate.late&&this.gate.queued;
+  const ordinary=!this.offline&&!this.catchUp.active&&!s.self.needsLoad&&s.phase==='playing'&&!s.paused&&(!this.gate.id||released);
   // ACK the previous completed render on the next compositor beat, never the
   // server's speculative elapsed value or an unprepared camera transition.
   const confirmed=promotePresentation(this.pendingPresent,s.sceneRev,{hidden:document.hidden,covered:!$('hold').hidden,needsLoad:s.self.needsLoad,offline:this.offline});
@@ -175,15 +177,14 @@ export class Screen{
   // An unresponsive poll must not allow the camera to drift several unseen
   // seconds into danger. Freeze near the last presented frame, not at wall time.
   if(ordinary&&!this.clock.stalled&&t-this.clock.lastSample>1100&&this.renderAck?.rev===s.sceneRev){this.clock.holdAt(this.renderAck.ms,t);this.mixer.stop();this.autoHold('drift',true);}
-  const tscene=this.catchUp.active?this.catchUp.play(!!resuming,t):this.gate.id?Math.min(s.scene.durationMs,this.gate.position(t)):this.clock.position(t);
+  const tscene=this.catchUp.active?this.catchUp.play(!!resuming,t):this.gate.id&&!released?0:this.clock.position(t);
   const playing=ordinary&&!this.clock.stalled||!!resuming&&tscene<this.catchUp.hi, visiblePlayback=ordinary&&!this.clock.stalled||!!resuming;
   const waiting=s.phase==='choice'&&!s.paused&&!this.offline&&!this.catchUp.active;
   if(!playing)this.meter.close();
   if(playing&&this.lastFrame>0&&t-this.lastFrame>=100){if(performance.getEntriesByName('p52:late-frame').length>=160)performance.clearMarks('p52:late-frame');performance.mark('p52:late-frame',{detail:{delayMs:Math.round(t-this.lastFrame),sceneRev:s.sceneRev}});}
   this.lastFrame=playing?t:0;if(playing)this.frames++;
   const idle=waiting?Math.max(0,t-this.choiceAt):0;
-  if(scheduled&&t<this.gate.due){/* The audio thread is already armed. A paused rAF must not cancel it. */}
-  else this.mixer.update(tscene,playing,resuming||scheduled?1:this.clock.rate||1,{waiting,idleMs:idle,untilMs:resuming?this.catchUp.hi:undefined});
+  this.mixer.update(tscene,playing,resuming?1:this.clock.rate||1,{waiting,idleMs:idle,untilMs:resuming?this.catchUp.hi:undefined});
   const activeRoleRelay=authorizedRelay(s),canRelay=!!activeRoleRelay&&waiting&&!this.localError;
   const oldDone=this.relay.done;this.relay.update(canRelay);
   if(activeRoleRelay?.own&&this.relay.done&&s.self.relayNeedsAck&&this.relayAck!==this.relay.key&&t>=(this.relayRetryAt||0)){

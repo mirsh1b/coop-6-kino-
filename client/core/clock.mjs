@@ -34,6 +34,12 @@ export class SceneClock {
   holdAt(position, now=this.now()) {
     this.base=clamp(Number(position)||0,0,this.end);this.anchor=now;this.rate=0;this.running=false;this.stalled=true;
   }
+  // Initial presentation was witnessed at zero. The first accepted host
+  // release starts there; later samples correct a normal poll's small delay
+  // without a jump when the temporary two-seat startup plan is retired.
+  startFromZero(now=this.now()){
+    this.base=0;this.anchor=now;this.rate=1;this.running=true;this.stalled=false;
+  }
   // sent/received are performance.now() on THIS client. Call on current
   // snapshots only. Loading, choice, and either player's pause stop both clocks.
   sample(s, sent, received = this.now()) {

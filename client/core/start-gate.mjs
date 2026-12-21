@@ -19,6 +19,15 @@ export class StartGate {
   }
   return this.late?'late':'go';
  }
- position(now){return this.stage==='go'&&!this.late?Math.max(0,now-this.due):0;}
- lead(now){return this.stage==='go'&&!this.late?Math.max(0,this.due-now):null;}
+ // The GO proposal/deadline is revocable. Only the matching authoritative
+ // playing snapshot can open either output. A late commit uses the server's
+ // existing, bounded 1x replay instead of cutting into the beginning.
+ release(s,age=0){
+  if(this.stage!=='go'||this.late||this.queued||s.startPlan?.id!==this.id||s.sceneRev!==this.rev||
+     s.phase!=='playing'||s.paused||s.self?.needsLoad||s.self?.recovery||!Number.isFinite(s.elapsedMs))return false;
+  // Absorb a normal poll's delay from a real zero frame via the scene clock's
+  // gradual correction. Beyond the ordinary clock's 400 ms drift limit ask for per-seat recovery.
+  if(Math.max(0,s.elapsedMs)+Math.max(0,age)>400){this.late=true;return false;}
+  this.queued=true;return true;
+ }
 }
