@@ -22,4 +22,5 @@ class ReturnOutcomes(unittest.TestCase):
    else:self.assertNotIn('asya',q['actors']);self.assertFalse(any(v[1] for v in q['props']['r7_shoulder_throw']['visible']))
   self.assertGreater(dist(lenses[0][0][1:4],lenses[1][0][1:4]),1.5)
  def test_wound(self):self.check('wound')
+ def test_loss(self):self.check("loss")
 if __name__=='__main__':unittest.main()

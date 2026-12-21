@@ -79,6 +79,17 @@ def alter(root,n,kind):
   rot=(ang-20)*(1-release);rows.append([t,xx,yy,z,0,0,rot]);f=at([(0,1),(5 if sitting else 9.35,1),(5.55 if sitting else 9.91,0),(10,0)],t)[0];contact.append([t,xx-.038*cos(radians(rot)),yy-.038*sin(radians(rot)),z-.012,f]);
  p['record_pouch']=tr(*rows);bundle(wr,'r',contact)
  end=p['field_recorder']['transform'][-1][1:];p['field_recorder']={'transform':[[0,*end],[10,*end]]}
+ if not sitting:
+  # Swing with the object as the worker brings it out through the group. The
+  # first witness sees the outer knuckles and the wet sleeve; the second keeps
+  # a wider three-quarter view of the pause and the shelf beyond it.
+  lens=q['camera'][:2];end=q['camera'][-1]
+  for t in (2.65,3.8,5.25,6.65,7.7,8.65,9.20):
+   x,y,ang=at(wr['root'],t);px,py,pz,*_=at(p['record_pouch']['transform'],t);u,v=cos(radians(ang)),sin(radians(ang));fwd=(v,-u)
+   across,forward=(-.80,.97) if n==5 else (.10,1.48)
+   ex=x+across*u+forward*fwd[0];ey=y+across*v+forward*fwd[1];gx=(px*.70+x*.30);gy=(py*.70+y*.30)
+   lens.append([t,round(ex,6),round(ey,6),1.43 if n==5 else 1.57,round(gx,6),round(gy,6),1.26 if n==5 else 1.35,40 if n==5 else 46]);
+  q['camera']=lens+[end]
  # Corpses do not animate and there is no revived point of view or private portrait.
  g['dressing']={'model':V+'e09_return_care_'+seat+'.glb'};g['variantOnly']=True;g['performances']={('W' if sitting else 'L'): {}};name=V+f'clips/e09_return_care_{n:02}.json';write(root/name,q);g['clip']=name;return g
 
