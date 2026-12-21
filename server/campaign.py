@@ -395,6 +395,9 @@ class Campaign:
         """
         if not base or 'familyCallCut' not in base:
             return base
+        if 'callTakes' in base:
+            from .family_call import choose
+            return choose(base, raw['id'], world)
         shot = raw['id']
         cut = base['familyCallCut']
         if (shot not in ('E10.S04.P01', 'E10.S04.P02', 'E10.S04.P03',
