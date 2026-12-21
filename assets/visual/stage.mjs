@@ -35,6 +35,16 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='e07_garage'){
+  scene.background=new T.Color('#595e54');scene.fog=null;if(environment){scene.environment=environment;scene.environmentIntensity=.37;}
+  scene.add(new T.HemisphereLight(0xc5d5e0,0x939181,.40));
+  for(const [x,y] of [[-2.29,-3.95],[1.71,-.66],[-2.29,2.52],[1.71,5.86]]){
+   const f=new T.SpotLight(0xebf0dd,30,9,.81,.62,2);f.position.copy(B(x,y,3.07));f.target.position.copy(B(x*.18,y,.02));scene.add(f,f.target);
+  }
+  const sky=addLight(scene,'dir',0xd1dfef,.93,[-1.11,-7.3,3.06],[.24,2.08,.72]);sky.castShadow=true;sky.shadow.mapSize.set(1536,1536);
+  Object.assign(sky.shadow.camera,{left:-5.5,right:5.5,top:7,bottom:-7,near:.12,far:16});sky.shadow.normalBias=.008;sky.shadow.bias=-.0002;
+  return;
+ }
  if(mood==='e07_training'){
   scene.background=new T.Color('#505a52');scene.fog=null;if(environment){scene.environment=environment;scene.environmentIntensity=.25;}
   scene.add(new T.HemisphereLight(0xbad2e0,0x897260,.42));
