@@ -59,6 +59,28 @@ class ReversedAccounts(unittest.TestCase):
    for name,prop in before['props'].items():
     if 'transform' in prop:self.assertTrue(adjacent(prop['transform'][-1][1:],after['props'][name]['transform'][0][1:]))
    self.assertEqual(bool(shot['visual'].get('portraits')),role=='denis')
+ def test_exit_resolves_both_real_seats_into_the_following_scene(self):
+  for role,nums in [('denis',(3,5,3)),('vera',(4,6,4))]:
+   mid,exit_,next_=nums
+   view=self.c.project('E09.S02V',role,self.w,{},lambda p:p)
+   self.assertEqual(sum(sh['durationMs'] for sh in view['shots']),47000)
+   self.assertEqual([sh['visual']['clipUrl'] for sh in view['shots']],
+                    [f'assets/visual/clips/e09_accounts_iv_{n:02}.json' for n in (mid-2,mid,exit_)])
+   shot=view['shots'][-1]
+   self.assertEqual((shot['atMs'],shot['durationMs']),(32000,15000))
+   self.assertEqual(bool(shot['visual'].get('portraits')),role=='denis')
+   files=[read(ROOT/self.art[key]['clip']) for key in
+          (f'E09.S02V.P{mid:02}',f'E09.S02V.P{exit_:02}',f'E09.S03.P{next_:02}')]
+   for last,first in zip(files,files[1:]):
+    self.assertTrue(adjacent(last['camera'][-1][1:],first['camera'][0][1:]))
+    for who,a in last['actors'].items():
+     b=first['actors'][who]
+     self.assertTrue(adjacent(a['root'][-1][1:],b['root'][0][1:]),who)
+     for side in ('l','r'):
+      self.assertTrue(adjacent(a['feet'][side][-1][1:],b['feet'][side][0][1:]),(who,side))
+    for name,p in last['props'].items():
+     if 'transform' in p and name in first['props']:
+      self.assertTrue(adjacent(p['transform'][-1][1:],first['props'][name]['transform'][0][1:]),name)
  def test_wounded_voice_keeps_seat_without_spawning_body(self):
   import copy
   w=copy.deepcopy(self.w);w['status']['denis']='wounded';w['status']['asya']='dead'
