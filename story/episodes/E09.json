@@ -5047,6 +5047,31 @@
           "speaker": "asya",
           "text": "Со мной остался один. Не закрывай журнал.",
           "bus": "radio"
+        },
+        {
+          "id": "E09.S05.F010",
+          "fxId": "FX.33",
+          "atMs": 9640,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "loss"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "wound"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ],
       "outcomes": [
