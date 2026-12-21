@@ -1,0 +1,93 @@
+{
+  "geometry": [
+    {
+      "actor": 21,
+      "selectedCards": 8,
+      "tJunctionsAvoidedAtAdjacentCards": 11,
+      "maxShiftMm": 3.985,
+      "insideSamplesAfter": 0,
+      "checkedInteriorProbes": 192,
+      "newTriangles": 124,
+      "oldBinaryExact": true,
+      "textureAndShadeUntouched": true,
+      "originalVerticesPreserved": 972,
+      "movedOriginalVertices": 11,
+      "addedVertices": 62,
+      "textureRigSkinClothesAndMaterialsExact": true,
+      "beforeSHA256": "fdeefb112c5e739336a38f391e8d4c00b02a612e2a39584f6e1bf449df853b64",
+      "afterSHA256": "38740de44abca95ac95b9e59190cff94a3ed17188276b9d1dfee301b499495bf"
+    },
+    {
+      "actor": 22,
+      "selectedCards": 20,
+      "tJunctionsAvoidedAtAdjacentCards": 30,
+      "maxShiftMm": 4.45,
+      "insideSamplesAfter": 12,
+      "checkedInteriorProbes": 480,
+      "newTriangles": 315,
+      "oldBinaryExact": true,
+      "textureAndShadeUntouched": true,
+      "originalVerticesPreserved": 1663,
+      "movedOriginalVertices": 25,
+      "addedVertices": 161,
+      "textureRigSkinClothesAndMaterialsExact": true,
+      "beforeSHA256": "570fa7fc14111b8f3fc06331c11f8b68e6414aa42ba87f9bbfba34377c95ce6e",
+      "afterSHA256": "74141e3fedbd8fa89245dd14c2afe4ecef517392186bd95ef9d8cfdffa402633"
+    }
+  ],
+  "shots": [
+    {
+      "shot": "E05.S06.P01",
+      "seat": "denis",
+      "ms": 0,
+      "physicalResolution": [
+        704,
+        396
+      ],
+      "capture": "isolated High software renderer, no audio, no scaling",
+      "roi": [
+        224,
+        25,
+        253,
+        35
+      ],
+      "before": {
+        "warmPixels": 35,
+        "warmWithFiveDarkNeighbours": 12
+      },
+      "after": {
+        "warmPixels": 0,
+        "warmWithFiveDarkNeighbours": 0
+      }
+    },
+    {
+      "shot": "E05.S06.P02",
+      "seat": "vera",
+      "ms": 0,
+      "physicalResolution": [
+        704,
+        396
+      ],
+      "capture": "isolated High software renderer, no audio, no scaling",
+      "roi": [
+        310,
+        46,
+        332,
+        66
+      ],
+      "before": {
+        "warmPixels": 80,
+        "warmWithFiveDarkNeighbours": 11
+      },
+      "after": {
+        "warmPixels": 44,
+        "warmWithFiveDarkNeighbours": 4
+      }
+    }
+  ],
+  "limitations": [
+    "E05 visual focus only",
+    "live motion and audio not signed off",
+    "edge pores still visible at low resolution, especially Vera"
+  ]
+}
