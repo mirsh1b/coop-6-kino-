@@ -85,6 +85,7 @@ def run(args):
                     opts = SimpleNamespace(
                         origin=origin, build=revision, output=output, checkpoint=profiles,
                         only_scene=args.scene, capture=args.capture, mode="targeted film",
+                        native_diagnostics=getattr(args,"native_diagnostics",False),
                         browser=args.browser, indices=(), width=args.width, height=args.height,
                         load_timeout=args.load_timeout, budget_seconds=args.budget_seconds,
                         stall_seconds=args.stall_seconds, film_driver=film.drive,
@@ -109,6 +110,7 @@ if __name__ == "__main__":
     p.add_argument("--scene", required=True)
     p.add_argument("--recipe", default="a")
     p.add_argument("--browser", required=True)
+    p.add_argument("--native-diagnostics", action="store_true", help="measure isolated host, callback and native High stage timings; does not drive the clock")
     p.add_argument("--extended-cut", action="store_true", help="specifically review a legacy extended route; the default mirrors a new game")
     p.add_argument("--capture", action="store_true")
     p.add_argument("--width", type=int, default=1280)

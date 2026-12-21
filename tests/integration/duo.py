@@ -28,7 +28,7 @@ def boundary_snapshot(d):
          'reasons':[s for s in d.get('pauseReasons',[]) if s in ('background','connection','drift','media','manual','loading','recovery')],
          'recovery':{k:v for k,v in (rec or {}).items() if k in ('sceneRev','fromMs','toMs','ready') and isinstance(v,(bool,float,int))} if isinstance(rec,dict) else None}
 def engine_report(raw):
- allowed={'stageBackend','stageBuffer','stageFrameCount','stageCalls','stageTriangles'}
+ allowed={'stageBackend','stageBuffer','stageFrameCount','stageCalls','stageTriangles','stagePoseMaxMs','stageSubmitMaxMs','stageSampleCount'}
  return {'geometry':{k:str(v)[:48] for k,v in (raw.get('geometry') or {}).items() if k in allowed},
          'renderWindows':[{k:v for k,v in m.items() if k in ('rev','kind','width','height','backend','n','fps','p95','max','over100','windowMs') and isinstance(v,(str,float,int))} for m in raw.get('windows',[])][-300:]}
 
