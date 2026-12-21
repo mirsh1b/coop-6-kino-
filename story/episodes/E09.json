@@ -109,10 +109,102 @@
                   "flag.take.denis",
                   "timur"
                 ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
               }
             ]
           },
-          "variant": "PRE",
+          "variant": "Nsafe_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "МАЯК",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.M",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-M",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "timur"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tpre",
           "frame": "archive",
           "sourceChapter": "E08",
           "callSign": "МАЯК",
@@ -146,10 +238,102 @@
                   "flag.take.denis",
                   "denis"
                 ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
               }
             ]
           },
-          "variant": "PRE",
+          "variant": "Nsafe_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "КЛЁН",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.K",
+          "visibility": "denis",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-K",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.denis",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tpre",
           "frame": "archive",
           "sourceChapter": "E08",
           "callSign": "КЛЁН",
@@ -183,10 +367,102 @@
                   "flag.take.vera",
                   "asya"
                 ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
               }
             ]
           },
-          "variant": "PRE",
+          "variant": "Nsafe_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "РЫСЬ",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.R",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-R",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "asya"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tpre",
           "frame": "archive",
           "sourceChapter": "E08",
           "callSign": "РЫСЬ",
@@ -220,10 +496,102 @@
                   "flag.take.vera",
                   "vera"
                 ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "safe"
+                ]
               }
             ]
           },
-          "variant": "PRE",
+          "variant": "Nsafe_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "wound"
+                ]
+              }
+            ]
+          },
+          "variant": "Nwound_Tpre",
+          "frame": "archive",
+          "sourceChapter": "E08",
+          "callSign": "ВЕГА",
+          "sourceTakeId": "E08.T01",
+          "sourceOffsetMs": 85000,
+          "insert": {
+            "kind": "archive",
+            "title": "АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА",
+            "lines": [
+              "Запись предыдущей операции."
+            ]
+          }
+        },
+        {
+          "id": "E08.T01.V",
+          "visibility": "vera",
+          "kind": "stage",
+          "atMs": 10000,
+          "durationMs": 5000,
+          "cameraId": "take-V",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "state.timur",
+                  "dead"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.take.vera",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.dark.nina",
+                  "loss"
+                ]
+              }
+            ]
+          },
+          "variant": "Nloss_Tpre",
           "frame": "archive",
           "sourceChapter": "E08",
           "callSign": "ВЕГА",

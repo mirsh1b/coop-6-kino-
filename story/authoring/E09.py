@@ -16,9 +16,11 @@ def build():
     b.pair(s,7,10,20,'pump','Тимур на своём живом канале. Если в прошлой операции отменили его полевую работу, он остаётся за столом в госпитале; никаких шагов на раненой ноге. Смотрит на светлую полоску, сжимает и разжимает пальцы, наконец договаривает.','У каждого своя линия.','Слышна самостоятельная реакция знакомого человека.','Здесь не учат отвечать как на экзамене.',liveT,'T')
     for seat,options in [('denis',[('timur','M','МАЯК'),('denis','K','КЛЁН')]),('vera',[('asya','R','РЫСЬ'),('vera','V','ВЕГА')])]:
         for who,letter,tag in options:
-            cond=allof(state('timur','dead'),F('take.'+seat,who))
-            b.shot(s,0,10,15,seat,'take-'+letter,'blackout','Оба видят только ранее разрешённую собственную запись отм. 85–90 секунд того же дубля. Тимур реально договаривает, прежде чем чья-либо камера упала.','Крупный заголовок АРХИВ. Отметка белой полосы реальна.','После последних слов воспроизведение остановлено.',cond,'PRE',id='E08.T01.'+letter)
-            s['shots'][-1].update(frame='archive',sourceChapter='E08',callSign=tag,sourceTakeId='E08.T01',sourceOffsetMs=85000,insert={'kind':'archive','title':'АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА','lines':['Запись предыдущей операции.']})
+            # Only the precise 85–90s of this seat's previously recorded middle take.
+            for previous in ('safe','wound','loss'):
+                cond=allof(state('timur','dead'),F('take.'+seat,who),F('dark.nina',previous))
+                b.shot(s,0,10,15,seat,'take-'+letter,'blackout','Оба видят только ранее разрешённую собственную запись отм. 85–90 секунд того же дубля. Тимур реально договаривает, прежде чем чья-либо камера упала.','Крупный заголовок АРХИВ. Отметка белой полосы реальна.','После последних слов воспроизведение остановлено.',cond,'N'+previous+'_Tpre',id='E08.T01.'+letter)
+                s['shots'][-1].update(frame='archive',sourceChapter='E08',callSign=tag,sourceTakeId='E08.T01',sourceOffsetMs=85000,insert={'kind':'archive','title':'АРХИВ • ПОСЛЕДНЯЯ ПЕРЕДАЧА','lines':['Запись предыдущей операции.']})
     b.pair(s,9,15,20,'pump','Возвращение к текущему пульту, мёртвый канал не загорается. Лида кладёт ленту с позывным возле пустого гнезда.','Свою гарнитуру держит настоящий командир.','У исходной камеры снята метка живого эфира.','Голос воспоминания больше не повторяется.',state('timur','dead'),'Z')
     b.say(s,10.4,157,'timur','У белой полосы я испугался собственного позывного. Теперь мне легче сказать, что я вижу, а чего нет.','both','radio',when=liveT)
     s['cues'].append(dict(id='E09.S01.AR1',lineId='E08.L027',atMs=12105,visibility='both',speaker='timur',text='Я у белой полосы. Слушаю.',bus='radio',archive=True,when=state('timur','dead')))

@@ -18,7 +18,7 @@ class E09(unittest.TestCase):
   self.assertEqual(sum(bool(v.get('decision')) for v,_ in out),4)
   return out[-1][1],out
  def start(self,**flags):
-  w=World(flag={'take.denis':'denis','take.vera':'vera','signal':1,'crew17':'betray','pap.release':False,'pap.corrected':False,**flags})
+  w=World(flag={'take.denis':'denis','take.vera':'vera','dark.nina':'safe','signal':1,'crew17':'betray','pap.release':False,'pap.corrected':False,**flags})
   return w
  def test_both_posts_and_healthy_replacements(self):
   for inside in SEATS:
