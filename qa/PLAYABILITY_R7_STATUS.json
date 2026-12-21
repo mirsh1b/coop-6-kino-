@@ -1,20 +1,21 @@
 {
   "schema": 1,
-  "asOfUtc": "2026-12-21T18:42:30.293817+00:00",
-  "measuredCommit": "4e767b1ab6f34526e36d73851bd7f64328fc274d",
-  "microcommitsSincePreviousSession": 44,
+  "asOfUtc": "2026-12-21T19:17:48.188639+00:00",
+  "measuredCommit": "21a3fc72e3a6f2113c7f3b51396237fd0fc3f395",
+  "microcommitsSincePreviousSession": 89,
   "runtimeWindow": {
     "startedUtc": "2026-12-21T18:01:30Z",
     "stopUtc": "2026-12-21T20:01:30Z",
     "priorHistoricalRemainderMinutesApprox": 71,
-    "priorRemainderIsNotAdded": true
+    "priorRemainderIsNotAdded": true,
+    "remainingAtSnapshotMinutes": 43.7
   },
   "coverage": {
     "declaredStageShots": 680,
-    "highStageGrants": 526,
+    "highStageGrants": 609,
     "canonicalScenes": 61,
-    "completeModelGrants": 52,
-    "partialModelGrants": 9
+    "completeModelGrants": 56,
+    "partialModelGrants": 5
   },
   "meaning": "High model/cast/clip references by authored positions, not permission for all reachable saves and not audiovisual acceptance. A formally complete scene may have a conditional projection that omits its visual.",
   "revision7FullyAcceptedCanonicalScenes": 0,
@@ -72,6 +73,67 @@
       "durationSec": 56,
       "capture": true,
       "restriction": "blocked line of sight confirmed independently on one role; retest required"
+    },
+    {
+      "scene": "E10.S08",
+      "cut": "085353f",
+      "backend": "SwiftShader",
+      "wallSec": 240.13,
+      "cursorSec": 25.841,
+      "durationSec": 28,
+      "holdSec": 201.39,
+      "accepted": false
+    },
+    {
+      "scene": "E10.S08",
+      "cut": "085353f",
+      "backend": "Mesa llvmpipe",
+      "wallSec": 29,
+      "cursorSec": 28,
+      "durationSec": 28,
+      "holdSec": 0,
+      "physicalMedianFrameGapMsByRole": [
+        475,
+        467
+      ],
+      "accepted": false,
+      "restriction": "Both actual end cards reached; software render does not prove fluid movement, precise sync, Windows or Radmin."
+    },
+    {
+      "scene": "E08.S03",
+      "cut": "4237860",
+      "backend": "SwiftShader",
+      "wallSec": 220.08,
+      "cursorSec": 31.626,
+      "durationSec": 45,
+      "holdSec": 183.32,
+      "accepted": false
+    },
+    {
+      "scene": "E06.S02",
+      "cut": "4a64b5e",
+      "backend": "SwiftShader",
+      "wallSec": 300.11,
+      "cursorSec": 26.542,
+      "durationSec": 56,
+      "accepted": false,
+      "restriction": "Earlier lens crossing no longer visible on first view; second role has cropped faces in later movement."
+    },
+    {
+      "scene": "E07.S04",
+      "cut": "4a64b5e",
+      "restriction": "Both real recordings survived an infrastructure interruption. One role has a large foreground head; a different role has misaligned hand/prop. Incomplete."
+    },
+    {
+      "scene": "E10.S04",
+      "cut": "d36fcea",
+      "backend": "Mesa llvmpipe",
+      "wallSec": 49.62,
+      "cursorSec": 44.5,
+      "durationSec": 44.5,
+      "holdSec": 3.65,
+      "accepted": false,
+      "restriction": "Both roles reached following scene. Independent viewing found foreground occlusion and an unconvincing static insert; subsequent repair and rescreening required."
     }
   ],
   "audio": {
@@ -83,8 +145,9 @@
     "actualListeningAvailableOnTestRunner": false
   },
   "platform": {
-    "render": "software WebGL on two independent Chromium clients",
-    "hardwareWindowsRadminVerified": false
+    "render": "Full High native WebGL, two independent Chromium seats. SwiftShader and Mesa llvmpipe observed on the cloud hardware.",
+    "hardwareWindowsRadminVerified": false,
+    "desktop30fpsAt1080Proven": false
   },
   "productionOrder": [
     "all 61 reachable populated scenes, all roles",
@@ -98,5 +161,11 @@
     "M3": "route timing, E10, true archives and conditional branches",
     "M4": "E08/E09 physical staging and repeated moving check",
     "M5": "game audio, E07/E09, actual field/HQ cast"
-  }
+  },
+  "coverageNote": "Static complete is not a screening. Before the new conditional call staging, 9 of 17 standard recipes reached both roles with no set on that scene; by d36fcea all 17 have the three role-appropriate visual grants on both cuts. Additional optional and legacy paths still require actual playback. The collector does not treat the mere existence of a ticket as optical or audio acceptance.",
+  "openGate": [
+    "Copy and re-test the individual role-specific fixes.",
+    "Review every old and new scene, decisions, sound, smooth motion and both viewpoints; sign an independent second review.",
+    "Check a real two-PC Windows/Radmin session and final offline package before delivery. No final ZIP produced."
+  ]
 }
