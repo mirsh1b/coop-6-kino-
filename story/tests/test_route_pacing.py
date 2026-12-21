@@ -5,20 +5,34 @@ Two players answer one joint prompt: count that wall interval once, not once per
 import argparse
 import hashlib
 import json
+import re
 import unittest
 from collections import Counter, defaultdict
 
-from route_oracle import BASE, SEATS, load, play, ranges_ms, visible
+from route_oracle import BASE, SEATS, active_timeline, load, play, ranges_ms, visible
 
 
 def route_summary(recipe, discussion_ms=15000, root=BASE):
     if discussion_ms < 0:
         raise ValueError("negative discussion allowance")
     chapters = defaultdict(Counter)
+    audible_guests = set()
+    participation_chapters = set()
 
     def visit(scene, world):
         c = chapters[scene["chapter"]]
-        c["film_ms"] += scene["durationMs"]
+        # Follow the normal picture for each seat, not alternative cameras. The
+        # oracle rejects a gap/overlap or a cut ending before its companion.
+        ends = [active_timeline(scene, world, seat)[-1][1] for seat in SEATS]
+        c["film_ms"] += max(ends)
+        for cue in scene["cues"]:
+            if cue.get("lineId") and re.fullmatch(r"g[0-9]{2}", cue.get("speaker", "")):
+                if any(visible(cue, world, seat) for seat in SEATS):
+                    audible_guests.add(cue["speaker"])
+        counted = ranges_ms(scene["edit"].get("participation", {}).get("g02", []))
+        c["principal_screen_ms"] += counted
+        if counted:
+            participation_chapters.add(scene["chapter"])
         c["action_film_ms"] += ranges_ms(scene["edit"]["action"])
         choice = scene.get("decision")
         if choice:
@@ -42,6 +56,9 @@ def route_summary(recipe, discussion_ms=15000, root=BASE):
     discussion = (total["primary"] + total["followups"]) * discussion_ms
     return {"chapters": {ep: dict(c) for ep, c in sorted(chapters.items())},
             "film_ms": total["film_ms"], "credits_in_film_ms": total["credits_in_film_ms"],
+            "audible_guest_count": len(audible_guests),
+            "principal_appearance_chapters": len(participation_chapters),
+            "principal_screen_ms": total["principal_screen_ms"],
             "primary": total["primary"], "followups": total["followups"],
             "assumed_discussion_ms": discussion, "projected_ms": total["film_ms"] + discussion,
             "action_film_ms": total["action_film_ms"],
@@ -74,6 +91,8 @@ class RoutePacing(unittest.TestCase):
                 recipe = json.loads((BASE / "tests" / "routes" / (name + ".json")).read_bytes())
                 r = route_summary(recipe)
                 self.assertEqual(len(r["chapters"]), 10)
+                self.assertEqual((r["audible_guest_count"], r["principal_appearance_chapters"],
+                                  r["principal_screen_ms"]), (15, 5, 840000))
                 self.assertEqual((r["film_ms"], r["credits_in_film_ms"]), (2700000, 28000))
                 self.assertEqual((r["primary"], r["followups"]), (40, count))
                 self.assertEqual(r["projected_ms"], 3300000 + count * 15000)
