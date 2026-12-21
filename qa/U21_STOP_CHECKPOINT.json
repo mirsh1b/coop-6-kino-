@@ -1,0 +1,132 @@
+{
+  "role": "U",
+  "scope": "frozen, no further work without direct instruction; production effort 390 maximum; +90 declined",
+  "snapshot": "836624eea93cd3ee435e37f6be3011da83f172fc",
+  "technicalCount": {
+    "declaredStageShots": 672,
+    "highStageGrants": 429,
+    "canonicalScenes": 61,
+    "completeModelGrants": 39,
+    "partialModelGrants": 22
+  },
+  "normalRoute": {
+    "revision": "836624eea93cd3ee435e37f6be3011da83f172fc",
+    "recipe": "a",
+    "pairedDesignMs": 2700000,
+    "pairedStageMs": 2700000,
+    "firstGap": null,
+    "fullyStagedOrdinaryNodes": 62,
+    "byChapter": {
+      "E01": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E02": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E03": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E04": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E05": {
+        "stagedMs": 540000,
+        "plannedMs": 540000
+      },
+      "E06": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E07": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E08": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E09": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      },
+      "E10": {
+        "stagedMs": 240000,
+        "plannedMs": 240000
+      }
+    },
+    "missingIntervals": [],
+    "audioVisualAcceptance": false,
+    "scope": "Intersection of two normal film paths, including authored inserts. No optional camera or replay is added to time."
+  },
+  "lastSix": {
+    "E02.S05": {
+      "revision": "5509d141c1278f24ad764c077e5c06447f756752",
+      "measured": "224 замера; ближний унаследованный зазор дверцы до 49,3мм"
+    },
+    "E10.S03": {
+      "revision": "27b4a42aee8b187477d672fbb0ad4cba7a8d64c0",
+      "measured": "228 поз/404 хвата, 4 достижимых входа, 8 ролевых проекций"
+    },
+    "E10.S05": {
+      "revision": "99af65a9182d4a1b7a7aa772ec8a77b6f10619d7",
+      "measured": "115 замеров ≤0,216мм, W на b; отрицательные выдачи проверены"
+    },
+    "E08.S02": {
+      "revision": "5cc9fcf48e70a573b58dc091ece6e4a056d43cf8",
+      "measured": "две исходные камеры K/V; 362 позы, 11/12 целей в кадре, ранняя метка V за стойкой"
+    },
+    "E07.S03": {
+      "revision": "3ead75bbfe22ee1adad812ac87d3e43508a79515",
+      "measured": "232 позы, конец и действительное прошлое R2, не подтверждён слухом"
+    },
+    "E10.S01": {
+      "revision": "44fb10a63368a9806dde92d3bf3ac41201e1b873",
+      "measured": "228 поз, 30 контактов с листом ≤0,31 мм, 84 с коробкой ≤3,47 мм; обе независимые исторические переменные"
+    }
+  },
+  "formalAcceptance": {
+    "acceptedCanonicalScenes": 0,
+    "physicalWindowsRadmin": false,
+    "artisticHumanListening": false,
+    "normalSpeedFullPair": false,
+    "finalZip": false
+  },
+  "gate": {
+    "revision": "836624eea93cd3ee435e37f6be3011da83f172fc",
+    "registeredRows": 657,
+    "unresolvedIssues": 35,
+    "blockingIssueCount": 34,
+    "blockingChecks": [
+      "accepted_row_inventory_missing",
+      "current_two_role_witness_inventory_missing",
+      "missing_actual_listening_both_mixes",
+      "missing_actual_motion_both_views",
+      "missing_all_variants_second_reviewer",
+      "missing_chosen_role_private_media",
+      "missing_complete_reachable_inventory",
+      "missing_full_two_client_run",
+      "missing_marked_open_differences_resolved",
+      "missing_playback_without_scene_loss_or_blocking_freezes",
+      "missing_three_visible_rank_kits_on_both_leads_and_after_reconnect",
+      "missing_two_clean_windows_extractions",
+      "missing_two_distinct_completed_routes",
+      "missing_u_critical_scene_replays",
+      "missing_unique_stable_voice_for_every_speaker",
+      "missing_windows_network_two_clients",
+      "open_or_partly_retested_issues",
+      "per_view_evidence_incomplete",
+      "review_candidate_mismatch",
+      "tested_archive_missing",
+      "two_role_inventory_missing"
+    ],
+    "readyForFinalUReview": false,
+    "archiveCreated": false
+  },
+  "timestampUtc": "2026-12-21T13:29:26.568233+00:00",
+  "activeMinutesAtCheck": 384,
+  "authorizedMaximum": 390
+}
