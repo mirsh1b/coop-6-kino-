@@ -89,8 +89,26 @@ def lampkit(root):
  name='take_lamp_dock';x,y=-.021,4.00
  w.tube(name,'subframe',(x,y,.012),(x,y,.99),.011,12)
  for dx,dy in ((.09,.063),(-.079,.066),(-.009,-.092)):w.tube(name,'subframe',(x,y,.167),(x+dx,y+dy,.012),.0091,8)
+ # A weathered, flush threshold insert and writing pencil are everyday visible
+ # set furniture in all takes. The pencil starts on the actual moving sheet.
+ w.mat('pencilwood','c3ac75',.80,0);w.mat('pencillack','857445',.54,.02);w.mat('graphite','44424b',.46,.12)
+ w.mat('silltimber','625749',.91,0);w.mat('sillgrain','797165',.88,0);w.mat('sillrim','3e3930',.85,.06)
+ n='take_sill_board';sx,sy=3.19,4.775
+ w.box(n,'silltimber',(sx,sy,.009),(.537,.196,.016))
+ for i in range(7):
+  yy=sy-.077+i*.023
+  w.tube(n,'sillgrain',(sx-.254+(.034 if i%2 else 0),yy,.017),(sx+.20+(i%3)*.016,yy+(i%3-1)*.006,.017),.0014,6)
+ for dx in (-.239,.239):
+  w.tube(n,'sillrim',(sx+dx,sy+.070,.0155),(sx+dx,sy+.070,.018),.005,8)
+ n='take_graphite';x,y,z=-.052,-.014,.007
+ w.tube(n,'pencillack',(x,y,z),(x+.116,y+.016,z),.0044,6)
+ w.tube(n,'pencilwood',(x+.116,y+.016,z),(x+.127,y+.0175,z),.0044,6,.0012)
+ w.tube(n,'graphite',(x+.127,y+.0175,z),(x+.130,y+.018,z),.0012,6,.0003)
  path=root/(V+'e08_take_props.glb');w.emit(path)
  raw=path.read_bytes();n=struct.unpack_from('<I',raw,12)[0];g=json.loads(raw[20:20+n]);b=raw[20+n:]
+ page=next(x for x in g['nodes'] if x['name']=='night_nina_page')
+ pencil=next(i for i,x in enumerate(g['nodes']) if x['name']=='take_graphite')
+ page.setdefault('children',[]).append(pencil);g['scenes'][g['scene']]['nodes'].remove(pencil)
  lights=[dict(type='spot',color=[.70,.83,.97],intensity=12.8,range=4.7,spot={'innerConeAngle':.238,'outerConeAngle':.564})]
  k=len(g['nodes']);parent=next(x for x in g['nodes'] if x['name']=='night_hand_lamp');parent['children']=[k]
  # glTF -Z along Blender +Y; rotate 180 degrees vertically to point down local -Y toward the scene.
