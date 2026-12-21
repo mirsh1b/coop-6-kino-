@@ -1,0 +1,5 @@
+import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
+const root=path.resolve(process.argv[2]||'.');const s=fs.readFileSync(path.join(root,'tools/art_units/e05_transfer_metric_helpers.mjs'),'utf8').replace("j('art/units/E05.json').shots[sid]","j('art/units/E10.json').shots[sid.split('|')[0]].callTakes['family/'+sid.split('|')[1]]");const {setup}=await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));let shared=new Set(),results={};
+for(const kin of ['nina','anton','home'])for(const off of [3,4]){
+ const h=await setup('E10.S04.P0'+off+'|'+kin);assert.equal(Object.keys(h.actors).length,0);const map=kin==='nina';let clear=0;shared.add(JSON.stringify(h.raw.camera));const n=map?'child_map':'bridge_piers';for(let j=0;j<=18;j++){const t=j;h.present(t);const v=h.read(n,map?-.072:-.10,.307,map?.876:.982,false);if(Math.abs(v[0])<.9&&Math.abs(v[1])<.9&&!v[2])clear++;}results[kin+off]=clear;assert(clear>=12,'household item hidden');if(map)assert(!h.sc.getObjectByName('bridge_piers'));else assert(!h.sc.getObjectByName('child_map'));
+}assert(shared.size===6);console.log(results);
