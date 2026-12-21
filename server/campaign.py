@@ -5,6 +5,7 @@ import json
 import math
 import re
 from pathlib import Path
+from server.e06_shoreline import shoreline_cut
 
 from .rules import ROLES, StoryError, apply_effects, credit_style, key, matches, personal_statistics
 
@@ -462,6 +463,7 @@ class Campaign:
                 shot["url"] = grant(raw["url"].lstrip("/"))
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
             visual = self._closing_archive_desk(visual, raw["id"], world)
+            visual = shoreline_cut(visual, raw["id"], world)
             visual = self._family_call_stage(visual, raw, world)
             if raw.get("sourceTakeId") and not shot.get("sourceTakeId"):
                 # Missing historical coverage can never grant a future take file.
