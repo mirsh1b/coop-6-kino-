@@ -341,6 +341,24 @@ class Campaign:
         return {**base, **_pick(selected,("clip","portraits"))}
 
     @staticmethod
+    def _print_post(base, shot_id, world):
+        if not base or 'insideVeraCut' not in base:
+            return base
+        from .inside_post import paths, requires_own_station
+        cut = base['insideVeraCut']
+        try:
+            paths(shot_id, cut)
+        except ValueError as exc:
+            raise StoryError("invalid print station cut") from exc
+        flags = world.get('flags')
+        if not isinstance(flags, dict) or flags.get('inside') != 'vera':
+            return base  # existing primary lens remains valid for old saves
+        # Never inherit the other desk's previously unguarded screen. An
+        # artist may add explicitly scoped rows to regular host-only portraits.
+        portraits = [p for p in base.get('portraits', []) if isinstance(p, dict) and requires_own_station(p.get('when'))]
+        return {**base, **cut, 'portraits': portraits}
+
+    @staticmethod
     def _closing_archive_desk(base, shot_id, world):
         """One saved E05 result selects one physical closing take on the host.
         IDs, timeline, choice and saves stay unchanged. No state table is projected.
@@ -464,6 +482,7 @@ class Campaign:
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
             visual = self._closing_archive_desk(visual, raw["id"], world)
             visual = shoreline_cut(visual, raw["id"], world)
+            visual = self._print_post(visual, raw["id"], world)
             visual = self._family_call_stage(visual, raw, world)
             if raw.get("sourceTakeId") and not shot.get("sourceTakeId"):
                 # Missing historical coverage can never grant a future take file.

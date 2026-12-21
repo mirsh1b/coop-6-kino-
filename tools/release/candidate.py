@@ -89,6 +89,14 @@ def published_visual_media(art,episodes):
                     or not isinstance(d['model'],str) or not re.fullmatch(r'/?assets/visual/[A-Za-z0-9_-]{1,96}\.glb',d['model'])):
                 raise ValueError('invalid packaged dressing model')
             add(d['model'])
+        if 'insideVeraCut' in v:
+            # Runtime and package use the same local-only two-asset contract.
+            # candidate.py may be called directly from outside its checkout.
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0,str(ROOT))
+            from server.inside_post import paths as print_paths
+            alternate_clip, alternate_dress = print_paths(shot_id,v['insideVeraCut'])
+            add(alternate_clip);add(alternate_dress)
         if 'archiveToneCuts' in v:
             # Masks are applied by the host; all three real alternate takes
             # must ship, but arbitrary hidden paths are never collected.
