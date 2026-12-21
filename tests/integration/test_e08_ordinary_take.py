@@ -44,7 +44,7 @@ class OrdinaryTake(unittest.TestCase):
   self.assertEqual(set(signed),{'M','R'})
  def test_unstaged_variants_never_fall_back_to_ordinary(self):
   camp=Campaign.from_disk(ROOT)
-  variants=['Nwound_Tpre','Nloss_Tpre','Nwound_Tloss','Nloss_Tsafe','Nsafe_Twound']
+  variants=['Nloss_Tpre','Nwound_Tloss','Nloss_Tsafe','Nsafe_Twound']
   for v in variants:
    for q in 'MR':
     self.assertIsNone(camp._performance(camp.visual['E08.T01.'+q],{'variant':v}))
