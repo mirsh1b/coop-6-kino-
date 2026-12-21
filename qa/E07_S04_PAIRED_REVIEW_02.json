@@ -1,0 +1,62 @@
+{
+  "schema": 1,
+  "scene": "E07.S04",
+  "recipe": "a",
+  "build": "609c551e81864f9d83ddab1493573fd3613f327a",
+  "attempt": "R7-M5-02",
+  "prior": "R7-M5-01",
+  "result": "initial barrier fixed; incomplete active traversal; frame composition defect outstanding",
+  "sceneDurationMs": 53000,
+  "settings": {
+    "roles": 2,
+    "quality": "High",
+    "resolution": [
+      960,
+      540
+    ],
+    "actualRate": 1,
+    "browser": "159.0.8154.112",
+    "windowAndGameAudioOnly": true
+  },
+  "clock": {
+    "playing": 51.62,
+    "hold": 168.36
+  },
+  "wallSeconds": 220.12,
+  "lastServerElapsedMs": 41764,
+  "runtimeErrors": 0,
+  "roles": {
+    "denis": {
+      "lastClientFrameMs": 39691,
+      "stageFrames": 110,
+      "renderBuffer": "960x540",
+      "backend": "software",
+      "audioChunks": 165,
+      "lostChunks": 0,
+      "decodedMeanDbfs": -31.3,
+      "decodedPeakDbfs": -2.6
+    },
+    "vera": {
+      "lastClientFrameMs": 39376,
+      "stageFrames": 120,
+      "renderBuffer": "960x540",
+      "backend": "software",
+      "audioChunks": 169,
+      "lostChunks": 0,
+      "decodedMeanDbfs": -31.3,
+      "decodedPeakDbfs": -2.4
+    }
+  },
+  "observations": {
+    "vera": "Camera cuts off the upper face and holds on the near shoulder in the opening. M5 and U independently inspected samples from the actual capture.",
+    "denis": "Samples show separate paper and hand, then close conversation. Not a complete continuous review.",
+    "independentVeraSamplePtsSeconds": [
+      31.72,
+      47.08,
+      57.32,
+      62.44
+    ],
+    "hearing": "Not reviewed by ear; signal measurements do not establish perceptual quality.",
+    "followUp": "Repeat the corrected composition in both actual clients with normal speed, sound and a second reviewer. No scene or ZIP acceptance."
+  }
+}
