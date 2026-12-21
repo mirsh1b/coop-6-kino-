@@ -1,0 +1,42 @@
+{
+  "scene": "E08.S06",
+  "sourceRevision": "31a4edbccd2e2a35f6c736a673a920822c8caabb",
+  "newPlans": [
+    "P01",
+    "P02",
+    "P03",
+    "P04"
+  ],
+  "unchangedPlans": [
+    "P05",
+    "P06",
+    "P07",
+    "P08"
+  ],
+  "filmTimeAddedMs": 0,
+  "variants": {
+    "R1": {
+      "actorPosesMeasured": 432,
+      "lockedPalmSamples": 187,
+      "maxLockedPalmDeviationM": 0.00426022217258457,
+      "minActorRootSpacingM": 0.5211728762476705,
+      "minSampledLensBoneSpacingM": 0.23397754878937638,
+      "lensLandmarksClear": 8,
+      "lensLandmarksBlocked": []
+    },
+    "R2": {
+      "actorPosesMeasured": 432,
+      "lockedPalmSamples": 163,
+      "maxLockedPalmDeviationM": 0.000316849558938927,
+      "minActorRootSpacingM": 0.4398166519508235,
+      "minSampledLensBoneSpacingM": 0.4133921134792599,
+      "lensLandmarksClear": 8,
+      "lensLandmarksBlocked": []
+    }
+  },
+  "host": "four existing C04 choices advanced by the ordinary campaign, two seat-specific real grants each; common 20s join checked",
+  "open": [
+    "No normal-speed dual-client visual or audio review performed for this micro-patch.",
+    "Each branch-specific band remains attached through the last variant frame; the shared subsequent shot has no branch-specific band asset. Check its visibility/continuity before signoff."
+  ]
+}
