@@ -1,3 +1,4 @@
+import {PreflightComparison} from './preflight-comparison.mjs';
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
 import {witnessedDecisionTail} from './input-priority.mjs';
@@ -103,6 +104,7 @@ export class Screen{
   }
   this.heldZero=null;
   const pos=this.catchUp.active?this.catchUp.position(performance.now()):(s.phase==='loading'&&s.elapsedMs===0?0:this.clock.position());
+  if(this.picture.canvas?.dataset?.stageProfile==='1'){(this.preflightComparison??=new PreflightComparison()).check(this.picture,pos,s,this.renderAck,this.zeroVisible());}
   const prior=this.picture.presentation?.seq,started=performance.now();this.picture.draw(pos,{playing:false,forceFinalFrame:true});const a=this.picture.presentation;this.preflightMetrics.draw(!!a&&a.seq!==prior,performance.now()-started);if(!this.picture.problem&&a&&a.width>0&&a.height>0&&!this.picture.pendingKey){this.hasPicture=true;this.queuePreflight({rev:s.sceneRev,scope:s.sceneTag||null,ms:a.ms,afterBeat:false,seq:a.seq});}
  }
  async signalLoaded(){if(this.acked||!this.prepared||this.firstPresented?.rev!==this.rev||this.firstPresented.held&&(!this.zeroVisible()||!this.eligibleZero(this.firstPresented.held))||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;this.acked=true;try{await this.action({type:'loaded',rev:this.rev,...(this.firstPresented.ms===0?{startReady:true}:{})});}
@@ -196,6 +198,7 @@ export class Screen{
   if(this.picture.problem){this.localError=highQualityError(this.picture.problem)||'Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
   const shown=this.picture.presentation;if(shown){this.hasPicture=true;this.lastShownAt=performance.now();}
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,scope:s.sceneTag||null,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};
+   if(this.picture.canvas?.dataset?.stageProfile==='1')(this.preflightComparison??=new PreflightComparison()).queued(this.pendingPresent,shown,this.picture.lastSubmitted);
    if(playing&&shown.kind!=='still')this.meter.frame(t,{rev:s.sceneRev,kind:shown.kind,width:shown.width,height:shown.height,backend:shown.backend,viewportWidth:innerWidth,viewportHeight:innerHeight,dropped:shown.dropped});}
   const note=$('cut-note');if(resuming){if(note.hidden){note.textContent='ВОССТАНОВЛЕНИЕ СВЯЗИ';note.hidden=false;}}else if(!note.hidden)note.hidden=true;
   const activeRelay=this.relay.cue&&!this.relay.done&&canRelay;
