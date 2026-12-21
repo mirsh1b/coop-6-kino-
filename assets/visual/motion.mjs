@@ -35,7 +35,7 @@ export function block(c,role,t,footing,still){const a=c.actors.get(role);if(!a)r
  const get=(k,z)=>a[k]?sample(a[k],t):z;m.elevation=get('elevation',[0])[0];m.visible=get('visible',[1])[0]>.5;m.drop=get('drop',[0])[0];m.spine=get('spine',[0,0,0]).map(rads);m.neck=get('neck',[0,0,0]).map(rads);
  m.hands={};for(const [id,h] of Object.entries(a.hands||{})){m.hands[id]={space:h.space,pad:h.pad||null,values:sample(h.keys,t),grip:h.grip?sample(h.grip,t)[0]:0};}
  if(a.elbows){m.elbows={};for(const [side,table] of Object.entries(a.elbows)){const [x,y,z]=sample(table,t);m.elbows[side]=m.pos.clone().set(x,z,-y);}}
- if(a.feet){m.feet={};for(const [side,table] of Object.entries(a.feet)){const [x,y,z]=sample(table,t);const f=m.pos.clone();f.set(x,z,-y);m.feet[side]=f;}m.fixedFeet=true;}
+ if(a.feet){m.feet={};for(const [side,table] of Object.entries(a.feet)){const [x,y,z]=sample(table,t);const f=m.pos.clone();f.set(x,z,-y);m.feet[side]=f;}m.fixedFeet=true;if(c.clock==='take')m.pelvis=0;}
  return m;
 }
 export function applyProps(w,c,t,T,B){for(const [id,p] of c.props){
