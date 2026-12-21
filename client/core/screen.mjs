@@ -45,6 +45,13 @@ export class Screen{
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
   this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
+  // The host can replace or revoke this seat's playback grant between two very
+  // expensive picture frames. Stop the old audio at this received update, not
+  // at the next rAF; continuing the unchanged, already-playing bounded grant
+  // is deliberately left alone (otherwise every poll splits the same word).
+  if(this.catchUp.active&&(!this.catchUp.moving||!s.self?.recovery?.ready||s.self.needsLoad||document.hidden||!this.prepared||this.localError)){
+   this.mixer.stop();
+  }
   if(s.takeBed){const rc=s.self?.recovery;const missing=rc?Math.max(0,rc.toMs-(this.catchUp.active?this.catchUp.position(now):rc.fromMs)):0;
    this.mixer.alignTake({id:s.takeBed.id,activeMs:Math.max(0,s.takeBed.activeMs-missing)});}
   if(s.scene?.take&&s.paused&&(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x)))this.mixer.longBed.stop();
