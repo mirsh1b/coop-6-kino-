@@ -1,0 +1,227 @@
+{
+  "area": "E04.S01",
+  "build": "2a1fab23025d5c615074ee744ff8b6cdd0810690",
+  "targetDurationMs": 46000,
+  "baseline": "qa/E04_HIGH_REPLAY_055.json: earlier 1280x720 both at 46000; comparison alone does not isolate a cause. qa/LINUX_HIGH_INPUT_AB_058.json: passed 800x450 native input is not a 720p pass.",
+  "environment": {
+    "os": "Linux",
+    "browser": "151.0.7922.34",
+    "viewport": [
+      1280,
+      720
+    ],
+    "quality": "High",
+    "backend": "software",
+    "wallScale": 1,
+    "physicalWindows": false,
+    "physicalRadmin": false
+  },
+  "input": {
+    "onePairOnly": true,
+    "independentSessions": true,
+    "checkpointOnlyAtEntrance": true,
+    "predecessorsActuallyWatched": false,
+    "action": "ordinary topmost visible native select and confirm, no injected game input or manufactured proof",
+    "targetButtonsAttempted": {},
+    "targetPOST": {
+      "denis": [],
+      "vera": []
+    },
+    "targetChoicesVisible": [],
+    "nextRevActuallyPresented": {}
+  },
+  "observed": {
+    "driverSecs": 520.16,
+    "secondsByIndependentState": {
+      "playing": 65.19,
+      "hold": 454.97
+    },
+    "atDriverCutoffPresentedMs": {
+      "denis": 42866,
+      "vera": 42866
+    },
+    "afterRecorderShutdownPresentedMs": {
+      "denis": 42892,
+      "vera": 45266
+    },
+    "frameCallbackIntervals": {
+      "denis": {
+        "samples": 11426,
+        "medianMs": 16.7,
+        "p95Ms": 33.4,
+        "over100ms": 124,
+        "maxMs": 4766.5
+      },
+      "vera": {
+        "samples": 1085,
+        "medianMs": 16.7,
+        "p95Ms": 3133.2,
+        "over100ms": 178,
+        "maxMs": 6499.7
+      }
+    },
+    "jsErrorCount": 0,
+    "statesAtDriverCutoff": {
+      "denis": {
+        "phase": "playing",
+        "rev": 19,
+        "elapsedMs": 42866,
+        "endBarrier": false,
+        "paused": true,
+        "reasons": [
+          "loading",
+          "recovery"
+        ],
+        "recovery": {
+          "sceneRev": 19,
+          "fromMs": 40700,
+          "toMs": 42866,
+          "ready": false
+        }
+      },
+      "vera": {
+        "phase": "playing",
+        "rev": 19,
+        "elapsedMs": 42866,
+        "endBarrier": false,
+        "paused": true,
+        "reasons": [
+          "recovery"
+        ],
+        "recovery": null
+      }
+    },
+    "targetOutcomeProved": false
+  },
+  "trustedSaves": {
+    "matching": true,
+    "copies": 2,
+    "before": [
+      {
+        "copy": "primary",
+        "generation": 201,
+        "rev": 19,
+        "phase": "loading",
+        "elapsedMs": 0,
+        "presentedMs": {},
+        "numPriorOutcomes": 12,
+        "targetResolved": false
+      },
+      {
+        "copy": "mirror",
+        "generation": 201,
+        "rev": 19,
+        "phase": "loading",
+        "elapsedMs": 0,
+        "presentedMs": {},
+        "numPriorOutcomes": 12,
+        "targetResolved": false
+      }
+    ],
+    "after": [
+      {
+        "copy": "primary",
+        "generation": 451,
+        "rev": 19,
+        "phase": "playing",
+        "elapsedMs": 45266,
+        "presentedMs": {
+          "denis": 42892,
+          "vera": 45266
+        },
+        "numPriorOutcomes": 12,
+        "targetResolved": false
+      },
+      {
+        "copy": "mirror",
+        "generation": 451,
+        "rev": 19,
+        "phase": "playing",
+        "elapsedMs": 45266,
+        "presentedMs": {
+          "denis": 42892,
+          "vera": 45266
+        },
+        "numPriorOutcomes": 12,
+        "targetResolved": false
+      }
+    ]
+  },
+  "captured": {
+    "denis": {
+      "viewport": {
+        "sha256": "16084c3ffc236d626e6ca79aecde142fe0a0448f1e00350bfe37bc34967ec116",
+        "streams": [
+          {
+            "codec_name": "vp8",
+            "width": 1280,
+            "height": 720
+          }
+        ],
+        "wallStreamSeconds": 644.32
+      },
+      "gameMix": {
+        "sha256": "928709a6ce192b6a0e2a44b6dbdbc1e1e04cee38c118c51b633d3944e21450f5",
+        "streams": [
+          {
+            "codec_name": "opus",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "wallStreamSeconds": null
+      },
+      "chunkCount": 567,
+      "lost": 0,
+      "engine": {
+        "stageBackend": "software",
+        "stageBuffer": "1280x720",
+        "stageFrameCount": "130",
+        "stageCalls": "82",
+        "stageTriangles": "130389"
+      }
+    },
+    "vera": {
+      "viewport": {
+        "sha256": "b0f3ef405f93fcaf24fd531cfd1e4bd8e9ecd424d062e46f27e4cf953f3f0211",
+        "streams": [
+          {
+            "codec_name": "vp8",
+            "width": 1280,
+            "height": 720
+          }
+        ],
+        "wallStreamSeconds": 648.12
+      },
+      "gameMix": {
+        "sha256": "4dd2195f193d39750e8e2d5c8adf6c618204627fa9725cbac000137c8e30bf99",
+        "streams": [
+          {
+            "codec_name": "opus",
+            "sample_rate": "48000",
+            "channels": 2
+          }
+        ],
+        "wallStreamSeconds": null
+      },
+      "chunkCount": 265,
+      "lost": 0,
+      "engine": {
+        "stageBackend": "software",
+        "stageBuffer": "1280x720",
+        "stageFrameCount": "200",
+        "stageCalls": "78",
+        "stageTriangles": "164368"
+      }
+    }
+  },
+  "review": {
+    "artisticAudioReview": false,
+    "sceneAccepted": false,
+    "framesShowed": [
+      "Long held shots, visible synchronization overlays on both independent recordings.",
+      "The staged handset hand at the seated person appears above the intended natural hold in the sampled rear-seat perspective. Open: inspect current actual animation; do not resolve from a single still."
+    ],
+    "limits": "The observation never reached an open choice. This run cannot verify, nor refute, the previously published input correction at 720p. Actual submitted points, persisted world and following frame are distinct. No next frame was observed."
+  }
+}
