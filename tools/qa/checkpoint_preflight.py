@@ -58,11 +58,13 @@ def _exact_runtime(root: Path) -> None:
             raise PreflightError("run preflight with the exact selected build's server files")
 
 
-def _prefix(campaign: Campaign, route: dict, target: str) -> tuple[dict, int, int]:
+def _prefix(campaign: Campaign, route: dict, target: str, *, extended_cut: bool = False) -> tuple[dict, int, int]:
     """Run only authored rule transitions up to target; never start the film."""
     if target not in campaign.scenes or not campaign.chapter_number(target):
         raise PreflightError("target not a chapter scene")
     world = initial_world()
+    if not extended_cut:
+        world["flags"]["edition.standard50"] = True
     scene, clock = campaign.start, 0
     visited: set[str] = set()
     while scene != target:
@@ -154,24 +156,29 @@ def _verify(campaign: Campaign, directory: Path, assets: Path,
 
 
 @contextmanager
-def prepare(root: Path, scene: str, recipe: str = "a") -> Iterator[ReadyCheckpoint]:
+def prepare(root: Path, scene: str, recipe: str = "a", *, extended_cut: bool = False) -> Iterator[ReadyCheckpoint]:
     """Build and re-open a new temporary slot; discard it after the caller exits."""
     root = Path(root).resolve()
     _exact_runtime(root)
     if not re.fullmatch(r"[a-z0-9][a-z0-9_-]{0,20}", recipe):
         raise PreflightError("unknown recipe")
     try:
-        route = json.loads((root / "story" / "tests" / "routes" / f"{recipe}.json").read_bytes())
+        # Keep the canonical 17 edit recipes intact. Additional scene QA
+        # recipes contain only ordinary answer pairs checked by _prefix.
+        file = root / "story" / "tests" / "routes" / f"{recipe}.json"
+        if not file.is_file():
+            file = root / "tools" / "qa" / "scene_recipes" / f"{recipe}.json"
+        route = json.loads(file.read_bytes())
     except (OSError, ValueError, UnicodeError):
         raise PreflightError("recipe not readable") from None
     if not isinstance(route, dict):
         raise PreflightError("invalid recipe")
     campaign = Campaign.from_disk(root)
-    world, steps, clock = _prefix(campaign, route, scene)
+    world, steps, clock = _prefix(campaign, route, scene, extended_cut=extended_cut)
     with TemporaryDirectory(prefix="p52-checkpoint-preflight-") as work:
         directory = Path(work) / "save"
         assets = root / "assets"
-        seed = Game(campaign, SaveStore(directory), assets)
+        seed = Game(campaign, SaveStore(directory), assets, extended_cut=extended_cut)
         # Native join is only permitted in lobby. Reserve both before _enter.
         tokens = {r: seed.join({"protocol": Game.VERSION, "nick": f"QA {i + 1}", "role": r})[0]
                   for i, r in enumerate(ROLES)}
@@ -181,11 +188,11 @@ def prepare(root: Path, scene: str, recipe: str = "a") -> Iterator[ReadyCheckpoi
         seed._enter(scene)
         seed._save(campaign.scenes[scene]["chapter"])
         evidence = _verify(campaign, directory, assets, scene, tokens)
-        evidence.update(recipe=recipe, validatedTransitions=steps, prefixAuthoredMs=clock,
+        evidence.update(recipe=recipe, edition="extended" if extended_cut else "standard50", validatedTransitions=steps, prefixAuthoredMs=clock,
                         prefixDecisions=len(world["history"]), playbackStarted=False)
         # The disposable verifier touched only process-local presence. Return a
         # fresh restoration with neither participant seen by this host yet.
-        game = Game(campaign, SaveStore(directory), assets)
+        game = Game(campaign, SaveStore(directory), assets, extended_cut=extended_cut)
         if any(value is not None for value in game.seen.values()):
             raise PreflightError("new host was not idle")
         yield ReadyCheckpoint(game, evidence, tokens)
@@ -196,9 +203,10 @@ def main() -> None:
     parser.add_argument("--root", type=Path, default=ROOT)
     parser.add_argument("--scene", required=True)
     parser.add_argument("--recipe", default="a")
+    parser.add_argument("--extended-cut", action="store_true", help="prepare an archival/legacy route instead of the standard route")
     args = parser.parse_args()
     try:
-        with prepare(args.root, args.scene, args.recipe) as checkpoint:
+        with prepare(args.root, args.scene, args.recipe, extended_cut=args.extended_cut) as checkpoint:
             print(json.dumps(checkpoint.evidence, ensure_ascii=False, indent=2))
     except PreflightError as exc:
         parser.exit(1, f"preflight failed: {exc}\n")

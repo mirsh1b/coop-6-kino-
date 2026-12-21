@@ -51,6 +51,33 @@ class NativeCheckpointPreflight(unittest.TestCase):
                     self.assertNotIn(cookie.encode(), (path / file).read_bytes())
         self.assertFalse(path.exists())
 
+    def test_route_and_all_copies_match_the_requested_edition(self):
+        shelf = [f"E05.S{i:02}" for i in range(6, 11)]
+        target = "E06.S01"
+        prefixes = {}
+        for extended in (False, True):
+            with prepare(PROJECT, target, extended_cut=extended) as ready:
+                room, data = ready.game, ready.evidence
+                self.assertEqual(data["edition"], "extended" if extended else "standard50")
+                self.assertEqual(room.new_extended_cut, extended)
+                prefixes[extended] = data
+                for file in ("session.json", "session.mirror.json", "chapters/E06.json"):
+                    stored = SaveStore._valid(room.store.directory / file)["state"]
+                    actual = stored["world"]
+                    self.assertEqual(actual["flags"].get("edition.standard50"), None if extended else True)
+                    self.assertEqual([s for s in actual["visited"] if s in shelf], shelf if extended else [])
+                self.assertEqual(room.s["elapsedMs"], 0)
+                for role in ROLES:
+                    snap = room.state(ready.credential_for(role), fresh=True)
+                    self.assertEqual((snap["self"]["role"], snap["scene"]["id"]), (role, target))
+        self.assertEqual(prefixes[True]["validatedTransitions"] - prefixes[False]["validatedTransitions"], 5)
+        self.assertEqual(prefixes[True]["prefixAuthoredMs"] - prefixes[False]["prefixAuthoredMs"], 300000)
+        with self.assertRaisesRegex(PreflightError, "target not reached"):
+            with prepare(PROJECT, shelf[0]):
+                self.fail("archival scene unexpectedly present in standard edition")
+        with prepare(PROJECT, shelf[2], extended_cut=True) as ready:
+            self.assertEqual(ready.evidence["scene"], shelf[2])
+
     def test_unoccupied_loaded_checkpoint_cannot_pass_preflight(self):
         campaign = Campaign.from_disk(PROJECT)
         with TemporaryDirectory(prefix="p52-preflight-case-") as work:
