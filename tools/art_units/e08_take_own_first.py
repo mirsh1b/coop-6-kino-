@@ -31,8 +31,8 @@ def produce(root=ROOT,activate=False):
  source={}
  for c in 'KV':
   shot='E08.T01.'+c;fp=V+f'clips/e08_t01_{c.lower()}_1.json'
-  assert shot not in rows or set(rows[shot].get('performances',{}))=={SCOPE}
-  row={**template,'performances':{SCOPE:{'clip':fp}}}
+  prev=rows.get(shot,{}).get('performances',{})
+  row={**template,'performances':{**prev,SCOPE:{'clip':fp}}}
   write(root/fp,{**m,'camera':list(lens(m,c))})
   source[shot]=row
  if activate:write(f,{**cat,'shots':{**rows,**source}})

@@ -28,8 +28,8 @@ class OwnFirstTake(unittest.TestCase):
       self.assertEqual((q['atMs'],q['durationMs'],q['variant']),(0,45000,'Npre_Tpre'))
       self.assertEqual(selected,[f'assets/visual/clips/e08_t01_{key.lower()}_1.json'])
      elif own:
-      self.assertFalse(selected)
-      self.assertNotIn('visual',q)
+      self.assertEqual(q['variant'],'Nsafe_Tpre')
+      self.assertEqual(selected,[f'assets/visual/clips/e08_t01_{key.lower()}_2.json'])
    play(route,snapshot=scope)
    self.assertEqual(met,['E08.S02','E08.S03'])
  def test_selected_file_contains_only_present_geometry_and_scene_time(self):
