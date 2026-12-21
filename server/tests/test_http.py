@@ -356,10 +356,11 @@ class Transport(unittest.TestCase):
         success=p.getresponse();payload=json.loads(success.read())
         self.assertEqual(success.status,200);self.assertTrue(payload["self"]["manualPause"])
 
-    def test_only_named_neutral_lighting_module_is_public(self):
+    def test_only_named_visual_modules_are_public(self):
         target=self.root/"assets/visual";target.mkdir(exist_ok=True)
-        for name in ("look.mjs","private.mjs"):(target/name).write_text("export const test = true;")
+        for name in ("look.mjs","skin_frusta.mjs","private.mjs"):(target/name).write_text("export const test = true;")
         self.assertEqual(self.clients["denis"].call("/assets/visual/look.mjs",raw=True)[0],200)
+        self.assertEqual(self.clients["vera"].call("/assets/visual/skin_frusta.mjs",raw=True)[0],200)
         self.assertEqual(self.clients["vera"].call("/assets/visual/private.mjs")[0],404)
 
     def test_wire_cold_start_both_ready_before_go_and_delayed_session_recovers(self):

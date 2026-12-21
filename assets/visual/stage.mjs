@@ -1,3 +1,4 @@
+import {bindCrowdFrusta} from './skin_frusta.mjs';
 import {archiveSurface} from "./portrait_atlas.mjs";
 // Patrol 52: the same metre-space actors and clocks feed both lenses. Blender assets
 // are granted per shot by the host. This module has no campaign graph or private text.
@@ -430,6 +431,9 @@ function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
+ // Three updates the entire world matrix tree before onBeforeRender, then
+ // checks this bounded skin independently in the colour and shadow passes.
+ const boundCrowd=bindCrowdFrusta(T,Object.values(actors));if(boundCrowd)scene.onBeforeRender=boundCrowd;
  const n={};for(const k of ['door','sheet','rail','pool_cover','bluecopy','reel','reelfill','reelhandle']){let o=scenery.getObjectByName(k);if(o)n[k]={o,p:o.position.clone(),q:o.quaternion.clone()};}
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
  const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
