@@ -1,0 +1,34 @@
+{
+  "d": {
+    "source": "E01.S04.P01",
+    "sourceClip": "assets/visual/clips/b041d.json",
+    "sourceClipSHA256": "430c21a9bcf82560949c0de6da6e06131ba5be5040b4da4ace0e60c263977ffa",
+    "size": [
+      3200,
+      2160
+    ],
+    "fps": 12,
+    "frames": 120,
+    "differentFrames": 120,
+    "sha256": "9ee4b17203774f46b1bfc275169ca0c9384e50aac66701dcaf99875570a8435e",
+    "sourceStartMs": 200,
+    "sourceEndMs": 10116.666666666668,
+    "withoutAudio": true
+  },
+  "v": {
+    "source": "E01.S04.P02",
+    "sourceClip": "assets/visual/clips/b041v.json",
+    "sourceClipSHA256": "390eb34653eed2b987cbea6c4b08dfee0c08484e66b404b6baba483b291805cb",
+    "size": [
+      3200,
+      2160
+    ],
+    "fps": 12,
+    "frames": 120,
+    "differentFrames": 120,
+    "sha256": "eaa0b9348eb94cfa164d6b20d39b09ddde61e0b2a40264540902831915b29d65",
+    "sourceStartMs": 200,
+    "sourceEndMs": 10116.666666666668,
+    "withoutAudio": true
+  }
+}

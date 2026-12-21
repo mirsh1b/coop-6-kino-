@@ -368,8 +368,7 @@ class Campaign:
                     if isinstance(pair, str) else None)
         return {**base, **table[tone]} if tone is not None else base
 
-    @staticmethod
-    def _portraits(visual, role, world, allowed, grant, stable):
+    def _portraits(self, visual, role, world, allowed, grant, stable, scene_id, shot_id):
         rows = visual.get("portraits", [])
         if not isinstance(rows,list):raise StoryError("invalid portrait rows")
         out=[];nodes=set()
@@ -383,8 +382,25 @@ class Campaign:
             if (not isinstance(path,str) or not re.fullmatch(r"/?assets/visual/portraits/[A-Za-z0-9_-]{1,48}\.webp",path)
                     or node in nodes):
                 raise StoryError("invalid or duplicate portrait surface")
-            path=path.lstrip("/");nodes.add(node)
+            path=path.lstrip("/")
+            atlas=row.get("atlas")
+            if atlas is not None or path.startswith("assets/visual/portraits/e10_cell_"):
+                old_shot={"denis":"E01.S04.P01","vera":"E01.S04.P02"}.get(role)
+                presentation={"denis":"E10.S02.P07","vera":"E10.S02.P08"}.get(role)
+                expected={"cols":10,"rows":12,"fps":12,"frames":120}
+                if (not old_shot or scene_id!="E10.S02" or shot_id!=presentation or node!="contest_screen" or
+                    path!=f"assets/visual/portraits/e10_cell_{role[0]}.webp" or type(atlas) is not dict or
+                    atlas!=expected or any(type(x) is not int for x in atlas.values())):
+                    raise StoryError("invalid historical screen")
+                prior=world.get("visited",[])
+                if scene_id in prior:prior=prior[:prior.index(scene_id)]
+                source=next((x for x in self.scenes.get("E01.S04",{}).get("shots",[]) if x.get("id")==old_shot),None)
+                if ("E01.S04" not in prior or world["flags"].get("zolo.clip")!="cell" or
+                    not source or source.get("variant")!="D1" or not visible(source,role,world,allowed)):
+                    continue
+            nodes.add(node)
             entry={"node":node,"photoUrl":grant(path)}
+            if atlas is not None:entry["atlas"]=atlas
             if stable:entry["photoKey"]=stable(path)
             out.append(entry)
         return out
@@ -433,7 +449,7 @@ class Campaign:
                     layer={}
                     self._models(dressing,layer,grant,stable)
                     vis["dressing"]=layer
-                portraits=self._portraits(visual, role, world, allowed, grant, stable)
+                portraits=self._portraits(visual, role, world, allowed, grant, stable, scene_id, raw["id"])
                 if portraits:vis["portraits"]=portraits
                 if visual.get("clip"):
                     path=visual["clip"]

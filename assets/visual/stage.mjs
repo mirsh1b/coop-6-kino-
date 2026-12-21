@@ -1,3 +1,4 @@
+import {archiveSurface} from "./portrait_atlas.mjs";
 // Patrol 52: the same metre-space actors and clocks feed both lenses. Blender assets
 // are granted per shot by the host. This module has no campaign graph or private text.
 import * as T from './vendor/three.mjs';
@@ -509,7 +510,7 @@ export async function createStage(canvas){
     const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
- const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl)]))]);return [w,c,clip,portraits];}
+ const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl),p.atlas]))]);return [w,c,clip,portraits];}
  function draw(ms,ctx={}){if(!active||closed)return false;if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context'});const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
  // Animation keeps its authored cadence; the full-size frame is never silently downscaled.
  const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
@@ -517,18 +518,20 @@ export async function createStage(canvas){
  previousClip=d;lastPose=stamp;previousWall=wall;
  const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
+ for(const it of w.portraitSurfaces.values())if(it.atlas&&it.atlas.refresh(ms))it.frame.map.needsUpdate=true;
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
  for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}
  // Shared geometry retains dark display material when a different shot/seat has
  // no authorisation. Only the selected screen is cloned; cached photo assets do
  // not themselves attach to world instances or get assigned in preload.
- for(const item of w.portraitSurfaces.values()){item.mesh.material=item.blank;if(item.frame){item.frame.dispose();item.frame=null;}}
- for(const [name,map] of portraits){if(!/^[a-z][a-z0-9_]{0,32}$/.test(name))throw Error('Неверная поверхность вставки.');
+ for(const item of w.portraitSurfaces.values()){item.mesh.material=item.blank;item.atlas=null;if(item.frame){item.frame.dispose();item.frame=null;}}
+ for(const [name,map,atlas] of portraits){if(!/^[a-z][a-z0-9_]{0,32}$/.test(name))throw Error('Неверная поверхность вставки.');
   let item=w.portraitSurfaces.get(name);if(!item){const o=w.scenery.getObjectByName(name);if(!o||!o.isMesh||Array.isArray(o.material))throw Error('Нет поверхности разрешённого портрета.');item={mesh:o,blank:o.material,frame:null};w.portraitSurfaces.set(name,item);}
-  const c=document.createElement('canvas'),g=c.getContext('2d');c.width=640;c.height=400;g.fillStyle='#182328';g.fillRect(0,0,c.width,c.height);
-  const a=map.image;const scale=Math.min((c.width-12)/a.width,(c.height-8)/a.height),wi=a.width*scale,hi=a.height*scale;g.drawImage(a,(c.width-wi)/2,(c.height-hi)/2,wi,hi);
-  const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:true});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
+  let c;if(atlas){item.atlas=archiveSurface(map.image,atlas);c=item.atlas.canvas;}
+  else{c=document.createElement('canvas');c.width=640;c.height=400;const g=c.getContext('2d');g.fillStyle='#182328';g.fillRect(0,0,c.width,c.height);
+   const a=map.image;const scale=Math.min((c.width-12)/a.width,(c.height-8)/a.height),wi=a.width*scale,hi=a.height*scale;g.drawImage(a,(c.width-wi)/2,(c.height-hi)/2,wi,hi);}
+  const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
  dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}

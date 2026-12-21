@@ -147,7 +147,7 @@ class Handler(BaseHTTPRequestHandler):
         root = self.server.root
         if url_path in ("/", "/index.html"):
             return root / "client" / "index.html"
-        if url_path in ("/assets/visual/stage.mjs", "/assets/visual/motion.mjs", "/assets/visual/look.mjs"):
+        if url_path in ("/assets/visual/stage.mjs", "/assets/visual/motion.mjs", "/assets/visual/look.mjs", "/assets/visual/portrait_atlas.mjs"):
             return root / "assets" / "visual" / url_path.rsplit("/", 1)[-1]
         if url_path.startswith("/assets/visual/vendor/"):
             name = url_path.rsplit("/", 1)[-1]
