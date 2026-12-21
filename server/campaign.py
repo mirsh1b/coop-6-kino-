@@ -368,6 +368,25 @@ class Campaign:
                     if isinstance(pair, str) else None)
         return {**base, **table[tone]} if tone is not None else base
 
+    @staticmethod
+    def _family_call_stage(base, raw, world):
+        """Grant only the authored home/Denis call, after the host resolved consent.
+        A refused, substituted or unimplemented call must not see the original take.
+        """
+        if not base or 'familyCallCut' not in base:
+            return base
+        shot = raw['id']
+        cut = base['familyCallCut']
+        if (shot not in ('E10.S04.P01', 'E10.S04.P02', 'E10.S04.P03',
+                        'E10.S04.P04', 'E10.S04.P05', 'E10.S04.P06') or cut != 'home_denis'):
+            raise StoryError("invalid family call cut")
+        actors, status, flags = world.get('actors', {}), world.get('status', {}), world.get('flags', {})
+        if (flags.get('family') != 'home' or flags.get('caller') != 'denis'
+                or flags.get('E10.C03.denis') not in ('D1', 'D2')
+                or any(actors.get(seat) != seat or status.get(seat) != 'healthy' for seat in ROLES)):
+            return None
+        return base
+
     def _portraits(self, visual, role, world, allowed, grant, stable, scene_id, shot_id):
         rows = visual.get("portraits", [])
         if not isinstance(rows,list):raise StoryError("invalid portrait rows")
@@ -432,6 +451,7 @@ class Campaign:
                 shot["url"] = grant(raw["url"].lstrip("/"))
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
             visual = self._closing_archive_desk(visual, raw["id"], world)
+            visual = self._family_call_stage(visual, raw, world)
             if raw.get("sourceTakeId") and not shot.get("sourceTakeId"):
                 # Missing historical coverage can never grant a future take file.
                 visual = None
