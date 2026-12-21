@@ -1,0 +1,10 @@
+{
+  "scope": "E04.S04.P05/P06; authoring verification only, not a screening",
+  "base": "2a1fab23025d5c615074ee744ff8b6cdd0810690",
+  "timing": "18.000 s on both perspectives; completes 0..52.000 s for either authorised incoming branch of E04.S04",
+  "comparison": "Previously the 19.000..37.000 interval had no granted physical staging. Both now reuse the original High e04_road location, actual van/door/umbrella, the original private role sound cues, and the same continuous five-body performance. Only one role receives the invented-in-world, source-grounded copy of the old/new diagram; it contains no actual street address, private name or date. No replacement externally sourced image or guest voice.",
+  "iteration": "A pre-freeze metric pass exposed overlapping actors in the pharmacy threshold, a camera crossing near the main participant and a folding umbrella intersecting the optical axis. Implemented distinct waiting positions/passage times, moved the lens, and raised/opened the canopy outward. Shared bodies stay more than 44 cm apart over the complete 18 s, sampled every 50 ms.",
+  "productionPathChecks": {"campaignTests":7,"actualStageGeometrySamplesForTwoRoles":168,"measuredHandleGripSamples":22,"denisUnblockedHandleSamples":11,"veraPageSamples":14,"minimumHorizontalPaperWidthAt960":294.691,"minimumCameraHeadToleranceM":0.35,"obstructionsAfterCorrections":0,"missingProjectionResources":0},
+  "notChecked": ["two continuous actual client screens", "speech artistry, sync and motion", "Windows/Radmin"],
+  "status": "authored and geometry-checked; must screen and retest; do not close QA/SCENES"
+}
