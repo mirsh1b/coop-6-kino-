@@ -1440,6 +1440,19 @@
           "speaker": "vera",
           "text": "Слышу. Сначала договоримся, на каком канале работаем; потом можно будет развести людей и запись.",
           "bus": "speech"
+        },
+        {
+          "id": "E07.S02.F014",
+          "fxId": "FX.26",
+          "atMs": 5860,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "eq": [
+              "flag.car.cleared",
+              true
+            ]
+          }
         }
       ],
       "outcomes": [
