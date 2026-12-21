@@ -1,0 +1,273 @@
+{
+  "schema": 1,
+  "shots": {
+    "E06.S03.P03": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/e06_shelter.glb",
+      "dressing": {
+        "model": "assets/visual/e06_company_d.glb"
+      },
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "major",
+          "model": "assets/visual/actor05.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "archivist",
+          "model": "assets/visual/actor13.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb"
+        },
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e06_s03_p03_company.json"
+    },
+    "E06.S03.P04": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/e06_shelter.glb",
+      "dressing": {
+        "model": "assets/visual/e06_company_v.glb"
+      },
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "major",
+          "model": "assets/visual/actor05.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "archivist",
+          "model": "assets/visual/actor13.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb"
+        },
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e06_s03_p04_company.json"
+    },
+    "E06.S03.P05": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/e06_shelter.glb",
+      "dressing": {
+        "model": "assets/visual/e06_company_d.glb"
+      },
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "major",
+          "model": "assets/visual/actor05.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "archivist",
+          "model": "assets/visual/actor13.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb"
+        },
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e06_s03_p05_company.json"
+    },
+    "E06.S03.P06": {
+      "set": "courtyard",
+      "setup": "measured",
+      "model": "assets/visual/e06_shelter.glb",
+      "dressing": {
+        "model": "assets/visual/e06_company_v.glb"
+      },
+      "cast": [
+        {
+          "role": "denis",
+          "model": "assets/visual/actor01.glb"
+        },
+        {
+          "role": "vera",
+          "model": "assets/visual/actor02.glb"
+        },
+        {
+          "role": "major",
+          "model": "assets/visual/actor05.glb"
+        },
+        {
+          "role": "timur",
+          "model": "assets/visual/actor07.glb"
+        },
+        {
+          "role": "asya",
+          "model": "assets/visual/actor08.glb"
+        },
+        {
+          "role": "older",
+          "model": "assets/visual/actor12.glb"
+        },
+        {
+          "role": "archivist",
+          "model": "assets/visual/actor13.glb"
+        },
+        {
+          "role": "porterc",
+          "model": "assets/visual/actor18.glb"
+        },
+        {
+          "role": "porterd",
+          "model": "assets/visual/actor19.glb"
+        },
+        {
+          "role": "porterb",
+          "model": "assets/visual/actor17.glb"
+        },
+        {
+          "role": "anton",
+          "model": "assets/visual/actor03.glb"
+        },
+        {
+          "role": "adultb",
+          "model": "assets/visual/actor15.glb"
+        },
+        {
+          "role": "worker",
+          "model": "assets/visual/actor04.glb"
+        },
+        {
+          "role": "adulta",
+          "model": "assets/visual/actor14.glb"
+        }
+      ],
+      "clip": "assets/visual/clips/e06_s03_p06_company.json"
+    }
+  }
+}

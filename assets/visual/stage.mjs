@@ -333,6 +333,9 @@ function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow
 function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;const inYard=setup==='square-left'||setup==='square-right',fabric=inYard&&((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role)));if(fabric){m.drop=-.28*H(t,.35,2.3)+.19*H(t,3.9,8.9);m.spine=[.32*H(t,.3,2.4)-.15*H(t,5,9),0,0];}
  group.visible=m.visible!==false;group.position.copy(m.pos);group.position.y+=m.elevation||0;if(m.elevation&&m.feet&&!m.fixedFeet){for(const foot of Object.values(m.feet))foot.y+=m.elevation;}group.rotation.y=m.yaw;group.updateMatrixWorld(true);
+ // Reset any previous authored post-IK tilt before sampling again (including backward seek).
+ if(a.tableauBase){mesh.quaternion.copy(a.tableauBase);a.tableauBase=null;}
+ if(m.heldPhase!==undefined){st=m.heldPhase;t=m.heldPhase;ctx={...ctx,waiting:false,speaker:null,mouth:0};}
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
  const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
  mesh.position.y=(m.pelvis||0)+(m.drop||0)+.0018*Math.sin(1.7*clock+ph);
@@ -411,6 +414,8 @@ function perform(a,m,ctx,t,st,setup,variant){
   const sx=work?(v?-.22+.88*H(st,6.10,6.30)-.43*H(st,10.0,10.21)-.86*H(st,14.46,14.65):.16-.48*H(st,5.48,5.69)+.62*H(st,14.26,14.48)+.22*H(st,18.3,18.51)):(v?-.26:.21);
   const sy=work?(v?.06+.32*H(st,6.05,6.25)-.48*H(st,13.4,13.6):.19+.65*H(st,5.56,5.79)-.86*H(st,14.36,14.57)):.07;
   for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;e[j.lookLeft]=Math.max(0,sx);e[j.lookRight]=Math.max(0,-sx);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
+ // Apply body roll to the posed figure, not the whole scene or its ground-contact shadow.
+ if(m.tableau){a.tableauBase=mesh.quaternion.clone();mesh.rotateZ(m.tableau[0]*Math.PI/180);mesh.position.y+=m.tableau[1];}
  mesh.updateWorldMatrix(true,true);soleContact(a); 
 }
 function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
