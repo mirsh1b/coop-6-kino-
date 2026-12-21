@@ -8,7 +8,10 @@ class E03(unittest.TestCase):
         for d,v in itertools.product((1,2),repeat=2):
             w=World();advance(self.x['E03.S04'],w,{'denis':f'D{d}','vera':f'V{v}'})
             self.assertIs(w.flag['bond.mutual'],d==v==1)
-            public[d,v]=tuple(c['lineId'] for c in cut['cues'] if c['visibility']=='both' and visible(c,w,'vera'))
+            # Physical foley can also disclose a one-sided answer. Compare the complete
+            # emitted public cue payload, not just speech keys or a count of effects.
+            public[d,v]=tuple(json.dumps(c,ensure_ascii=False,sort_keys=True) for c in cut['cues']
+                              if c.get('visibility','both')=='both' and visible(c,w,'vera'))
             for seat in SEATS:active_timeline(cut,w,seat)
         self.assertEqual(public[1,2],public[2,1]);self.assertEqual(public[1,2],public[2,2])
         self.assertNotEqual(public[1,1],public[2,2])
