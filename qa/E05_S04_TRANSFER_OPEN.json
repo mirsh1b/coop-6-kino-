@@ -1,0 +1,35 @@
+{
+  "poses": 180,
+  "tests": 1459,
+  "grips": {
+    "leader": {
+      "max": 0.0023,
+      "n": 146
+    },
+    "card": {
+      "max": 0.0006,
+      "n": 146
+    },
+    "case l": {
+      "max": 0.003,
+      "n": 112
+    },
+    "case r": {
+      "max": 0.003,
+      "n": 112
+    },
+    "board l": {
+      "max": 0.0016,
+      "n": 88
+    },
+    "board r": {
+      "max": 0.0016,
+      "n": 88
+    }
+  },
+  "minProjectedTitleSpanAt960": 154.5349,
+  "badCount": 0,
+  "bad": [],
+  "method": "Numerical high meshes, actual deformed hands and both projected lenses. No browser/video, sound or artistic acceptance.",
+  "canonical": "E05.S04.P01/P02 0–19s"
+}
