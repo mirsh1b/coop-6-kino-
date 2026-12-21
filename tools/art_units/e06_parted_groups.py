@@ -60,6 +60,23 @@ def rebase_chest_lens(rows, body, start=0):
   early=sin(pi*min(1,t/1.5))**2;xi-=.11*early;tx-=2.2*early
   out.append(roundrow([t,x+(xi-x)*u,y+(yi-y)*u,h-.045*u,tx,ty,tz,f]))
  return out
+def hold_working_pair(rows):
+ # Late glance follows the hand-off, not the walking officer's belt. A short
+ # deliberate turn then lands EXACTLY on the next shot's established mark.
+ # The wider bodycam field keeps a human face and carried parcel together.
+ base=rows[-1][4:];pivots=[(13.0,2.18,5.61,1.28,31),(14.6,1.70,5.72,1.32,28),
+                          (15.8,1.70,5.77,1.32,25.5),(16.65,1.62,5.78,1.32,25.5),
+                          (17.02,1.58,5.72,1.31,25.5),(17.42,1.35,5.07,1.16,26),
+                          (17.72,1.21,4.14,.86,26.5),(18,*base)]
+ out=[]
+ for row in rows:
+  t,*_=row
+  if t<=12 or t>=18:out.append(row);continue
+  weight=min(1.,t-12);weight=weight*weight*(3-2*weight)
+  point=at(pivots,max(13,t))
+  out.append(roundrow(row[:4]+[a+(b-a)*weight for a,b in zip(row[4:],point)]))
+ return out
+
 def compile_clip(src,direct):
  d=deepcopy(src)
  for n,(role,keys) in enumerate(PATH.items()):
@@ -79,7 +96,7 @@ def compile_clip(src,direct):
  aa['root']=rows;feet=aa.pop('feet');bake(aa,18,{k:tuple(v[0][1:]) for k,v in feet.items()});settle(aa['feet'],feet)
  d['camera']=lens(src['camera'],direct)
  if direct:d['camera']=rebase_chest_lens(d['camera'],d['actors']['denis']['root'])
- else:d['camera']=rebase_chest_lens(d['camera'],d['actors']['vera']['root'],14.5)
+ else:d['camera']=hold_working_pair(rebase_chest_lens(d['camera'],d['actors']['vera']['root'],14.5))
  return d
 def create(root=ROOT,source_root=None):
  source_root=Path(source_root or root);root=Path(root);gr=json.loads((source_root/'art/units/E06.json').read_text())['shots'];out={}

@@ -1,0 +1,33 @@
+{
+  "buildBefore": "4a64b5eaaecbcbfe8c839bc69741b1ae21f5f1d5",
+  "seat": "vera",
+  "scene": "E06.S02",
+  "variant": "R2",
+  "shot": "P04",
+  "repair": "A measured eye-line/hand framing hold replaces the premature turn to the next hand-off mark; widen to 25.5mm before returning to the authentic opening position, aim and focal length of the next edit. Stand positions, camera origin, all props, timing, tracks, cues and the opposite view are unchanged.",
+  "validation": "13 genuine skinned pose samples, every 125 ms inclusive at 15.5\u201317.0 s; actual eyes of two movers, three-dimensional carried parcel, real perspective/physical occlusion. Other members, early fringe occlusion, all artistic and listening judgments and true moving outputs remain out of scope.",
+  "before": {
+    "older": {
+      "inSafeFrameOnBothAxes": 0,
+      "combinedEyeNdcMax": 55.3936
+    },
+    "archivist": {
+      "inSafeFrameOnBothAxes": 0,
+      "combinedEyeNdcMax": 8.7299
+    },
+    "olderCarriedItemClearAndInside": 3
+  },
+  "after": {
+    "older": {
+      "inSafeFrameOnBothAxes": 13,
+      "combinedEyeNdcMax": 0.5933
+    },
+    "archivist": {
+      "inSafeFrameOnBothAxes": 13,
+      "combinedEyeNdcMax": 0.4378
+    },
+    "olderCarriedItemClearAndInside": 13
+  },
+  "accepted": false,
+  "needsNewPairedScreening": true
+}
