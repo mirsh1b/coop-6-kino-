@@ -3,10 +3,11 @@ This does not change runtime authorization or enable media outside a private uni
 import json,re
 from pathlib import Path
 KEY=re.compile(r'^(E[0-9]{2})\.S[0-9]{2}[A-Z]?\.P[0-9]{2}$')
+HQ_KEY=re.compile(r'^(E07)\.S(?:02|04)\.P[0-9]{2}\.HQ$')
 def check(unit,ep):
  if not isinstance(unit,dict) or set(unit)!={'schema','shots'} or type(unit['schema']) is not int or unit['schema']!=1 or not isinstance(unit['shots'],dict):raise ValueError('invalid chapter unit')
  for k,v in unit['shots'].items():
-  m=KEY.fullmatch(k)
+  m=KEY.fullmatch(k) or HQ_KEY.fullmatch(k)
   if not m or m[1]!=ep or not isinstance(v,dict) or not v:raise ValueError('invalid or cross-chapter staging key')
  return unit
 def combine(base,patch,ep,signed,replace=False):
