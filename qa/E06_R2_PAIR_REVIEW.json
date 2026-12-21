@@ -1,0 +1,65 @@
+{
+  "build": "ff6bc7cb0e43928f20c6711129767de013080e32",
+  "scene": "E06.S02",
+  "recipe": "r2b2",
+  "source": "Two isolated Chromium 159 instances, normal speed, High 1280x720 Linux software WebGL. Each viewport and WebAudio game mix captured separately. Not a complete or independent screening.",
+  "budgetSeconds": 240,
+  "wallSeconds": 240.02,
+  "sceneMs": 56000,
+  "phaseWallSeconds": {
+    "playing": 30.3,
+    "hold": 209.6
+  },
+  "roles": {
+    "denis": {
+      "sceneSnapshotMs": 14612,
+      "maxRecentPresentedClaimMs": 14612,
+      "view": {
+        "stageBackend": "software",
+        "stageBuffer": "1280x720",
+        "stageFrameCount": "30",
+        "stageCalls": "251",
+        "stageTriangles": "610317"
+      },
+      "audioLostChunks": 0,
+      "recordedAudioPeak": "-4.2 dB",
+      "mixListeningApproved": false
+    },
+    "vera": {
+      "sceneSnapshotMs": 14612,
+      "maxRecentPresentedClaimMs": 14612,
+      "view": {
+        "stageBackend": "software",
+        "stageBuffer": "1280x720",
+        "stageFrameCount": "50",
+        "stageCalls": "250",
+        "stageTriangles": "611331"
+      },
+      "audioLostChunks": 0,
+      "recordedAudioPeak": "-4.3 dB",
+      "mixListeningApproved": false
+    }
+  },
+  "runtimeErrors": 0,
+  "complete": false,
+  "accepted": false,
+  "findings": [
+    {
+      "role": "denis",
+      "shot": "E06.S02.P03",
+      "at": "HUD 00:07 (whole-second precision)",
+      "observed": "Moving foreground figure crosses lens; neck and garment fill the recorded frame with no visible subject. Earlier frames show the foreground silhouette entering; recovery holds repeat the bad image.",
+      "technicalRecord": "role viewport segment 19, approximately 119–122 wall seconds after its origin. Not a lipsync synchronization measure.",
+      "owner": "M1",
+      "resolved": false,
+      "independentReviewer": "U reviewed the denis-only recorded interval independently and confirmed the same full-field occlusion. This is not a full A/V approval."
+    },
+    {
+      "role": "both",
+      "at": "00:14.612 / 00:56.000 at final state",
+      "observed": "Both reached matching frame claims, held in recovery and failed to finish within 240 wall seconds. Later cut and optional third POV were not reached.",
+      "owner": "U/M2",
+      "resolved": false
+    }
+  ]
+}
