@@ -35,6 +35,16 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='e07_training'){
+  scene.background=new T.Color('#505a52');scene.fog=null;if(environment){scene.environment=environment;scene.environmentIntensity=.25;}
+  scene.add(new T.HemisphereLight(0xbad2e0,0x897260,.42));
+  addLight(scene,'point',0xffd5a4,9.0,[-2.25,.25,2.77]);
+  addLight(scene,'point',0xffdec0,6.1,[2.24,2.76,2.74]);
+  const daylight=addLight(scene,'dir',0xc6deec,1.28,[4.17,-1,2.65],[-1.2,2.2,1.36]);daylight.castShadow=true;daylight.shadow.mapSize.set(1536,1536);
+  Object.assign(daylight.shadow.camera,{left:-4.4,right:4.4,top:4.4,bottom:-4.4,near:.1,far:14});daylight.shadow.normalBias=.008;daylight.shadow.bias=-.0002;
+  const spill=new T.SpotLight(0xdce9e7,18,8,.35,.55,2);spill.position.copy(B(0,-1.46,2.61));spill.target.position.copy(B(0,4.07,1.97));scene.add(spill,spill.target);
+  return;
+ }
  if(mood==='reading_hall'){
   // Actual M1 east aperture lies at X=4.22. The stage must not inherit the
   // street fog, daylight horizon probe or head-mounted/camera-following lamps.
@@ -371,7 +381,7 @@ function perform(a,m,ctx,t,st,setup,variant){
 }
 function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){o.receiveShadow=true;o.castShadow=true;}});
+ const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque;}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -403,7 +413,9 @@ function paperAndProps(w,d,t,st){
 function cameraFor(cam,w,d,t,st){
  let pos,target,lens=40;const ext=d.set!=='office',role=d.role;
  const head=id=>w.actors[id]?world(w.actors[id].bones.head).add(V(0,.075,.024)):B(0,1,1.6);
- const ease=H(t,0,Math.max(1,(d.shotDurationMs||7000)/1000));
+ // The first shared yard shot is trimmed by the E07 archive edit. Keep its original camera rate.
+ const sourceDuration=d.shotId==='E01.S01.P06'||d.shotId==='E01.S01.P07'?14400:d.shotDurationMs;
+ const ease=H(t,0,Math.max(1,(sourceDuration||7000)/1000));
  if(d.setup==='printer'){
   pos=B(-3.06,-2.47,1.16);target=B(-.93,1.34,1.10);lens=40;
  }else if(d.setup==='record'){
