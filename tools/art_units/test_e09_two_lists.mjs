@@ -11,10 +11,11 @@ async function geom(name){
  const full=Buffer.concat([head,raw.subarray(20+n)]);full.writeUInt32LE(full.length,8);const scene=(await new GLTFLoader().parseAsync(full.buffer.slice(full.byteOffset,full.byteOffset+full.byteLength),'')).scene;cache.set(name,scene);return scene;
 }
 
-const cat=read('art/units/E09.json').shots,errs=[],summary=[],num=k=>Number(k.slice(-2)),prior=process.argv[2];
-const total=new Set(['01','02','05','06','09','10']);
+const cat=read('art/units/E09.json').shots,errs=[],summary=[],num=k=>Number(k.slice(-2)),iv=process.argv.includes('--iv'),prior=process.argv.slice(2).find(a=>a!=='--iv');
+const pair={3:2,4:1,7:6,8:5,11:10,12:9};
+const total=new Set(iv?['03','04','07','08','11','12']:['01','02','05','06','09','10']);
 for(const [id,g] of Object.entries(cat).filter(([id])=>id.startsWith('E09.S03.P')&&total.has(id.slice(-2)))){
- const raw=read(g.clip),s=num(id),c=readClip(raw,curve),span=(s<=2?0:s<=6?18:38),expected=(s<=2?18:s<=6?20:12);if(raw.duration!==expected||g.set!=='print_canopy')throw Error('wrong cut');
+ const raw=read(g.clip),s=iv?pair[num(id)]:num(id),c=readClip(raw,curve),span=(s<=2?0:s<=6?18:38),expected=(s<=2?18:s<=6?20:12);if(raw.duration!==expected||g.set!=='print_canopy')throw Error('wrong cut');
  const sc=(await geom(g.model)).clone(true),d=(await geom(g.dressing.model)).clone(true);sc.add(d);
  const cast={},scene=new T.Scene();scene.add(sc);for(const q of g.cast){cast[q.role]=actorFrom(await geom(q.model),q.role,null);dressVisible(cast[q.role],raw.actors[q.role].costume==='everyday'?'everyday':'elite');scene.add(cast[q.role].group);}
  const secret=s%2===1?'p09_inner_ack':'p09_outside_sheet',cannot=s%2===1?'p09_outside_sheet':'p09_inner_ack';
@@ -25,7 +26,7 @@ for(const [id,g] of Object.entries(cat).filter(([id])=>id.startsWith('E09.S03.P'
  applyProps(w,c,t,T,B);frameCamera(cam,c,t,T,B);scene.updateMatrixWorld(true);
  const tt=t+span;
  if(keyTimes.some(k=>Math.abs(k-tt)<.00001)){
- const label= s===1&&tt<5?'p09_inner_ack':s===1&&tt>=7?'older':s===2&&tt<5?'p09_outside_sheet':s===2&&tt<10?'p09_mark_wall':s===5?'p09_inside_book':s===6&&tt<26?'marina':s===6?'p09_outside_sheet':s===9?'older':s===10&&tt>=41.5&&tt<=46.1?'p09_timestamp_card':s===10?'p09_loose_mark':null;
+ const label= s===1&&tt<5?'p09_inner_ack':s===1&&tt>=7?'older':s===2&&tt<5?'p09_outside_sheet':s===2&&tt<10?'p09_mark_wall':s===5?'p09_inside_book':s===6&&tt<26?(iv?'adulta':'marina'):s===6?'p09_outside_sheet':s===9?'older':s===10&&tt>=41.5&&tt<=46.1?'p09_timestamp_card':s===10?'p09_loose_mark':null;
  if(label){const o=cast[label]?.group||sc.getObjectByName(label);if(!o)throw Error(label);let goal=label==='p09_mark_wall'?B(4.202,-1.130,.962):label==='p09_loose_mark'?o.localToWorld(B(-.018,0,.033)):cast[label]?W(cast[label].bones.head):o.localToWorld(B(0,0,label==='p09_inner_ack'?.014:.006));
  const uv=goal.clone().project(cam),delta=goal.clone().sub(cam.position);ray.set(cam.position,delta.clone().normalize());ray.near=cam.near;ray.far=delta.length()+.045;
  for(const a of Object.values(cast))a.mesh.traverse(o=>{if(o.isSkinnedMesh&&o.visible){o.skeleton.update();o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});
@@ -41,18 +42,33 @@ for(const [id,g] of Object.entries(cat).filter(([id])=>id.startsWith('E09.S03.P'
  floor.push({t:tt,deck,covered,absGap:round(closest),z:round(minY),samples:bq});
  }
  }
- summary.push({id,hands,states:times.length,worst,optics,seat:floor});
+ summary.push({id:'E09.S03.P'+String(s).padStart(2,'0'),stagedId:id,hands,states:times.length,worst,optics,seat:floor});
 }
 const find=(id,rule)=>summary.find(v=>v.id.endsWith(id)).optics.filter(rule).length;
 const shot=(id,l)=>find(id,q=>q.label===l&&q.ray?.[0]===l&&Math.max(Math.abs(q.u),Math.abs(q.v))<.96);
-const passed={receiver:shot('P01','p09_inner_ack'),list:shot('P02','p09_outside_sheet'),maker:shot('P01','older')+shot('P09','older'),book:shot('P05','p09_inside_book'),ally:shot('P06','marina'),card:shot('P10','p09_timestamp_card'),mark:shot('P10','p09_loose_mark')};
+const passed={receiver:shot('P01','p09_inner_ack'),list:shot('P02','p09_outside_sheet'),maker:shot('P01','older')+shot('P09','older'),book:shot('P05','p09_inside_book'),radioListener:shot('P06',iv?'adulta':'marina'),card:shot('P10','p09_timestamp_card'),mark:shot('P10','p09_loose_mark')};
 const delta=(i,j)=>Math.max(...i.slice(1).map((v,k)=>Math.abs(v-j[k+1])));
-for(const [a,b] of [['01','05'],['02','06'],['05','09'],['06','10']]){
+for(const [a,b] of (iv?[['03','07'],['04','08'],['07','11'],['08','12']]:[['01','05'],['02','06'],['05','09'],['06','10']])){
  const last=read(cat['E09.S03.P'+a].clip),first=read(cat['E09.S03.P'+b].clip);
  if(delta(last.camera.at(-1),first.camera[0])>1e-5)throw Error('camera discontinuity');
  for(const r of Object.keys(last.actors))if(delta(last.actors[r].root.at(-1),first.actors[r].root[0])>1e-5)throw Error('actor discontinuity');
 }
-if(prior)for(const [a,b] of [['05','01'],['06','02']]){
+if(iv){
+ // S02V reverses station assignments, not bodies. Compare the exact reference
+ // exit and the new cut, and also the real previous IV cut when it exists.
+ for(const [prev,current,normal] of [['05','03','06'],['06','04','05']]){
+  const n=read(cat['E09.S02D.P'+normal].clip),x=read(cat['E09.S03.P'+current].clip);
+  const check=(last,swapped)=>{
+   if(delta(last.camera.at(-1),x.camera[0])>1e-5)throw Error('reversed camera cut '+current);
+   for(const [name,a] of Object.entries(last.actors)){
+    const r=swapped&&name==='vera'?'denis':swapped&&name==='denis'?'vera':name;
+    if(delta(a.root.at(-1),x.actors[r].root[0])>1e-5)throw Error('reversed actor cut '+current+':'+r);
+   }
+  };
+  check(n,true); const v=cat['E09.S02V.P'+prev];if(v)check(read(v.clip),false);
+ }
+}
+if(prior&&!iv)for(const [a,b] of [['05','01'],['06','02']]){
  const last=read(path.join(prior,'assets/visual/clips/ce09s02dp'+a+'.json')),first=read(cat['E09.S03.P'+b].clip);
  if(delta(last.camera.at(-1),first.camera[0])>1e-5)throw Error('previous scene camera discontinuity');
  for(const r of Object.keys(last.actors))if(delta(last.actors[r].root.at(-1),first.actors[r].root[0])>1e-5)throw Error('previous scene actor discontinuity');
