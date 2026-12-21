@@ -32,3 +32,4 @@ def verify(test,c,variant):
       test.assertNotIn('visual',next(x for x in out['shots'] if x['id'].startswith('E08.T01.')))
 class AltArchive(unittest.TestCase):
  def test_east_injured_no_future_performance(self):verify(self,Campaign.from_disk(ROOT),'Nwound_Tsafe')
+ def test_east_settled_no_future_performance(self):verify(self,Campaign.from_disk(ROOT),'Nloss_Tsafe')

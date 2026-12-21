@@ -54,6 +54,12 @@ def view(base,c,prev,ns):
   if c=='V' or t<107:
    xx,yy,zz=at(focus,t);w=1 if c=='V' else at([(90,1),(98.4,1),(107,0)],t)[0]
    tx,ty,tz=[o+(q-o)*w for o,q in zip((tx,ty,tz),(xx,yy,zz))]
+  if c=='V' and ns=='loss':
+   # Asya crosses Vera's original optical axis. Keep the centre ahead of
+   # the standing wearer's jacket: otherwise she looks through her own hair.
+   vx,vy,_=at(base['actors']['vera']['root'],t);angle=math.atan2(ty-vy,tx-vx)
+   side=at([(90,.10),(96,.03),(108,.13),(111,.90),(114,1.30),(116.4,1.29),(119,.65),(123,.40),(127,.23),(132,.06),(135,0)],t)[0]
+   w=at([(90,0),(94,1),(135,1)],t)[0];x+=(vx+.252*math.cos(angle+side)-x)*w;y+=(vy+.252*math.sin(angle+side)-y)*w
   out.append(rnd((t,x,y,z,tx,ty,tz,f)))
  return out
 def produce(root=ROOT,activate=False,nstat='wound'):
