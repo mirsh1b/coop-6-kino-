@@ -140,11 +140,17 @@ def training(root=ROOT,activate=False):
  for i,n in enumerate((30,15,16)):
   sid=f'E07.S01.P{n}';fp=V+f'clips/e07_training_{n}.json'
   write(root/fp,take(a,p,0 if i==0 else 1.4,1.4 if i==0 else 12.4,cams[i]))
-  pic=[{'node':'lesson_screen','photo':V+f'portraits/e07_archive_a_{r[0]}.webp','visibility':r,'when':{'eq':['flag.opening.publicClip','A']}} for r in ((D,VV) if i==0 else ((D,) if i==1 else (VV,)))]
-  row={'set':'e07_training','setup':'measured','model':V+'e07_training.glb','cast':[{'role':r,'model':V+f'actor{k:02}.glb'} for r,k in CAST.items()],'clip':fp,'portraits':pic}
-  if i==0: row.update(variantOnly=True,performances={'A':{}})
+  def plates(variants,roles):
+   return [{'node':'lesson_screen','photo':V+f'portraits/e07_archive_{v.lower()}_{r[0]}.webp','visibility':r,'when':{'eq':['flag.opening.publicClip',v]}} for v in variants for r in roles]
+  row={'set':'e07_training','setup':'measured','model':V+'e07_training.glb','cast':[{'role':r,'model':V+f'actor{k:02}.glb'} for r,k in CAST.items()],'clip':fp}
+  if i==0:
+   # The live classroom performance is continuous. Only the projected historical photograph changes.
+   for offset,v in enumerate('ABCD'):
+    g[f'E07.S01.P{30+offset}']={**row,'portraits':plates(v,(D,VV)),'variantOnly':True,'performances':{v:{}}}
+   continue
+  row['portraits']=plates('ABCD',(D,) if i==1 else (VV,))
   g[sid]=row
- if activate:merge(root,'E07',{'schema':1,'shots':g},list(g))
+ if activate:merge(root,'E07',{'schema':1,'shots':g},list(g),replace=True)
  return g
 if __name__=='__main__':
  arg=argparse.ArgumentParser();arg.add_argument('--root',type=Path,default=ROOT);arg.add_argument('--activate',action='store_true');q=arg.parse_args();training(q.root,q.activate)

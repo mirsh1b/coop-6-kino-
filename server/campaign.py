@@ -402,6 +402,17 @@ class Campaign:
                     or node in nodes):
                 raise StoryError("invalid or duplicate portrait surface")
             path=path.lstrip("/")
+            # A stop photograph is mounted inside the present-day training room.
+            # A stale flag is not evidence that the depicted first-chapter outcome occurred.
+            if path.startswith('assets/visual/portraits/e07_archive_'):
+                v=world.get('flags',{}).get('opening.publicClip')
+                if not isinstance(v,str) or v not in ('A','B','C','D'):continue
+                allowed_shots=(f'E07.S01.P{30+"ABCD".index(v)}','E07.S01.P15' if role=='denis' else 'E07.S01.P16')
+                if (scene_id!='E07.S01' or shot_id not in allowed_shots or node!='lesson_screen' or
+                    path!=f'assets/visual/portraits/e07_archive_{v.lower()}_{role[0]}.webp'):continue
+                prev=world.get('visited',[])
+                if scene_id in prev:prev=prev[:prev.index(scene_id)]
+                if f'E01.S02{v}' not in prev:continue
             atlas=row.get("atlas")
             if atlas is not None or path.startswith("assets/visual/portraits/e10_cell_"):
                 old_shot={"denis":"E01.S04.P01","vera":"E01.S04.P02"}.get(role)
@@ -489,7 +500,11 @@ class Campaign:
                     principal=item["role"]
                     if principal in ROLES and self.ranks:
                         ch=scene.get("chapter");archive=raw.get("frame")=="archive"
-                        if archive and "sourceChapter" in raw:
+                        # During the freeze the camera is inside the current classroom;
+                        # historical uniforms are already in its projector photograph.
+                        classroom_freeze=(scene_id=="E07.S01" and raw["id"] in
+                                           ("E07.S01.P30","E07.S01.P31","E07.S01.P32","E07.S01.P33"))
+                        if archive and "sourceChapter" in raw and not classroom_freeze:
                             source=raw["sourceChapter"]
                             witnessed={self.scenes[s].get("chapter") for s in world.get("visited",[]) if s in self.scenes}
                             ch=source if source in witnessed else None

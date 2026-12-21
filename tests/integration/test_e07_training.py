@@ -25,9 +25,19 @@ class E07Training(unittest.TestCase):
      p={x['id']:x for x in q}
      self.assertIn(room,p)
      self.assertIn('visual',p[room])
-     files=[f for f in accessed if 'e07_archive_a_' in f]
-     self.assertEqual(files,[f'assets/visual/portraits/e07_archive_a_{role[0]}.webp']*2 if variant=='A' else [])
-     if variant=='A':
-      self.assertEqual(p['E07.S01.P30']['visual']['portraits'][0]['node'],'lesson_screen')
-     else:self.assertNotIn('visual',q[2])
+     files=[f for f in accessed if 'e07_archive_' in f]
+     self.assertEqual(files,[f'assets/visual/portraits/e07_archive_{variant.lower()}_{role[0]}.webp']*2)
+     plate=q[2]['visual']; self.assertEqual(plate['portraits'][0]['node'],'lesson_screen')
+     self.assertEqual(q[2]['id'],f"E07.S01.P{30+'ABCD'.index(variant)}")
+     self.assertNotEqual(q[1]['visual']['cast'][0]['uniformTier'],plate['cast'][0]['uniformTier'])
+     self.assertEqual(plate['cast'][0]['uniformTier'],p[room]['visual']['cast'][0]['uniformTier'])
+ def test_unvisited_wrong_or_future_story_never_grants_plate(self):
+  c=Campaign.from_disk(ROOT)
+  for variant in 'ABCD':
+   for past in ([],['E01.S02'+('B' if variant=='A' else 'A')], ['E07.S01','E01.S02'+variant]):
+    for seat in ('denis','vera'):
+     world=initial_world();world['flags']['opening.publicClip']=variant;world['visited']=past
+     closure=[]
+     c.project('E07.S01',seat,world,{},lambda p:closure.append(p) or '/ticket')
+     self.assertFalse(any('e07_archive_' in p for p in closure))
 if __name__=='__main__':unittest.main()
