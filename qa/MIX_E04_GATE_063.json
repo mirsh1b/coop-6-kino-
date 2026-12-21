@@ -1,0 +1,707 @@
+{
+  "schema": 1,
+  "kind": "closed_independent_stereo_game_mixes_on_ordinary_720p_gate",
+  "scene": "E04.S01",
+  "build": "2a1fab23025d5c615074ee744ff8b6cdd0810690",
+  "viewport": [
+    1280,
+    720
+  ],
+  "browser": "151.0.7922.34",
+  "nominalSceneMs": 46000,
+  "samePreviousAssets": [
+    "E04.L001",
+    "E04.L002",
+    "E04.L003",
+    "E04.L004",
+    "E04.L005",
+    "E04.L006",
+    "FX.20",
+    "FX.15"
+  ],
+  "previousBuild": "85a82bfb6a5f034c645150091fb71a359a7238a1",
+  "gateResult": "520s-observation-cap",
+  "gateDriverWallSec": 520.16,
+  "gatePhasesSec": {
+    "playing": 65.19,
+    "hold": 454.97
+  },
+  "frameEvidenceAtDriverCap": {
+    "denis": {
+      "19": 42866
+    },
+    "vera": {
+      "19": 42866
+    }
+  },
+  "laterMaxClaimObservedDuringRecorderClose": {
+    "denis": {
+      "19": 42892
+    },
+    "vera": {
+      "19": 45266
+    }
+  },
+  "nextRoleViewCount": 0,
+  "earsReviewed": false,
+  "sceneAccepted": false,
+  "seats": {
+    "denis": {
+      "presentedMs": 42866,
+      "hostAtClose": {
+        "sceneRev": 19,
+        "phase": "playing",
+        "paused": true,
+        "pauseReasons": [
+          "connection",
+          "loading",
+          "recovery"
+        ],
+        "elapsedMs": 45266
+      },
+      "wholeVoiceWindowsReached": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "partialVoiceWindows": [],
+      "unreachedNotJudged": [],
+      "voiceSequencesInReachedCapture": [
+        "E04.L001",
+        "E04.L003",
+        "E04.L004",
+        "E04.L006"
+      ],
+      "unexpectedWholeVoiceSequences": [],
+      "neededWholeButWithoutSequence": [],
+      "checks": {
+        "E04.L001": {
+          "matchedSourceWindows90": 11,
+          "available": 18,
+          "sequence": true,
+          "largestReachedExtraMs": {
+            "sourceMs": [
+              1602,
+              2118
+            ],
+            "fileMs": [
+              13674,
+              107137
+            ],
+            "extraMs": 92947,
+            "minCorrelation": 0.9345,
+            "nearbyObserverPhases": [
+              [
+                "loading",
+                false,
+                "",
+                19
+              ],
+              [
+                "loading",
+                true,
+                "loading,drift",
+                19
+              ],
+              [
+                "loading",
+                true,
+                "connection,loading",
+                19
+              ],
+              [
+                "loading",
+                true,
+                "loading",
+                19
+              ],
+              [
+                "loading",
+                true,
+                "connection,loading,drift",
+                19
+              ],
+              [
+                "playing",
+                false,
+                "",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery",
+                19
+              ]
+            ],
+            "approxOverlapWithObservedHeldMs": 32228,
+            "uncoveredByRetainedPhaseEventsMs": 0
+          }
+        },
+        "E04.L002": {
+          "matchedSourceWindows90": 0,
+          "available": 15,
+          "sequence": false
+        },
+        "E04.L003": {
+          "matchedSourceWindows90": 6,
+          "available": 9,
+          "sequence": true,
+          "largestReachedExtraMs": {
+            "sourceMs": [
+              1584,
+              2028
+            ],
+            "fileMs": [
+              194136,
+              209625
+            ],
+            "extraMs": 15045,
+            "minCorrelation": 0.9634,
+            "nearbyObserverPhases": [
+              [
+                "playing",
+                true,
+                "recovery",
+                19
+              ],
+              [
+                "playing",
+                false,
+                "",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery",
+                19
+              ]
+            ],
+            "approxOverlapWithObservedHeldMs": 12326,
+            "uncoveredByRetainedPhaseEventsMs": 0
+          }
+        },
+        "E04.L004": {
+          "matchedSourceWindows90": 11,
+          "available": 17,
+          "sequence": true,
+          "largestReachedExtraMs": {
+            "sourceMs": [
+              3558,
+              4464
+            ],
+            "fileMs": [
+              259665,
+              277511
+            ],
+            "extraMs": 16940,
+            "minCorrelation": 0.9647,
+            "nearbyObserverPhases": [
+              [
+                "playing",
+                true,
+                "recovery",
+                19
+              ],
+              [
+                "playing",
+                false,
+                "",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery",
+                19
+              ]
+            ],
+            "approxOverlapWithObservedHeldMs": 13133,
+            "uncoveredByRetainedPhaseEventsMs": 0
+          }
+        },
+        "E04.L005": {
+          "matchedSourceWindows90": 0,
+          "available": 14,
+          "sequence": false
+        },
+        "E04.L006": {
+          "matchedSourceWindows90": 9,
+          "available": 16,
+          "sequence": true,
+          "largestReachedExtraMs": {
+            "sourceMs": [
+              5958,
+              6792
+            ],
+            "fileMs": [
+              582171,
+              604387
+            ],
+            "extraMs": 21382,
+            "minCorrelation": 0.9583,
+            "nearbyObserverPhases": [
+              [
+                "playing",
+                false,
+                "",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery",
+                19
+              ]
+            ],
+            "approxOverlapWithObservedHeldMs": 17939,
+            "uncoveredByRetainedPhaseEventsMs": 0
+          }
+        },
+        "FX.15": {
+          "matchedSourceWindows90": 0,
+          "available": 2,
+          "sequence": false
+        },
+        "FX.20": {
+          "matchedSourceWindows90": 0,
+          "available": 36,
+          "sequence": false
+        }
+      },
+      "cautionarySingleWindowCandidates": [
+        {
+          "id": "FX.15",
+          "duplicateAnchors": 1,
+          "foreignStrongAnchors": 0
+        }
+      ],
+      "duplicateVoiceStrongAnchorCandidates": [],
+      "worstWithinReachedNaturalVoice": [
+        92947,
+        "E04.L001"
+      ],
+      "originalPair720WorstMs": 17118,
+      "mixSha256": "928709a6ce192b6a0e2a44b6dbdbc1e1e04cee38c118c51b633d3944e21450f5",
+      "rawBytes": 749234,
+      "chunks": 567,
+      "lostChunks": 0,
+      "truePeakLRdBTP": [
+        -3.76,
+        -3.76
+      ],
+      "overFullScaleLR": [
+        0,
+        0
+      ],
+      "decodedRawMs": 604980,
+      "decodedPacketClockMs": 626541,
+      "recorderWallMinusPacketClockMs": 3357,
+      "largestOpusPacketGapMs": 71.0,
+      "packetGapsAbove50ms": 4,
+      "recorderClockRowTypes": [
+        "start",
+        "stop"
+      ]
+    },
+    "vera": {
+      "presentedMs": 42866,
+      "hostAtClose": {
+        "sceneRev": 19,
+        "phase": "playing",
+        "paused": true,
+        "pauseReasons": [
+          "recovery"
+        ],
+        "elapsedMs": 45266
+      },
+      "wholeVoiceWindowsReached": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "partialVoiceWindows": [],
+      "unreachedNotJudged": [],
+      "voiceSequencesInReachedCapture": [
+        "E04.L002",
+        "E04.L005"
+      ],
+      "unexpectedWholeVoiceSequences": [],
+      "neededWholeButWithoutSequence": [],
+      "checks": {
+        "E04.L001": {
+          "matchedSourceWindows90": 0,
+          "available": 18,
+          "sequence": false
+        },
+        "E04.L002": {
+          "matchedSourceWindows90": 13,
+          "available": 15,
+          "sequence": true,
+          "largestReachedExtraMs": {
+            "sourceMs": [
+              4338,
+              5334
+            ],
+            "fileMs": [
+              126558,
+              144262
+            ],
+            "extraMs": 16708,
+            "minCorrelation": 0.9782,
+            "nearbyObserverPhases": [
+              [
+                "playing",
+                false,
+                "",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "connection,loading,recovery",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "recovery",
+                19
+              ]
+            ],
+            "approxOverlapWithObservedHeldMs": 13956,
+            "uncoveredByRetainedPhaseEventsMs": 0
+          }
+        },
+        "E04.L003": {
+          "matchedSourceWindows90": 0,
+          "available": 9,
+          "sequence": false
+        },
+        "E04.L004": {
+          "matchedSourceWindows90": 0,
+          "available": 17,
+          "sequence": false
+        },
+        "E04.L005": {
+          "matchedSourceWindows90": 11,
+          "available": 14,
+          "sequence": true,
+          "largestReachedExtraMs": {
+            "sourceMs": [
+              1158,
+              2880
+            ],
+            "fileMs": [
+              259564,
+              278256
+            ],
+            "extraMs": 16970,
+            "minCorrelation": 0.9135,
+            "nearbyObserverPhases": [
+              [
+                "playing",
+                true,
+                "recovery",
+                19
+              ],
+              [
+                "playing",
+                false,
+                "",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "recovery,drift",
+                19
+              ],
+              [
+                "playing",
+                true,
+                "loading,recovery",
+                19
+              ]
+            ],
+            "approxOverlapWithObservedHeldMs": 13828,
+            "uncoveredByRetainedPhaseEventsMs": 0
+          }
+        },
+        "E04.L006": {
+          "matchedSourceWindows90": 0,
+          "available": 16,
+          "sequence": false
+        },
+        "FX.15": {
+          "matchedSourceWindows90": 0,
+          "available": 2,
+          "sequence": false
+        },
+        "FX.20": {
+          "matchedSourceWindows90": 6,
+          "available": 36,
+          "sequence": true
+        }
+      },
+      "cautionarySingleWindowCandidates": [
+        {
+          "id": "FX.20",
+          "duplicateAnchors": 33,
+          "foreignStrongAnchors": 0
+        }
+      ],
+      "duplicateVoiceStrongAnchorCandidates": [],
+      "worstWithinReachedNaturalVoice": [
+        16970,
+        "E04.L005"
+      ],
+      "originalPair720WorstMs": 11878,
+      "mixSha256": "4dd2195f193d39750e8e2d5c8adf6c618204627fa9725cbac000137c8e30bf99",
+      "rawBytes": 2217691,
+      "chunks": 265,
+      "lostChunks": 0,
+      "truePeakLRdBTP": [
+        -4.39,
+        -4.39
+      ],
+      "overFullScaleLR": [
+        0,
+        0
+      ],
+      "decodedRawMs": 609600,
+      "decodedPacketClockMs": 632411,
+      "recorderWallMinusPacketClockMs": 159,
+      "largestOpusPacketGapMs": 260.0,
+      "packetGapsAbove50ms": 13,
+      "recorderClockRowTypes": [
+        "start",
+        "stop"
+      ]
+    }
+  },
+  "longestPersistentlyUnavailableObservedDuringLateGate": {
+    "bothRoleHostElapsedMs": [
+      33266,
+      33266
+    ],
+    "alreadyExistingProgressSnapshots": 64,
+    "spanMs": 127273,
+    "rawSnapshotRangeFromDriverSec": [
+      301.21,
+      428.48
+    ],
+    "perSeatPCM": {
+      "denis": {
+        "seekInFileMs": [
+          413041,
+          529600
+        ],
+        "rmsDbFSMeterFloorMinus150": -150.0,
+        "peakSampleDbFSMeterFloorMinus150": -150.0,
+        "decodedMs": 116559,
+        "decodedSamples": 932472,
+        "exactNonzeroSamples": 0,
+        "actualMaximumAbsoluteSample": 0.0
+      },
+      "vera": {
+        "seekInFileMs": [
+          411422,
+          530695
+        ],
+        "rmsDbFSMeterFloorMinus150": -150.0,
+        "peakSampleDbFSMeterFloorMinus150": -150.0,
+        "decodedMs": 119273,
+        "decodedSamples": 954184,
+        "exactNonzeroSamples": 0,
+        "actualMaximumAbsoluteSample": 0.0
+      }
+    },
+    "causality": "No API polls added; these are sampled numeric host states, not proof of every sub-sample. Interior interval is additionally trimmed by recorder stop residual plus 2s on both edges."
+  },
+  "limits": [
+    "Technical measurement of stable source samples in the two separate captured game outputs only, not artistic listening. There are no shared voice lines in this scene: inter-seat voice onset skew is not a valid test here.",
+    "Partial/unreached sources are treated separately from missing sources. Sequence confirmation uses two 320 ms windows at >=.80 with original spacing; timing uses independent unique >=.90 anchors, adjacent in source by <=1.8 s.",
+    "Observer phase changes are IP-neutral snapshot arrival, NOT per-sample client audio graph states. Absolute recorder-start + media PTS can differ from renderer wall time; missing coverage and stop residuals are shown. A long silence is still a playback problem even if a game hold explains it.",
+    "Different builds and machine load do not isolate causality. This run measures its pinned SHA; only a subsequent real pair with fixes proves any end-to-end change. No physical Windows/Radmin assessment.",
+    "Actual role-local game excerpt offered to the reviewer in this session; the review interface did not support audio input. Never substitute correlation for listening."
+  ],
+  "openingColdGOEvidence": {
+    "source": "E04.L001",
+    "sourceHashSha256": "932cd48af51669584bdf8aff0b45e4cd7b408844b5085fd48d6bcd1c1908269b",
+    "permittedRole": "denis",
+    "roleOwnRecordedFileAnchors": [
+      {
+        "sourceMs": 198,
+        "inFileMs": 12270,
+        "corr": 0.9817,
+        "fileMsMinusSourceMs": 12072
+      },
+      {
+        "sourceMs": 570,
+        "inFileMs": 12642,
+        "corr": 0.8927,
+        "fileMsMinusSourceMs": 12072
+      },
+      {
+        "sourceMs": 1602,
+        "inFileMs": 13674,
+        "corr": 0.9345,
+        "fileMsMinusSourceMs": 12072
+      },
+      {
+        "sourceMs": 2118,
+        "inFileMs": 107137,
+        "corr": 0.9993,
+        "fileMsMinusSourceMs": 105019
+      }
+    ],
+    "preliminarySegmentOffsetsMatchMs": 3,
+    "candidateExtraWithinOriginalMs": 92947,
+    "originalSourceTimeBetweenAnchorsMs": 516,
+    "capturedTimeBetweenAnchorsMs": 93463,
+    "earliestInitialLoadingMatchesBothRoles": {
+      "denis": {
+        "previousDataObservedBeforeEarlyAudio": {
+          "tMs": 9190,
+          "phase": "loading",
+          "elapsedMs": 0
+        },
+        "nextSnapshotAfterEarlyAudio": {
+          "tMs": 21767,
+          "phase": "loading",
+          "elapsedMs": 0
+        },
+        "firstRecordedUnpausedPlayingObservedMsFromOwnRecorder": 88902,
+        "recorderStartEpochMs": 1797853257079.2
+      },
+      "vera": {
+        "previousDataObservedBeforeEarlyAudio": {
+          "tMs": 8676,
+          "phase": "loading",
+          "elapsedMs": 0
+        },
+        "nextSnapshotAfterEarlyAudio": {
+          "tMs": 16841,
+          "phase": "loading",
+          "elapsedMs": 0
+        },
+        "firstRecordedUnpausedPlayingObservedMsFromOwnRecorder": 106008,
+        "recorderStartEpochMs": 1797853257341.1
+      }
+    },
+    "interpretation": "Three interior windows at 0.9817, 0.8927, 0.9345 independently share exactly the same +12,072 ms offset. The fourth maps to +105,019 ms. Both observed G19 reports around the opening still say loading at cinematic zero. Their clocks are independent; source timing within the single D file does not rely on any server clock. A later listener may miss a state transition, so this alone does not measure a hardware onset."
+  },
+  "inputEvidenceDigestSha256": {
+    "technical.json": "abdb4eeb54c1d60e41078336c4cd9b0aa4b90519788e0be1c4cfa81e03010725",
+    "progress.json": "1b98d136f3cce1c4aeeff4f7002259715bdb4240f594ce482b2e0db37b764047",
+    "denis/audio-clock.jsonl": "d7abef94cdaeee718dda9593de70437bc52ee49cebe4a84649f45bd5747a834c",
+    "vera/audio-clock.jsonl": "ebc3d8c723434f8086b91b5bcd387918164634313510d2b728b69fc77b560446",
+    "lateSanitizedObserverRows": "1fbffbe323596a9d3f7621848da419b5d1e03ed8657e8f5170fc940023298994"
+  },
+  "methodCommand": "python tools/audio/compare_capture.py CAPTURE --repo . --prefix E04.L001 E04.L002 E04.L003 E04.L004 E04.L005 E04.L006 FX.15 FX.20 --out PRIVATE_SCORES.json",
+  "effectsInterpretation": "FX.15 D: one reliable 320ms tail at several nearby offsets in the same transient; not an independently confirmed full effect/repetition. FX.20 V: sequence matched; repeated source anchors in a loop are not dialogue duplicates. Neither wrong role produced a full effect sequence."
+}
