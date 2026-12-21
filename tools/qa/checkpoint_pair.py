@@ -38,6 +38,29 @@ def private_profiles(checkpoint, origin, revision, target):
         yield folder
 
 
+def target_plan(root, name, raw, private_dir):
+    """Use the legal recipe's two votes, but only for the target scene.
+
+    film.drive correctly requires every serialized key to be visited at finish;
+    feeding it the whole campaign would misclassify a one-scene review.
+    """
+    import re
+    if not isinstance(name, str) or not re.fullmatch(r"[a-z0-9]{1,16}", name):
+        raise ValueError("invalid QA recipe")
+    decision = raw.get("decision")
+    if not decision:
+        return None
+    path = root / "story/tests/routes" / (name + ".json")
+    if not path.is_file():
+        path = root / "tools/qa/scene_recipes" / (name + ".json")
+    key = decision["key"]
+    pair = json.loads(path.read_bytes()).get(key)
+    if not isinstance(pair, dict) or set(pair) != {"denis", "vera"} or not all(isinstance(v, str) for v in pair.values()):
+        raise ValueError("targeted choice missing in this QA recipe")
+    out = private_dir / "target-plan.json"
+    out.write_text(json.dumps({key: pair}), encoding="utf-8")
+    return out
+
 def run(args):
     root, output = args.root.resolve(), args.output.resolve()
     if output == root or root in output.parents or output.exists():
@@ -49,9 +72,10 @@ def run(args):
     import film
     revision = subprocess.check_output(["git", "-C", str(root), "rev-parse", "HEAD"], text=True).strip()
     if subprocess.check_output(["git","-C",str(root),"status","--porcelain","--",
-                                "server","client","story","shared","assets"], text=True).strip():
+                                "server","client","story","shared","assets","audio","art/catalog.json","art/units"], text=True).strip():
         raise ValueError("uncommitted game materials: cannot attribute review to HEAD")
-    with prepare(root, args.scene, args.recipe) as ready:
+    cut = {"extended_cut": True} if getattr(args, "extended_cut", False) else {}
+    with prepare(root, args.scene, args.recipe, **cut) as ready:
         with LANServer(("127.0.0.1", 0), root, ready.game) as server:
             host = threading.Thread(target=server.serve_forever, daemon=True)
             host.start()
@@ -64,7 +88,8 @@ def run(args):
                         browser=args.browser, indices=(), width=args.width, height=args.height,
                         load_timeout=args.load_timeout, budget_seconds=args.budget_seconds,
                         stall_seconds=args.stall_seconds, film_driver=film.drive,
-                        last_option=False, live_choices=False, plan=None,
+                        last_option=False, live_choices=False,
+                        plan=target_plan(root, args.recipe, ready.game.c.scenes[args.scene], profiles),
                     )
                     report = asyncio.run(film.duo.run(opts))
             finally:
@@ -84,6 +109,7 @@ if __name__ == "__main__":
     p.add_argument("--scene", required=True)
     p.add_argument("--recipe", default="a")
     p.add_argument("--browser", required=True)
+    p.add_argument("--extended-cut", action="store_true", help="specifically review a legacy extended route; the default mirrors a new game")
     p.add_argument("--capture", action="store_true")
     p.add_argument("--width", type=int, default=1280)
     p.add_argument("--height", type=int, default=720)
