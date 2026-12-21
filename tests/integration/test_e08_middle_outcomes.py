@@ -34,4 +34,19 @@ class MiddleWound(unittest.TestCase):
       self.assertEqual((cut['id'],cut['variant'],cut['durationMs']),('E08.T01.'+k.upper(),'Nwound_Tpre',45000))
       self.assertEqual(grants,[path]);self.assertEqual(cut['visual']['clipUrl'],path)
       self.assertTrue((ROOT/path).is_file())
+
+class MiddleLoss(unittest.TestCase):
+ def test_different_reached_state_each_lens_allows_only_its_take_window(self):
+  c=Campaign.from_disk(ROOT)
+  for dn,dk in [('D1','m'),('D2','k')]:
+   for vn,vk in [('V1','r'),('V2','v')]:
+    with self.subTest(dn=dn,vn=vn):
+     states=route_at(c,'k3b',(dn,vn),('D3','V2'))
+     for role,k in zip(('denis','vera'),(dk,vk)):
+      cut,grants=states[role];path='assets/visual/clips/e08_t01_'+k+'_2l.json'
+      self.assertEqual((cut['id'],cut['variant'],cut['durationMs']),('E08.T01.'+k.upper(),'Nloss_Tpre',45000))
+      self.assertEqual(grants,[path]);clip=json.loads((ROOT/path).read_bytes())
+      self.assertIn('take_graphite',clip['props']);self.assertEqual((clip['camera'][0][0],clip['camera'][-1][0]),(45,90))
+      self.assertIn('freezeAt',clip['actors']['nina']);self.assertNotIn('freezeAt',clip['actors']['timur'])
+
 if __name__=='__main__':unittest.main()
