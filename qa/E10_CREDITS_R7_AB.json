@@ -1,0 +1,266 @@
+{
+  "schema": 1,
+  "scene": "E10.S08",
+  "recipe": "a",
+  "machine": "Linux; both independent page datasets reported software. No /dev/dri found in this environment. No hardware Windows or VPN result inferred.",
+  "review": "Same source, ordinary UI, High native 1280×720, two independent Chromium processes, same default 1x and reached starting state. Two sequential arms, one run each. Tool sweeps and CPU load were not laboratory-isolated. No speculative extrapolation to hardware.",
+  "interpretation": "Both fail to end within four minutes. Disabling capture adds 819 ms of film progress. The stall is not explained by capture alone. Long compositor intervals coincide with real host loading, recovery, connection and drift holds.",
+  "recordings": {
+    "capture": {
+      "build": "d8209445fbb87fea9cdde3668d59379326d4a6ab",
+      "resolution": [
+        1280,
+        720
+      ],
+      "browser": "159.0.8154.112",
+      "actualRate": 1,
+      "twoIndependentSeats": true,
+      "initialScene": "E10.S08",
+      "film": {
+        "wallSeconds": 240.1,
+        "phaseWallSeconds": {
+          "playing": 19.0,
+          "hold": 220.97
+        },
+        "endedOnBoth": false,
+        "chapters": [
+          "E10"
+        ],
+        "cutIds": [
+          "E10.S08"
+        ],
+        "declaredFilmSeconds": 28.0,
+        "decisions": {},
+        "route": [],
+        "unseenRequestedKeys": [],
+        "artisticApproval": false,
+        "choiceSource": "scripted normal inputs, no added discussion time"
+      },
+      "frameIntervals": {
+        "denis": {
+          "samples": 1075,
+          "medianMs": 16.7,
+          "p95Ms": 2216.7,
+          "over100ms": 75,
+          "maxMs": 7383
+        },
+        "vera": {
+          "samples": 1337,
+          "medianMs": 16.7,
+          "p95Ms": 1500,
+          "over100ms": 91,
+          "maxMs": 7882.9
+        }
+      },
+      "engine": {
+        "denis": {
+          "geometry": {
+            "stageBackend": "software",
+            "stageBuffer": "1280x720",
+            "stageFrameCount": "60",
+            "stageCalls": "46",
+            "stageTriangles": "50530"
+          },
+          "renderWindows": []
+        },
+        "vera": {
+          "geometry": {
+            "stageBackend": "software",
+            "stageBuffer": "1280x720",
+            "stageFrameCount": "80",
+            "stageCalls": "55",
+            "stageTriangles": "51950"
+          },
+          "renderWindows": [
+            {
+              "rev": 63,
+              "kind": "stage",
+              "width": 1280,
+              "height": 720,
+              "backend": "software",
+              "n": 1,
+              "fps": 0.5,
+              "p95": 2150,
+              "max": 2150,
+              "over100": 1,
+              "windowMs": 2150
+            },
+            {
+              "rev": 63,
+              "kind": "stage",
+              "width": 1280,
+              "height": 720,
+              "backend": "software",
+              "n": 1,
+              "fps": 0.9,
+              "p95": 1133.3,
+              "max": 1133.3,
+              "over100": 1,
+              "windowMs": 1133.3
+            }
+          ]
+        }
+      },
+      "lastState": {
+        "denis": {
+          "sceneRev": 63,
+          "phase": "playing",
+          "paused": true,
+          "pauseReasons": [
+            "recovery"
+          ],
+          "elapsedMs": 23444
+        },
+        "vera": {
+          "sceneRev": 63,
+          "phase": "playing",
+          "paused": true,
+          "pauseReasons": [
+            "recovery"
+          ],
+          "elapsedMs": 23444
+        }
+      },
+      "runtimeErrors": [],
+      "holdsSeconds": 220.97
+    },
+    "withoutCapture": {
+      "build": "d8209445fbb87fea9cdde3668d59379326d4a6ab",
+      "resolution": [
+        1280,
+        720
+      ],
+      "browser": "159.0.8154.112",
+      "actualRate": 1,
+      "twoIndependentSeats": true,
+      "initialScene": "E10.S08",
+      "film": {
+        "wallSeconds": 240.1,
+        "phaseWallSeconds": {
+          "playing": 31.92,
+          "hold": 208.04
+        },
+        "endedOnBoth": false,
+        "chapters": [
+          "E10"
+        ],
+        "cutIds": [
+          "E10.S08"
+        ],
+        "declaredFilmSeconds": 28.0,
+        "decisions": {},
+        "route": [],
+        "unseenRequestedKeys": [],
+        "artisticApproval": false,
+        "choiceSource": "scripted normal inputs, no added discussion time"
+      },
+      "frameIntervals": {
+        "denis": {
+          "samples": 1462,
+          "medianMs": 16.7,
+          "p95Ms": 1616.6,
+          "over100ms": 77,
+          "maxMs": 5416.5
+        },
+        "vera": {
+          "samples": 3617,
+          "medianMs": 16.7,
+          "p95Ms": 16.8,
+          "over100ms": 74,
+          "maxMs": 5183.2
+        }
+      },
+      "engine": {
+        "denis": {
+          "geometry": {
+            "stageBackend": "software",
+            "stageBuffer": "1280x720",
+            "stageFrameCount": "70",
+            "stageCalls": "44",
+            "stageTriangles": "49552"
+          },
+          "renderWindows": [
+            {
+              "rev": 63,
+              "kind": "stage",
+              "width": 1280,
+              "height": 720,
+              "backend": "software",
+              "n": 1,
+              "fps": 0.6,
+              "p95": 1816.6,
+              "max": 1816.6,
+              "over100": 1,
+              "windowMs": 1816.6
+            }
+          ]
+        },
+        "vera": {
+          "geometry": {
+            "stageBackend": "software",
+            "stageBuffer": "1280x720",
+            "stageFrameCount": "70",
+            "stageCalls": "55",
+            "stageTriangles": "51950"
+          },
+          "renderWindows": [
+            {
+              "rev": 63,
+              "kind": "stage",
+              "width": 1280,
+              "height": 720,
+              "backend": "software",
+              "n": 1,
+              "fps": 0.5,
+              "p95": 2166.7,
+              "max": 2166.7,
+              "over100": 1,
+              "windowMs": 2166.7
+            },
+            {
+              "rev": 63,
+              "kind": "stage",
+              "width": 1280,
+              "height": 720,
+              "backend": "software",
+              "n": 1,
+              "fps": 0.6,
+              "p95": 1566.6,
+              "max": 1566.6,
+              "over100": 1,
+              "windowMs": 1566.6
+            }
+          ]
+        }
+      },
+      "lastState": {
+        "denis": {
+          "sceneRev": 63,
+          "phase": "playing",
+          "paused": true,
+          "pauseReasons": [
+            "connection",
+            "loading",
+            "recovery",
+            "drift"
+          ],
+          "elapsedMs": 24263
+        },
+        "vera": {
+          "sceneRev": 63,
+          "phase": "playing",
+          "paused": true,
+          "pauseReasons": [
+            "loading",
+            "recovery",
+            "drift"
+          ],
+          "elapsedMs": 24263
+        }
+      },
+      "runtimeErrors": [],
+      "holdsSeconds": 208.04
+    }
+  },
+  "acceptance": false
+}
