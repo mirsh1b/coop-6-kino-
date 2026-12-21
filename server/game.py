@@ -80,6 +80,7 @@ class Game:
         self.holds = {r: set() for r in ROLES}
         self.awaiting = set(ROLES) if self.s["phase"] in ("loading", "playing", "choice") else set()
         self.last = self.flushed = self.clock()
+        self.recovery_receipt_dirty = False
         self.projections = {}
         self.warnings = []
 
@@ -89,6 +90,7 @@ class Game:
 
     def _save(self, chapter=None):
         self.warnings = self.store.write(self.s, chapter)
+        self.recovery_receipt_dirty = False
         self.flushed = self.clock()
 
     def _changed(self):
@@ -227,7 +229,10 @@ class Game:
                     self._schedule_recovery(r)
                     self._changed()
                     self._save()
-        if self.s["phase"] in ("playing", "choice") and delta and now - self.flushed >= self.FLUSH_MS:
+        # An authorized seat can present new frames while its partner and the
+        # common movie clock remain frozen. Bound how far a process restart
+        # can roll back that seat, without writing for unchanged heartbeats.
+        if self.s["phase"] in ("playing", "choice") and (delta or self.recovery_receipt_dirty) and now - self.flushed >= self.FLUSH_MS:
             self._save()
 
     def _schedule_recovery(self, seat, refresh=False, force=False):
@@ -292,8 +297,11 @@ class Game:
         display["enabled"][role] = True
         if supports_recovery:
             display["recoverEnabled"][role] = True
-        display["confirmed"][role] = max(display["confirmed"].get(role, 0), min(pos, self.s["elapsedMs"]))
+        previous=display["confirmed"].get(role,0)
+        display["confirmed"][role] = max(previous, min(pos, self.s["elapsedMs"]))
         rc=display["recovery"].get(role)
+        if rc and display["confirmed"][role] > previous and self._can_recover(now):
+            self.recovery_receipt_dirty = True
         margin=min(50,(rc["toMs"]-rc["fromMs"])//4) if rc else 0
         if rc and self._can_recover(now) and pos >= rc["toMs"] - margin:
             del display["recovery"][role]
