@@ -35,6 +35,21 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='blackout_court'){
+  // Window/gate practicals are world-space KHR nodes in the authored High geometry.
+  // Their visibility is evaluated from the film clock before every rendered frame.
+  scene.background=new T.Color('#1b242c');scene.fog=new T.FogExp2('#33414b',.024);
+  if(environment){scene.environment=environment;scene.environmentIntensity=.23;}
+  scene.add(new T.HemisphereLight(0xbbd2e6,0x776b5b,.57));
+  const dusk=addLight(scene,'dir',0xb7d2ed,.62,[-2.8,-4.9,8.5],[.6,4.35,1.05]);
+  dusk.castShadow=true;dusk.shadow.mapSize.set(1536,1536);Object.assign(dusk.shadow.camera,{left:-8,right:8,top:7,bottom:-7,near:.18,far:23});dusk.shadow.normalBias=.007;dusk.shadow.bias=-.00015;
+  return {update(w){
+   const lamp=w.n.night_hand_lamp?.o,page=w.n.night_nina_page?.o,marks=w.n.night_nina_graph?.o;
+   if(lamp)lamp.visible=!!w.actors.asya?.group.visible;
+   if(page)page.visible=!!w.actors.nina?.group.visible;
+   if(marks)marks.visible=!!w.actors.nina?.group.visible;
+  }};
+ }
  if(mood==='e07_garage'){
   scene.background=new T.Color('#595e54');scene.fog=null;if(environment){scene.environment=environment;scene.environmentIntensity=.37;}
   scene.add(new T.HemisphereLight(0xc5d5e0,0x939181,.40));
