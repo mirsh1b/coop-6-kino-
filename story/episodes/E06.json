@@ -716,6 +716,13 @@
           "speaker": "anton",
           "text": "Синяя черта на рукаве. Носки, Климов. Не забудь.",
           "bus": "radio"
+        },
+        {
+          "id": "E06.S02.F012",
+          "fxId": "FX.42",
+          "atMs": 54160,
+          "visibility": "both",
+          "bus": "ambience"
         }
       ],
       "outcomes": [
