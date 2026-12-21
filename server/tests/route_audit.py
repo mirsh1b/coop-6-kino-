@@ -69,13 +69,16 @@ def nickname_key(w,seat,stats):
 
 
 class Audit:
-    def __init__(self,story,route):
+    def __init__(self,story,route,*,extended_cut=False):
         self.by_scene={};self.decision_actors={}
         def snap(scene,w):
             self.by_scene[scene["id"]]=copy.deepcopy(w)
             if decision:=scene.get("decision"):
                 self.decision_actors[decision["key"]]=dict(w.actor)
-        self.after,self.sequence=play(route,world=AuditWorld(),root=story,snapshot=snap)
+        initial = AuditWorld()
+        if not extended_cut:
+            initial.flag["edition.standard50"] = True
+        self.after,self.sequence=play(route,world=initial,root=story,snapshot=snap)
         self.archive_views=set();self.credits_cards=set();self.nicknames=set();self.dead_filtered=set();self.character_private=set()
         self.prior_shots={r:{} for r in SEATS}; self.takes={r:[] for r in SEATS}
         self.matched_training=set(); self.matched_take=set();self.matched_own_take=set()
@@ -105,6 +108,13 @@ class Audit:
             if raw.get("ownerCharacter"):self.character_private.add((sid,role,raw["id"]))
             if camp.ranks:
                 original=raw.get("sourceChapter",expected["chapter"]) if raw.get("frame")=="archive" else expected["chapter"]
+                # This authored insert is a physical shot in the present-day
+                # classroom, not the previous shot projected full screen. The
+                # historical uniforms are in the photograph on its wall.
+                if (raw.get("insert") or {}).get("id") == "E07.FREEZE":
+                    assert raw["cameraId"] == "projector" and raw["frame"] == "archive"
+                    assert any(p.get("node") == "lesson_screen" for p in got["visual"]["portraits"])
+                    original=expected["chapter"]
                 ledger=camp.ranks.get(original,{})
                 for actor in got.get("visual",{}).get("cast",[]):
                     character=actor["role"]

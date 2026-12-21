@@ -64,10 +64,10 @@ def fingerprint(root):
     return h.hexdigest()
 
 
-def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,observe=None):
+def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,observe=None,*,extended_cut=False):
     root=Path(root).resolve()
     digest=fingerprint(root)
-    audit=Audit(root/"story",route);expected,sequence=audit.after,audit.sequence
+    audit=Audit(root/"story",route,extended_cut=extended_cut);expected,sequence=audit.after,audit.sequence
     camp=Campaign.from_disk(root)
     now=[100000]
     matrix={};wire_checked=set();wire_missing=set()
@@ -75,7 +75,7 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,obse
            "roleSwitches":0,"wireDropsAtReassignment":0,"shippingCheckpointReopens":0,"oldAssetRevocations":0,"newOwnerOnlyMedia":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
     with tempfile.TemporaryDirectory(prefix="p52-packet-") as tmp:
         def make():
-            return Game(camp,SaveStore(Path(tmp)),root/"assets",lambda:now[0],lambda:now[0])
+            return Game(camp,SaveStore(Path(tmp)),root/"assets",lambda:now[0],lambda:now[0],extended_cut=extended_cut)
         g=make()
         server=LANServer(("127.0.0.1",0),root,g)
         thread=threading.Thread(target=lambda:server.serve_forever(poll_interval=.02),daemon=True);thread.start()
@@ -326,7 +326,8 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,obse
             fresh=p[SEATS[1]].act("new_campaign")
             cleared=SaveStore(Path(tmp)).load()["world"]
             assert fresh["phase"]=="lobby" and all(cleared["actors"][r]==r for r in SEATS)
-            assert all(not cleared[k] for k in ("history","events","flags","visited"))
+            assert all(not cleared[k] for k in ("history","events","visited"))
+            assert cleared["flags"] == ({} if extended_cut else {"edition.standard50": True})
             assert all(not v for v in cleared["knowledge"].values())
             count["confirmedCleanNewCampaign"]=True
             if wire_media:
@@ -351,6 +352,7 @@ if __name__=="__main__":
     group.add_argument("--route",type=Path,help="JSON map choice ID to per-seat option IDs")
     group.add_argument("--transfer-case",choices=("field","reserve","dispatch"),help="Reproducible role transfer and checkpoint audit")
     group.add_argument("--ending-case",choices=tuple("ABCD"),help="Reconcile a complete outcome against both personalized credit projections")
+    parser.add_argument("--extended-cut",action="store_true",help="Include the five retained extended-only cuts")
     parser.add_argument("--discussion-ms",type=int,default=15000)
     parser.add_argument("--wire-media",action="store_true",help="Fetch 16 true audio bytes per authorized cue and deny the other role's ticket")
     args=parser.parse_args()
@@ -360,7 +362,7 @@ if __name__=="__main__":
         route=json.loads(Path(__file__).with_name("transfer_cases.json").read_text(encoding="utf-8"))[args.transfer_case]
     if args.ending_case:
         route=json.loads(Path(__file__).with_name("ending_cases.json").read_text(encoding="utf-8"))[args.ending_case]
-    result=run(args.root,route,args.discussion_ms,args.wire_media)
+    result=run(args.root,route,args.discussion_ms,args.wire_media,extended_cut=args.extended_cut)
     if args.ending_case:
         assert result["endingCode"]==args.ending_case, "published route did not reach its target ending"
         assert result["stagedCreditCardsChecked"]==8 and result["earnedCitationsChecked"]==2
