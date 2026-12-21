@@ -78,7 +78,7 @@ export class Picture {
   else{const node=this.media.get(localMedia(s.url));if(!node)throw Error('План не был предзагружен.');this.show(node);}
   this.currentKey=key;this.pendingKey='';this.choiceSurface=null;this.lastSubmitted=null;this.current=s;this.lastVideoSync=-Infinity;
  }
- draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,interactiveChoice=false,now=performance.now()}={}){
+ draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,inactiveFreeze=false,interactiveChoice=false,now=performance.now()}={}){
   this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
   const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key)this.activate(s).catch(e=>{this.problem=e;});return this.current;}
   const local=clamp(time-s.atMs,0,s.durationMs),timeline=visualTimeline(this.scene,s,time,local);
@@ -88,7 +88,11 @@ export class Picture {
    // submitted exact pose after Screen witnessed that cursor on a compositor beat.
    // Do not stamp a new presentation, even for the last frame of a scene.
    const last=this.lastSubmitted,w=this.canvas.clientWidth||this.canvas.width,h=this.canvas.clientHeight||this.canvas.height;
-   if(retainShown&&!waiting&&last?.shot===s&&last.time===time&&last.speaker===speaker&&last.mouth===mouth&&last.w===w&&last.h===h&&this.stage.canRetainFrame?.())return s;
+   // With no possible in-play receipt, repeating an identical uploaded pose
+   // cannot make progress. When the clock is eligible again, ordinary draw
+   // rules apply: no presentation was manufactured during this freeze.
+   const frozen=inactiveFreeze&&!playing&&!waiting&&!forceFinalFrame&&!this.canvas.hidden&&this.canvas.isConnected!==false&&last?.bw===this.canvas.width&&last?.bh===this.canvas.height&&last?.dpr===(globalThis.devicePixelRatio||1);
+   if((retainShown||frozen)&&!waiting&&last?.shot===s&&last.time===time&&last.speaker===speaker&&last.mouth===mouth&&last.w===w&&last.h===h&&this.stage.canRetainFrame?.())return s;
    const softBallot=waiting&&interactiveChoice&&!playing&&this.canvas.dataset?.stageBackend==='software';
    const wall=softBallot?performance.now():0;
    if(softBallot){this.inputPriority.beat(wall);const surface=this.choiceSurface;

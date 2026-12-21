@@ -37,6 +37,12 @@ test('an acknowledged frozen High pose is retained without another submit or fab
  canvas.width=0;p.draw(900,{playing:true});assert.equal(p.presentation,null);
 });
 
+test('an ineligible, unchanged physical pause does not resubmit or stamp; resume and terminal recovery still require a real draw',async()=>{
+ let submits=0;const canvas=stub();canvas.width=1280;canvas.height=720;canvas.clientWidth=1280;canvas.clientHeight=720;const p=new Picture({canvas,still:stub(),film:stub(),loader:async()=>({createStage:async()=>({preload:async()=>{},prepare:async()=>{},draw:()=>{submits++;return true;},canRetainFrame:()=>true})})});
+ const scene={id:'pause',durationMs:1000,shots:[{id:'one',atMs:0,durationMs:1000,kind:'stage',visual:{modelUrl:'./set',cast:[]}}]};await p.prepare(scene,{role:'denis'});p.draw(175,{});const seq=p.sequence;for(let i=0;i<80;i++)p.draw(175,{inactiveFreeze:true});assert.equal(submits,1);assert.equal(p.sequence,seq);assert.equal(p.presentation,null);
+ p.draw(175,{playing:true});assert.equal(submits,2);assert.ok(p.presentation);p.draw(175,{inactiveFreeze:true,forceFinalFrame:true});assert.equal(submits,3);p.draw(200,{inactiveFreeze:true});assert.equal(submits,4);canvas.width=960;p.draw(200,{inactiveFreeze:true});assert.equal(submits,5);p.draw(200,{inactiveFreeze:true,speaker:'vera',mouth:.2});assert.equal(submits,6);
+});
+
 test('a preflight at the catch-up endpoint is not an in-play receipt: submit it again, witness it, and only then retain',async()=>{
  const {mayRetainPose,promotePresentation}=await import('../../client/core/display-gate.mjs');
  let submits=0;const canvas={hidden:false,width:800,height:450,clientWidth:800,clientHeight:450,dataset:{}};
