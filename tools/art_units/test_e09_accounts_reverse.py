@@ -43,6 +43,22 @@ class ReversedAccounts(unittest.TestCase):
     for x,y in itertools.combinations(pts,2):
      if x in ('denis','vera') or y in ('denis','vera'):
       self.assertGreater(dist(pts[x],pts[y]),.60,(i,x,y))
+ def test_middle_stays_in_its_own_lens_and_keeps_the_station_continuous(self):
+  for role,a,b in [('denis',1,3),('vera',2,4)]:
+   view=self.c.project('E09.S02V',role,self.w,{},lambda p:p)
+   shot=view['shots'][1]
+   self.assertEqual((shot['atMs'],shot['durationMs'],shot['visual']['clipUrl']),
+                    (15000,17000,f'assets/visual/clips/e09_accounts_iv_{b:02}.json'))
+   before,after=(read(ROOT/self.art[f'E09.S02V.P{n:02}']['clip']) for n in (a,b))
+   self.assertTrue(adjacent(before['camera'][-1][1:],after['camera'][0][1:]))
+   for name,act in before['actors'].items():
+    nxt=after['actors'][name]
+    self.assertTrue(adjacent(act['root'][-1][1:],nxt['root'][0][1:]))
+    for side in ('l','r'):
+     self.assertTrue(adjacent(act['feet'][side][-1][1:],nxt['feet'][side][0][1:]))
+   for name,prop in before['props'].items():
+    if 'transform' in prop:self.assertTrue(adjacent(prop['transform'][-1][1:],after['props'][name]['transform'][0][1:]))
+   self.assertEqual(bool(shot['visual'].get('portraits')),role=='denis')
  def test_wounded_voice_keeps_seat_without_spawning_body(self):
   import copy
   w=copy.deepcopy(self.w);w['status']['denis']='wounded';w['status']['asya']='dead'
