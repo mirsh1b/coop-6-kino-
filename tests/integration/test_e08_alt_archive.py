@@ -36,3 +36,4 @@ class AltArchive(unittest.TestCase):
  def test_west_injured_safe_east(self):verify(self,Campaign.from_disk(ROOT),'Nsafe_Twound')
  def test_both_injuries_remain_witnessed(self):verify(self,Campaign.from_disk(ROOT),'Nwound_Twound')
  def test_west_injured_settled_east(self):verify(self,Campaign.from_disk(ROOT),'Nloss_Twound')
+ def test_west_still_safe_east(self):verify(self,Campaign.from_disk(ROOT),'Nsafe_Tloss')
