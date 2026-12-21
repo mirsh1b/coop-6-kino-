@@ -42,6 +42,14 @@ export class Inserts{
   f.dataset.insertLayout='rail';
  }
  clear(){this.lastShot=null;this.zone=null;delete this.frame.dataset.insertLayout;this.key='';this.el.replaceChildren();this.el.hidden=true;}
+ // During reconnect, preflight can submit a different camera before the normal
+ // tick reaches overlays. Do not leave an old private credit painted over that
+ // different physical shot; preloading alone is not a switch. This path can
+ // only remove an existing DOM plate; it must never expose the new page.
+ onPaintedPreflight(presentation,physical){
+  if(this.lastShot?.frame!=='credits'||!this.key||this.el.hidden||presentation?.kind!=='stage'||!physical?.shot||presentation.seq!==physical.seq)return;
+  if(physical.shot!==this.lastShot)this.clear();
+ }
  draw(shot,suppress,hold){if(suppress&&hold&&this.key&&!this.el.hidden&&retainCredit(shot,this.lastShot,hold.cursor,hold.rev,hold.scope))return;const item=shot&&!suppress?presentation(shot):null;if(!item){if(this.key)this.clear();return;}const key=JSON.stringify(item);this.lastShot=shot;if(this.key===key)return;this.key=key;this.el.replaceChildren();this.el.dataset.kind=item.kind;
   const badge=document.createElement('div');badge.className='insert-label';badge.textContent=badges[item.kind];this.el.append(badge);
   if(item.title){const h=document.createElement('strong');h.textContent=item.title;this.el.append(h);}

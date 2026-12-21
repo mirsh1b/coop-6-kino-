@@ -28,3 +28,18 @@ test('hold may retain only the same witnessed, already authorized credit card',a
  Inserts.prototype.draw.call(node,shot,true,{cursor,rev:63,scope:'this-role'});assert.equal(node.key,'prior');
  Inserts.prototype.draw.call(node,{...shot},true,{cursor,rev:63,scope:'this-role'});assert.equal(node.key,'');
 });
+
+test('a real next-camera preflight removes only the preceding visible credit and never issues its successor',async()=>{
+ const {Inserts}=await import('../../client/core/inserts.mjs');const A={frame:'credits'},B={frame:'credits'},pic={kind:'stage',seq:7};let clears=0;
+ function fixture(shot=A){return Object.assign(Object.create(Inserts.prototype),{lastShot:shot,key:'already on screen',el:{hidden:false},clear(){clears++;this.key='';this.el.hidden=true;},draw(){throw Error('preflight must not expose a page');}});}
+ for(const [sub,physical,shot]of [[null,{shot:B,seq:7},A],[pic,null,A],[pic,{shot:B,seq:8},A],[pic,{shot:A,seq:7},A],[pic,{shot:B,seq:7},{frame:'phone'}]]){let o=fixture(shot);o.onPaintedPreflight(sub,physical);assert.equal(clears,0);assert.equal(o.el.hidden,false);}
+ let o=fixture();o.onPaintedPreflight(pic,{shot:B,seq:7});assert.equal(clears,1);assert.equal(o.el.hidden,true);assert.equal(o.key,'');
+});
+
+test('real Screen preflight with a fresh physical next shot removes the old plate before returning',async()=>{
+ const {Screen}=await import('../../client/core/screen.mjs'),{Inserts}=await import('../../client/core/inserts.mjs');const doc=globalThis.document;globalThis.document={hidden:false};
+ try{const A={frame:'credits'},B={frame:'credits'},oldAck=Object.freeze({rev:12,scope:'same-seat',ms:6819});let queued=null;const ins=Object.assign(Object.create(Inserts.prototype),{lastShot:A,key:'prior',el:{hidden:false},clear(){this.key='';this.el.hidden=true;},draw(){throw Error('no new page while awaiting playback');}});
+ const pic={problem:null,pendingKey:'',presentation:{seq:4,kind:'stage'},draw(pos,opts){assert.equal(pos,7100);assert.equal(opts.playing,false);this.presentation={seq:5,kind:'stage',ms:7100,width:1280,height:720};this.lastSubmitted={seq:5,shot:B};}};const screen={s:{scene:{},phase:'playing',elapsedMs:7206,sceneTag:'same-seat',sceneRev:12},prepared:true,offline:false,preflight:null,eligibleZero:()=>false,catchUp:{active:true,position:()=>7100},picture:pic,inserts:ins,renderAck:oldAck,preflightMetrics:{draw(){}},queuePreflight(t){queued=t;}};
+ Screen.prototype.drawPreflight.call(screen);assert.equal(ins.el.hidden,true);assert.equal(queued.seq,5);assert.equal(queued.afterBeat,false);assert.equal(screen.renderAck,oldAck);
+ } finally {if(doc===undefined)delete globalThis.document;else globalThis.document=doc;}
+});
