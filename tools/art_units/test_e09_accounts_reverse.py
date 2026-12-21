@@ -1,0 +1,55 @@
+"""Reversed posts: real route, same people, private docket and measured opening."""
+import itertools
+import json
+from math import dist
+from pathlib import Path
+import sys
+import unittest
+HERE=Path(__file__).resolve().parent
+ROOT=HERE.parents[1]
+sys.path[:0]=[str(HERE),str(ROOT),str(ROOT/'tools/qa')]
+from e04_reels import at
+from checkpoint_preflight import _prefix
+from server.campaign import Campaign
+
+def read(p):return json.loads(p.read_bytes())
+def adjacent(a,b):return max(abs(i-j)for i,j in zip(a,b))<1e-5
+
+class ReversedAccounts(unittest.TestCase):
+ @classmethod
+ def setUpClass(cls):
+  cls.c=Campaign.from_disk(ROOT);cls.art=read(ROOT/'art/units/E09.json')['shots']
+  cls.w,_,_=_prefix(cls.c,read(ROOT/'story/tests/routes/d.json'),'E09.S02V')
+ def test_actual_route_public_and_private_shots(self):
+  for role,n in [('denis',1),('vera',2)]:
+   view=self.c.project('E09.S02V',role,self.w,{},lambda p:p)
+   sh=view['shots'][0];v=sh['visual']
+   self.assertEqual(sh['id'],f'E09.S02V.P{n:02}')
+   self.assertEqual(v['clipUrl'],f'assets/visual/clips/e09_accounts_iv_{n:02}.json')
+   self.assertEqual(v['variant'],'IV');self.assertEqual(sh['durationMs'],15000)
+   self.assertEqual(len(v.get('portraits',[])),1 if role=='denis' else 0)
+   self.assertEqual(len({x['modelUrl'] for x in v['cast'] if x['role'] in ('denis','vera')}),2)
+ def test_occupied_old_seat_reaches_own_first_lens_without_a_teleport(self):
+  for previous,new in [('E09.S01.P05','E09.S02V.P01'),('E09.S01.P06','E09.S02V.P02')]:
+   a=read(ROOT/self.art[previous]['clip']);b=read(ROOT/self.art[new]['clip'])
+   self.assertTrue(adjacent(a['camera'][-1][1:],b['camera'][0][1:]))
+   for role in ('denis','vera'):
+    self.assertTrue(adjacent(a['actors'][role]['root'][-1][1:],b['actors'][role]['root'][0][1:]))
+    for side in ('l','r'):
+     self.assertTrue(adjacent(a['actors'][role]['feet'][side][-1][1:],b['actors'][role]['feet'][side][0][1:]))
+   # End-to-end spacing from the actual authored body roots; not a mesh collision or a viewer sign-off.
+   for i in range(451):
+    pts={name:at(actor['root'],i/30)[:2]for name,actor in b['actors'].items()}
+    for x,y in itertools.combinations(pts,2):
+     if x in ('denis','vera') or y in ('denis','vera'):
+      self.assertGreater(dist(pts[x],pts[y]),.60,(i,x,y))
+ def test_wounded_voice_keeps_seat_without_spawning_body(self):
+  import copy
+  w=copy.deepcopy(self.w);w['status']['denis']='wounded';w['status']['asya']='dead'
+  for role in ('denis','vera'):
+   q=self.c.project('E09.S02V',role,w,{},lambda p:p)
+   actors={a['role'] for a in q['shots'][0]['visual']['cast']}
+   self.assertTrue({'denis','asya'}.isdisjoint(actors))
+   self.assertTrue({'vera','archivist'}.issubset(actors))
+   self.assertEqual(q['id'],'E09.S02V')
+if __name__=='__main__':unittest.main()
