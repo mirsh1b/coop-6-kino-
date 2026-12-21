@@ -10,6 +10,11 @@ import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial,rockerLigh
 // A world instance is not reusable across different authorized dressing.
 // Shared geometry caches still use the server's role-local stable keys.
 const modelCacheKey=x=>x?.modelKey||x?.modelUrl;
+// An authored object-only insert can have no on-screen performers. It must still
+// have its own geometry and measured camera; a missing ticket is never a stage.
+export function validateStageTicket(d){
+ if(!d?.modelUrl||!Array.isArray(d.cast)||(!d.cast.length&&(d.setup!=='measured'||typeof d.clipUrl!=='string'||!d.clipUrl)))throw Error('Не опубликована геометрия для выбранного плана.');
+}
 export function worldKey(s){
  if(s.dressing!=null&&(!s.dressing||typeof s.dressing.modelUrl!=='string'||!s.dressing.modelUrl))throw Error('Для плана не опубликована дополнительная декорация.');
  return JSON.stringify([modelCacheKey(s),s.dressing?modelCacheKey(s.dressing):null,(s.cast||[]).map(x=>[x.role,modelCacheKey(x)])]);
@@ -507,7 +512,7 @@ export async function createStage(canvas){
   assets.set(k,promise);} return assets.get(k);}
  async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
  async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
- async function load(d){if(closed)throw Error('Постановка закрыта.');if(!d?.modelUrl||!d.cast?.length)throw Error('Не опубликована геометрия для выбранного плана.');
+ async function load(d){if(closed)throw Error('Постановка закрыта.');validateStageTicket(d);
  const key=worldKey(d);
  const setURL=d.modelUrl,setKey=d.modelKey;
  const actorAsset=x=>asset(x.modelUrl,x.modelKey);
