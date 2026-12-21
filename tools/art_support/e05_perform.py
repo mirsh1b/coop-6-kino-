@@ -190,7 +190,11 @@ def produce(chapter):
     elif chapter==9:from e05_s09 import score
     elif chapter==10:from e05_s10 import score
     else:raise ValueError(chapter)
-    return make_reels(chapter,*score())
+    rows,clips=make_reels(chapter,*score())
+    if chapter==6:
+        from e05_s06 import finish_box_pickup
+        finish_box_pickup(clips)
+    return rows,clips
 if __name__=='__main__':
     args=argparse.ArgumentParser();args.add_argument('--chapters',nargs='+',type=int,required=True);args.add_argument('--write',action='store_true');q=args.parse_args()
     for ch in q.chapters:
