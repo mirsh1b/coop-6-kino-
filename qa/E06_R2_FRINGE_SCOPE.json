@@ -1,0 +1,13 @@
+{
+  "scope": [
+    "E06.S02.P03/R2",
+    "E06.S02.P04/R2"
+  ],
+  "sourceBuild": "4a64b5eaaecbcbfe8c839bc69741b1ae21f5f1d5",
+  "sourceActorSha256": "973860213b7e274c02000f3fcc5fc284f5660d525f16a4904169cddb703ad3da",
+  "privateStageAssetSha256": "d6b1e0d4cfb13b2d34c8709db633d1642a3e7727be3029061a17b21cecfa5a76",
+  "method": "Recomb only the forward 529 of 4663 hair vertices; at most 43.8 mm. Original actor, braid length, face, eyes, costume, skin weights, material, texture and all animation unchanged. This authored alternate is granted in only the two views of one performance.",
+  "check": "352 production-deformed rays from the actual Vera lens, 11 poses across 11.50\u201312.70s, source 345 opaque hair hits before face; revised 0. Across 27 bind-pose azimuth/elevation pairs original 162/864, revised 0/864. Geometric data does not certify pixels, scalp appearance, audio or the rest of the scene.",
+  "accepted": false,
+  "needsIndependentRealPair": true
+}

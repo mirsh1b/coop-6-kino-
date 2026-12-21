@@ -9,6 +9,7 @@ import json
 from e04_balance import vector,bake
 from e04_reels import at
 from merge_unit import write as merge
+from e06_assign_parted_groom import assign as assign_parted_groom
 ROOT=Path(__file__).resolve().parents[2]
 PATH={
  'older':[(2.1,3.54,5.04,99),(4.5,4.32,5.48,147),(6.1,4.34,5.88,166),(7.2,4.26,6.03,-94),(8.2,4.02,6.03,-79),(9.9,3.31,5.96,-74),(12.2,2.52,5.76,-79),(14.6,1.79,5.73,-98),(16.4,1.74,5.86,80)],
@@ -103,7 +104,7 @@ def create(root=ROOT,source_root=None):
  for before,after in [('01','03'),('02','04')]:
   g=gr['E06.S02.P'+before];d=compile_clip(json.loads((source_root/g['clip']).read_text()),before=='01')
   path='assets/visual/clips/ce06s02p'+after+'.json';(root/path).parent.mkdir(parents=True,exist_ok=True)
-  (root/path).write_text(json.dumps(d,separators=(',',':'),allow_nan=False)+'\n');unit={k:v for k,v in g.items() if k!='clip'};out['E06.S02.P'+after]=dict(unit,variantOnly=True,performances={'R2':{'clip':path}})
+  (root/path).write_text(json.dumps(d,separators=(',',':'),allow_nan=False)+'\n');unit={k:v for k,v in g.items() if k!='clip'};out['E06.S02.P'+after]=assign_parted_groom(dict(unit,variantOnly=True,performances={'R2':{'clip':path}}))
  merge(root,'E06',dict(schema=1,shots=out),out)
 if __name__=='__main__':
  import sys
