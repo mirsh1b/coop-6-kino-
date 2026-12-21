@@ -11,3 +11,18 @@ test('only a late actually witnessed frame of the same role-scoped projection fl
  assert.equal(c.position(100),9080);c.witnessed({rev:4,scope:'d',ms:8300},'d',100);assert.equal(c.position(100),9080);
  c.witnessed({rev:4,scope:'d',ms:9900},'d',101);assert.equal(c.position(101),9600);
 });
+
+test('a revoked catch-up freezes when the state arrives, not at a delayed frame, then replays the rest at 1x',()=>{
+ const c=new CatchUp(),r={sceneRev:4,fromMs:9494,toMs:11881,ready:true},ack={rev:4,ms:9494};
+ c.sync(r,4,ack,100);assert.equal(c.play(true,100),9494);assert.equal(c.play(true,225),9619);
+ c.sync({...r,ready:false},4,ack,250); // arrives between compositor callbacks
+ assert.equal(c.play(false,1950),9644,'1.7s of forbidden wall time is not film');
+ c.sync(r,4,ack,2275);assert.equal(c.play(true,2300),9644);assert.equal(c.play(true,2500),9844);
+ assert.equal(ack.ms,9494,'scheduling is never a presentation receipt');
+});
+test('revoke and regrant before a single compositor beat cannot silently finish the whole missing interval',()=>{
+ const c=new CatchUp(),r={sceneRev:4,fromMs:7100,toMs:9481,ready:true};
+ c.sync(r,4,null,0);c.play(true,0);c.sync({...r,ready:false},4,null,125);
+ c.sync(r,4,null,2700);assert.equal(c.play(true,2800),7225);assert.equal(c.play(true,2900),7325);
+ assert.equal(c.play(true,5156),9481);assert.equal(c.position(6000),9481);
+});

@@ -8,6 +8,10 @@ export class CatchUp {
   position(now){return Math.min(this.hi,this.base+(this.moving?Math.max(0,now-this.at):0));}
   sync(recovery,rev,lastShown,now){
     if(!recovery||recovery.sceneRev!==rev||!Number.isFinite(recovery.fromMs)||!Number.isFinite(recovery.toMs)||recovery.toMs<recovery.fromMs){this.clear();return false;}
+    // A grant can be withdrawn and restored entirely between two expensive
+    // compositor beats. Cancel at snapshot receipt, not at the next draw;
+    // a later grant starts only at a real play(true) opportunity, at 1x.
+    if(this.moving&&recovery.ready!==true)this.play(false,now);
     const lo=Math.max(0,recovery.fromMs),hi=Math.max(lo,recovery.toMs);
     if(this.rev!==rev||this.hi!==hi){const previous=this.rev===rev?this.position(now):lo;
       this.rev=rev;this.lo=lo;this.hi=hi;this.base=Math.min(hi,Math.max(lo,previous,lastShown?.rev===rev?lastShown.ms:lo));this.at=now;this.moving=false;
