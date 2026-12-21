@@ -416,6 +416,9 @@ class Campaign:
                 shot["url"] = grant(raw["url"].lstrip("/"))
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
             visual = self._closing_archive_desk(visual, raw["id"], world)
+            if raw.get("sourceTakeId") and not shot.get("sourceTakeId"):
+                # Missing historical coverage can never grant a future take file.
+                visual = None
             if visual:
                 vis = {"type": "stage", "shotId": raw["id"], "role": role, **_pick(visual, ("set", "setup")),
                        **_pick(raw, ("variant", "cameraId"))}
