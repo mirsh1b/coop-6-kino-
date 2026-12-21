@@ -41,3 +41,8 @@ assert(footError<=.00701);
 const q=[];for(const t of [16.65,17.13,17.77])q.push(visible(t,'civic_direction',[0,-.021,0]));
 for(const t of [20.3,21.8])q.push(visible(t,'civic_house_number',[.013,0,0]));
 console.log(JSON.stringify({allSamples,footErrorM:footError,q}));assert(q.filter(v=>v.visible).length===5,'main evidence concealed');
+
+for(const t of [25.65,27.15,28.70]){pose(t,true);const target=actors.asya.bones.head.getWorldPosition(new T.Vector3()),d=target.clone().sub(camera.position),rc=new T.Raycaster(camera.position,d.clone().normalize(),.06,d.length()-.05),ndc=target.clone().project(camera);
+ const occlusion=rc.intersectObjects([room,...Object.entries(actors).filter(([r])=>r!=='asya').map(([r,a])=>a.mesh)],true).find(h=>{for(let obj=h.object;obj;obj=obj.parent)if(!obj.visible)return false;return true;});
+ assert(Math.abs(ndc.x)<.80&&Math.abs(ndc.y)<.8&&!occlusion,'permanent escort blocked by '+occlusion?.object.name+' at '+t);
+}console.log('Late escort visible with both or either remote principal.');
