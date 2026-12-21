@@ -33,3 +33,4 @@ def verify(test,c,variant):
 class AltArchive(unittest.TestCase):
  def test_east_injured_no_future_performance(self):verify(self,Campaign.from_disk(ROOT),'Nwound_Tsafe')
  def test_east_settled_no_future_performance(self):verify(self,Campaign.from_disk(ROOT),'Nloss_Tsafe')
+ def test_west_injured_safe_east(self):verify(self,Campaign.from_disk(ROOT),'Nsafe_Twound')
