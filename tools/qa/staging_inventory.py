@@ -13,11 +13,11 @@ def scan(scenes,art,files):
   total=ready=0;roles=defaultdict(lambda:[0,0]);low=[]
   for sh in sc.get('shots',()):
    if sh.get('kind')!='stage':continue
-   total+=1;raw=sh.get('visual',art.get(sh['id'])) or {};var=sh.get('variant');sub=(raw.get('performances') or {}).get(var,{}) if var else {}
+   total+=1;raw=sh.get('visual',art.get(sh['id'])) or {};var=sh.get('variant');selected=(raw.get('performances') or {}).get(var) if isinstance(var,str) else None;sub=selected if isinstance(selected,dict) else {}
    model=raw.get('model') or raw.get('modelUrl');cast=raw.get('cast',[]);clip=sub.get('clip',raw.get('clip'))
    def have(f):return isinstance(f,str) and f.lstrip('/') in files and '/lod/' not in f
    ok=bool(have(model) and cast and all(have(a.get('model') or a.get('modelUrl')) for a in cast)
-           and (not raw.get('variantOnly') or bool(sub)) and (not clip or have(clip))
+           and (not raw.get('variantOnly') or isinstance(selected,dict)) and (not clip or have(clip))
            and (not raw.get('dressing') or have(raw['dressing'].get('model'))))
    who=sh.get('visibility','both');seats=('denis','vera') if who=='both' else (who,)
    for seat in seats:roles[seat][0]+=int(ok);roles[seat][1]+=1
