@@ -1,0 +1,90 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import * as T from '../../assets/visual/vendor/three.mjs';
+import {GLTFLoader} from '../../assets/visual/vendor/gltf.mjs';
+import {readClip,sample,frameCamera,applyProps,block} from '../../assets/visual/motion.mjs';
+const root=new URL('../../',import.meta.url),visual=new URL('assets/visual/',root);
+const get=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(get(p));
+const src=get('assets/visual/stage.mjs').toString().replace(/(['"])\.\//g,'$1'+visual.href)+'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible};';
+const stage=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+const units=json('art/units/E07.json').shots;
+const cache=new Map(),mdl=async p=>{if(!cache.has(p))cache.set(p,visualModel(p));return cache.get(p)};
+async function visualModel(path){
+ const b=get(path),o=20+b.readUInt32LE(12),doc=JSON.parse(b.subarray(20,o));
+ delete doc.images;delete doc.textures;delete doc.samplers;
+ for(const mat of doc.materials||[])for(const field of [mat,mat.pbrMetallicRoughness||{}])for(const k of Object.keys(field))if(k.toLowerCase().includes('texture'))delete field[k];
+ const j=Buffer.from(JSON.stringify(doc)),n=(j.length+3)&~3,h=Buffer.alloc(20+n,32);b.copy(h,0,0,20);h.writeUInt32LE(n,12);j.copy(h,20);
+ const bytes=Buffer.concat([h,b.subarray(o)]);bytes.writeUInt32LE(bytes.length,8);
+ return (await new GLTFLoader().parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')).scene;
+}
+const roles={denis:'01',vera:'02',timur:'07',asya:'08',gleb:'11',lida:'06',adulta:'14',adultb:'15',worker:'04'};
+const paths=[1,2].map(n=>units['E07.S03.P0'+n].clip);
+const raw=paths.map(json),clip=raw.map(x=>readClip(x,stage.curve));
+async function world(i){
+ const scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.06,110),place=(await mdl('assets/visual/e07_civic_link.glb')).clone(true);
+ const layer=units['E07.S03.P0'+(i+1)].dressing.model;stage.attachDressing(place,await mdl(layer));scene.add(place);
+ const actors={};for(const r of Object.keys(raw[i].actors)){
+  const a=actors[r]=stage.actorFrom(await mdl('assets/visual/actor'+roles[r]+'.glb'),r,new T.Texture());stage.dressVisible(a,'command');scene.add(a.group);
+ }
+ const w={n:{},scenery:place,actors};
+ function pose(t,rays){
+  for(const [r,a] of Object.entries(actors)){
+   stage.perform(a,block(clip[i],r,t,stage.footing,stage.still),{},t+54,t,'measured','R1');a.group.updateMatrixWorld(true);
+   if(rays)a.mesh.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});
+  }
+  applyProps(w,clip[i],t,T,stage.B);scene.updateMatrixWorld(true);frameCamera(camera,clip[i],t,T,stage.B);camera.updateMatrixWorld(true);
+ }
+ const point=(n,p)=>place.getObjectByName(n).localToWorld(stage.B(...p));
+ function seen(q,allow){
+  const v=q.clone().project(camera);if(Math.abs(v.x)>.90||Math.abs(v.y)>.9||Math.abs(v.z)>=1)return 'frustum '+v.toArray().map(x=>x.toFixed(2)).join('/');
+  const d=q.clone().sub(camera.position),rc=new T.Raycaster(camera.position,d.clone().normalize(),.06,d.length()-.034);
+  const hits=rc.intersectObjects([place,...Object.values(actors).map(a=>a.mesh)],true);
+  const h=hits.find(x=>{for(let obj=x.object;obj;obj=obj.parent){if(!obj.visible||allow.includes(obj.name)||allow.some(n=>obj===actors[n]?.mesh))return false;}return true;});
+  if(!h)return '';let n=h.object;while(n&&!Object.entries(actors).find(([_,a])=>n===a.mesh))n=n.parent;
+  return n?Object.keys(actors).find(r=>actors[r].mesh===n):h.object.name;
+ }
+ return {pose,actors,point,seen};
+}
+test('Both R1 POVs, contact with the actual grip, supported cases and a real sightline to the action',async()=>{
+ for(const [i,c] of clip.entries()){
+  const w=await world(i),stats={},faults=[];
+  function gap(role,side,node,loc,t){
+   const b=w.actors[role].bones,actual=b['hand_'+side].getWorldPosition(new T.Vector3()).lerp(b['middle_01_'+side].getWorldPosition(new T.Vector3()),.68);
+   const v=actual.distanceTo(w.point(node,loc)),k=role+'_'+side;
+   if(!stats[k]||stats[k].v<v)stats[k]={v,t:t.toFixed(2)};
+  }
+  for(let n=0;n<116;n++){
+   const t=n*.2;w.pose(t,false);
+   if(t>=2.2)gap('worker','l','f7_portable_monitor',[.009,-.013,.119],t);
+   if(t>=4.7&&t<=5.2)gap('worker','r','f7_portable_monitor',[.084,-.076,.046],t);
+   for(const [role,id,holdT] of [['adulta','a',19.75],['adultb','b',20.65]])if(sample(c.actors.get(role).hands.l.keys,t)[3]>=.95)for(const [side,sign] of [['l',-1],['r',1]])gap(role,side,'civic_crate_'+id,[sign*.209,0,.139],t);
+  }
+  for(const [t,n,pos,allow] of (i===0?[[2.2,'f7_portable_monitor',[0,-.071,.04],['worker']],[4.0,'f7_portable_monitor',[.07,-.071,.04],['worker']],[5.3,'f7_portable_monitor',[.083,-.071,.048],['worker']],[18.7,'civic_crate_a',[0,0,.279],['adulta']]]:[[3.6,'f7_portable_monitor',[0,-.013,.119],['worker']],[5.3,'f7_portable_monitor',[0,0,.08],['worker']],[19.2,'civic_crate_b',[0,0,.281],['adultb']],[18.6,'civic_crate_a',[0,0,.28],['adulta']]])){
+   w.pose(t,true);const err=w.seen(w.point(n,pos),[...allow,n]);if(err)faults.push(t+': '+err);
+  }
+  console.log('role '+i,JSON.stringify(stats),JSON.stringify(faults));
+  assert.ok(Math.max(...Object.values(stats).map(x=>x.v))<.026,'actual palm on grip');assert.equal(faults.length,0,'occluders: '+faults.join(','));
+ }
+});
+test('Cuts inherit the preceding eyes, footprints, car and exactly two cases; no interpenetrating cast routes',()=>{
+ for(const [i,p] of raw.entries()){
+  const source=json(units['E07.S02.P0'+(7+i)].clip);assert.deepEqual(p.camera[0].slice(1),source.camera.at(-1).slice(1));assert.equal(p.duration,23);
+  for(const [role,a] of Object.entries(source.actors)){
+   const now=p.actors[role];assert.deepEqual(now.root[0].slice(1),a.root.at(-1).slice(1));
+   for(const side of ['l','r'])assert.deepEqual(now.feet[side][0].slice(1),a.feet[side].at(-1).slice(1),role+side);
+  }
+  for(const n of ['civic_crate_a','civic_crate_b','civic_wagon','civic_mirror','civic_windows']){
+   assert.deepEqual(p.props[n].transform[0].slice(1),source.props[n].transform.at(-1).slice(1),n);
+  }
+  for(const n of ['civic_crate_a','civic_crate_b']){
+   const q=p.props[n].transform.at(-1);assert.ok(Math.abs(q[1]+2.9)<.33&&Math.abs(q[2]-13.8)<.2&&Math.abs(q[3]-.167)<1e-5);
+  }
+  const ids=Object.keys(p.actors),c=clip[i];let min=Infinity;
+  for(let n=0;n<=230;n++){
+   const pts=ids.map(r=>block(c,r,n*.1,stage.footing,stage.still));
+   for(let j=0;j<pts.length;j++)for(let k=j+1;k<pts.length;k++){const a=pts[j],b=pts[k];const d=a.pos?Math.hypot(a.pos.x-b.pos.x,a.pos.z-b.pos.z):Math.hypot(a.x-b.x,a.y-b.y);min=Math.min(min,d);}
+  }
+  assert.ok(min>.48,'minimum torso spacing '+min);
+ }
+});
