@@ -1,0 +1,15 @@
+{
+  "scope": "E10.S07, E10.PR.MA only. Two seats intentionally share the same 40mm physical witness. Numerical staged-geometry evidence, not in-game audiovisual acceptance.",
+  "source": "E01.S01.P01, unmodified assets/visual/set01.glb sha256 f47cbe83790d0e133950a27b45ee57d4106489e92a9eb0c1e2dca08bceb58ece",
+  "e01Unchanged": true,
+  "registeredDefect": "M1-PRINTER-OCCLUSION: the rear chassis hides actual paper movement and the half-in-tray pause from the ratified opening camera. Release-blocking visual issue; review E01.S01 and E10.S07 together; do not close from these optics. No retest with two audible live clients performed.",
+  "lensMm": 40,
+  "cameraBlenderMetres": [-3.06,-2.47,1.16,-0.93,1.34,1.10],
+  "comparison": {"startFeedSeconds":0.3,"effectSeconds":0.32,"matchedSpokenBeatSeconds":1.4,"feedSettlesSeconds":4.35,"firstLiftSeconds":7.72,"visibleWhileFeeding":false,"roleViewsIdentical":true},
+  "probe": "9x9 grid drawn on the original leaf, 30 time samples/second. Intersection against actual set triangles, excluding the sheet itself; first positive rechecked with both posed bodies. This gives sample resolution and upper bounds, not human footage judgment.",
+  "firstVisibleGridPointSeconds": 9.766666667,
+  "fullPoseProbes": {"count":15,"at9.76667":1,"at10":2,"at11.38":10,"at15":10,"at19.7":8},
+  "pickup": "203 fully engaged samples, maximum measured palm-to-physical-target residual below 0.001 millimetre. At 13.3s both palms visible from the common witness, 97mm between their nominal sockets. Face/head visibility also verified at times selected in regression. Upper body and terminal print can be seen; live readability and performance remain unaccepted.",
+  "routing": "Seven actual saved-choice recipes through the server. Only a genuine mutually agreed healthy A reaches MA and receives this outcome's ink. No role-private data or alternative paper in this item.",
+  "reproduce":["PYTHONDONTWRITEBYTECODE=1 python -m unittest tools.art_units.test_e10_printer_return","node --test tests/client/e10_printer_return.test.mjs","node tests/client/e10_printer_probe.mjs"]
+}
