@@ -1,0 +1,23 @@
+{
+  "status": "checkpoint_setup_error_no_render_no_retry",
+  "sourceBuild": "c1fca0ba759553c3dc11038714169464b06c23ad",
+  "rawObservationSHA256": "2df9292f830f7edfb44a9c14cc4aeac8afc4797efd0e9ced072bb2a4c776102d",
+  "elapsedObservationSeconds": 44.429,
+  "maxActualConfirmedFrameMs": {
+    "E09.S06": {
+      "denis": 0,
+      "vera": 0
+    },
+    "E10.S01": {
+      "denis": 0,
+      "vera": 0
+    }
+  },
+  "actualStageMediaRequests": {
+    "denis": 0,
+    "vera": 0
+  },
+  "blockingObservation": "The created saved checkpoint was loaded after the lobby with both seats empty. The ordinary join contract accepts a new seat only in lobby. Neither profile acquired a role; no source or target frame was played. Checkpoint preparation error, not a game transition defect.",
+  "action": "Stopped with process interrupt. No second attempt authorized or launched. No screenshots or A/V acceptance.",
+  "scope": "Checkpoint did not restore occupied seats. No network-game, transition, sound or picture acceptance inferred."
+}

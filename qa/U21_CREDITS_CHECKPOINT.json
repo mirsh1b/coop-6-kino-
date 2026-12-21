@@ -1,0 +1,56 @@
+{
+  "wallSeconds": 88.088,
+  "host": {
+    "phase": "playing",
+    "scene": "E10.S08",
+    "elapsedMs": 18605,
+    "lastPeerFrames": {
+      "denis": 17439,
+      "vera": 17580
+    }
+  },
+  "sourceBuild": "268c6897ac0ff585a92d23714731b1a10d8548df",
+  "sourceVariant": "base plus exact handoff patch and signed grants",
+  "checkpoint": {
+    "recipe": "a",
+    "prefixTransitions": 61,
+    "prefixAuthoredMs": 2672000,
+    "notFullPlayback": true
+  },
+  "mode": "2 independent Chromium processes and profiles, exact production High client, Linux software WebGL, one checkpoint only",
+  "pages": {
+    "denis": {
+      "pageCounts": 3,
+      "categoryCount": 7,
+      "actualFrames": {
+        "0": 1,
+        "1": 30,
+        "2": 50
+      },
+      "runtimeErrors": [],
+      "requestStatuses": [
+        200
+      ],
+      "mediaCount": 7,
+      "exactOwnClipRequests": true
+    },
+    "vera": {
+      "pageCounts": 3,
+      "categoryCount": 7,
+      "actualFrames": {
+        "0": 1,
+        "1": 30,
+        "2": 50
+      },
+      "runtimeErrors": [],
+      "requestStatuses": [
+        200
+      ],
+      "mediaCount": 7,
+      "exactOwnClipRequests": true
+    }
+  },
+  "evidenceDigest": "bbdd9f4c7d865fdf904c266ef0cb36a06a050d285706810c91bbe7396fc0736d",
+  "frozenPatch": "833fbf09682d67bfa8b94910237cd563d46b71e15db2753cd92a8acce5901bda",
+  "artisticAcceptance": false
+}

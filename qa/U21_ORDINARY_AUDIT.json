@@ -1,0 +1,57 @@
+{
+  "revision": "8f85222e23d9f583d7093ca12f628f1f0283206b",
+  "audioEvidenceSha256": "197086abb4fca61a76c6437301c3184bb08f542bcafb80eb752c8efcf9bee42f",
+  "audioOnA": {
+    "aliasedOggWithDifferentRecordedTextSpeakerOrBus": 0,
+    "archiveLineOccurrences": 8,
+    "cinemaMs": 2700000,
+    "commit": "8f85222e23d9f583d7093ca12f628f1f0283206b",
+    "decisions": 40,
+    "distinctAllOgg": 360,
+    "distinctSpeechOgg": 323,
+    "durationOrHashMismatchCount": 0,
+    "mechanicalTrimCount": 0,
+    "minimumMovieBoundarySlackMs": 99.7083,
+    "missingCount": 0,
+    "nearBoundaryFfmpegAgrees": true,
+    "nearBoundaryFfmpegDecodes": 4,
+    "normalLineOccurrences": 581,
+    "overlapCount": 0,
+    "privacyFindingCount": 0,
+    "recipe": "a",
+    "relayRoleOccurrences": 8,
+    "sameSeatWholeFileOverlapCount": 0,
+    "scenes": 62,
+    "selectedOggWithCatalogAliases": 0,
+    "selectedSequentialRelays": 4,
+    "silentScenes": [
+      "E10.S08"
+    ],
+    "trimHitsSupportCount": 0,
+    "verifiedScope": "native path authorization, Ogg end granules and deterministic film-time limits only; no artistic listening, runtime audio or broad routes",
+    "withProjectedSpeech": 61,
+    "withSpeechBoth": 61,
+    "withSpeechEachRole": {
+      "denis": 61,
+      "vera": 61
+    }
+  },
+  "artisticListening": false,
+  "windowsRadminTest": false,
+  "zipCreated": false,
+  "packagingManifestOnly": {
+    "reviewer": "M1",
+    "selectedVisualReferences": 597,
+    "glb": 191,
+    "animationJson": 382,
+    "webp": 23,
+    "png": 1,
+    "jsModulesWithResolvedLocalImports": 30,
+    "referencedAudioFileHashes": 700,
+    "catalogRadioCues": 461,
+    "packagingLogicTestsPassed": 7,
+    "nonHighFallbackIncluded": false,
+    "licenseCopies": 5,
+    "russianRadminGuideGeneratedByPacker": true
+  }
+}
