@@ -215,7 +215,12 @@ def build():
     card.extend([ln('Два выхода — две подтверждённые группы.',F('teams.double')),ln('Один лист сверили лично, вместо готового числа.',F('manual.check')),ln('Вторая смена вышла по подтверждённому оригиналу.',F('final.reinforced')),ln('Семнадцатый принял свою часть работы.',F('final.local')),ln('Исправление осталось рядом с исходной подписью.',F('final.correct')),ln('Кто-то действительно остался рядом с семьёй.',F('final.families'))])
    if page=='after':
     for k in ROSTER[seat][1:]:card.append(ln('После передачи • '+NAMES[k]+' продолжает на своём канале.',actor(seat,k)))
-    card.extend([ln('Денис: обещанный велозвонок отцу вернули.',state('denis','dead')),ln('Вера: синяя чашка осталась семье.',state('vera','dead')),ln('Денис отвезёт отцу старый велозвонок.',off(state('denis','dead'))),ln('Вера и Рита договорились о чае в двух чашках.',off(state('vera','dead'))),ln('Этот сотрудник принял обещание семье.',F('call.promised.'+seat))])
+    # These are personal post-shift details, not a second shared public log.
+    if seat=='denis':
+     card.extend([ln('Денис: обещанный велозвонок отцу вернули.',state('denis','dead')),ln('Денис отвезёт отцу старый велозвонок.',off(state('denis','dead')))])
+    else:
+     card.extend([ln('Вера: синяя чашка осталась семье.',state('vera','dead')),ln('Вера и Рита договорились о чае в двух чашках.',off(state('vera','dead')))])
+    card.append(ln('Этот сотрудник принял обещание семье.',F('call.promised.'+seat)))
    sourcecard(s['shots'][-1],'credits',title,card,page=page,**({'pseudonyms':aliases} if page=='personal' else {}))
  s['outcomes']=[route(None)];E(s,[],False)
  tell(b.scenes[ID(1)],11.1,'g02','«Предлагаю ехать в отдел и там разбирать ошибочное направление». Это ваша тогдашняя строка. Лист дождался стола.',allof(off(F('pap.release')),off(F('E02.C04.vera','V2'))),bus='radio')
