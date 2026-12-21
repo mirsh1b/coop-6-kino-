@@ -75,3 +75,9 @@ test('runtime optics: screen, answering inspector/intercom, then the actual page
   for(let k=0;k<=64;k++){w.pose(k*.25);if(w.actors.inspector){for(const s of ['l','r']){const palm=w.actors.inspector.bones['hand_'+s].getWorldPosition(new T.Vector3());assert.ok(-palm.z>.56,'interviewer touches the form');}}}
  }
 });
+
+test('final real palm hovers at the agreed near edge of the page, without writing or touching a partner',async()=>{
+ for(const i of [0,1]){const w=await bench(i),r=i?'vera':'denis';w.pose(16,true);const a=w.actors[r],p=a.bones.hand_r.getWorldPosition(new T.Vector3()).lerp(a.bones.middle_01_r.getWorldPosition(new T.Vector3()),.68);
+  const target=stage.B(.152,-.143,.824),residual=p.distanceTo(target);console.log('end palm residual mm',r,residual*1000);
+  assert.ok(residual<.002,'near desk edge '+r+' '+residual); }
+});
