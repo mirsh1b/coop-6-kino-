@@ -97,6 +97,10 @@ def published_visual_media(art,episodes):
             from server.inside_post import paths as print_paths
             alternate_clip, alternate_dress = print_paths(shot_id,v['insideVeraCut'])
             add(alternate_clip);add(alternate_dress)
+        if 'remoteDeskPartner' in v:
+            if not isinstance(shot_id,str) or not re.fullmatch(r'E07\.S04\.P0[1-8]',shot_id) or v['remoteDeskPartner'] != f'assets/visual/clips/e07_receipt_solo{shot_id[-2:]}.json':
+                raise ValueError('invalid packaged remote desk cut')
+            add(v['remoteDeskPartner'])
         if 'archiveToneCuts' in v:
             # Masks are applied by the host; all three real alternate takes
             # must ship, but arbitrary hidden paths are never collected.

@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from server.e06_shoreline import shoreline_cut
 
+from .receipt_desk import field_desk
 from .rules import ROLES, StoryError, apply_effects, credit_style, key, matches, personal_statistics
 
 
@@ -480,6 +481,7 @@ class Campaign:
             if raw.get("url"):
                 shot["url"] = grant(raw["url"].lstrip("/"))
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
+            visual = field_desk(visual, raw, world)
             visual = self._closing_archive_desk(visual, raw["id"], world)
             visual = shoreline_cut(visual, raw["id"], world)
             visual = self._print_post(visual, raw["id"], world)
