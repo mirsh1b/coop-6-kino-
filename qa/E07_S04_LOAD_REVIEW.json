@@ -1,0 +1,55 @@
+{
+  "schema": 1,
+  "scene": "E07.S04",
+  "recipe": "a",
+  "build": "25c27122bb10fb9373a9cdf1195817a07c348b15",
+  "attempt": "R7-M5-01",
+  "result": "blocked-before-frame-zero",
+  "settings": {
+    "width": 960,
+    "height": 540,
+    "quality": "High",
+    "rate": 1,
+    "twoIndependentSeats": true,
+    "loadTimeoutSeconds": 60,
+    "browser": "159.0.8154.112",
+    "temporaryNativeCheckpoints": true,
+    "desktopOrMicrophoneCaptured": false
+  },
+  "observations": {
+    "roles": {
+      "denis": {
+        "phase": "loading",
+        "hold": [
+          "loading",
+          "media"
+        ],
+        "renderWindows": 0,
+        "audioChunks": 113,
+        "lostAudioChunks": 0,
+        "nonzeroGameSound": false,
+        "volumedetectMaxDb": -91.0
+      },
+      "vera": {
+        "phase": "loading",
+        "hold": [
+          "loading",
+          "media"
+        ],
+        "renderWindows": 0,
+        "audioChunks": 112,
+        "lostAudioChunks": 0,
+        "nonzeroGameSound": false,
+        "volumedetectMaxDb": -91.0
+      }
+    },
+    "screenAt42s": "Материалы не готовы",
+    "diagnostic": "Не опубликована геометрия для выбранного плана.",
+    "missingAuthorizedShot": "E07.S04.P90",
+    "renderedFilmMs": 0,
+    "editorialHearing": "not reviewed",
+    "editorialPicture": "no scene frames",
+    "reviewer": "M5",
+    "retest": "required on patched build; a deadline or rendered file does not replace moving A/V review"
+  }
+}
