@@ -12,7 +12,7 @@ from e06_relief_square import printed
 from merge_unit import write as merge
 V='assets/visual/'
 D=40.5
-def kit(path,ending):
+def kit(path,ending,decorate=None):
  m=model()
  for n,col,r,me in [('scanbevel','867b68',.71,.14),('scaniron','5b6b68',.52,.38),('scanlinen','455953',.94,0),('scanwool','586d6a',.91,0),('scansheet','dfd4b8',.88,0),('scarred','b4aa8d',.87,0),('scanmark','a39268',.77,.06),('scanlight','bfcaa2',.34,.08),('pencilwood','967c5d',.77,0),('cool_glint','9aafab',.45,.16)]:
   m.mat(n,col,r,me)
@@ -41,6 +41,7 @@ def kit(path,ending):
  n='contest_copy_lamp';m.box(n,'scaniron',(0,0,0),(.184,.172,.017));m.tube(n,'scaniron',(-.046,0,.003),(-.041,0,.351),.009,11)
  m.tube(n,'scanmark',(-.041,0,.351),(.048,-.042,.351),.011,12);m.tube(n,'scaniron',(.048,-.042,.35),(.057,-.084,.314),.047,15,.063)
  m.tube(n,'scanlight',(.057,-.084,.314),(.059,-.086,.310),.041,16)
+ if decorate:decorate(m)
  m.emit(path)
 PATH={
 'denis':[(0,4.42,4.72,148),(1.2,4.27,4.37,-71),(3.1,3.39,3.86,-78),(5.2,2.24,3.53,-82),(7.63,1.0,3.47,-87),(9.82,-.24,3.52,-97),(11.85,-.85,3.72,119),(13,-.85,3.74,115),(16.0,-.81,3.75,119),(18.8,-.81,3.74,114),(22,-.82,3.73,116),(25.3,-.89,3.64,115),(28.5,-.88,3.63,110),(30.61,-.87,3.65,114),(34.6,-.84,3.62,104),(37.4,-.78,3.63,107),(40.5,-.81,3.62,109)],
