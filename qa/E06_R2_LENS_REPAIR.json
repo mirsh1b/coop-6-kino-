@@ -1,0 +1,59 @@
+{
+  "sourcePair": "ff6bc7cb0e43928f20c6711129767de013080e32",
+  "scene": "E06.S02",
+  "variant": "R2",
+  "method": "Offline High deformed triangle ray/real lens only; 73 samples × 9 probes per role across 18 seconds; far 0.45m. Peer confirmed source obstruction from its single seat. No full post-fix playback or A/V signoff.",
+  "nearAngleResult": {
+    "denis": {
+      "newSamples": 73,
+      "newRays": 657,
+      "newSixOfNineCoveredSamples": 0,
+      "afterCenterNearHits": [
+        [
+          0.25,
+          "actor04_male_casualsuit05:0.3192"
+        ]
+      ],
+      "originalSixOfNineCoveredSamples": 39,
+      "originalOccupancyAroundHud7": [
+        9,
+        9,
+        9,
+        9,
+        9,
+        9,
+        9
+      ],
+      "newOccupancyAroundHud7": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "vera": {
+      "newSamples": 73,
+      "newRays": 657,
+      "newSixOfNineCoveredSamples": 0,
+      "afterCenterNearHits": [
+        [
+          3,
+          "actor14_face:0.446"
+        ],
+        [
+          3.25,
+          "actor14_face:0.4439"
+        ]
+      ],
+      "intermediateProjectionSixOfNineCoveredSamples": 4
+    }
+  },
+  "sameSurfaceActors": true,
+  "samePropsAndTiming": true,
+  "minimumTimurOtherRootDistanceM": 0.585,
+  "needsDualClientRescreen": true,
+  "accepted": false
+}

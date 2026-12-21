@@ -41,6 +41,25 @@ def lens(src,direct):
       if direct else [(0,*src[0][4:]),(2.5,3.45,5.08,1.17,33),(5.4,4.21,5.56,1.23,34),(7,4.25,5.84,1.28,32),(9.4,3.37,5.63,1.18,32),
        (12.1,2.46,5.52,1.18,34),(15.2,1.68,5.6,1.21,32),(18,*src[-1][4:])])
  return [roundrow([t,*at(src,t)[:3],*at(aim,t)]) if 0<t<18 else (src[0] if t==0 else src[-1]) for t in sorted({i/4 for i in range(73)}|{r[0] for r in aim})]
+def rebase_chest_lens(rows, body, start=0):
+ # A bodycam cannot see through its wearer's jaw when the shot pans across
+ # the other lane. Keep the rig, live actors and every prop: rotate only the
+ # chest-mount offset toward the recorded optical axis, with seamless ends.
+ from math import hypot
+ out=[]
+ for row in rows:
+  t,x,y,h,tx,ty,tz,f=row
+  u=max(0,min(1,(t-start)/.85,(18-t)/.8));u=u*u*(3-2*u)
+  if u==0:out.append(row);continue
+  bx,by,_=vector(body,t);dx,dy=tx-bx,ty-by;length=hypot(dx,dy) or 1
+  dx/=length;dy/=length
+  # Body-axis radius is calibrated on the actual animated High cast. Slight
+  # right-side bias keeps the chest unit out of the walking companion's lane.
+  xi=bx+.29*dx+.055*dy;yi=by+.29*dy-.055*dx
+  # The worker exits across the first glance; pivot before passing his sleeve.
+  early=sin(pi*min(1,t/1.5))**2;xi-=.11*early;tx-=2.2*early
+  out.append(roundrow([t,x+(xi-x)*u,y+(yi-y)*u,h-.045*u,tx,ty,tz,f]))
+ return out
 def compile_clip(src,direct):
  d=deepcopy(src)
  for n,(role,keys) in enumerate(PATH.items()):
@@ -51,7 +70,17 @@ def compile_clip(src,direct):
   for hand in aa.get('hands',{}).values():hand['keys']=move(hand['keys'],old['root'],root)
   if n<2:
    name=('wool_bundle_a','wool_bundle_b')[n];q=d['props'][name];q['transform']=move(q['transform'],old['root'],root,True)
- d['camera']=lens(src['camera'],direct);return d
+ # The assistant takes the outside lane rather than walking across the
+ # wearer's near field. Both lenses see exactly the same new plants.
+ aa=d['actors']['timur'];old=deepcopy(aa);extra=[(0,0,0),(.50,-.22,-.23),(1.2,-.55,-.58),(3,-.67,-.75),(6.5,-.55,-.78),(9,-.60,-.81),(13,-.65,-.75),(15.5,-.62,-.68),(17.1,-.28,-.35),(18,0,0)]
+ times=sorted({t for t,*_ in aa['root']}|{t for t,*_ in extra});rows=[]
+ for t in times:
+  x,y,yaw=vector(old['root'],t);dx,dy=at(extra,t);rows.append(roundrow([t,x+dx,y+dy,yaw]))
+ aa['root']=rows;feet=aa.pop('feet');bake(aa,18,{k:tuple(v[0][1:]) for k,v in feet.items()});settle(aa['feet'],feet)
+ d['camera']=lens(src['camera'],direct)
+ if direct:d['camera']=rebase_chest_lens(d['camera'],d['actors']['denis']['root'])
+ else:d['camera']=rebase_chest_lens(d['camera'],d['actors']['vera']['root'],14.5)
+ return d
 def create(root=ROOT,source_root=None):
  source_root=Path(source_root or root);root=Path(root);gr=json.loads((source_root/'art/units/E06.json').read_text())['shots'];out={}
  for before,after in [('01','03'),('02','04')]:
