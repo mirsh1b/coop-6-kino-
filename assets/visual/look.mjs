@@ -91,4 +91,4 @@ export function finishCoverMaterial(source){
 export function rockerLight(angle){const f=Math.max(0,Math.min(1,(Math.abs(angle)-.055)/.20));return 1-.95*f*f*(3-2*f);}
 
 // Reflection probes should approximate the physical volume, not the filename.
-export function isInteriorSet(key){return ['office','rain_cabin','night_duty','reading_hall','e07_training','e07_garage'].includes(key);}
+export function isInteriorSet(key){return ['office','rain_cabin','night_duty','reading_hall','contest_hall','e07_training','e07_garage'].includes(key);}

@@ -70,6 +70,14 @@ function sceneLights(scene,ext,environment,mood){
   const spill=new T.SpotLight(0xdce9e7,18,8,.35,.55,2);spill.position.copy(B(0,-1.46,2.61));spill.target.position.copy(B(0,4.07,1.97));scene.add(spill,spill.target);
   return;
  }
+ if(mood==='contest_hall'){
+  scene.background=new T.Color('#72796d');scene.fog=null;if(environment){scene.environment=environment;scene.environmentIntensity=.27;}
+  scene.add(new T.HemisphereLight(0xc8d7e1,0x939177,.47));
+  const rain=addLight(scene,'dir',0xc5deed,1.12,[6.81,-2.61,3.11],[-1.4,1.6,.81]);rain.castShadow=true;rain.shadow.mapSize.set(2048,2048);
+  Object.assign(rain.shadow.camera,{left:-7.9,right:7.9,top:6.8,bottom:-7.1,near:.13,far:23});rain.shadow.normalBias=.008;rain.shadow.bias=-.0002;
+  const front=new T.SpotLight(0xffe6bc,27,11,.70,.65,2);front.position.copy(B(.04,3.16,3.24));front.target.position.copy(B(0,5.01,1.17));scene.add(front,front.target);
+  return;
+ }
  if(mood==='reading_hall'){
   // Actual M1 east aperture lies at X=4.22. The stage must not inherit the
   // street fog, daylight horizon probe or head-mounted/camera-following lamps.
