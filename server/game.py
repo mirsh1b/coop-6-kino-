@@ -42,12 +42,17 @@ def _clean_name(nick):
     return nick
 
 
-def _fresh(rev=1):
+def _fresh(rev=1, *, extended_cut=False):
+    world = initial_world()
+    # This edition belongs to a new campaign, never a migration of a loaded
+    # one. Absence of the marker retains the pre-existing/extended route.
+    if not extended_cut:
+        world["flags"]["edition.standard50"] = True
     return {"schema": 1, "campaignId": secrets.token_hex(12), "phase": "lobby",
             "rev": rev, "sceneRev": rev, "scene": None, "elapsedMs": 0, "answers": {},
             "seats": {r: None for r in ROLES}, "manual": [], "newVotes": [], "relayGate": None,
             "display": {"enabled": {}, "confirmed": {}, "recoverEnabled": {}, "recovery": {}},
-            "world": initial_world(), "metrics": {"cinemaMs": 0, "choiceMs": 0, "startedAt": None, "finishedAt": None}}
+            "world": world, "metrics": {"cinemaMs": 0, "choiceMs": 0, "startedAt": None, "finishedAt": None}}
 
 
 class Game:
@@ -55,12 +60,13 @@ class Game:
     OFFLINE_MS = 2400
     FLUSH_MS = 4000
 
-    def __init__(self, campaign, store, assets_dir, clock=stamp, wall=epoch):
+    def __init__(self, campaign, store, assets_dir, clock=stamp, wall=epoch, *, extended_cut=False):
         self.lock = threading.RLock()
         self.c, self.store, self.media = campaign, store, MediaAccess(assets_dir)
         self.clock, self.wall = clock, wall
         restored = store.load()
-        self.s = restored if restored is not None else _fresh()
+        self.new_extended_cut = extended_cut
+        self.s = restored if restored is not None else _fresh(extended_cut=self.new_extended_cut)
         if (self.s.get("schema") != 1 or self.s.get("phase") not in
                 ("lobby", "loading", "playing", "choice", "finished")):
             raise SaveError("Версия сохранения не поддерживается.")
@@ -624,7 +630,7 @@ class Game:
                         s["newVotes"].append(role)
                     if len(s["newVotes"]) == len(ROLES):
                         seats = s["seats"]
-                        self.s = _fresh(s["rev"] + 1)
+                        self.s = _fresh(s["rev"] + 1, extended_cut=self.new_extended_cut)
                         self.s["seats"] = seats
                         for seat in seats.values():
                             seat["ready"] = False

@@ -313,12 +313,14 @@ def main(argv=None):
     cli.add_argument("--port", type=int, default=3852)
     cli.add_argument("--data-dir", type=Path, default=ROOT / "saves")
     cli.add_argument("--no-browser", action="store_true")
+    cli.add_argument("--extended-cut", action="store_true",
+                     help="Расширенный монтаж для новой кампании; уже начатая сохраняет свой монтаж.")
     args = cli.parse_args(argv)
     if not 0 <= args.port <= 65535:
         cli.error("--port вне диапазона")
     try:
         with host_lock(args.data_dir):
-            g = Game(Campaign.from_disk(ROOT), SaveStore(args.data_dir), ROOT / "assets")
+            g = Game(Campaign.from_disk(ROOT), SaveStore(args.data_dir), ROOT / "assets", extended_cut=args.extended_cut)
             with LANServer((args.bind, args.port), ROOT, g) as httpd:
                 port = httpd.server_address[1]
                 display = "127.0.0.1" if args.bind == "0.0.0.0" else args.bind
