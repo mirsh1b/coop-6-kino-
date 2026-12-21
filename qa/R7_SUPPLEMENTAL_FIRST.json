@@ -1,0 +1,1886 @@
+{
+  "build": "74372e9aa524ae443f1f04ef6e7fe65836505bb4",
+  "canonicalBaseline": "74372e9aa524ae443f1f04ef6e7fe65836505bb4",
+  "untouchedCanonicalCount": 17,
+  "originalUnseenSceneIds": 127,
+  "foundCount": 67,
+  "routes": {
+    "w701": {
+      "standard": {
+        "reachedScenes": 57,
+        "actualSeatProjections": 114
+      },
+      "archive": {
+        "reachedScenes": 62,
+        "actualSeatProjections": 124
+      }
+    },
+    "w702": {
+      "standard": {
+        "reachedScenes": 57,
+        "actualSeatProjections": 114
+      },
+      "archive": {
+        "reachedScenes": 62,
+        "actualSeatProjections": 124
+      }
+    }
+  },
+  "witnesses": [
+    {
+      "scene": "E01.S04",
+      "shot": "E01.S04.P03",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "D2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E01.S04",
+      "shot": "E01.S04.P04",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "D2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E01.S04",
+      "shot": "E01.S04.P05",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "D3",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E01.S04",
+      "shot": "E01.S04.P06",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "D3",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E01.S04",
+      "shot": "E01.S04.P09",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "V2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "V2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E01.S04",
+      "shot": "E01.S04.P10",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "V2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "V2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E03.S03",
+      "shot": "E03.S03.P09",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "S",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 21000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E03.S03",
+      "shot": "E03.S03.P10",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "P",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 21000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E03.S05",
+      "shot": "E03.S05.P05",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 15000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 15000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E03.S05",
+      "shot": "E03.S05.P06",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 15000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 15000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E04.S02",
+      "shot": "E04.S02.P03",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E04.S02",
+      "shot": "E04.S02.P04",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E04.S02",
+      "shot": "E04.S02.P09",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 16000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 16000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E04.S02",
+      "shot": "E04.S02.P10",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 16000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 16000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E04.S04",
+      "shot": "E04.S04.P03",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 19000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E04.S04",
+      "shot": "E04.S04.P04",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 19000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E05.S02",
+      "shot": "E05.S02.P15",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "32",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E05.S02",
+      "shot": "E05.S02.P16",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "32",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E05.S02",
+      "shot": "E05.S02.P17",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "33",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E05.S02",
+      "shot": "E05.S02.P18",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "33",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E05.S03",
+      "shot": "E05.S03.P05",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R3",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E05.S03",
+      "shot": "E05.S03.P06",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R3",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E06.S02",
+      "shot": "E06.S02.P03",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "denis",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 18000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E06.S02",
+      "shot": "E06.S02.P04",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "vera",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 18000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E06.S04",
+      "shot": "E06.S04.P03",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E06.S04",
+      "shot": "E06.S04.P04",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E06.S05",
+      "shot": "E06.S05.P05",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 15000,
+            "durationMs": 19000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E06.S05",
+      "shot": "E06.S05.P06",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 15000,
+            "durationMs": 19000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P03",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "denis",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "denis",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P04",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "vera",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P04.HQ",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "hq-asya",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 17000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P06.HQ",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "HQ",
+            "camera": "hq-asya",
+            "frame": "bodycam",
+            "atMs": 17000,
+            "durationMs": 18000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P08.HQ",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "HQ",
+            "camera": "hq-asya",
+            "frame": "bodycam",
+            "atMs": 35000,
+            "durationMs": 19000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S03",
+      "shot": "E07.S03.P03",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S03",
+      "shot": "E07.S03.P04",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 23000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S04",
+      "shot": "E07.S04.P02.HQ",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R1",
+            "camera": "hq-asya",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 24000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S04",
+      "shot": "E07.S04.P06.HQ",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "HQ",
+            "camera": "hq-asya",
+            "frame": "bodycam",
+            "atMs": 24000,
+            "durationMs": 15000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S04",
+      "shot": "E07.S04.P08.HQ",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "HQ",
+            "camera": "hq-asya",
+            "frame": "bodycam",
+            "atMs": 39000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S05",
+      "shot": "E07.S05.P05",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "H2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 16000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E07.S05",
+      "shot": "E07.S05.P06",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "H2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 16000,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S02",
+      "shot": "E08.T01.K",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Npre_Tpre",
+            "camera": "take-K",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "Npre_Tpre",
+            "camera": "take-K",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S02",
+      "shot": "E08.T01.V",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Npre_Tpre",
+            "camera": "take-V",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S03",
+      "shot": "E08.T01.K",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Nsafe_Tpre",
+            "camera": "take-K",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "Nsafe_Tpre",
+            "camera": "take-K",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S03",
+      "shot": "E08.T01.V",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Nsafe_Tpre",
+            "camera": "take-V",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.K",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Nsafe_Tsafe",
+            "camera": "take-K",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "Nsafe_Tloss",
+            "camera": "take-K",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.V",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Nsafe_Tsafe",
+            "camera": "take-V",
+            "frame": "bodycam",
+            "atMs": 0,
+            "durationMs": 45000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.K",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Nsafe_Tsafe",
+            "camera": "take-K",
+            "frame": "archive",
+            "atMs": 12000,
+            "durationMs": 18000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ],
+        "w702": [
+          {
+            "variant": "Nsafe_Tloss",
+            "camera": "take-K",
+            "frame": "archive",
+            "atMs": 12000,
+            "durationMs": 18000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.V",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "Nsafe_Tsafe",
+            "camera": "take-V",
+            "frame": "archive",
+            "atMs": 12000,
+            "durationMs": 18000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S06",
+      "shot": "E08.S06.P01",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R1",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S06",
+      "shot": "E08.S06.P02",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "R1",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S06",
+      "shot": "E08.S06.P03",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E08.S06",
+      "shot": "E08.S06.P04",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "R2",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S01",
+      "shot": "E08.T01.K",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "Nsafe_Tpre",
+            "camera": "take-K",
+            "frame": "archive",
+            "atMs": 10000,
+            "durationMs": 5000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P09",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "C",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 16000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P10",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "C",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 20000,
+            "durationMs": 16000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P07",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "W",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 8000,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P08",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "W",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 8000,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P03",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "W",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P04",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "W",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S02",
+      "shot": "E10.S02.P03",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "C",
+            "camera": "left",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S02",
+      "shot": "E10.S02.P04",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "C",
+            "camera": "right",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 14000,
+            "missingRoleScopedFiles": [],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S02",
+      "shot": "E10.S02.P09",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "lens",
+            "camera": "left",
+            "frame": "archive",
+            "atMs": 14000,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S02",
+      "shot": "E10.S02.P10",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "lens",
+            "camera": "right",
+            "frame": "archive",
+            "atMs": 14000,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S02",
+      "shot": "E10.S02.P11",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "correction",
+            "camera": "left",
+            "frame": "archive",
+            "atMs": 14000,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "standard:denis"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S02",
+      "shot": "E10.S02.P12",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "correction",
+            "camera": "right",
+            "frame": "archive",
+            "atMs": 14000,
+            "durationMs": 10000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:vera",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S07",
+      "shot": "E10.PR.HHD",
+      "witnesses": {
+        "w701": [
+          {
+            "variant": "HHD",
+            "camera": "lock",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "archive:vera",
+              "standard:denis",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "scene": "E10.S07",
+      "shot": "E10.PR.HVD",
+      "witnesses": {
+        "w702": [
+          {
+            "variant": "HVD",
+            "camera": "lock",
+            "frame": "live",
+            "atMs": 0,
+            "durationMs": 20000,
+            "missingRoleScopedFiles": [
+              "cast",
+              "set"
+            ],
+            "editionsAndSeats": [
+              "archive:denis",
+              "archive:vera",
+              "standard:denis",
+              "standard:vera"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "notYetProved": [
+    [
+      "E03.S03",
+      "E03.S03.P01"
+    ],
+    [
+      "E03.S03",
+      "E03.S03.P02"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P03"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P04"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P05"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P06"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P07"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P08"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P09"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P10"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P11"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P12"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P13"
+    ],
+    [
+      "E05.S02",
+      "E05.S02.P14"
+    ],
+    [
+      "E05.S03",
+      "E05.S03.P03"
+    ],
+    [
+      "E05.S03",
+      "E05.S03.P04"
+    ],
+    [
+      "E05.S05",
+      "E05.S05.P07"
+    ],
+    [
+      "E05.S05",
+      "E05.S05.P08"
+    ],
+    [
+      "E06.S03",
+      "E06.S03.P03"
+    ],
+    [
+      "E06.S03",
+      "E06.S03.P04"
+    ],
+    [
+      "E07.S01",
+      "E07.S01.P31"
+    ],
+    [
+      "E07.S01",
+      "E07.S01.P32"
+    ],
+    [
+      "E07.S01",
+      "E07.S01.P33"
+    ],
+    [
+      "E07.S02",
+      "E07.S02.P02.HQ"
+    ],
+    [
+      "E07.S02",
+      "E07.S02.P03.HQ"
+    ],
+    [
+      "E07.S04",
+      "E07.S04.P04.HQ"
+    ],
+    [
+      "E09.S01",
+      "E08.T01.V"
+    ],
+    [
+      "E09.S06",
+      "E09.S06.P13"
+    ],
+    [
+      "E09.S06",
+      "E09.S06.P14"
+    ],
+    [
+      "E09.S06",
+      "E09.S06.P15"
+    ],
+    [
+      "E09.S06",
+      "E09.S06.P16"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.DA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.DB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.DD"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.FA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.FB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.FC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.FD"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HDA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HDB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HDC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HDD"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HHA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HHB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HHC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HVA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HVB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.HVC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.MD"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.PA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.PB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.PC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.PD"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.VA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.VB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.VC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.XA"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.XB"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.XC"
+    ],
+    [
+      "E10.S07",
+      "E10.PR.XD"
+    ]
+  ],
+  "scope": "New ordinary choice recipes only. Actual HTTP seats/projections; per-seat files resolved. Absent IDs are NOT proved impossible. A grant is not High decode, motion/audio approval or complete scene coverage.",
+  "acceptedScreenings": 0
+}
