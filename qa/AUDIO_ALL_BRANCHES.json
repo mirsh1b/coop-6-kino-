@@ -1,0 +1,23 @@
+{
+  "schema": 1,
+  "scope": "All authored line IDs in chapter data and production sheets, including optional and archive variants. File coverage, not runtime reachability or perceptual validation.",
+  "sourceDataSHA256": "777d2859e479a4c1fc299dcb7053aa5bd220e1f7a2d44a4179da01a7e3e37c4e",
+  "chapters": 10,
+  "productionSheets": 11,
+  "lineIds": 689,
+  "uniqueSpeechOggDecoded": 653,
+  "reusedIds": 36,
+  "definedPerformers": 37,
+  "uniqueAssignedVoices": 37,
+  "hashTextSpeakerChannelMismatchCount": 0,
+  "decodeFailureCount": 0,
+  "silentFileCount": 0,
+  "allDurationsWithinMs": 1.1,
+  "minimumFileRms": 0.063012,
+  "decoder": "libsndfile",
+  "castingPerceptualStatus": {
+    "not_reviewed": 37
+  },
+  "artisticListeningPerformedByAudit": false,
+  "twoClientVisualOrAudioAcceptance": false
+}
