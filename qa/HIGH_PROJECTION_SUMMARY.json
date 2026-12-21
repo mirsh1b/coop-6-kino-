@@ -1,0 +1,1126 @@
+{
+  "build": "74372e9aa524ae443f1f04ef6e7fe65836505bb4",
+  "eligibleOnlyNotViewed": true,
+  "acceptedScreenings": 0,
+  "canonicalPairs": 34,
+  "distinctScenes": 67,
+  "distinctProjectedSeatEnvelopes": 338,
+  "distinctShotRows": 481,
+  "sceneClasses": {
+    "all-sampled": 59,
+    "none-sampled": 1,
+    "route-dependent": 7
+  },
+  "blockedInAtLeastOneRecipe": {
+    "E07.S02": "none-sampled",
+    "E08.S04": "route-dependent",
+    "E08.S05": "route-dependent",
+    "E09.S04": "route-dependent",
+    "E09.S05": "route-dependent",
+    "E09.S06": "route-dependent",
+    "E10.S04": "route-dependent",
+    "E10.S07": "route-dependent"
+  },
+  "editionTotals": {
+    ":standard": {
+      "sceneEntries": 969,
+      "eligibleOnBothSeats": 889
+    },
+    ":+archive": {
+      "sceneEntries": 1054,
+      "eligibleOnBothSeats": 974
+    }
+  },
+  "distinctFailingShotConfigurations": [
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P01.HQ",
+      "variant": "R1",
+      "camera": "hq-timur",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P05.HQ",
+      "variant": "HQ",
+      "camera": "hq-timur",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P07.HQ",
+      "variant": "HQ",
+      "camera": "hq-timur",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E07.S02",
+      "shot": "E07.S02.P90",
+      "variant": "base",
+      "camera": "cam-timur",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis",
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.M",
+      "variant": "Nloss_Tloss",
+      "camera": "take-M",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.M",
+      "variant": "Nloss_Tsafe",
+      "camera": "take-M",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.M",
+      "variant": "Nsafe_Tloss",
+      "camera": "take-M",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.M",
+      "variant": "Nsafe_Twound",
+      "camera": "take-M",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.R",
+      "variant": "Nloss_Tloss",
+      "camera": "take-R",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.R",
+      "variant": "Nloss_Tsafe",
+      "camera": "take-R",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.R",
+      "variant": "Nsafe_Tloss",
+      "camera": "take-R",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S04",
+      "shot": "E08.T01.R",
+      "variant": "Nsafe_Twound",
+      "camera": "take-R",
+      "preload": [
+        "archive:no-authorized-source-do-not-grant",
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.M",
+      "variant": "Nloss_Tloss",
+      "camera": "take-M",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.M",
+      "variant": "Nloss_Tsafe",
+      "camera": "take-M",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.M",
+      "variant": "Nsafe_Tloss",
+      "camera": "take-M",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.M",
+      "variant": "Nsafe_Twound",
+      "camera": "take-M",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.R",
+      "variant": "Nloss_Tloss",
+      "camera": "take-R",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.R",
+      "variant": "Nloss_Tsafe",
+      "camera": "take-R",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.R",
+      "variant": "Nsafe_Tloss",
+      "camera": "take-R",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E08.S05",
+      "shot": "E08.T01.R",
+      "variant": "Nsafe_Twound",
+      "camera": "take-R",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P03",
+      "variant": "IV",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P04",
+      "variant": "IV",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P07",
+      "variant": "B",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P08",
+      "variant": "B",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P11",
+      "variant": "D",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P12",
+      "variant": "D",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P13",
+      "variant": "E",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P14",
+      "variant": "E",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P17",
+      "variant": "IV",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S04",
+      "shot": "E09.S04.P18",
+      "variant": "IV",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P05",
+      "variant": "L",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P06",
+      "variant": "L",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P07",
+      "variant": "DT",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P08",
+      "variant": "DT",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P09",
+      "variant": "DA",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P10",
+      "variant": "DA",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P11",
+      "variant": "DL",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P12",
+      "variant": "DL",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P17",
+      "variant": "VL",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E09.S06",
+      "shot": "E09.S06.P18",
+      "variant": "VL",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S04",
+      "shot": "E10.S04.P01",
+      "variant": "base",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E10.S04",
+      "shot": "E10.S04.P02",
+      "variant": "base",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S04",
+      "shot": "E10.S04.P03",
+      "variant": "base",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E10.S04",
+      "shot": "E10.S04.P04",
+      "variant": "base",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S04",
+      "shot": "E10.S04.P05",
+      "variant": "base",
+      "camera": "left",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis"
+      ]
+    },
+    {
+      "scene": "E10.S04",
+      "shot": "E10.S04.P06",
+      "variant": "base",
+      "camera": "right",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S07",
+      "shot": "E10.PR.DC",
+      "variant": "DC",
+      "camera": "lock",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis",
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S07",
+      "shot": "E10.PR.MB",
+      "variant": "MB",
+      "camera": "lock",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis",
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S07",
+      "shot": "E10.PR.MC",
+      "variant": "MC",
+      "camera": "lock",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis",
+        "vera"
+      ]
+    },
+    {
+      "scene": "E10.S07",
+      "shot": "E10.PR.VD",
+      "variant": "VD",
+      "camera": "lock",
+      "preload": [
+        "cast:no-grant",
+        "set:no-grant"
+      ],
+      "draw": [],
+      "seats": [
+        "denis",
+        "vera"
+      ]
+    }
+  ],
+  "recipeTotals": {
+    "a:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 61,
+      "blockedScenes": [
+        "E07.S02"
+      ]
+    },
+    "a:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 56,
+      "blockedScenes": [
+        "E07.S02"
+      ]
+    },
+    "b:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 57,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "b:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 52,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "c:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 57,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "c:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 52,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "d:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "d:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 49,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "h1:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 56,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "h1:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 51,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "h2:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "h2:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 49,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "h3:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "h3:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 49,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E09.S05",
+        "E09.S06",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k1a:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 59,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k1a:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k1b:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 58,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k1b:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 53,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k2a:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 59,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k2a:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k2b:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 59,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k2b:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k3a:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 59,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k3a:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k3b:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 56,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k3b:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 51,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k4a:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 57,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k4a:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 52,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k4b:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 56,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k4b:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 51,
+      "blockedScenes": [
+        "E07.S02",
+        "E08.S04",
+        "E08.S05",
+        "E09.S04",
+        "E10.S04",
+        "E10.S07"
+      ]
+    },
+    "k5a:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 59,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k5a:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k5b:+archive": {
+      "sceneEntries": 62,
+      "eligibleOnBothSeats": 59,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    },
+    "k5b:standard": {
+      "sceneEntries": 57,
+      "eligibleOnBothSeats": 54,
+      "blockedScenes": [
+        "E07.S02",
+        "E09.S04",
+        "E10.S07"
+      ]
+    }
+  },
+  "unwitnessedIds": 127,
+  "silentCues": [],
+  "ownerHints": {
+    "archive:no-authorized-source-do-not-grant": "U/M3: keep absent footage private; provide a lawful alternative if playback requires one",
+    "audio": "M5: missing/invalid authorized audio",
+    "cast:no-grant": "U/art owner: stage requires its authorized cast",
+    "dressing": "art owner: repair only selected dressing",
+    "motion": "art owner: fix selected clip or skinned mesh",
+    "set:no-grant": "U/art owner: publish the selected role-local authored view or lawful fallback",
+    "timeline": "M3/U: repair role-specific edit coverage"
+  }
+}
