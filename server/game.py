@@ -70,6 +70,19 @@ class Game:
         display.setdefault("recoverEnabled", {})
         display.setdefault("recovery", {})
         self.s.setdefault("relayGate", None)
+        if restored is not None and self.s["scene"] and self.s["phase"] in ("loading", "playing", "choice"):
+            # Earlier editions may have an extended tail at the same stable scene ID.
+            # Only trim positions that no longer exist. Never rescale previous votes,
+            # experienced film time or committed world history. No write on opening.
+            end = campaign.scenes[self.s["scene"]]["durationMs"]
+            if self.s["elapsedMs"] > end:
+                self.s["elapsedMs"] = end
+                for role, pos in display["confirmed"].items():
+                    display["confirmed"][role] = min(pos, end)
+                for role, window in list(display["recovery"].items()):
+                    window["toMs"] = min(window["toMs"], end)
+                    if window["fromMs"] >= window["toMs"]:
+                        del display["recovery"][role]
         at_zero=(restored is not None and self.s["phase"] in ("loading","playing") and self.s["elapsedMs"]==0)
         self.startup=ColdStart(at_zero)
         if at_zero:
