@@ -104,8 +104,24 @@ def lampkit(root):
  w.tube(n,'pencillack',(x,y,z),(x+.116,y+.016,z),.0044,6)
  w.tube(n,'pencilwood',(x+.116,y+.016,z),(x+.127,y+.0175,z),.0044,6,.0012)
  w.tube(n,'graphite',(x+.127,y+.0175,z),(x+.130,y+.018,z),.0012,6,.0003)
+ # A small folded seam fragment. It is not shared dressing and must never
+ # appear on outcomes whose performances do not request the physical node.
+ w.mat('jacket_edge','39454a',.91,.02);w.mat('jacket_weft','657074',.86,0)
+ n='take_cloth_edge'
+ for i in range(7):
+  for j in range(5):
+   def edge(ii,jj):
+    u=ii/7;v=jj/5
+    return ((u-.5)*.069+.011*sin(v*pi),-.012+v*.061,.010*sin(pi*u)*sin(v*pi)-.031*v-.006*sin(pi*u*2)*v)
+   w.quad(n,'jacket_edge',edge(i,j),edge(i+1,j),edge(i+1,j+1),edge(i,j+1))
+   w.quad(n,'jacket_edge',edge(i,j+1),edge(i+1,j+1),edge(i+1,j),edge(i,j))
+ for j in range(5):w.tube(n,'jacket_weft',edge(1,j),edge(1,j+1),.001,7)
+ for i in range(7):
+  x,y,z=edge(i+1,5)
+  w.tube(n,'jacket_weft',(x,y,z),(x+.002*sin(i),y+.004+i%3*.002,z-.002),.00075,6)
  path=root/(V+'e08_take_props.glb');w.emit(path)
  raw=path.read_bytes();n=struct.unpack_from('<I',raw,12)[0];g=json.loads(raw[20:20+n]);b=raw[20+n:]
+ next(x for x in g['nodes'] if x['name']=='take_cloth_edge')['extras']={'stageGrantOnly':True}
  page=next(x for x in g['nodes'] if x['name']=='night_nina_page')
  pencil=next(i for i,x in enumerate(g['nodes']) if x['name']=='take_graphite')
  page.setdefault('children',[]).append(pencil);g['scenes'][g['scene']]['nodes'].remove(pencil)

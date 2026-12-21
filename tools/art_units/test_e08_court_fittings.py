@@ -12,4 +12,5 @@ class CourtFittings(unittest.TestCase):
    self.assertNotIn('extras',nodes[idx[name]])
    parts=g['meshes'][nodes[idx[name]]['mesh']]['primitives']
    self.assertGreaterEqual(len(parts),3)
+  self.assertEqual(nodes[idx['take_cloth_edge']].get('extras'),{'stageGrantOnly':True})
   self.assertGreater(g['extensions']['KHR_lights_punctual']['lights'][0]['intensity'],0)
