@@ -68,7 +68,8 @@ def actors(past):
   if k=='archivist':route=[(t,x,4.759+.025*sin(t*.4),yaw)for t,x,y,yaw in route]
   q=rig(route,keep('neck',[(0,7,5*sign,0),(2.7,5,8*sign,0),(5.34,13,-4*sign,1),(8.77,9,4*sign,0),(12.48,12,-5*sign,-1),(15.42,7,4*sign,0),(19.61,11,-4*sign,1),(22.58,7,-5*sign,0),(25.01,4,8*sign,0),(28.5,6,6*sign,0),(31.66,11,4*sign,-1),(35.55,13,-5*sign,0),(38.31,7,4*sign,1),(40.5,6,3*sign,0)]),
    keep('spine',[(0,3,-1,0),(3.34,8,2*sign,0),(6,13,3*sign,0),(9.1,10,2,1),(13.5,7,1,0),(18.4,8,-2,0),(23.73,4,3*sign,1),(28.5,3,-2*sign,0),(31.50,13 if k=='archivist'else 5,0,0),(34.52,17 if k=='archivist'else 6,1,0),(37.73,15 if k=='archivist'else 7,1,1),(40.5,4,1,0)]),keep('drop',[(0,0),(3.1,-.035),(6,-.068 if k=='archivist'else -.032),(9,-.089 if k=='archivist'else -.028),(12,-.033),(17,-.017),(22.5,-.027),(28.5,-.018),(32.4,-.099 if k=='archivist'else -.024),(34.38,-.146 if k=='archivist'else -.03),(36.85,-.129 if k=='archivist'else -.026),(38.91,-.129 if k=='archivist'else -.019),(40.5,-.015)]))
-  if prev.get('costume'):q['costume']=prev['costume']
+  costume=past.get('actors',{}).get(k,{}).get('costume')
+  if costume:q['costume']=costume
   bake(q,D,{s:tuple(v[-1][1:]) for s,v in prev['feet'].items()}if prev.get('feet')else None);a[k]=q
   if k=='archivist':q['feet']={side:[[0,-.52 if side=='r'else -.274,4.74 if side=='r'else 4.775,.074],[D,-.52 if side=='r'else -.274,4.74 if side=='r'else 4.775,.074]]for side in ('r','l')}
   for side,h in prev.get('hands',{}).items():
