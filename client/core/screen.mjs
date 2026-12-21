@@ -1,5 +1,6 @@
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
+import {witnessedDecisionTail} from './input-priority.mjs';
 import {coldScope,coldEntry} from './cold-surface.mjs';
 import {ballotDisplay,ChoiceDelivery} from './choices.mjs';
 import {PreflightTelemetry} from './poll-health.mjs';
@@ -182,7 +183,8 @@ export class Screen{
    const ackKey=this.relay.key;this.relayAck=ackKey;this.action({type:'relay_done',rev:s.sceneRev,key:activeRoleRelay.key}).catch(e=>{if(this.relayAck===ackKey){this.relayAck=null;this.relayRetryAt=performance.now()+800;}if(e.code!=='connection'&&e.code!=='stale_scene')this.notice(e.message);});}
 
   if(this.relay.cue&&(oldDone!==this.relay.done||this.relay.done&&$('choice-sheet').hidden&&waiting))this.renderChoices();
-  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,interactiveChoice:waiting&&!$('choice-sheet').hidden&&this.renderAck?.rev===s.sceneRev&&this.renderAck?.scope===s.sceneTag&&this.renderAck?.ms===s.scene.durationMs,retainShown:mayRetainPose(this.renderAck,this.firstPresented,s.sceneRev,s.sceneTag,tscene,!!resuming),...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
+  const interactiveChoice=waiting&&!s.self.needsLoad&&$('hold').hidden&&!(activeRoleRelay&&!this.relay.done)&&(!$('choice-sheet').hidden||!$('choice-wait').hidden)&&tscene===s.scene.durationMs&&witnessedDecisionTail(this.renderAck,s.sceneRev,s.sceneTag,s.scene.durationMs);
+  const shot=this.picture.draw(tscene,{playing,waiting,idleMs:idle,interactiveChoice,retainShown:mayRetainPose(this.renderAck,this.firstPresented,s.sceneRev,s.sceneTag,tscene,!!resuming),...(playing?this.mixer.expression(tscene):canRelay?this.relay.expression():{speaker:null,mouth:0}),rate:resuming?1:this.clock.rate||1,forceFinalFrame:!!resuming&&tscene>=this.catchUp.hi-1,now:t});
   if(this.picture.problem){this.localError=highQualityError(this.picture.problem)||'Не удалось воспроизвести план без потери синхронизации.';this.mixer.stop();this.autoHold('media',true);this.updateUI();return;}
   const shown=this.picture.presentation;if(shown){this.hasPicture=true;this.lastShownAt=performance.now();}
   if(visiblePlayback&&shown&&!this.picture.pendingKey&&!this.picture.problem&&$('hold').hidden){this.pendingPresent={rev:s.sceneRev,scope:s.sceneTag||null,ms:Math.min(s.scene.durationMs,Math.round(shown.ms))};

@@ -90,11 +90,11 @@ export class Picture {
    const softBallot=waiting&&interactiveChoice&&!playing&&this.canvas.dataset?.stageBackend==='software';
    const wall=softBallot?performance.now():0;
    if(softBallot){this.inputPriority.beat(wall);const surface=this.choiceSurface;
-    if(this.inputPriority.defer(wall)&&surface?.shot===s&&surface.w===w&&surface.h===h&&surface.bw===this.canvas.width&&surface.bh===this.canvas.height&&surface.dpr===(globalThis.devicePixelRatio||1)&&!this.canvas.hidden&&this.stage.canRetainFrame?.())return s;
+    if(this.inputPriority.defer(wall)&&surface?.shot===s&&surface.time===time&&surface.w===w&&surface.h===h&&surface.bw===this.canvas.width&&surface.bh===this.canvas.height&&surface.dpr===(globalThis.devicePixelRatio||1)&&!this.canvas.hidden&&this.stage.canRetainFrame?.())return s;
    }else{this.choiceSurface=null;this.inputPriority.clear();}
    const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,...timeline,paused:!playing&&!waiting});
    if(submitted===true&&this.canvas.width>0&&this.canvas.height>0){
-    if(softBallot){this.inputPriority.submitted(wall,performance.now());this.choiceSurface={shot:s,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1};}
+    if(softBallot){this.inputPriority.submitted(wall,performance.now());this.choiceSurface={shot:s,time,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1};}
     this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.stageBackend||this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');
     this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1,seq:this.sequence};
    }
