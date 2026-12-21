@@ -437,19 +437,30 @@ class Campaign:
                 if scene_id in prev:prev=prev[:prev.index(scene_id)]
                 if f'E01.S02{v}' not in prev:continue
             atlas=row.get("atlas")
-            if atlas is not None or path.startswith("assets/visual/portraits/e10_cell_"):
-                old_shot={"denis":"E01.S04.P01","vera":"E01.S04.P02"}.get(role)
-                presentation={"denis":"E10.S02.P07","vera":"E10.S02.P08"}.get(role)
-                expected={"cols":10,"rows":12,"fps":12,"frames":120}
-                if (not old_shot or scene_id!="E10.S02" or shot_id!=presentation or node!="contest_screen" or
-                    path!=f"assets/visual/portraits/e10_cell_{role[0]}.webp" or type(atlas) is not dict or
-                    atlas!=expected or any(type(x) is not int for x in atlas.values())):
+            archive_tags=("cell", "lens", "correction")
+            if atlas is not None or any(path.startswith(f"assets/visual/portraits/e10_{v}_") for v in archive_tags):
+                index = next((i for i, v in enumerate(archive_tags)
+                              if path == f"assets/visual/portraits/e10_{v}_{role[0]}.webp"), None)
+                if index is None or role not in ROLES:
+                    raise StoryError("invalid historical screen")
+                tag=archive_tags[index]; seat=ROLES.index(role)
+                old_shot=f"E01.S04.P{1+index*2+seat:02}"
+                presentation=f"E10.S02.P{7+index*2+seat:02}"
+                decision=f"D{index+1}";expected={"cols":10,"rows":12,"fps":12,"frames":120}
+                if (scene_id!="E10.S02" or shot_id!=presentation or node!="contest_screen" or
+                    type(atlas) is not dict or atlas!=expected or any(type(x) is not int for x in atlas.values())):
                     raise StoryError("invalid historical screen")
                 prior=world.get("visited",[])
                 if scene_id in prior:prior=prior[:prior.index(scene_id)]
                 source=next((x for x in self.scenes.get("E01.S04",{}).get("shots",[]) if x.get("id")==old_shot),None)
-                if ("E01.S04" not in prior or world["flags"].get("zolo.clip")!="cell" or
-                    not source or source.get("variant")!="D1" or not visible(source,role,world,allowed)):
+                # Legacy saves may lack the answer record; their original per-role flag and
+                # a prior visit still have to agree. An explicit contradictory history never wins a grant.
+                episode=world.get("history",{}).get("E01.C02")
+                if (episode is not None and (not isinstance(episode,dict) or episode.get("scene")!="E01.S03" or
+                    not isinstance(episode.get("answers"),dict) or episode["answers"].get("denis")!=decision)):
+                    continue
+                if ("E01.S04" not in prior or world["flags"].get("zolo.clip")!=tag or
+                    not source or source.get("variant")!=decision or not visible(source,role,world,allowed)):
                     continue
             nodes.add(node)
             entry={"node":node,"photoUrl":grant(path)}
