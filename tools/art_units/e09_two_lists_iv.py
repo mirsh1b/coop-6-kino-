@@ -57,6 +57,26 @@ def make(root=ROOT):
     if 10.35<g<26.2:
      fade=min(1.,(g-10.35)/.8,(26.2-g)/.8);ax,ay,_=at(actors['adulta']['root'],t)
      for j,a in enumerate((ax,ay,1.42),4):cam[j]=round(cam[j]+(a-cam[j])*fade,6)
+   # The outside operator can speak remotely if restricted to headquarters.
+   # The person already stationed at the desk physically handles the card.
+   # Never leave a moving page unsupported when the outside body is absent.
+   actors['denis'].get('hands',{}).pop('r',None)
+   card=clip['props']['p09_timestamp_card'];x,y=4.60,-.48
+   zpath=[(0,.970),(39,.970),(41.5,1.18),(43.2,1.205),(46.5,1.205),(48.6,.970),(50,.970)]
+   times=sorted({q[0] for q in card['transform']}|{t-offset for t,z in zpath if offset<=t<=offset+clip['duration']})
+   k=[];hands=[];grips=[]
+   for t in times:
+    g=t+offset;z=at(zpath,g)[0];e=at([(0,0),(39.0,0),(41.5,1),(46.5,1),(49,0),(50,0)],g)[0]
+    k.append([t,x,y,z,-9*e,0,0,1]);hands.append([t,x-.072,y-.035,z-.009,e]);grips.append([t,.35*e])
+   card['transform']=k
+   actors['archivist'].setdefault('hands',{})['l']={'space':'world','pad':'palm_locked','keys':hands,'grip':grips}
+   for ca in clip['camera']:
+    g=ca[0]+offset
+    if 39.5<g<47.3:
+     f=min(1.,(g-39.5)/1.7,(47.3-g)/1.0);pos=[x,y,at(zpath,g)[0]]
+     for j,a in enumerate(pos,4):ca[j]=round(ca[j]+(a-ca[j])*f,6)
+  for actor in row['cast']:
+   if actor['role']=='denis':actor['when']={'eq':['state.denis','healthy']}
   if row.get('portraits'):
    assert new%2==1 and all(v['visibility']=='vera' for v in row['portraits'])
    for p in row['portraits']:p['visibility']='denis'

@@ -45,4 +45,13 @@ class TwoLists(unittest.TestCase):
                 v=shot['visual'];self.assertNotIn('asya',[r['role'] for r in v['cast']]);clip=json.loads((HERE/v['clipUrl']['path']).read_bytes());self.assertNotIn(opposite,clip['props'])
                 if who=='denis':
                     lane=clip['props']['p09_outside_sheet']['transform'];self.assertEqual(lane[0][1:],lane[-1][1:]);self.assertEqual(lane[0][1:4],[4.65,-.335,.9848])
+    def test_injured_field_seat_keeps_camera_and_radio_without_a_phantom_body(self):
+        w=self.history('d');w['status']['denis']='wounded'
+        for who in ('denis','vera'):
+            q=self.camp.project('E09.S03',who,w,{},self.ticket)
+            for shot in q['shots']:
+                v=shot['visual'];self.assertNotIn('denis',[a['role'] for a in v['cast']]);self.assertIn('archivist',[a['role'] for a in v['cast']])
+                if who=='denis':
+                    c=json.loads((HERE/v['clipUrl']['path']).read_bytes());self.assertNotIn('r',c['actors']['denis'].get('hands',{}));self.assertIn('l',c['actors']['archivist']['hands'])
+            self.assertTrue(any(x.get('speaker')=='denis' and x['bus']=='radio' for x in q['cues']))
 if __name__=='__main__':unittest.main()
