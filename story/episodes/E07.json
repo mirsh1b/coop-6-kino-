@@ -1445,12 +1445,49 @@
           "id": "E07.S02.F014",
           "fxId": "FX.26",
           "atMs": 5860,
-          "visibility": "both",
+          "visibility": "denis",
           "bus": "ambience",
           "when": {
-            "eq": [
-              "flag.car.cleared",
-              true
+            "all": [
+              {
+                "eq": [
+                  "flag.car.cleared",
+                  true
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "state.denis",
+                    "wounded"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        {
+          "id": "E07.S02.F015",
+          "fxId": "FX.26",
+          "atMs": 5860,
+          "visibility": "vera",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.car.cleared",
+                  true
+                ]
+              },
+              {
+                "not": {
+                  "eq": [
+                    "state.vera",
+                    "wounded"
+                  ]
+                }
+              }
             ]
           }
         }

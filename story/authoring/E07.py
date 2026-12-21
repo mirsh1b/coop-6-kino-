@@ -51,7 +51,9 @@ def build():
     b.say(s,22.3,14,'lida','Уточняю нижнюю камеру: номер двери расходится с табличкой. Если у стажёра есть сомнение, его стоит дослушать.','vera','radio',when=F('timur.heard',False))
     b.say(s,33.2,15,'g02','Мне надо сказать, зачем я тогда не хотел полный файл. Это не смешно. Желательно, чтобы на площадке не лежали включённые динамики.','both','radio')
     b.say(s,43.2,16,'vera','Слышу. Сначала договоримся, на каком канале работаем; потом можно будет развести людей и запись.')
-    b.fx(s,5.86,26,when=F('car.cleared',True))  # A quiet bit of metal lifted from the wet bench, not a trunk latch.
+    # This localized detail follows the published ordinary camera on its own side only.
+    for seat in ('denis','vera'):
+        b.fx(s,5.86,26,seat,when=allof(F('car.cleared',True),off(state(seat,'wounded'))))
     c=b.dec(s,2,'Как ответить на приказ Веры о канале?',[
        b.option(17,3,'denis','D1','Исполнить её выбор канала','Исполняю. Оставляю ровно тот канал, который ты назначила.','both','radio'),
        b.option(18,3,'denis','D2','Попросить личный разговор','Прошу уточнить. Уберу динамик в наушники, человеку сейчас нужен разговор без площади.','both','radio'),

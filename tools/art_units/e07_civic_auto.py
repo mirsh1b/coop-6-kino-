@@ -110,6 +110,25 @@ def detail():
  n='civic_direction';b(n,'bodytop',(0,0,0),(.44,.033,.20))
  for sg in (-1,1):
   q(n,'day',(-.144,sg*.019,-.015),(.115,sg*.019,-.015),(.115,sg*.019,.015),(-.144,sg*.019,.015));m.mesh[n]['day'].face([(.058,sg*.02,-.058),(.158,sg*.02,0),(.058,sg*.02,.058)])
+ m.mat('crate','726f5c',.81,0);m.mat('web','434e4a',.91,0);m.mat('tile_pool','566c68',.40,.17);m.mat('chalk_faint','92a4a0',.38,.13)
+ for key in ('a','b'):
+  n='civic_crate_'+key;b(n,'crate',(0,0,.117),(.387,.345,.233))
+  for sg in (-1,1):
+   b(n,'chrome',(sg*.130,0,.235),(.061,.337,.009));b(n,'chrome',(sg*.13,.174,.159),(.061,.012,.141))
+  b(n,'web',(0,.176,.162),(.135,.019,.032));b(n,'paper',(.096,0,.240),(.106,.099,.003))
+ n='civic_wet_tile';q(n,'tile_pool',(-.24,-.26,0),(.33,-.20,0),(.32,.33,0),(-.29,.29,0))
+ for j in range(13):
+  y=-.19+j*.025;x=.024*math.sin(j*.83);a=(.18 if j%3 else .132)
+  q(n,'chalk_faint',(x-a,y,.0018),(x+a,y+.004,.0018),(x+a-.005,y+.009,.0018),(x-a+.006,y+.007,.0018))
+ n='civic_house_number';b(n,'paper',(0,0,0),(.024,.158,.095))
+ for y in (-.039,.044):
+  for z in (-.025,0,.025):b(n,'blot',(-.013,y,z),(.004,.035,.005))
+  for z in (-.012,.013):b(n,'blot',(-.012,y+.017,z),(.004,.005,.021))
+ n='civic_dash_reflect';q(n,'mirror_civic',(-.10,-.026,0),(.10,-.026,0),(.10,.024,0),(-.10,.024,0),[(0,1),(1,1),(1,0),(0,0)])
+ for j in range(20):
+  a=j*math.tau/20;v=(j+1)*math.tau/20
+  m.mesh[n]['chalk_faint'].face([(.026*math.cos(a),.019*math.sin(a),.002),(.030*math.cos(a),.022*math.sin(a),.002),(.030*math.cos(v),.022*math.sin(v),.002),(.026*math.cos(v),.019*math.sin(v),.002)])
+
  return m
 def finish(dst):
  dst=Path(dst);raw=dst.read_bytes();l=struct.unpack_from('<I',raw,12)[0];g=json.loads(raw[20:20+l]);tail=raw[20+l:]

@@ -33,6 +33,10 @@ def car_tracks(tables,times,path):
    r=math.radians(yaw);props['civic_wheel_'+key].append((t,x+a*math.cos(r)-b*math.sin(r),y+a*math.sin(r)+b*math.cos(r),c,-math.degrees(roll/.307),0,yaw))
  for n,rows in props.items():set_props(tables,n,rows)
  return tables
+def common_cabin(props,times,path):
+ for n,local in [('civic_clock',(.302,.667,1.159)),('civic_dash_reflect',(.251,.835,1.181)),('civic_crate_a',(-.285,-.84,.77)),('civic_crate_b',(.225,-.89,.77))]:
+  rows=[(t,x+local[0],y+local[1],local[2],(-15 if n=='civic_dash_reflect' else 0),0,(0 if n!='civic_crate_b' else 7)) for t in times for x,y,_ in [way(path,t)]];set_props(props,n,rows)
+ return props
 def score():
  poses={
  'denis':([(0,-2.16,-.77,-164),(2.3,-1.92,-.45,-160),(4.25,-1.67,-.017,-136),(5.26,-1.54,.050,-136),(9.5,-1.54,.05,-136),(12.47,-1.55,.14,176),(15.1,-1.58,.22,167),(17,-1.59,.23,164)],
@@ -60,7 +64,7 @@ def score():
  clipC['feet']=f
  for s in f:att(clipC,s,dr[s],[[0,.54],[17,.54]])
  actors['gleb']=clipC
- car_tracks(props,T,CAR)
+ car_tracks(props,T,CAR);common_cabin(props,T,CAR)
  # Reach is not driven by the camera: bench L side; the seal moves with a real palm and is the same on both tickets.
  sealpts=[(0,*SEAL),(5.82,*SEAL),(6.22,-1.622,.416,1.139),(7.0,-1.634,.423,1.281),(8.39,-1.684,.444,1.317),(9.42,-1.685,.472,1.308),(10.28,-1.669,.445,1.282),(11.09,-1.637,.418,1.128),(11.40,*SEAL),(17,*SEAL)]
  notepts=[(0,CARD[0]-.028,CARD[1]+.015,CARD[2]+.005),(9.40,CARD[0]-.028,CARD[1]+.015,CARD[2]+.005),(10.15,CARD[0]-.029,CARD[1]+.032,CARD[2]+.056),(10.96,CARD[0]-.122,CARD[1]+.128,CARD[2]+.105),(11.64,CARD[0]-.217,CARD[1]+.138,CARD[2]+.061),(12.23,CARD[0]-.233,CARD[1]+.135,CARD[2]),(17,CARD[0]-.233,CARD[1]+.135,CARD[2])]
