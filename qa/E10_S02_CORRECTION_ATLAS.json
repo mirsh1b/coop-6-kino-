@@ -1,0 +1,33 @@
+{
+  "method": "Independent, seat-scoped reconstruction from genuine 640x360 High stage; 10 by 12 cells of 320x180. 12 fps from 200 ms source time. This is not two-client continuous playback.",
+  "archive": "E10.S02",
+  "sourceScene": "E01.S04",
+  "sourceVariant": "D3",
+  "set": "assets/visual/set05.glb",
+  "setSha256": "18594c3a1d342e12db4b28ad117ed9fa68fa0e726d569ddc22be77d4b73792ed",
+  "seats": {
+    "denis": {
+      "sourceShot": "E01.S04.P05",
+      "targetShot": "E10.S02.P11",
+      "sourceDurationMs": 20000,
+      "sourceClip": "assets/visual/clips/b045d.json",
+      "sourceClipSha256": "0b4cb1ffb02c207951bf204424b34127c45ef0ba4fe0ddcf0442bedd96905e7c",
+      "export": "assets/visual/portraits/e10_correction_d.webp",
+      "exportSha256": "43d9b53a3781a0d41840fbdeecf7d08d7db274498f4938c9230d59924573614d",
+      "uniqueFrames": 120,
+      "movingAdjacentPairs": 119
+    },
+    "vera": {
+      "sourceShot": "E01.S04.P06",
+      "targetShot": "E10.S02.P12",
+      "sourceDurationMs": 20000,
+      "sourceClip": "assets/visual/clips/b045v.json",
+      "sourceClipSha256": "c529826e8172d1fa9cb00723c0f8ea02ad32b952d1befd2beb1a940594745363",
+      "export": "assets/visual/portraits/e10_correction_v.webp",
+      "exportSha256": "897d4ac6a8c99d24875bbb15e74d959cfd20d477523e039ed784f6181617fcb5",
+      "uniqueFrames": 120,
+      "movingAdjacentPairs": 119
+    }
+  },
+  "review": "Six source frames were inspected per perspective. In the right-seat source near foreground figures often occupy adjoining sides of the frame. Review in continuous motion on the diegetic monitor before sign-off. No A/V acceptance."
+}
