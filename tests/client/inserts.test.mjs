@@ -15,3 +15,16 @@ test('phone receives only four bounded lens-local coordinates; other views and m
  assert.deepEqual(presentation({frame:'phone',insert:{kind:'phone',lines:[],safeZone:z}}).safeZone,z);
  assert.equal(presentation({frame:'credits',insert:{kind:'credits',lines:[],safeZone:z}}).safeZone,undefined);
 });
+
+
+test('hold may retain only the same witnessed, already authorized credit card',async()=>{
+ const {retainCredit,Inserts}=await import('../../client/core/inserts.mjs');const shot={frame:'credits',insert:{kind:'credits'},atMs:14000,durationMs:7000},cursor={ms:16372,rev:63,scope:'this-role'};
+ const check=(s,p,c,r=63,t='this-role')=>retainCredit(s,p,c,r,t);
+ assert.equal(check(shot,shot,cursor),true);
+ for(const row of [[{...shot},shot,cursor],[shot,shot,{...cursor,ms:13999}],[shot,shot,{...cursor,ms:21000}],[shot,shot,cursor,64],[shot,shot,cursor,63,'other-role'],[shot,shot,null],[{},null,cursor]])assert.equal(check(...row),false);
+ const node={key:'prior',lastShot:shot,el:{hidden:false},clear(){this.key='';}};
+ // A hold never constructs new content. The exact already-displayed DOM stays;
+ // an advanced shot (even an equal-looking card) is cleared instead.
+ Inserts.prototype.draw.call(node,shot,true,{cursor,rev:63,scope:'this-role'});assert.equal(node.key,'prior');
+ Inserts.prototype.draw.call(node,{...shot},true,{cursor,rev:63,scope:'this-role'});assert.equal(node.key,'');
+});

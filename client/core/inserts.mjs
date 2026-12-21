@@ -26,6 +26,12 @@ export function presentation(shot){const item=shot?.insert;if(!item||!Array.isAr
  if(shot.frame==='credits'&&item.kind==='credits'){const grid=creditGrid(item);if(grid)x.grid=grid;}return x;
 }
 const badges={phone:'ГОРОДСКАЯ ЛЕНТА',archive:'АРХИВНАЯ ЗАПИСЬ',credits:'ЛИЧНОЕ ДЕЛО',hospital:'СЛУЖЕБНАЯ СВЯЗЬ',handoff:'ПЕРЕДАЧА КАНАЛА',briefing:'СЛУЖЕБНЫЙ МАТЕРИАЛ'};
+// Keep only DOM text already displayed for this very shot. Reissued projections
+// and scene changes call clear(); no new fields, grants, or table are evaluated
+// during a hold, and a pending next card cannot be exposed early.
+export function retainCredit(shot, prior, cursor, revision, scope){
+ return !!(shot&&shot===prior&&shot.frame==='credits'&&shot.insert?.kind==='credits'&&cursor&&cursor.rev===revision&&cursor.scope===(scope||null)&&Number.isFinite(cursor.ms)&&cursor.ms>=shot.atMs&&cursor.ms<shot.atMs+shot.durationMs);
+}
 export class Inserts{
  constructor(frame){this.frame=frame;this.zone=null;this.el=document.createElement('aside');this.el.className='scene-insert';this.el.hidden=true;this.el.setAttribute('aria-label','Вставка в сцене');frame.insertBefore(this.el,frame.querySelector('.screen-tools'));this.key='';this.resize=typeof ResizeObserver==='function'?new ResizeObserver(()=>this.layout()):null;this.resize?.observe(frame);document.fonts?.ready?.then(()=>this.layout());}
  layout(){const f=this.frame,e=this.el;if(e.hidden||e.dataset.kind!=='phone'){delete f.dataset.insertLayout;return;}
@@ -35,8 +41,8 @@ export class Inserts{
    if(e.offsetHeight>0&&e.offsetHeight<=f.clientHeight*h-1&&e.scrollWidth<=e.clientWidth+1)return;}
   f.dataset.insertLayout='rail';
  }
- clear(){this.zone=null;delete this.frame.dataset.insertLayout;this.key='';this.el.replaceChildren();this.el.hidden=true;}
- draw(shot,suppress){const item=shot&&!suppress?presentation(shot):null;if(!item){if(this.key)this.clear();return;}const key=JSON.stringify(item);if(this.key===key)return;this.key=key;this.el.replaceChildren();this.el.dataset.kind=item.kind;
+ clear(){this.lastShot=null;this.zone=null;delete this.frame.dataset.insertLayout;this.key='';this.el.replaceChildren();this.el.hidden=true;}
+ draw(shot,suppress,hold){if(suppress&&hold&&this.key&&!this.el.hidden&&retainCredit(shot,this.lastShot,hold.cursor,hold.rev,hold.scope))return;const item=shot&&!suppress?presentation(shot):null;if(!item){if(this.key)this.clear();return;}const key=JSON.stringify(item);this.lastShot=shot;if(this.key===key)return;this.key=key;this.el.replaceChildren();this.el.dataset.kind=item.kind;
   const badge=document.createElement('div');badge.className='insert-label';badge.textContent=badges[item.kind];this.el.append(badge);
   if(item.title){const h=document.createElement('strong');h.textContent=item.title;this.el.append(h);}
   for(const text of item.lines){const p=document.createElement('p');p.textContent=text;this.el.append(p);}
