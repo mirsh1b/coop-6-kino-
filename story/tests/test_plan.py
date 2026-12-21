@@ -21,7 +21,7 @@ class Plan(unittest.TestCase):
         screen=sum(int(r["screen_target_s"]) for r in episodes)
         decisions=sum(int(r["menu_decisions"]) for r in episodes)
         acts=sum(int(r["action_target_s_with_choices"]) for r in episodes)
-        self.assertEqual((screen,decisions,screen+15*decisions,acts),(2700,40,3300,2475))
+        self.assertEqual((screen,decisions,screen+15*decisions,acts),(2400,40,3000,2250))
         self.assertEqual(sum(len(r["action_choice_indices"].split(",")) for r in episodes),30)
         self.assertEqual(sum(int(r["main_guest_target_s"]) for r in episodes),840)
 

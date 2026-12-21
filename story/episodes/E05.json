@@ -2492,6 +2492,16 @@
       ],
       "outcomes": [
         {
+          "when": {
+            "eq": [
+              "flag.edition.standard50",
+              true
+            ]
+          },
+          "effects": {},
+          "next": "E06.S01"
+        },
+        {
           "when": {},
           "effects": {},
           "next": "E05.S06"

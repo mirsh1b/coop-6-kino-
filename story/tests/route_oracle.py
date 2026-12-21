@@ -82,7 +82,7 @@ def advance(scene,w,answers):
     w.answer={};return None
 def play(route=None,start=None,world=None,root=BASE,snapshot=None):
     """Route is {choice_key:{seat:option_id}}. Unspecified seats choose first legal option."""
-    m,scenes=load(root); sid=start or m['start'];w=world or World();hist=[];seen=set()
+    m,scenes=load(root); sid=start or m['start'];w=world if world is not None else World(flag={'edition.standard50':True});hist=[];seen=set()
     while sid is not None:
         if sid in seen:raise ValueError(('cycle in single walk',sid))
         seen.add(sid);s=scenes[sid]

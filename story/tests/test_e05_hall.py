@@ -9,7 +9,7 @@ class ReadingHall(unittest.TestCase):
  def setUp(self):self.m,self.sc=load()
  def test_append_precedes_e06_entirely_on_every_old_route(self):
   for label,route in recipes().items():
-   w,t=play(route)
+   w,t=play(route,world=World())  # unmarked saves retain their five full hall scenes
    self.assertEqual(t[t.index('E05.S05'):t.index('E06.S01')+1],['E05.S05',*EXTRA,'E06.S01'],label)
    self.assertEqual(w.choices,route,label)
    self.assertEqual(sum(self.sc[k]['durationMs'] for k in EXTRA),300000)

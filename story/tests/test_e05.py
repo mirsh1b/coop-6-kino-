@@ -25,7 +25,7 @@ class E05(unittest.TestCase):
         self.assertIs(w.flag['pap.trust.denis'],False);self.assertIs(w.flag['pap.trust.vera'],True)
         w.actor['denis']='lida'
         self.assertFalse(any(c.get('lineId')=='E05.L034' and visible(c,w,'denis') for c in self.x['E05.S04']['cues']))
-    def test_normal_edit(self):
+    def test_all_authored_material_including_extended_cut(self):
         self.assertEqual(sum(ranges_ms(v['edit']['action']) for v in self.x.values()),420000)
         self.assertEqual(sum(ranges_ms(v['edit']['participation'].get('g02',[])) for v in self.x.values()),180000)
         self.assertEqual(sum(v['durationMs'] for v in self.x.values()),540000)
