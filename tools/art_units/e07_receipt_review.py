@@ -63,13 +63,28 @@ def addhero(who):
   q['feet'][k]=[[t,x,y,round(z+.060,5)]for t,x,y,z in f]
  return q
 # All held bits remain physical and remain where released, independent of lens.
-def master():
+def radio_light(root=ROOT):
+ # The first two exchanges are conditional; their staging is left unchanged.
+ # Last two are unconditionally granted to both seats. Measure the receive
+ # lamp from the exact authored entry and local decoded-voice duration, not
+ # the estimated end of a read or a frame taken from one of the seats.
+ scene=load(Path(root)/'story/episodes/E07.json')['scenes']['E07.S04']
+ audio=load(Path(root)/'audio/catalog.json')
+ keys=[[0,0],[14.54,0],[14.55,1],[22.87,1],[22.88,0],[24.49,0],[24.5,1],[31.50,1],[31.52,0]]
+ for cue in sorted((c for c in scene['cues'] if c['bus']=='radio' and not c.get('when')),key=lambda c:c['atMs']):
+  if cue['visibility']!='both':raise ValueError('a private cue must not change the shared physical light')
+  start=cue['atMs'];end=start+audio[cue['lineId']]['durationMs']
+  if start/1000<=keys[-1][0] or end>scene['durationMs']:raise ValueError('overlapping or truncated practical')
+  keys.extend([[(start-1)/1000,0],[start/1000,1],[(end-1)/1000,1],[end/1000,0]])
+ return keys
+
+def master(root=ROOT):
  a={k:addhero(k)for k in ROOTS}
  p={'receipt_sheet':tr((0,-2.913,10.34,1.088),(D,-2.913,10.34,1.088)),
     'receipt_sleeve':tr((0,-2.482,10.345,1.088),(8.2,-2.482,10.345,1.088),(8.64,-2.507,10.324,1.110,2,0,-1),(9.68,-2.595,10.230,1.145,8,3,-5),(11.9,-2.598,10.236,1.137,5,0,-7),(12.94,-2.591,10.326,1.087,0,0,-7),(53,-2.591,10.326,1.087,0,0,-7)),
     'receipt_pencil':tr((0,-2.952,10.235,1.096,0,0,22),(1.81,-2.952,10.235,1.096,0,0,22),(2.24,-2.938,10.252,1.136,0,-11,48),(3.24,-2.874,10.329,1.102,0,-9,62),(4.09,-2.858,10.334,1.102,0,-9,62),(5.02,-2.841,10.328,1.102,0,-9,62),(5.9,-2.879,10.258,1.136,0,14,34),(6.4,-2.951,10.232,1.094,0,0,23),(53,-2.951,10.232,1.094,0,0,23)),
     'receipt_radio':tr((0,-2.675,10.630,1.090),(53,-2.675,10.630,1.090)),
-    'receipt_radio_light':{'transform':tr((0,-2.643,10.577,1.15),(53,-2.643,10.577,1.15))['transform'],'visible':[[0,0],[14.54,0],[14.55,1],[22.87,1],[22.88,0],[24.49,0],[24.5,1],[31.50,1],[31.52,0],[34.99,0],[35,1],[42.96,1],[42.97,0],[44.61,0],[44.62,1],[51,1],[51.02,0]]}}
+    'receipt_radio_light':{'transform':tr((0,-2.643,10.577,1.15),(53,-2.643,10.577,1.15))['transform'],'visible':radio_light(root)}}
  for who,side,keys,grip in [
  ('denis','r',[(0,-2.995,10.114,1.128,0),(1.81,-2.926,10.240,1.116,1),(2.24,-2.916,10.268,1.155,1),(3.24,-2.860,10.356,1.124,1),(4.09,-2.844,10.360,1.124,1),(5.02,-2.826,10.351,1.124,1),(5.9,-2.851,10.280,1.153,1),(6.4,-2.926,10.245,1.115,1),(6.83,-2.96,10.198,1.13,.48),(7.43,-3.0,10.141,1.12,0),(17.55,-2.91,10.195,1.15,.42),(19.1,-2.825,10.335,1.107,.91),(20.5,-2.863,10.32,1.115,.88),(23.5,-3.0,10.09,1.11,0),(39,-3.24,11.93,1.149,0),(45.5,-3.08,12.08,1.19,.67),(47.2,-3.11,12.07,1.163,.42),(50.22,-3.09,12.25,1.16,.19),(53,-3.02,12.36,1.11,0)],[(0,.16),(1.81,.61),(6.4,.61),(7.3,.14),(19.6,.19),(23,.15),(45.51,.21),(50,.14),(53,.14)]),
  ('vera','l',[(0,-2.427,10.147,1.135,0),(7.10,-2.43,10.175,1.125,.39),(8.2,-2.504,10.320,1.115,1),(8.64,-2.529,10.30,1.137,1),(9.68,-2.617,10.213,1.173,1),(11.9,-2.62,10.22,1.164,1),(12.94,-2.614,10.307,1.114,1),(13.2,-2.53,10.252,1.134,.61),(14.03,-2.38,10.131,1.13,0),(39,-2.39,12.08,1.134,0),(45.82,-2.65,12.24,1.175,.68),(47.81,-2.67,12.25,1.171,.60),(49.54,-2.60,12.31,1.141,.28),(53,-2.60,12.64,1.12,0)],[(0,.13),(8.2,.52),(12.94,.52),(14.03,.15),(46.55,.21),(53,.13)])]:
@@ -89,7 +104,7 @@ def lens(who,start,end):
   out.append([round(t-start,6),cx,cy,z,tx,ty,tz,f])
  return out
 def emit(root=ROOT,attach=False,part='all'):
- root=Path(root);a,p=master();asset=V+'e07_receipt_review.glb';kit(root/asset);allrows=load(root/'story/episodes/E07.json')['scenes']['E07.S04']['shots'];actual={row['id']:row for row in allrows}
+ root=Path(root);a,p=master(root);asset=V+'e07_receipt_review.glb';kit(root/asset);allrows=load(root/'story/episodes/E07.json')['scenes']['E07.S04']['shots'];actual={row['id']:row for row in allrows}
  u={'schema':1,'shots':{}}
  segs=[(1,2,0,24,'R1'),(5,6,24,39,None),(7,8,39,53,None)]
  if part=='front':segs=segs[:1]
