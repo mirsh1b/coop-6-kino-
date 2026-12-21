@@ -1,0 +1,162 @@
+{
+  "build": "d8209445fbb87fea9cdde3668d59379326d4a6ab",
+  "mode": "targeted film",
+  "resolution": [
+    1280,
+    720
+  ],
+  "browser": "159.0.8154.112",
+  "actualRate": 1,
+  "twoIndependentSeats": true,
+  "initialScene": "E10.S08",
+  "film": {
+    "wallSeconds": 240.1,
+    "phaseWallSeconds": {
+      "playing": 19.0,
+      "hold": 220.97
+    },
+    "endedOnBoth": false,
+    "chapters": [
+      "E10"
+    ],
+    "cutIds": [
+      "E10.S08"
+    ],
+    "declaredFilmSeconds": 28.0,
+    "decisions": {},
+    "route": [],
+    "unseenRequestedKeys": [],
+    "artisticApproval": false,
+    "choiceSource": "scripted normal inputs, no added discussion time"
+  },
+  "engine": {
+    "denis": {
+      "geometry": {
+        "stageBackend": "software",
+        "stageBuffer": "1280x720",
+        "stageFrameCount": "60",
+        "stageCalls": "46",
+        "stageTriangles": "50530"
+      },
+      "renderWindows": []
+    },
+    "vera": {
+      "geometry": {
+        "stageBackend": "software",
+        "stageBuffer": "1280x720",
+        "stageFrameCount": "80",
+        "stageCalls": "55",
+        "stageTriangles": "51950"
+      },
+      "renderWindows": [
+        {
+          "rev": 63,
+          "kind": "stage",
+          "width": 1280,
+          "height": 720,
+          "backend": "software",
+          "n": 1,
+          "fps": 0.5,
+          "p95": 2150,
+          "max": 2150,
+          "over100": 1,
+          "windowMs": 2150
+        },
+        {
+          "rev": 63,
+          "kind": "stage",
+          "width": 1280,
+          "height": 720,
+          "backend": "software",
+          "n": 1,
+          "fps": 0.9,
+          "p95": 1133.3,
+          "max": 1133.3,
+          "over100": 1,
+          "windowMs": 1133.3
+        }
+      ]
+    }
+  },
+  "frameIntervals": {
+    "denis": {
+      "samples": 1075,
+      "medianMs": 16.7,
+      "p95Ms": 2216.7,
+      "over100ms": 75,
+      "maxMs": 7383
+    },
+    "vera": {
+      "samples": 1337,
+      "medianMs": 16.7,
+      "p95Ms": 1500,
+      "over100ms": 91,
+      "maxMs": 7882.9
+    }
+  },
+  "lastState": {
+    "denis": {
+      "sceneRev": 63,
+      "phase": "playing",
+      "paused": true,
+      "pauseReasons": [
+        "recovery"
+      ],
+      "elapsedMs": 23444
+    },
+    "vera": {
+      "sceneRev": 63,
+      "phase": "playing",
+      "paused": true,
+      "pauseReasons": [
+        "recovery"
+      ],
+      "elapsedMs": 23444
+    }
+  },
+  "runtimeErrors": [],
+  "schema": 1,
+  "checkpointRecipe": "a",
+  "provenance": "Reached legal offline prefix and reopened each reserved seat at scene time zero; NOT a complete route playback.",
+  "inspection": "Direct inspection of decoded color frames from two Chromium viewport recordings. Four ordered distinct cards seen per role; first and last show own role. Not a complete real-time audiovisual review.",
+  "audioJudgment": "E10.S08 authors no sound cues. Both real game-bus captures were measured; neither demonstrates audible content. Silence is not a verdict on soundtrack design.",
+  "capture": {
+    "denis": {
+      "viewportSha256": "9476f894b31c1b2e18598dff3d954e970c0bd6caf0b2c3c87a5ee6a596e9826a",
+      "viewportWallSeconds": 257.12,
+      "gameMixSha256": "693e38d2b1e9678db723838b133046e610f0b9d8e571aae7f65d55ab5008157b",
+      "gameMixBusCount": 1,
+      "chunks": 111,
+      "lostChunks": 0,
+      "meanDbfs": -91.0,
+      "peakDbfs": -91.0,
+      "cardVideoPTSSeconds": [
+        30,
+        115,
+        185,
+        245
+      ],
+      "terminalReached": false
+    },
+    "vera": {
+      "viewportSha256": "055fe2f2b3f2cf0be5e0313fe611db1203ab44d909c2ec8ecc7045dad7a1533f",
+      "viewportWallSeconds": 255.84,
+      "gameMixSha256": "bad2b404eb9328828df8e421e5923eece41cb8a1b324e6dee5d03e4f4b54f626",
+      "gameMixBusCount": 1,
+      "chunks": 138,
+      "lostChunks": 0,
+      "meanDbfs": -91.0,
+      "peakDbfs": -91.0,
+      "cardVideoPTSSeconds": [
+        30,
+        115,
+        160,
+        245
+      ],
+      "terminalReached": false
+    }
+  },
+  "visibleIssue": "Vera card three absent in samples at video PTS 174, 181, 185, 189 s while a background remained; same card visible before and afterwards. Production recovery overlays also appeared. Cause not isolated.",
+  "acceptance": false,
+  "independentReview": false
+}
