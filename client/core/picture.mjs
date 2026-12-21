@@ -64,7 +64,9 @@ export class Picture {
  candidates(time){return this.scene?shotsAt(this.scene.shots,time,this.scene.durationMs):[];}
  pick(time){const a=this.candidates(time);if(!a.length)return null;
    if(this.selection&&!this.scene.cameraLock){const sh=a.find(x=>x.cameraId===this.selection);if(sh)return sh;}
-   return a.find(x=>x.cameraId===this.pose?.role)||a.find(x=>!x.cameraId)||a[0];}
+   // An authored .HQ bodycam is this wounded seat's primary field source, not
+   // an extra cam-* feed. An explicit player selection above still wins.
+   return a.find(x=>x.cameraId===this.pose?.role)||a.find(x=>x.frame==='bodycam'&&x.id?.endsWith('.HQ')&&x.cameraId?.startsWith('hq-'))||a.find(x=>!x.cameraId)||a[0];}
  cameras(time){if(this.scene?.cameraLock||this.scene?.take||this.scene?.takeId)return [];const out=[];for(const s of this.candidates(time)){
    if(s.cameraId&&!out.some(x=>x.id===s.cameraId))out.push({id:s.cameraId,label:s.cameraLabel||`Камера ${out.length+1}`});}return out.length>1?out:[];}
  nextCamera(time){const cams=this.cameras(time);if(!cams.length)return;const id=this.pick(time)?.cameraId;this.selection=cams[(cams.findIndex(c=>c.id===id)+1)%cams.length].id;}
