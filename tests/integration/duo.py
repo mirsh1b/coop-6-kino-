@@ -45,19 +45,25 @@ async def run(a):
   from native_liveness import HostHeartbeat,ResponseLag
   host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
- receipt_runs={}
+ receipt_runs={};receipt_journals={}
  if a.capture:
   # Offline QA metadata only. Never retain the URL or any grant/token.
   import sys
   sys.path.insert(0,str(ROOT/'tools/qa'))
-  from presentation_receipts import ReceiptRuns
+  from presentation_receipts import ReceiptRuns,ReceiptJournal
+  header={k:report[k] for k in ('build','resolution','actualRate','capture','captureReferenceEpochMs')}
+  header.update(initialScene=getattr(a,'only_scene',None),status='recording started; no completion claim')
+  (a.output/'capture-start.json').write_text(json.dumps(header,separators=(',',':')))
+  receipt_journals={seat:ReceiptJournal(a.output/seat/'observed-ACK.jsonl') for seat in SEATS}
   receipt_runs={seat:ReceiptRuns() for seat in SEATS}
  async with async_playwright() as pw:
   def outgoing(req,seat):
    entry=frame_receipt(req.url)
    if entry is not None:
     entry=dict(entry,observedRequestEpochMs=round(time.time()*1000));sent_ack[seat]=(sent_ack[seat]+[entry])[-6:]
-    if receipt_runs:receipt_runs[seat].add(entry['rev'],entry['playedMs'],entry['observedRequestEpochMs'])
+    if receipt_runs:
+     values=(entry['rev'],entry['playedMs'],entry['observedRequestEpochMs'])
+     receipt_runs[seat].add(*values);receipt_journals[seat].add(*values)
     if entry['rev'] is not None and entry['playedMs'] is not None:last_true_ack[seat]=(last_true_ack[seat]+[entry])[-6:]
   async def observe(r,seat):
    if '/api/' not in r.url or r.status!=200:return
@@ -210,6 +216,7 @@ async def run(a):
     host_watch.__exit__(None,None,None);report['hostLiveness']=host_watch.result();report['callbackLag']={k:v.result() for k,v in reaction_lag.items()}
    if tasks:await asyncio.gather(*list(tasks),return_exceptions=True)
    for seat,ledger in receipt_runs.items():
+    receipt_journals[seat].close()
     (a.output/seat/'reported-presentation.json').write_text(json.dumps(ledger.export(),separators=(',',':')))
    report['lastNonemptyFrameClaims']=last_true_ack;report['lastSentFrameClaims']=sent_ack;report['lastBoundaries']=incoming;report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
    report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
