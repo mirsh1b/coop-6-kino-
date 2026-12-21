@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "asOfUtc": "2026-12-21T18:42:30.293817+00:00",
+  "measuredCommit": "4e767b1ab6f34526e36d73851bd7f64328fc274d",
+  "microcommitsSincePreviousSession": 44,
+  "runtimeWindow": {
+    "startedUtc": "2026-12-21T18:01:30Z",
+    "stopUtc": "2026-12-21T20:01:30Z",
+    "priorHistoricalRemainderMinutesApprox": 71,
+    "priorRemainderIsNotAdded": true
+  },
+  "coverage": {
+    "declaredStageShots": 680,
+    "highStageGrants": 526,
+    "canonicalScenes": 61,
+    "completeModelGrants": 52,
+    "partialModelGrants": 9
+  },
+  "meaning": "High model/cast/clip references by authored positions, not permission for all reachable saves and not audiovisual acceptance. A formally complete scene may have a conditional projection that omits its visual.",
+  "revision7FullyAcceptedCanonicalScenes": 0,
+  "unacceleratedTwoRoleRuns": [
+    {
+      "scene": "E10.S08",
+      "cut": "d8209445",
+      "wallSec": 240,
+      "cursorSec": 23.444,
+      "durationSec": 28,
+      "capture": true
+    },
+    {
+      "scene": "E10.S08",
+      "cut": "d8209445",
+      "wallSec": 240.1,
+      "cursorSec": 24.263,
+      "durationSec": 28,
+      "capture": false
+    },
+    {
+      "scene": "E07.S04",
+      "cut": "25c27122",
+      "wallSec": 60,
+      "cursorSec": 0,
+      "durationSec": 53,
+      "capture": true,
+      "restriction": "loading; no motion or game sound"
+    },
+    {
+      "scene": "E07.S04",
+      "cut": "609c551e",
+      "wallSec": 220.12,
+      "lastPresentedSecondsByRole": {
+        "denis": 39.691,
+        "vera": 39.376
+      },
+      "durationSec": 53,
+      "capture": true,
+      "restriction": "camera intersects a foreground figure; correction pending paired retest"
+    },
+    {
+      "scene": "E08.S03",
+      "cut": "a771fcce",
+      "cursorSec": 13.33,
+      "durationSec": 45,
+      "capture": true,
+      "restriction": "recovery hold interrupted actual High footage"
+    },
+    {
+      "scene": "E06.S02",
+      "cut": "ff6bc7cb",
+      "wallSec": 240.02,
+      "cursorSec": 14.612,
+      "durationSec": 56,
+      "capture": true,
+      "restriction": "blocked line of sight confirmed independently on one role; retest required"
+    }
+  ],
+  "audio": {
+    "logicalLines": 689,
+    "decodedDistinctOGG": 653,
+    "voiceAssignments": 37,
+    "castingAuditionsSigned": 0,
+    "somePresenceInActualWebAudio": true,
+    "actualListeningAvailableOnTestRunner": false
+  },
+  "platform": {
+    "render": "software WebGL on two independent Chromium clients",
+    "hardwareWindowsRadminVerified": false
+  },
+  "productionOrder": [
+    "all 61 reachable populated scenes, all roles",
+    "overall High lighting/material/character/environment improvement",
+    "complete repeated paired picture and sound QA, then Windows ZIP only if accepted"
+  ],
+  "ownerAssignments": {
+    "U": "integration, exact archive/threshold shots, independent defects and QA",
+    "M1": "save compatibility, E05/E06, full preload reachability",
+    "M2": "client, E09, actual frame timing and holds",
+    "M3": "route timing, E10, true archives and conditional branches",
+    "M4": "E08/E09 physical staging and repeated moving check",
+    "M5": "game audio, E07/E09, actual field/HQ cast"
+  }
+}
