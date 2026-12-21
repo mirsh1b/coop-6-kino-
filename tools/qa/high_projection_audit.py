@@ -9,7 +9,7 @@ from functools import lru_cache
 def js(s): return json.dumps(s,ensure_ascii=False,sort_keys=True,separators=(',',':'))
 class Audit:
  def __init__(self,root):
-  self.root=root;self.snap={};self.routes={};self.clip_results={}
+  self.root=root;self.snap={};self.routes={};self.clip_results={};self.decoded_images=set()
   sys.path[:0]=[str(root),str(root/'tools/qa'),str(root/'server/tests')]
   from stage_contract import graph,gltf,layered
   self.graph=lambda p:graph(gltf(p));self.layered=layered
@@ -18,7 +18,8 @@ class Audit:
   self.authored_ids={sid:{x['id'] for x in sc['shots']} for sid,sc in c.scenes.items()}
  @lru_cache(None)
  def mesh(self,p):
-  return self.graph(self.root/'assets'/p)
+  from high_model_payload import inspect_file
+  path=self.root/'assets'/p;inspect_file(path,self.decoded_images);return self.graph(path)
  @lru_cache(None)
  def probe(self,rel,kind):
   p=self.root/'assets'/rel
@@ -131,7 +132,7 @@ class Audit:
     x['blocked' if bad else 'eligible'].append(route)
   seen={r[0] for r in shots_by_view.values()}
   unpublished={sid:sorted(ids-seen) for sid,ids in self.authored_ids.items() if ids-seen}
-  return {'build':build,'authoredIdsNotWitnessedBySelectedRoutes':unpublished,'ownerHints':{'archive:no-authorized-source-do-not-grant':'U/M3: keep absent footage private; provide a lawful alternative if playback requires one','set:no-grant':'U/art owner: publish the selected role-local authored view or lawful fallback','cast:no-grant':'U/art owner: stage requires its authorized cast','dressing':'art owner: repair only selected dressing','motion':'art owner: fix selected clip or skinned mesh','audio':'M5: missing/invalid authorized audio','timeline':'M3/U: repair role-specific edit coverage'},'scope':'Selected canonical recipes in both editions; default samples all 17×2. Actual two-seat HTTP, temporary saves and test-only transitions. High model only. Eligible means no tested asset precondition blocks loading, not GPU compatibility, frame delivery, paint, audio by ear, or artistic acceptance. Unwitnessed variants are not inferred. Runtime risks and silent dialogue are separate.','acceptedScreenings':0,'shotColumns':['id','variant','camera','frame','atMs','durationMs','kind','preloadErrors','drawRisks','proceduralWhenNoClip'],'shotRows':dict(sorted(shots_by_view.items())),'projections':projections,'routeScenes':self.routes,'bothSeatsByScene':scene_index,'invalidProductionClips':sorted(failed)}
+  return {'build':build,'authoredIdsNotWitnessedBySelectedRoutes':unpublished,'ownerHints':{'archive:no-authorized-source-do-not-grant':'U/M3: keep absent footage private; provide a lawful alternative if playback requires one','set:no-grant':'U/art owner: publish the selected role-local authored view or lawful fallback','cast:no-grant':'U/art owner: stage requires its authorized cast','dressing':'art owner: repair only selected dressing','motion':'art owner: fix selected clip or skinned mesh','audio':'M5: missing/invalid authorized audio','timeline':'M3/U: repair role-specific edit coverage'},'scope':'Selected canonical recipes in both editions; default samples all 17×2. Actual two-seat HTTP, temporary saves and test-only transitions. High model only. Eligible means no tested asset precondition blocks loading, not GPU compatibility, frame delivery, paint, audio by ear, or artistic acceptance. Unwitnessed variants are not inferred. Runtime risks and silent dialogue are separate.','acceptedScreenings':0,'shotColumns':['id','variant','camera','frame','atMs','durationMs','kind','preloadErrors','drawRisks','proceduralWhenNoClip'],'shotRows':dict(sorted(shots_by_view.items())),'projections':projections,'routeScenes':self.routes,'bothSeatsByScene':scene_index,'invalidProductionClips':sorted(failed),'distinctEmbeddedTexturesDecoded':len(self.decoded_images)}
 def projection_walk(root,route,choice_ms,observe,*,extended_cut):
  # The heavy independent transport oracle is available separately. For a live
  # content iteration advance only the production controller's native edit
