@@ -83,6 +83,10 @@ def published_visual_media(art,episodes):
         if not isinstance(v,dict):return
         for key in ('model','modelUrl','lite','clip','card'):
             if v.get(key):add(v[key])
+        if 'callTakes' in v:
+            if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
+            from tools.release.family_media import call_media
+            for path in call_media(shot_id,v):add(path)
         if 'dressing' in v:
             d=v['dressing']
             if (not (v.get('model') or v.get('modelUrl')) or not isinstance(d,dict) or set(d)!={'model'}
