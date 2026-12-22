@@ -1,0 +1,381 @@
+{
+  "mode": "real two-player sequential targeted shots, each on one genuinely reachable save, not a joined playthrough or an all-assets acceptance",
+  "quality": "High x1, independent isolated storage and own page/audio, Linux Mesa; no Windows hardware/Radmin check",
+  "technicalTransitions": 6,
+  "verificationCount": 7,
+  "checks": [
+    {
+      "scene": "E02.S02",
+      "recipe": "a",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 5506773,
+          "viewportSHA256": "81206b1a3f2cf99c39ec1bb5558d947d27ae81bdf2b5b16691aeff62af72627e",
+          "audioBytes": 747867,
+          "audioSHA256": "390949328088f1c1c739c1b6bbd5a9cc23c75011113cf579322ec6d87f846f5d",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 54000
+        },
+        "vera": {
+          "viewportBytes": 4604648,
+          "viewportSHA256": "3e5d842136a699592df0da998a0f86e45e29fc4ccde6e273f84bac808659320a",
+          "audioBytes": 789079,
+          "audioSHA256": "3389e76b32b372519585c7ebeb13dab53e500575faa98dc2d3f20d9c4ce16f1b",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 54000
+        }
+      },
+      "reachedNextOnBoth": true,
+      "measuredWallSeconds": 74.01,
+      "declaredSecondsInReadScenes": 54.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 10,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        },
+        "vera": {
+          "sceneRev": 10,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        }
+      },
+      "contextEvents": []
+    },
+    {
+      "scene": "E06.S02",
+      "recipe": "a",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 4969636,
+          "viewportSHA256": "464094c3a7198f4f069c445d20560262ec3889e80c5ded62df92799195bbe919",
+          "audioBytes": 682820,
+          "audioSHA256": "dfac7a48a2a6b28ec96059bf677f99c8486d0e79df1c49bb348caca74bf6e59f",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 43370
+        },
+        "vera": {
+          "viewportBytes": 5225060,
+          "viewportSHA256": "c4d39d31baacf66adb9df01e8799c5fae57552a88913ce6c2270c1287629a485",
+          "audioBytes": 702441,
+          "audioSHA256": "798ad25eb04ef7f2c83e019a8c250d36878efa0514761d0a14ed6c27667f1b40",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 43371
+        }
+      },
+      "reachedNextOnBoth": false,
+      "measuredWallSeconds": 90.62,
+      "declaredSecondsInReadScenes": 56.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 30,
+          "phase": "playing",
+          "paused": true,
+          "pauseReasons": [
+            "loading",
+            "recovery",
+            "media"
+          ],
+          "elapsedMs": 45809
+        },
+        "vera": {
+          "sceneRev": 30,
+          "phase": "playing",
+          "paused": true,
+          "pauseReasons": [
+            "loading",
+            "recovery",
+            "media"
+          ],
+          "elapsedMs": 45809
+        }
+      },
+      "contextEvents": [
+        {
+          "role": "denis",
+          "event": "webglcontextlost",
+          "observedEpochMs": 1797912513182
+        },
+        {
+          "role": "vera",
+          "event": "webglcontextlost",
+          "observedEpochMs": 1797912513185
+        },
+        {
+          "role": "vera",
+          "event": "webglcontextrestored",
+          "observedEpochMs": 1797912514200
+        },
+        {
+          "role": "denis",
+          "event": "webglcontextrestored",
+          "observedEpochMs": 1797912514200
+        }
+      ]
+    },
+    {
+      "scene": "E06.S05",
+      "recipe": "a",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 4828811,
+          "viewportSHA256": "994f90df1e2e984b940e28d3fc2777fbde2e83456ef9808b63c831839d385a28",
+          "audioBytes": 550702,
+          "audioSHA256": "56a2f6f0fd5f24f86ec169a94bbcd9d277caba041e3a9dbd0446f587e6ff7559",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 40000
+        },
+        "vera": {
+          "viewportBytes": 5066852,
+          "viewportSHA256": "464ea331171c8da6e8d0f861447260b417ab00f1c21efcf4973b4adb49de7461",
+          "audioBytes": 550391,
+          "audioSHA256": "ffe71c3178257ddc9e9d0546b96067102c17c2f20c84680aae471bd434ad7d56",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 40000
+        }
+      },
+      "reachedNextOnBoth": true,
+      "measuredWallSeconds": 71.47,
+      "declaredSecondsInReadScenes": 40.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 34,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        },
+        "vera": {
+          "sceneRev": 34,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        }
+      },
+      "contextEvents": []
+    },
+    {
+      "scene": "E07.S05",
+      "recipe": "a",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 5142700,
+          "viewportSHA256": "7d850411a48d2f176225ebab63ef71d4035a05ebc7db85214ab9637c46a5f046",
+          "audioBytes": 622886,
+          "audioSHA256": "e824554c07351506956fb56709acf97b6b735ba4b2e7779d2cdee8b7f0562341",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 38000
+        },
+        "vera": {
+          "viewportBytes": 4871871,
+          "viewportSHA256": "0396f3e6ee8b10a92c5ef4787333cd93a5d98d5b18fac96f7ea7dedddb1b857a",
+          "audioBytes": 667380,
+          "audioSHA256": "eea58b02bb34ccd8397f0d7c7ceec72251798b6a3a314f4a89cfa379bc67cab1",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 38000
+        }
+      },
+      "reachedNextOnBoth": true,
+      "measuredWallSeconds": 52.92,
+      "declaredSecondsInReadScenes": 38.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 39,
+          "phase": "playing",
+          "paused": false,
+          "pauseReasons": [],
+          "elapsedMs": 3
+        },
+        "vera": {
+          "sceneRev": 39,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "connection",
+            "loading"
+          ],
+          "elapsedMs": 0
+        }
+      },
+      "contextEvents": []
+    },
+    {
+      "scene": "E08.S03",
+      "recipe": "ownkv",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 3027587,
+          "viewportSHA256": "ff2ea4554f0f950aab910505f4501aee5c0ac6f92636f39b70a681993407cd79",
+          "audioBytes": 750079,
+          "audioSHA256": "5524eed433e5dbe612dc5af9f3a188e6543d90068bf2aec6796444892e064737",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 45000
+        },
+        "vera": {
+          "viewportBytes": 3579910,
+          "viewportSHA256": "0f2ce819c5bc7f0cafda103800de1791280df6c099b7fbcbe6a87f4d52c1cc96",
+          "audioBytes": 748465,
+          "audioSHA256": "82cc4cf048987b338584285be680d098e96fe3b508a7addcd3063945ad9b6114",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 45000
+        }
+      },
+      "reachedNextOnBoth": true,
+      "measuredWallSeconds": 46.21,
+      "declaredSecondsInReadScenes": 45.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 42,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        },
+        "vera": {
+          "sceneRev": 42,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        }
+      },
+      "contextEvents": []
+    },
+    {
+      "scene": "E09.S06",
+      "recipe": "h1",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 3981669,
+          "viewportSHA256": "3ec287ba162443bc200af78bfffa7cd26db44936574df63b0b94040bcb90e1be",
+          "audioBytes": 410785,
+          "audioSHA256": "52a2c4432bc11532f03fe1a23014e952e61b737f79b989a828271e0929a20e6d",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 32000
+        },
+        "vera": {
+          "viewportBytes": 4438294,
+          "viewportSHA256": "8d7b9e8806461f2a675507eb930405adb6d202590c2381dc854568cd09ac4373",
+          "audioBytes": 310239,
+          "audioSHA256": "acadcf8e339989b554f0624e4cde8326f00f5eb5c8d94ca6703cf9f15b89679a",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 32000
+        }
+      },
+      "reachedNextOnBoth": true,
+      "measuredWallSeconds": 53.49,
+      "declaredSecondsInReadScenes": 32.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 51,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "loading"
+          ],
+          "elapsedMs": 0
+        },
+        "vera": {
+          "sceneRev": 51,
+          "phase": "loading",
+          "paused": true,
+          "pauseReasons": [
+            "connection",
+            "loading"
+          ],
+          "elapsedMs": 0
+        }
+      },
+      "contextEvents": []
+    },
+    {
+      "scene": "E10.S07",
+      "recipe": "r7prhh",
+      "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+      "views": {
+        "denis": {
+          "viewportBytes": 1048281,
+          "viewportSHA256": "6a5e6bbf045151eebcdb0987e29740d2b3726876fb3bc92cd139a316bec9c8ad",
+          "audioBytes": 57068,
+          "audioSHA256": "341c691c0016284a2c62335744926c9c157bfb508b5bd054c4158d382474845b",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 20000
+        },
+        "vera": {
+          "viewportBytes": 957063,
+          "viewportSHA256": "a9627cb0053b5aa1105efe5e8db038b3ba93e7e2b99df60fb81161dfa5b2a0c3",
+          "audioBytes": 56777,
+          "audioSHA256": "c3cf541c09d3fcc24657cbc91bd4ec6297ab63492eff4773d92b758410044fb4",
+          "audioLostChunks": 0,
+          "observedEndOfPriorFrameMs": 20000
+        }
+      },
+      "reachedNextOnBoth": true,
+      "measuredWallSeconds": 20.78,
+      "declaredSecondsInReadScenes": 20.0,
+      "jsErrors": [],
+      "finishedGameOnBoth": false,
+      "finalState": {
+        "denis": {
+          "sceneRev": 58,
+          "phase": "playing",
+          "paused": false,
+          "pauseReasons": [],
+          "elapsedMs": 5
+        },
+        "vera": {
+          "sceneRev": 58,
+          "phase": "playing",
+          "paused": false,
+          "pauseReasons": [],
+          "elapsedMs": 4
+        }
+      },
+      "contextEvents": []
+    }
+  ],
+  "confirmedAudio": {
+    "E02.S02": "two stereo recordings: first contact matches within +0.45/-3.35 ms of independently matched original line; second impact +259.875/+260.000 ms",
+    "E09.S06": "role-limited press found only in owner output, first voice 9/9 owner and 0/9 other seat; do not infer physical-device latency"
+  },
+  "blockedArtReview": [
+    "E08.S03 one role lost face at camera edge then rear obstruction for about seven seconds; new fix requires retest",
+    "E06.S02 both contexts spontaneously lost at 45.809 s; protected hold remained",
+    "not all original or alternate cuts were viewed; no final archive"
+  ]
+}
