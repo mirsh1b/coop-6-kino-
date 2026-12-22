@@ -289,6 +289,9 @@ def prepare(seat,kind,old,clock):
         contact.append((t,x0+s*.05,y0-.012,z0+.014,w))
     hand(cast[mate],'l' if s<0 else 'r',keys(*contact),keys(*[(r[0],r[4]*.28) for r in contact]))
     case=cast[mate]['hands']['l' if s<0 else 'r'];case['pad']='palm_locked'
+    if kind=='lida':
+        from e09_dispatch_seat import support_dispatch_seat
+        support_dispatch_seat(cast[kind])
     return cast,props
 
 def cameras(seat,kind,cast,props):

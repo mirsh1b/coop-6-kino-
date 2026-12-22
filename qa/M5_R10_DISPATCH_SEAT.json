@@ -1,0 +1,223 @@
+{
+  "scene": "E09.S06",
+  "scope": "Only actual dispatch successor Lida in the two lawful handoff performances, both cameras. The previous cut, all other personnel, trajectories, cameras, objects, radio, edits and choices are unchanged; chair and steel rung from the shipped model stay in place.",
+  "evidence": "The original two-client capture of 71bd421 on d shows the lower face hidden by the console at about 21.4–31s; the independently reviewed role was Vera. Subsequent geometric isolation: source head joint was only about 1 cm above the physical keys, pelvis skin passed through the cushion. This record is a full High-rig geometric A/B; not a new game recording or artistic acceptance.",
+  "base": [
+    {
+      "shot": 11,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 298,
+      "maxHipOrThighInSolidPad": 455,
+      "maxCylinderPenetrationM": 0,
+      "minSettledContactVertices": 0,
+      "maxSettledSoleGapM": null,
+      "headBaseAboveButtonsM": 0.00968,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 9e-05,
+      "maxPelvisSpeedMps": 1.18915,
+      "errors": [
+        [
+          11.4,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.425,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.45,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "shot": 12,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 298,
+      "maxHipOrThighInSolidPad": 455,
+      "maxCylinderPenetrationM": 0,
+      "minSettledContactVertices": 0,
+      "maxSettledSoleGapM": null,
+      "headBaseAboveButtonsM": 0.00968,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 9e-05,
+      "maxPelvisSpeedMps": 1.18915,
+      "errors": [
+        [
+          11.4,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.425,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.45,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "shot": 17,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 298,
+      "maxHipOrThighInSolidPad": 455,
+      "maxCylinderPenetrationM": 0,
+      "minSettledContactVertices": 0,
+      "maxSettledSoleGapM": null,
+      "headBaseAboveButtonsM": 0.00968,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 9e-05,
+      "maxPelvisSpeedMps": 1.18915,
+      "errors": [
+        [
+          11.4,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.425,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.45,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    },
+    {
+      "shot": 18,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 298,
+      "maxHipOrThighInSolidPad": 455,
+      "maxCylinderPenetrationM": 0,
+      "minSettledContactVertices": 0,
+      "maxSettledSoleGapM": null,
+      "headBaseAboveButtonsM": 0.00968,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 9e-05,
+      "maxPelvisSpeedMps": 1.18915,
+      "errors": [
+        [
+          11.4,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.425,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ],
+        [
+          11.45,
+          "no sole support",
+          [
+            0,
+            0
+          ]
+        ]
+      ]
+    }
+  ],
+  "candidate": [
+    {
+      "shot": 11,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 0,
+      "maxHipOrThighInSolidPad": 0,
+      "maxCylinderPenetrationM": 0.00272,
+      "minSettledContactVertices": 2,
+      "maxSettledSoleGapM": 0.00272,
+      "headBaseAboveButtonsM": 0.23568,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 0.0001,
+      "maxPelvisSpeedMps": 1.23838,
+      "errors": []
+    },
+    {
+      "shot": 12,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 0,
+      "maxHipOrThighInSolidPad": 0,
+      "maxCylinderPenetrationM": 0.00272,
+      "minSettledContactVertices": 2,
+      "maxSettledSoleGapM": 0.00272,
+      "headBaseAboveButtonsM": 0.23568,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 0.0001,
+      "maxPelvisSpeedMps": 1.23838,
+      "errors": []
+    },
+    {
+      "shot": 17,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 0,
+      "maxHipOrThighInSolidPad": 0,
+      "maxCylinderPenetrationM": 0.00272,
+      "minSettledContactVertices": 2,
+      "maxSettledSoleGapM": 0.00272,
+      "headBaseAboveButtonsM": 0.23568,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 0.0001,
+      "maxPelvisSpeedMps": 1.23838,
+      "errors": []
+    },
+    {
+      "shot": 18,
+      "poseCount": 109,
+      "maxTorsoVerticesBelowPad": 0,
+      "maxHipOrThighInSolidPad": 0,
+      "maxCylinderPenetrationM": 0.00272,
+      "minSettledContactVertices": 2,
+      "maxSettledSoleGapM": 0.00272,
+      "headBaseAboveButtonsM": 0.23568,
+      "lockedPalmSamples": 50,
+      "maxLockedPalmOffsetM": 0.0001,
+      "maxPelvisSpeedMps": 1.23838,
+      "errors": []
+    }
+  ],
+  "production": "Production prepare() regenerated all four changed actor performances exactly. For 11/12/17/18, all other actors and all cameras/props/hand targets are equal before/after. Three prior handoff regression suites passed. Main motion onset at 0 and seating at the existing physical contact are kept. Real High pair after geometry merge still required.",
+  "tolerance": "Solid-pad test excludes a soft top layer up to 15 mm. Shoe support is raycast against the true posed sole and real 11 mm-radius cylinder; elastic contact up to 2.72mm. No destructive operation or artificial seat-height change."
+}
