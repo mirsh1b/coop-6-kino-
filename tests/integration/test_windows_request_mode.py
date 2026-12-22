@@ -9,6 +9,10 @@ class Dispatch(unittest.TestCase):
   self.assertEqual(mode('smoke-viewport-r8-10 | controlled retest'),'smoke-viewport')
   self.assertEqual(mode('smoke-r7-qa09 | old request'),'smoke')
   with self.assertRaises(ValueError):mode('smoke-viewport-r8-11')
+ def test_shared_edge_is_named_diagnostic_only(self):
+  self.assertEqual(mode('smoke-contexts-r9-11 | reduced duplicate renderer service'),'smoke-contexts')
+  with self.assertRaises(ValueError):mode('smoke-contexts-r9-12')
+  script=(D/'windows-smoke.ps1').read_text();self.assertIn("if ($mode -eq 'smoke-contexts')",script);self.assertEqual(script.count("'--isolated-contexts'"),1)
  def test_unknown_pair_marker_does_not_run_the_unrelated_harness(self):
   for f in ('','pair-diagnostic-v3','pair-diagnostic-v2oops','pair-diagnostic','pair-diagnostic-v03'):
    with self.assertRaises(ValueError):mode(f)

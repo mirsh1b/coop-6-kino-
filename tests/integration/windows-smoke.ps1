@@ -38,6 +38,10 @@ foreach ($pass in 0..1) {
       $params += @('--width','960','--height','540')
       Write-Output 'Diagnostic viewport 960x540; same production High mode, same clocks and real inputs. Not shipping-performance evidence.'
     }
+    if ($mode -eq 'smoke-contexts') {
+      $params += @('--width','960','--height','540','--isolated-contexts')
+      Write-Output 'Diagnostic: one Edge process; two independent sessions and role inputs. Same High framebuffer, no virtual clock or forged acknowledgments.'
+    }
     if ($pass -eq 1) { $params += '--reconnect' }
     # Keep raw engine errors private to this throwaway VM. Public logs carry technical codes only.
     python @params *> (Join-Path $clean 'private-test-log.txt')

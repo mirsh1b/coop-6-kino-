@@ -95,7 +95,10 @@ async def run(a):
   try:
    for seat in SEATS:
     args=['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding']
-    b=await pw.chromium.launch(headless=True,executable_path=a.browser,args=args);browsers.append(b)
+    if getattr(a,'isolated_contexts',False) and browsers:b=browsers[0]
+    else:
+     b=await pw.chromium.launch(headless=True,executable_path=a.browser,args=args);browsers.append(b)
+    report['harnessTopology']={'sharedBrowserProcess':bool(getattr(a,'isolated_contexts',False)),'separateStorageAndRoles':True,'physicalDevices':False}
     if not report.get('browser'):report['browser']=b.version
     w,h=a.width,a.height
     options=dict(viewport={'width':w,'height':h},device_scale_factor=1,locale='ru-RU')
@@ -232,6 +235,6 @@ async def run(a):
 
 def args():
  p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('lobby','first'),default='first')
- p.add_argument('--native-diagnostics',action='store_true');p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
+ p.add_argument('--isolated-contexts',action='store_true');p.add_argument('--native-diagnostics',action='store_true');p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
 if __name__=='__main__':
  result=asyncio.run(run(args()));print('two independent game clients:',result.get('twoIndependentSeats'), 'mode:',result['mode'],'outcome:',result.get('outcomeCode','not tested'))
