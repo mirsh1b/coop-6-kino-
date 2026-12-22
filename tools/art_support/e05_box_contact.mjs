@@ -10,10 +10,19 @@ const href=p=>pathToFileURL(path.resolve(visual,p)).href;
 const T=await import(href('vendor/three.mjs'));
 const {GLTFLoader}=await import(href('vendor/gltf.mjs'));
 const {readClip,block,applyProps,frameCamera}=await import(href('motion.mjs'));
-// Evaluate the same production functions without starting a browser.
-const render=fs.readFileSync(path.join(visual,'stage.mjs'),'utf8').replace(/from '(\.\/[^']+)'/g,(_match,url)=>"from '"+href(url)+"'")+
- '\nexport {actorFrom,perform,curve,footing,still,dressVisible};';
-const stage=await import('data:text/javascript;base64,'+Buffer.from(render).toString('base64'));
+// Keep the real file URL so Node resolves every stage dependency natively,
+// regardless of quote style, line breaks, comments or import syntax. Expose
+// private rig functions in this test query only; shipped modules stay intact.
+const {register}=await import('node:module');
+const auditedStage=href('stage.mjs')+'?box-contact-audit';
+const hook=`export async function load(url,context,nextLoad){
+  const module=await nextLoad(url,context);
+  if(url!==${JSON.stringify(auditedStage)})return module;
+  return {...module,source:Buffer.from(module.source).toString('utf8')+
+    '\\nexport {actorFrom,perform,curve,footing,still,dressVisible};'};
+}`;
+register('data:text/javascript;base64,'+Buffer.from(hook).toString('base64'),import.meta.url);
+const stage=await import(auditedStage);
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const B=(x,y,z)=>new T.Vector3(x,z,-y);
 const modelCache=new Map();
@@ -123,3 +132,11 @@ for(const [id,q] of Object.entries(report.views)){
  if(id.endsWith('P01'))assert.ok(q.boxFramedSamples>.9*q.samples,id+' move leaves the opening lens');
 }
 
+
+// Both role-local cameras must measure the same physical carry and release;
+// the second role legitimately frames another action, not a second carton.
+const [first,second]=Object.values(report.views);
+for(const key of ['samples','insideHandMm','insideSleeveMm','heldGapMm',
+ 'releaseGapMm','peakLiftMm','startLiftMm','landingLiftMm']){
+ assert.deepEqual(first[key],second[key],'role-local physical box state differs: '+key);
+}

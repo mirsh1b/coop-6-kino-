@@ -40,15 +40,19 @@ def prop_layer(root,v,path):
   w.tube('thresh_guides','binder',(x+dx,y-.067,1.625),(x+dx,y-.067,2.526),.008,9)
  # Sewn wrap is a tube rather than a solid overlapping pair of cuffs. Bone+Y is
  # the long axis in glTF; the cloth is modelled on Blender Z, glTF Y.
- n='thresh_wrap';rad=.059 if v=='R1' else .083;ht=.068 if v=='R1' else .096
- def ring(i,z,layer):
-  a=i*2*pi/36;r=rad*(1+.025*sin(i*.88))+.0015*layer
-  return (r*cos(a)*.94,r*sin(a),z+.0016*sin(a*3+layer))
- for layer in range(3):
-  za=ht*(layer/3-.5);zb=za+ht/3
-  for i in range(36):
-   q=(ring(i,za,layer),ring(i+1,za,layer),ring(i+1,zb,layer),ring(i,zb,layer));w.quad(n,'twill',*q);w.quad(n,'twill',*reversed(q))
-   if i%2==0:w.tube(n,'rib',ring(i,za,layer),ring(i+1,za,layer),.001,5)
+ if v=='R1':
+  from e08_r1_sleeve import fitted_mesh
+  fitted_mesh(w,root)
+ else:
+  n='thresh_wrap';rad=.083;ht=.096
+  def ring(i,z,layer):
+   a=i*2*pi/36;r=rad*(1+.025*sin(i*.88))+.0015*layer
+   return (r*cos(a)*.94,r*sin(a),z+.0016*sin(a*3+layer))
+  for layer in range(3):
+   za=ht*(layer/3-.5);zb=za+ht/3
+   for i in range(36):
+    q=(ring(i,za,layer),ring(i+1,za,layer),ring(i+1,zb,layer),ring(i,zb,layer));w.quad(n,'twill',*q);w.quad(n,'twill',*reversed(q))
+    if i%2==0:w.tube(n,'rib',ring(i,za,layer),ring(i+1,za,layer),.001,5)
  # A modest cotton rescue tab identifies the existing adult helper in this take only.
  n='thresh_medic';w.box(n,'twill',(0,0,0),(.047,.004,.043))
  for i in range(4):w.box(n,'rib',(-.015+i*.01,-.003,.008),(.004,.003,.012))
@@ -112,7 +116,7 @@ def director(root,v):
  # downward to the sleeve. The original metal roof never teleports or drops.
  sag=[(0,0),(4.65,0),(5.35,-.014 if v=='R1' else .184),(6.13,-.035 if v=='R1' else .280),(6.72,-.132 if v=='R1' else .175),(6.92,-.118 if v=='R1' else .166),(7.21,-.126 if v=='R1' else .171),(7.75,-.042 if v=='R1' else .224),(8.82,-.020 if v=='R1' else .247),(12.47,-.021 if v=='R1' else .248),(16.3,0),(20,0)]
  p['thresh_fabric']=tr(*[(t,0,0,z) for t,z in sag])
- p['thresh_wrap']={'visible':[[0,0],[9.36,0],[9.40,1],[D,1]],'worn':{'actor':patient,'bone':'lowerarm_r' if v=='R1' else 'upperarm_l','offset':[0,.195 if v=='R1' else .060,0]}}
+ p['thresh_wrap']={'visible':[[0,0],[9.36,0],[9.40,1],[D,1]],'worn':{'actor':patient,'bone':'lowerarm_r' if v=='R1' else 'upperarm_l','offset':[0,.156 if v=='R1' else .060,0]}}
  p['thresh_medic']={'worn':{'actor':'adulta','bone':'upperarm_l','offset':[.068,.097,0],'rotation':[0,82,0]}}
  # Original case geometry is baked in world coordinates: translate relative to
  # its 0.66,4.876 tabletop mark. No duplicate case or shelf-floating pile.

@@ -13,8 +13,10 @@ class DepartureSurround(unittest.TestCase):
         city_names=[n['name'] for n in city['nodes']]
         for suffix in 'dv':
             doc,payload=unpack(base/f'e02_s03_street_{suffix}.glb');n=len(city_names)
-            self.assertEqual([x['name'] for x in doc['nodes'][-n:]],city_names)
-            for i,(after,before) in enumerate(zip(doc['nodes'][-n:],city['nodes'])):
+            names=[x['name'] for x in doc['nodes']];start=names.index(city_names[0])
+            self.assertTrue(all(names.count(k)==1 for k in city_names))
+            self.assertEqual(names[start:start+n],city_names)
+            for i,(after,before) in enumerate(zip(doc['nodes'][start:start+n],city['nodes'])):
                 self.assertEqual(set(after),{'name','mesh'})  # same origin, no transform or scale
                 p=doc['meshes'][after['mesh']]['primitives']; src=city['meshes'][before['mesh']]['primitives']
                 self.assertEqual(len(p),len(src))
@@ -23,7 +25,18 @@ class DepartureSurround(unittest.TestCase):
                         if field in b['attributes']:
                             orig=city['accessors'][b['attributes'][field]];now=doc['accessors'][a['attributes'][field]]
                             self.assertEqual([orig.get(k) for k in ('count','min','max')],[now.get(k) for k in ('count','min','max')])
-            self.assertTrue(payload.endswith(tail))  # every position, normal, UV, embedded map
+            # This verified block may be followed by local geometry. Locate it by an
+            # actual matched accessor and verify the whole original city byte for byte.
+            p=city['meshes'][city['nodes'][0]['mesh']]['primitives'][0]['indices'];q=doc['meshes'][doc['nodes'][start]['mesh']]['primitives'][0]['indices']
+            ref=city['bufferViews'][city['accessors'][p]['bufferView']];now=doc['bufferViews'][doc['accessors'][q]['bufferView']]
+            off=now.get('byteOffset',0)-ref.get('byteOffset',0)
+            self.assertGreaterEqual(off,0);self.assertEqual(payload[off:off+len(tail)],tail)
+            copies=[i for i in doc['images'] if i['name'] in {x['name'] for x in city['images']}]
+            self.assertEqual(len(copies),len(city['images']))
+            for original,copy in zip(city['images'],copies):
+                self.assertEqual(original['name'],copy['name'])
+                a=city['bufferViews'][original['bufferView']];b=doc['bufferViews'][copy['bufferView']]
+                self.assertEqual((b.get('byteOffset',0)-off,b['byteLength']),(a.get('byteOffset',0),a['byteLength']))
             names={q['name'] for q in doc['nodes']};self.assertTrue(SURROUND<=names)
             self.assertEqual('street_red_echo' in names,suffix=='v')
             self.assertNotIn('sq_map',names);self.assertNotIn('sq_arrow',names)

@@ -1,0 +1,85 @@
+{
+  "scene": "E08.S06",
+  "branch": "R1",
+  "status": "technical measurements; not scene acceptance",
+  "assetsSha256": {
+    "assets/visual/e08_threshold_r1.glb": "7c4f6fc043fc923a80961d2b60bbc556f9cab0121605177aaa866a31f4b7217a",
+    "assets/visual/clips/e08_threshold_p01.json": "eeb087b3305ad9c725c65f7f7d3ace7e95768e52918b0f92cd639d905d4f8e65",
+    "assets/visual/clips/e08_threshold_p02.json": "e7bc7ff8ccb613e55aae92b808dd3a14696b24322b5d566d6ada148f08e2cb3b",
+    "assets/visual/clips/e08_exit_wrap_r1p07.json": "8dedd4ed8a876ecc464e9ec889f429209335422d18b96e590e687e35a3fdb170",
+    "assets/visual/clips/e08_exit_wrap_r1p08.json": "5a9a7a3fdb191d4f849af363737fc77313ddc9deca94f67a262955da8563a671"
+  },
+  "scope": "Right forearm garment fitted above the uniform cuff in both cuts; native wrist motion, neck, grip and only two middle lens trajectories in the final 10 s. No shot/voice/choice/permission/total change.",
+  "fit": {
+    "code": "node tools/art_units/measure_e08_r1_sleeve.mjs",
+    "poses": 18,
+    "samples": 18144,
+    "interpenetrationSamples": 0,
+    "clearanceMinMm": 0.447,
+    "medianMm": 1.854,
+    "p95Mm": 2.898,
+    "maxMm": 4.625,
+    "method": "actual posed right forearm skinned sleeve/cuff against the sewn shell at 14 transverse levels and 72 independent angles per pose, before and after the edit"
+  },
+  "optics": {
+    "code": "node tools/art_units/verify_e08_r1_sightlines.mjs",
+    "sceneMs": [
+      22250,
+      23200,
+      24100,
+      25250,
+      26700
+    ],
+    "surfacePointsPerLens": 72,
+    "nativePixels": [
+      800,
+      450
+    ],
+    "denisVisible": [
+      37,
+      39,
+      39,
+      37,
+      36
+    ],
+    "veraVisible": [
+      29,
+      29,
+      24,
+      20,
+      30
+    ],
+    "visibleWidthOrHeightMinPx": 39.6,
+    "stockLensControls": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "method": "bounded ray/depth through the real deformed actors, scenery and garment, then projection into each local lens. The control swaps only the lens and keeps the new physical pose."
+  },
+  "seam": {
+    "bothViewsJointDeltaMm": 5.366,
+    "firstAndLastCameraKeys": "unchanged",
+    "clock": "real scene clock retained for low-frequency posed movement"
+  },
+  "limits": [
+    "Numerical contact and occlusion sampling cannot certify full motion, subjective sound, lip sync, hardware Windows or Radmin.",
+    "No claim that the camera was meant to show the garment in every frame or branch."
+  ],
+  "returnSweep": {
+    "code": "E08_LENS_HZ=40 node tools/art_units/verify_e08_r1_lens_clearance.mjs",
+    "poses": 401,
+    "views": 2,
+    "spacingMs": 25,
+    "nearPlaneMm": 45,
+    "clearanceCapMm": 210,
+    "correction": "Exit of second lens follows a short arc. Uncorrected closest surface was 40.5 mm to the other performer at 28.8 s, not a proven visual intersection. Both corrected lens centers stayed at least 210 mm from visible posed geometry in all 401 discrete samples."
+  }
+}

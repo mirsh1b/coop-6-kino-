@@ -95,5 +95,24 @@ export function finishCoverMaterial(source){
 // reflection survives; no FPS/camera local clock is used for the projection.
 export function rockerLight(angle){const f=Math.max(0,Math.min(1,(Math.abs(angle)-.055)/.20));return 1-.95*f*f*(3-2*f);}
 
+// Two return rooms share one aperture and real fittings, not a directional outdoor sun.
+// Coordinates in Blender metres. Every light is fixed to a physical architectural
+// feature rather than a lens, performer or story condition; no choice data here.
+export function lightReturnRoom(scene,env){
+ const put=(o,p)=>{o.position.set(p[0],p[2],-p[1]);scene.add(o);return o;};
+ scene.background=new T.Color('#525d5d');scene.fog=null;
+ if(env){scene.environment=env;scene.environmentIntensity=.30;}
+ const hemi=new T.HemisphereLight(0xd0dde0,0x927c65,.54);hemi.name='return-indirect';scene.add(hemi);
+ const spot=(id,col,power,range,angle,pos,to,shadow=false)=>{
+   const l=new T.SpotLight(col,power,range,angle,.65,2);l.name=id;put(l,pos);put(l.target,to);
+   if(shadow){l.castShadow=true;l.shadow.mapSize.set(1024,1024);l.shadow.bias=-.00015;l.shadow.normalBias=.0025;l.shadow.camera.near=.085;l.shadow.camera.far=range;}
+ };
+ spot('return-desk-diffuser',0xffe6c6,19,6,1.12,[0,-.55,2.917],[.02,.52,.84],true);
+ spot('return-back-diffuser',0xf3edda,12,5,1.07,[.68,1.47,2.917],[.37,1.85,.56]);
+ spot('return-gallery-diffuser',0xc7d8df,24,7,1.0,[-1.16,4.93,2.917],[-1.37,6.51,1.05]);
+ // Short-range diffuse transmission at the actual opening. A second cold floor
+ // bounce would flatten both faces; the warm key and the window are independent.
+ spot('return-glazing-fill',0xc0d9eb,13,6,.83,[-1.23,2.62,1.94],[-.12,.18,.97],true);
+}
 // Reflection probes should approximate the physical volume, not the filename.
-export function isInteriorSet(key){return ['office','rain_cabin','night_duty','reading_hall','contest_hall','e07_training','e07_garage'].includes(key);}
+export function isInteriorSet(key){return ['office','rain_cabin','night_duty','reading_hall','contest_hall','e07_training','e07_garage','inquiry'].includes(key);}

@@ -1,0 +1,253 @@
+{
+  "scene": "E08.S02",
+  "variant": "Npre_Tpre",
+  "route": "ownkv",
+  "parent": "7bb5b9aa9907a331ec6923e64f84919a4a8b15be",
+  "test": "tools/art_units/test_e08_s02_canopy_read.mjs",
+  "limits": "Source-stage at exact posed timestamps, not a 45-second Windows/Radmin two-seat synchronized-A/V viewing. Face centres are external-obstruction witnesses, not a claim of eye contact. Keep QA open.",
+  "angles": {
+    "V": {
+      "before": {
+        "probes": {
+          "head": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 70,
+            "upperNDC": 0.8186
+          },
+          "actor09_eyebrow006_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 79,
+            "upperNDC": 0.9555
+          },
+          "actor09_eyebrow006_right": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 69,
+            "upperNDC": 0.9516
+          },
+          "actor09_low-poly_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 79,
+            "upperNDC": 0.9161
+          },
+          "actor09_low-poly_right": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 69,
+            "upperNDC": 0.913
+          }
+        },
+        "minMountM": 0.2482,
+        "maxMountM": 0.2555
+      },
+      "after": {
+        "probes": {
+          "head": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.7361
+          },
+          "actor09_eyebrow006_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.8563
+          },
+          "actor09_eyebrow006_right": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.8506
+          },
+          "actor09_low-poly_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.8217
+          },
+          "actor09_low-poly_right": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.8172
+          }
+        },
+        "minMountM": 0.2447,
+        "maxMountM": 0.2578
+      }
+    },
+    "K": {
+      "before": {
+        "probes": {
+          "head": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.7935
+          },
+          "actor07_eyebrow010_left": {
+            "n": 201,
+            "outside98pct": 13,
+            "externalOcclusion": 0,
+            "upperNDC": 1.0294
+          },
+          "actor07_eyebrow010_right": {
+            "n": 201,
+            "outside98pct": 22,
+            "externalOcclusion": 0,
+            "upperNDC": 1.1156
+          },
+          "actor07_low-poly_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.9781
+          },
+          "actor07_low-poly_right": {
+            "n": 201,
+            "outside98pct": 14,
+            "externalOcclusion": 0,
+            "upperNDC": 1.0451
+          }
+        },
+        "minMountM": 0.2516,
+        "maxMountM": 0.2525
+      },
+      "after": {
+        "probes": {
+          "head": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.6279
+          },
+          "actor07_eyebrow010_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.9247
+          },
+          "actor07_eyebrow010_right": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.8698
+          },
+          "actor07_low-poly_left": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.852
+          },
+          "actor07_low-poly_right": {
+            "n": 201,
+            "outside98pct": 0,
+            "externalOcclusion": 0,
+            "upperNDC": 0.8104
+          }
+        },
+        "minMountM": 0.2516,
+        "maxMountM": 0.2525
+      }
+    }
+  },
+  "boundary": "Both 45.0s endpoints equal following performance first keys. Acting, prop tracks, sound and role grants unchanged.",
+  "independentCropGate": [
+    {
+      "view": "K",
+      "poses": 201,
+      "probes": 1005,
+      "occluded": 0,
+      "cropped": 0,
+      "minMountM": 0.2516,
+      "maxMountM": 0.2525
+    },
+    {
+      "view": "V",
+      "poses": 201,
+      "probes": 1005,
+      "occluded": 0,
+      "cropped": 0,
+      "minMountM": 0.2447,
+      "maxMountM": 0.2578
+    }
+  ],
+  "nativeMatchedFrames": [
+    {
+      "role": "vera",
+      "tMs": 2600,
+      "native": [
+        960,
+        540
+      ],
+      "buffer": "High/WebGL2 software, actual server-projected role ticket, fixed identical lens time in browser; no player HUD or audio",
+      "beforeSha256": "ac918174fb7a5d0d5f6003bd8b3cc7c1ea1e4a56f5ca3d20f968384a1efda5f4",
+      "afterSha256": "13b73d5c9fdb3f6156638b515aa5241967244af6ab185687d6c03664d8e5a01c",
+      "identical": false
+    },
+    {
+      "role": "vera",
+      "tMs": 4000,
+      "native": [
+        960,
+        540
+      ],
+      "buffer": "High/WebGL2 software, actual server-projected role ticket, fixed identical lens time in browser; no player HUD or audio",
+      "beforeSha256": "c68d1f6b06e0ef0e38825ac8606f25deab13eafd868b4ef47a7894640f13254b",
+      "afterSha256": "83339b9893c05dbfc66afe530b12c1c8000f9edb40ef8e3ef3f36f6fb90d317f",
+      "identical": false
+    },
+    {
+      "role": "vera",
+      "tMs": 5300,
+      "native": [
+        960,
+        540
+      ],
+      "buffer": "High/WebGL2 software, actual server-projected role ticket, fixed identical lens time in browser; no player HUD or audio",
+      "beforeSha256": "c4dbf057b00abdf8a4e0684804872aa70d05c258d47c15daf38338b602d8a749",
+      "afterSha256": "354e7573046a292bab50e2045198be850417b45998ed6fd4df6547020cf3bfa6",
+      "identical": false
+    },
+    {
+      "role": "denis",
+      "tMs": 350,
+      "native": [
+        960,
+        540
+      ],
+      "buffer": "High/WebGL2 software, actual server-projected role ticket, fixed identical lens time in browser; no player HUD or audio",
+      "beforeSha256": "61fa4c9e94e124295e25f38a79ce216b41eec2ff66d8c04c958d3167b6d513c6",
+      "afterSha256": "9034216101e6cf37ba5748829227bd1ec2e30f0de8cc3191048134f5cbb6705b",
+      "identical": false
+    },
+    {
+      "role": "denis",
+      "tMs": 1500,
+      "native": [
+        960,
+        540
+      ],
+      "buffer": "High/WebGL2 software, actual server-projected role ticket, fixed identical lens time in browser; no player HUD or audio",
+      "beforeSha256": "871a2bf2ebf279086edf6ecef3f31ad7dbbb7d26574d3e4b3433dda77033deda",
+      "afterSha256": "011f8861ff654c61c0d3ece1c1d7e9d00e53dadf3ccdd9309668dd8d29efc5de",
+      "identical": false
+    },
+    {
+      "role": "denis",
+      "tMs": 4000,
+      "native": [
+        960,
+        540
+      ],
+      "buffer": "High/WebGL2 software, actual server-projected role ticket, fixed identical lens time in browser; no player HUD or audio",
+      "beforeSha256": "87fd7063c0c66a474f5e4d1bdafa197e2040de8129ff1de1dcffe86704768571",
+      "afterSha256": "87fd7063c0c66a474f5e4d1bdafa197e2040de8129ff1de1dcffe86704768571",
+      "identical": true
+    }
+  ]
+}

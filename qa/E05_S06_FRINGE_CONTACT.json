@@ -1,0 +1,245 @@
+{
+  "scope": "E05.S06, one existing hair-card mesh on actor22. Technical repair; not an artistic or two-client AV acceptance.",
+  "base": "7bb5b9aa9907a331ec6923e64f84919a4a8b15be",
+  "glb": {
+    "before": "74141e3fedbd8fa89245dd14c2afe4ecef517392186bd95ef9d8cfdffa402633",
+    "after": "344226442b84d9d25d1dc2fecdf6be7ed272119c58f412a1991d0636118a0969",
+    "byteLengthBeforeAndAfter": 2851900,
+    "differingBytes": 1185,
+    "alteredExistingVertices": 157,
+    "maximumShiftMm": 2.908,
+    "topologyTextureRigMaterialCameraSoundUnchanged": true
+  },
+  "clearance": {
+    "bindFixed": {
+      "samples": 1680,
+      "insideBefore": 34,
+      "insideAfter": 0
+    },
+    "bindIndependentBarycentric": {
+      "samples": 5760,
+      "insideBefore": 113,
+      "insideAfter": 0,
+      "minimumAfterMm": 0.508
+    },
+    "rasterInputs": "Native High rig, skinned head and hair in the 2 existing opening lenses; tally repeated samples as pose-observations, not unique defects.",
+    "sevenPosesMs": [
+      0,
+      400,
+      900,
+      1310,
+      2000,
+      2400,
+      4600
+    ],
+    "firstMotion": {
+      "denis": {
+        "samplesPerPose": 1680,
+        "insideBefore": [
+          60,
+          60,
+          64,
+          60,
+          60,
+          60,
+          60
+        ],
+        "insideAfter": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minAfterMm": 0.528
+      },
+      "vera": {
+        "samplesPerPose": 1680,
+        "insideBefore": [
+          60,
+          60,
+          64,
+          60,
+          60,
+          60,
+          60
+        ],
+        "insideAfter": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "minAfterMm": 0.528
+      }
+    },
+    "browDuringVoicedMovement": {
+      "samplesPerPose": 56,
+      "timeMs": [
+        2600,
+        3000,
+        3800,
+        4900,
+        5800,
+        6600,
+        7850,
+        8400,
+        10700,
+        11800
+      ],
+      "sampledSpeakingEnvelope": true,
+      "insideBeforePerRole": 260,
+      "insideAfterPerRole": 0
+    }
+  },
+  "pairedFrames": {
+    "sampleTimeMs": [
+      0,
+      400,
+      900,
+      1310,
+      2000
+    ],
+    "roleScopedSource": "legal saved-state projection, extended cut, recipe a; production WebGL High renderer and ordinary authored camera; no normal-speed story-session/audio review",
+    "recordedDraws": 20,
+    "roles": [
+      "denis",
+      "vera"
+    ],
+    "frameBuffer": [
+      704,
+      396
+    ],
+    "backend": [
+      "software"
+    ],
+    "pixelEvidence": {
+      "vera.0": {
+        "fullChangedGt4": 76,
+        "strictRoiGt4": 73,
+        "fullMax": 90,
+        "fullSum": 2221,
+        "outerBoundsWt4": [
+          287,
+          47,
+          335,
+          296
+        ]
+      },
+      "vera.400": {
+        "fullChangedGt4": 82,
+        "strictRoiGt4": 79,
+        "fullMax": 109,
+        "fullSum": 2520,
+        "outerBoundsWt4": [
+          318,
+          48,
+          351,
+          169
+        ]
+      },
+      "vera.900": {
+        "fullChangedGt4": 79,
+        "strictRoiGt4": 77,
+        "fullMax": 101,
+        "fullSum": 2244,
+        "outerBoundsWt4": [
+          331,
+          50,
+          360,
+          75
+        ]
+      },
+      "vera.1310": {
+        "fullChangedGt4": 78,
+        "strictRoiGt4": 71,
+        "fullMax": 107,
+        "fullSum": 2609,
+        "outerBoundsWt4": [
+          279,
+          48,
+          662,
+          142
+        ]
+      },
+      "vera.2000": {
+        "fullChangedGt4": 82,
+        "strictRoiGt4": 79,
+        "fullMax": 101,
+        "fullSum": 2923,
+        "outerBoundsWt4": [
+          340,
+          38,
+          556,
+          64
+        ]
+      },
+      "denis.0": {
+        "fullChangedGt4": 19,
+        "strictRoiGt4": 18,
+        "fullMax": 54,
+        "fullSum": 509,
+        "outerBoundsWt4": [
+          581,
+          61,
+          592,
+          108
+        ]
+      },
+      "denis.400": {
+        "fullChangedGt4": 15,
+        "strictRoiGt4": 15,
+        "fullMax": 82,
+        "fullSum": 422,
+        "outerBoundsWt4": [
+          582,
+          58,
+          593,
+          67
+        ]
+      },
+      "denis.900": {
+        "fullChangedGt4": 17,
+        "strictRoiGt4": 16,
+        "fullMax": 60,
+        "fullSum": 481,
+        "outerBoundsWt4": [
+          583,
+          47,
+          594,
+          107
+        ]
+      },
+      "denis.1310": {
+        "fullChangedGt4": 16,
+        "strictRoiGt4": 15,
+        "fullMax": 102,
+        "fullSum": 536,
+        "outerBoundsWt4": [
+          584,
+          25,
+          590,
+          47
+        ]
+      },
+      "denis.2000": {
+        "fullChangedGt4": 15,
+        "strictRoiGt4": 15,
+        "fullMax": 78,
+        "fullSum": 475,
+        "outerBoundsWt4": [
+          585,
+          46,
+          591,
+          54
+        ]
+      }
+    }
+  },
+  "acceptedScenes": 0
+}

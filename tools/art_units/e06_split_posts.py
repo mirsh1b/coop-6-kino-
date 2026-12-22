@@ -18,12 +18,10 @@ def materials():
 def room(path,clinic):
  m=materials();n='clinic_room' if clinic else 'dispatch_room'
  B=lambda material,pt,size:m.box(n,material,pt,size);T=lambda mat,a,b,r:m.tube(n,mat,a,b,r,12)
- B('floor',(0,.2,-.07),(5.25,4.65,.14));B('paint',(0,2.50,1.52),(5.25,.13,3.04));B('paint',(-2.51,.15,1.50),(.14,4.62,3))
- B('paint',(2.54,.18,1.5),(.14,4.67,3));B('rail',(0,2.41,.11),(5.20,.06,.22));B('rail',(-2.43,.16,.11),(.07,4.64,.22))
- for x in (-1.9,-1.23,-.56):
-  B('frame',(x,2.39,1.83),(.66,.071,1.18));B('glass',(x,2.34,1.83),(.60,.028,1.10));B('oak',(x,2.29,1.23),(.68,.19,.04))
-  B('sill',(x,2.317,1.83),(.021,.028,1.09))
- B('floor',(0,.03,.977),(1.72,.79,.046));B('rail',(0,-.366,.969),(1.72,.016,.026))
+ from e06_interiors import fitout,pack_detail
+ fitout(m,clinic)
+ B('floor',(0,.2,-.07),(5.25,4.65,.14));B('paint',(-2.51,.15,1.50),(.14,4.62,3))
+ B('paint',(2.54,.18,1.5),(.14,4.67,3));B('rail',(0,2.35,.11),(5.20,.06,.22));B('rail',(-2.43,.16,.11),(.07,4.64,.22))
  for x in (-.77,.77):
   for y in (-.25,.33):T('pipe',(x,y,.04),(x,y,.954),.021);B('rubber',(x,y,.03),(.052,.053,.056))
  B('sill',(1.81,1.95,.43),(.91,.67,.85));B('rail',(1.81,1.95,.874),(.95,.71,.038))
@@ -41,7 +39,7 @@ def room(path,clinic):
   B('oak',(.96,2.38,1.80),(1.14,.053,.75))
   for j in range(9):B('tile',(.62+j%4*.19,2.344,1.62+(j//4)*.17),(.109,.015,.122));B('pipe',(.62+j%4*.19,2.331,1.671+(j//4)*.17),(.011,.013,.011))
   for j in range(4):B('blueink' if j%2 else 'seat',(1.56+j*.13,1.78,1.04),(.09,.18,.29))
- m.emit(path)
+ m.emit(path);pack_detail(path)
 def wrap(m,n,rad,width):
  # Soft, overlapping strips along local glTF Y (Blender Z). No closed cap
  # cutting across the sleeve, asymmetric seam ribs and three topstitches.
@@ -56,12 +54,13 @@ def props(where,tag):
  m=materials()
  if tag=='d':
   wrap(m,'return_wrist_cuff',.056,.090)
-  n='return_tablet';m.box(n,'rubber',(0,0,.011),(.266,.178,.018));m.box(n,'frame',(0,0,.021),(.261,.174,.008));m.box(n,'screen',(0,.004,.026),(.227,.144,.003))
-  for j in range(6):m.box(n,'blueink',(-.075+j*.019,-.041,.028),(.014,.007,.001))
-  m.box(n,'steel',(.122,.003,.026),(.005,.016,.003))
+  from e06_desk_props import tablet
+  m.mat('gasket','434643',.87,.02);tablet(m,'return_tablet')
  elif tag=='v':
+  from e06_desk_props import chart
   wrap(m,'return_shoulder_wrap',.093,.138)
   for side,n in [(1,'gate_chart_fold'),(-1,'gate_chart_base')]:
+   chart(m,n,side)
    # The two leaves meet on a straight physical hinge instead of a teleporting flat texture.
    m.box(n,'paper',(0,side*.091,0),(.349,.182,.003));m.box(n,'paperedge',(.004,side*.173,.002),(.335,.002,.001))
    for j in range(3):m.box(n,'thread',(-.132+j*.103,side*.089,.002),(.002,.158,.001))
@@ -92,6 +91,20 @@ def indoor(tag):
   p['return_tablet']=tr(*[[t,*at(track,t)] for t in ts]);
   for role,side,offset,weight in [(who,'l',(-.115,.057,.032),[(0,0),(1.2,.1),(2.4,1),(7.8,1),(9.3,.0),(19,0)]),('adulta','r',(.113,.066,.029),[(0,0),(7,0),(8.7,.48),(9.3,1),(19,1)])]:
    held(a[role],side,[[t,*[q+v for q,v in zip(at(track,t),offset)],at(weight,t)[0]]for t in ts],[(0,.1),(6,.38),(9,.43),(19,.45 if role=='adulta' else .08)])
+  # Sliding is a fingertip-on-bezel action. The prior 32mm palm target
+  # drove the skinned fingertips below the physical desk; releasing from the
+  # same point sent the wrist through the desk edge. Approach from its back,
+  # contact the top bevel and withdraw rearward BEFORE releasing to the hip.
+  track_out=p['return_tablet']['transform'];reach=[]
+  for t in sorted(set([k/12 for k in range(131)]+[.60,1.3,2.4,7.8,8.25,8.85,9.4,10.2,10.8,19.])):
+   x,y,z=at(track_out,t)[:3]
+   pad=at([(0,.0714),(2.5,.0712),(3.5,.0720),(4.8,.0726),(5.6,.0734),(6.35,.0750),(7.4,.0758),(19,.0758)],t)[0]
+   touch=(x-.115,y+.057,z+pad-.0016,1)
+   q=at([(0,-.17,.54,1.01,1),(.60,-.18,.54,1.085,1),(1.3,-.245,.49,1.109,1),
+         (2.4,*touch),(7.8,*touch),(8.25,.01,.46,1.116,1),(8.85,-.06,.59,1.13,1),
+         (9.4,-.085,.64,1.10,1),(10.2,-.08,.67,.91,.2),(10.8,-.08,.73,.85,0),(19,-.08,.73,.85,0)],t)
+   reach.append([round(t,6),*q])
+  a[who]['hands']['l']['keys']=reach
   aim=[(0,-1.12,-.98,1.63,-.26,.55,1.28,37),(2.65,-1.03,-.83,1.57,-.365,.51,1.13,42),(4.42,-.726,-.53,1.411,-.13,.28,1.081,42),(7.6,-.48,-.64,1.437,.018,.261,1.031,46),(10.9,-.35,-.65,1.47,.15,.25,1.037,44),(13.1,-.25,-.53,1.47,.22,.38,1.16,42),(16,.21,-.74,1.53,.39,.85,1.34,36),(19,-.89,-1.07,1.56,-.27,.65,1.38,39)]
  else:
   a[who]=person([(0,-.303,.671,5),(2.3,-.312,.545,-4),(5.8,-.324,.537,-2),(8.2,-.33,.559,2),(11,-.31,.595,4),(16,-.315,.621,8),(19,-.307,.724,9)],.080)

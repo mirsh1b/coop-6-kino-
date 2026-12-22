@@ -23,13 +23,15 @@ const frame=(v,setup,seat,variant,t)=>{
   const m=v.m.motion(role,'office',setup,t,t,variant);q[role]=m;
   v.m.perform(a,m,{speaker:null,mouth:0},t,t,setup,variant);
  }
- v.m.cameraFor(v.cam,{actors:v.a},{role:seat,set:'office',setup,shotId:setup==='printer'?'E01.S01.P01':'E01.S01.P05',shotDurationMs:setup==='printer'?6600:10600},t,t);
+ v.m.cameraFor(v.cam,{actors:v.a},{role:seat,set:'office',setup,variant,shotId:setup==='printer'?'E01.S01.P01':'E01.S01.P05',shotDurationMs:setup==='printer'?6600:10600},t,t);
  v.cam.updateMatrixWorld();
  return q;
 };
-const markers=[['printer','denis',5.40,4.90,5.84],['exit','vera',4.20,3.70,4.76]];
+// A now releases the working latch and yields to the right jamb before its planted turn.
+const markers=[['printer','denis',5.40,4.90,5.84,['base']],['exit','vera',4.20,3.70,4.76,['B','C','D']],['exit','vera',5.49,4.71,6.28,['A']]];
 const results=[];
-for(const [setup,role,marker,lo,hi] of markers)for(const seat of ['denis','vera'])for(const variant of setup==='exit'?['A','B','C','D']:['base']){
+for(const [setup,role,marker,lo,hi,variants] of markers)for(const seat of ['denis','vera'])for(const variant of variants){
+ const sameHistoricMarks=prior && !(setup==='exit'&&variant==='A');
  let maxFeet=0,maxHands=0,maxYaw=0,maxPlantSlip=0,oriOnScreen=0,rootMotion=0,pivotFoot=0;
  let oldAt=null,afterAt=null,last=null;
  const take=(v,t)=>{
@@ -49,7 +51,7 @@ for(const [setup,role,marker,lo,hi] of markers)for(const seat of ['denis','vera'
    for(let i=0;i<2;i++)if(v[i])maxPlantSlip=Math.max(maxPlantSlip,last.f[i].anchor.distanceTo(cur.f[i].anchor));
   }
   if(Math.abs(cur.head.x)<1&&Math.abs(cur.head.y)<1&&cur.head.z>-1&&cur.head.z<1)oriOnScreen++;
-  if(prior){
+  if(sameHistoricMarks){
    const b=take(prior,t);
    rootMotion=Math.max(rootMotion,b.m.pos.distanceTo(cur.m.pos));
    assert.ok(b.c.distanceTo(cur.c)<1e-12&&b.q.angleTo(cur.q)<1e-7&&b.fov===cur.fov,'all camera parameters are unchanged');
@@ -62,7 +64,7 @@ for(const [setup,role,marker,lo,hi] of markers)for(const seat of ['denis','vera'
   last=cur;
  }
  afterAt=step(take(after,marker-1/60),take(after,marker));
- if(prior)oldAt=step(take(prior,marker-1/60),take(prior,marker));
+ if(sameHistoricMarks)oldAt=step(take(prior,marker-1/60),take(prior,marker));
  assert.ok(rootMotion<1e-12&&oriOnScreen>=10&&pivotFoot>=2);
  assert.ok(maxYaw<2.8&&maxFeet<.038&&maxHands<.023&&maxPlantSlip<.0085,
   JSON.stringify({setup,role,seat,variant,maxYaw,maxFeet,maxHands,maxPlantSlip}));
@@ -73,6 +75,7 @@ if(P)for(const set of ['office','square','location'])for(const setup of ['printe
  for(const role of ['denis','vera','anton','worker','major','lida','asya','nina','adulta','adultb','timur','archivist'])
  for(const variant of ['A','B','C','D','base'])for(let i=0;i<=100;i++){
   const t=i*.15;
+  if(set==='office'&&setup==='exit'&&variant==='A'&&['denis','vera'].includes(role))continue; // separately covered by the A latch/clearance test
   if(set==='office'&&((setup==='printer'&&role==='denis'&&t>=4.90&&t<5.84)||(setup==='exit'&&role==='vera'&&t>=3.70&&t<4.76)))continue;
   const a=H.motion(role,set,setup,t,t,variant),b=P.motion(role,set,setup,t,t,variant);
   assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)),'all other motion setups byte-identical');

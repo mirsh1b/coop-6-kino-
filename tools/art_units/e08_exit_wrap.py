@@ -17,6 +17,9 @@ def generate():
             # Preserve the entry and exit lens of the contiguous take. During the
             # settling beat move to an eye-level medium view; the original camera
             # cropped the forearm below the picture.
+            if variant=='r1':
+                from e08_r1_sleeve import frame_r1
+                frame_r1(clip,side)
             if variant=="r2":
                 vx, vy = [(-.67,1.99),(-2.15,1.97)][side]
                 for key in clip["camera"][1:-1]:

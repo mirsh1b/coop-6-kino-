@@ -1,5 +1,8 @@
 """Public receiving square and role-local details, built on the prior actual street set. Blender Z-up metres.
-blender -b -t 2 -P tools/art_support/e02_s03_props.py [-- SOURCE_ROOT]; no new external assets.
+Base export: blender -b -t 2 -P tools/art_support/e02_s03_props.py [-- SOURCE_ROOT]
+Then, from the project directory with Python + Pillow:
+PATROL_ASPHALT_SOURCE=/path/to/three/pinned/maps python tools/art_support/e02_street_depth.py
+The second pass embeds the local offline district dressing. Exact CC0 sources: art/sources/e02-street-asphalt.json.
 """
 from pathlib import Path
 import math,sys,struct,json

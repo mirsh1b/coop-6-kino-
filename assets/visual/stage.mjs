@@ -6,7 +6,7 @@ import * as T from './vendor/three.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial,rockerLight,isInteriorSet} from './look.mjs';
+import {lightProbe,finishMaterial,officeWindowMap,finishCoverMaterial,rockerLight,isInteriorSet,lightReturnRoom} from './look.mjs';
 // Production shot dressing is one optional, explicitly granted High GLB.
 // A world instance is not reusable across different authorized dressing.
 // Shared geometry caches still use the server's role-local stable keys.
@@ -42,6 +42,7 @@ function addLight(parent,kind,color,intensity,pos,target){
  return light;
 }
 function sceneLights(scene,ext,environment,mood){
+ if(mood==='inquiry'){lightReturnRoom(scene,environment);return;}
  if(mood==='blackout_court'){
   // Window/gate practicals are world-space KHR nodes in the authored High geometry.
   // Their visibility is evaluated from the film clock before every rendered frame.
@@ -245,9 +246,40 @@ function plantedTurn(from,to,t,start,finish,feet){
  return {pos:from.pos,yaw:ag,feet:steps,pelvis:mix(from.pelvis,to.pelvis,turn),
   turnArm:mix(Math.sin(from.travel/.93*2*PI),Math.sin(to.travel/.93*2*PI),turn)};
 }
+// Only the photographed A exit. The handle is already part of set01's moving
+// leaf: local centre (-1.07,-.078,.96) from the authored right-side hinge.
+// A real pull takes the latch off the stop; the leaf coasts after the release.
+const exitAApproach=curve([[.30,2.35],[.78,2.58],[1.24,2.89],[1.40,3.04],[1.61,3.26]]);
+const exitAYield=curve([[1.61,3.26],[1.51,3.02],[1.55,2.77],[1.80,2.51],[2.13,2.30],[2.51,2.13],[2.84,2.04]]);
+const exitAFollow=curve([[2.84,2.04],[2.63,2.22],[2.51,2.45],[2.49,2.90],[2.54,3.30],[2.60,3.78],[2.65,4.34]]);
+const exitATravel=(t,a,b)=>{const u=clamp((t-a)/(b-a)),r=.16;return u<r?u*u/(2*r*(1-r)):u>1-r?1-(1-u)*(1-u)/(2*r*(1-r)):(u-r/2)/(1-r);};
+const exitAClear=curve([[-1.69,1.11],[-1.14,.99],[-.05,.94],[.85,1.44],[1.75,2.36],[2.30,3.55],[2.31,4.19],[2.17,4.79],[2.13,5.18]]);
+function aDoorSwing(t){return H(t,1.6,3.6)*(1-H(t,9.45,10.6))*1.47;}
+function exitA(role,t){
+ if(role==='denis'){
+  const start=still(-1.69,1.11,.12);if(t<.35)return start;
+  if(t<1.46)return plantedTurn(start,footing(exitAClear,0),t,.35,1.46,[['l',.37,.85,.034],['r',.88,1.43,.037]]);
+  return footing(exitAClear,H(t,2.12,9.35));
+ }
+ if(role!=='vera')return null;
+ const approach=()=>footing(exitAApproach,1), yieldStart=()=>footing(exitAYield,0);
+ const m=t<.40?plantedTurn(still(.30,2.35,-.63),footing(exitAApproach,0),t,0,.4,[['r',.008,.18,.022],['l',.19,.395,.029]]):
+  t<1.6?footing(exitAApproach,exitATravel(t,.40,1.60)):
+  t<2.62?plantedTurn(approach(),yieldStart(),t,1.99,2.62,[['r',2.00,2.27,.030],['l',2.30,2.60,.035]]):
+  t<4.71?footing(exitAYield,exitATravel(t,2.62,4.71)):
+  t<6.28?plantedTurn(footing(exitAYield,1),footing(exitAFollow,0),t,4.71,6.28,[['r',4.73,5.35,.034],['l',5.38,6.24,.042]]):footing(exitAFollow,H(t,6.92,10.15));
+ const hold=H(t,.86,1.53)*(1-H(t,2.43,2.84));
+ if(hold>0){const release=H(t,2.02,2.43),rad=aDoorSwing(t),pivot=B(3.02,3.67,0);
+  const at=(x,y,z)=>B(x,y,z).applyAxisAngle(V(0,1,0),rad).add(pivot);
+  const v=at(-1.125-.47*release,-.112-.12*release,.972-.07*release);
+  m.elbows={l:at(-1.54,-.27,1.02)};m.drop=-.070*hold;m.spine=[.093*hold,0,0];
+  m.hands={l:{space:'world',values:[v.x,-v.z,v.y,hold],pad:'palm_locked',grip:hold*.58*(1-release)}};}
+ return m;
+}
 function motion(role,set,setup,t,st,variant){
  if(set==='office'){
   if(setup==='exit'){
+   if(variant==='A'){const authored=exitA(role,t);if(authored)return authored;}
    if(role==='denis')return footing(paths.exitD,H(t,2.2,8.0));
    if(role==='vera'){
     if(t<3.70)return footing(paths.exitV,H(t,.25,3.7));
@@ -454,7 +486,7 @@ function perform(a,m,ctx,t,st,setup,variant){
 }
 function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque;}});
+ const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return';}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -468,6 +500,39 @@ function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  paper.visible=false;paper.castShadow=true;scene.add(paper);
  return {scene,scenery,actors,n,paper,d,defaults,lightRig,portraitSurfaces:new Map()};
 }
+// A real return on this photographed leaf, not a painted line on its face.
+// The two links are rigid fixed-length bars in the horizontal plane. The
+// elbow follows the hinge movement; neither bar stretches on a seek/replay.
+function makeExitAFitting(door,stage){
+ const group=new T.Group(),leaf=new T.Group(),fixed=new T.Group();
+ group.name='e01_a_closer_links';leaf.name='e01_a_closer_case';fixed.name='e01_a_closer_shoe';
+ stage.add(group,fixed);door.add(leaf);
+ const zinc=new T.MeshStandardMaterial({color:0x626664,metalness:.70,roughness:.36});
+ const enamel=new T.MeshStandardMaterial({color:0x363d3e,metalness:.48,roughness:.47});
+ const grey=new T.MeshStandardMaterial({color:0xb0aaa0,metalness:.78,roughness:.36});
+ const stock=new T.BoxGeometry(1,1,1),round=new T.CylinderGeometry(1,1,1,12),unit=V(0,1,0);
+ const item=(parent,name,g,mat)=>{const n=new T.Mesh(g,mat);n.name=name;n.castShadow=n.receiveShadow=true;parent.add(n);return n;};
+ const box=(parent,name,p,size,mat)=>{const n=item(parent,name,stock,mat);n.position.copy(B(...p));n.scale.set(size[0],size[2],size[1]);return n;};
+ // The existing set's lever stays the only working grip. These two collars
+ // seat its spindle against the leaf instead of adding a second handle.
+ box(leaf,'e01_a_escutcheon',[-1.012,-.041,.957],[.054,.012,.124],zinc);
+ box(leaf,'e01_a_spindle',[-1.012,-.057,.960],[.041,.039,.037],grey);
+ box(leaf,'e01_a_closer_body',[-.372,-.065,2.018],[.254,.075,.079],enamel);
+ box(leaf,'e01_a_closer_plate',[-.373,-.041,2.013],[.292,.014,.101],zinc);
+ box(fixed,'e01_a_frame_bracket',[3.163,3.555,2.165],[.174,.070,.034],zinc);
+ const shoulder=item(group,'e01_a_closer_arm',stock,zinc),returnArm=item(group,'e01_a_closer_return',stock,grey),knuckle=item(group,'e01_a_closer_joint',round,enamel),pivot=item(group,'e01_a_closer_pin',round,grey);
+ const spindle=B(-.312,-.109,2.085),shoe=B(3.163,3.543,2.142), a=V(),b=V(),q=V(),u=V(),p=V(),axis=V();
+ const hinge=(n,from,to,w,h)=>{axis.subVectors(to,from);n.position.copy(from).lerp(to,.5);const length=axis.length();n.quaternion.setFromUnitVectors(unit,axis.multiplyScalar(1/length));n.scale.set(w,length,h);};
+ return {show(on){group.visible=leaf.visible=fixed.visible=on;if(!on)return;
+  a.copy(spindle);door.localToWorld(a);stage.worldToLocal(a);b.copy(shoe);
+  // The drop at the frame shoe belongs to the socket, not to the swinging links.
+  b.y=a.y;u.subVectors(b,a);const d=u.length();u.multiplyScalar(1/d);const L=.255,R=.300;
+  const t=(L*L-R*R+d*d)/(2*d);p.set(-u.z,0,u.x);q.copy(a).addScaledVector(u,t).addScaledVector(p,Math.sqrt(Math.max(0,L*L-t*t)));
+  hinge(shoulder,a,q,.020,.013);hinge(returnArm,q,b,.016,.010);
+  knuckle.position.copy(q);knuckle.scale.set(.020,.024,.020);pivot.position.copy(b);pivot.position.y=(a.y+shoe.y)/2;pivot.scale.set(.012,shoe.y-a.y,.012);
+ },dispose(){stock.dispose();round.dispose();for(const m of [zinc,enamel,grey])m.dispose();}};
+}
+
 function paperAndProps(w,d,t,st){
  const o=w.n;
  // A measured last-shift take moves the actual printer leaf itself. E01's fallback handoff must not spawn a duplicate sheet.
@@ -476,7 +541,11 @@ function paperAndProps(w,d,t,st){
  if(o.bluecopy){o.bluecopy.o.visible=d.variant==='C';if(o.bluecopy.o.visible){const f=blueFrame(t);o.bluecopy.o.position.copy(f.origin);o.bluecopy.o.quaternion.copy(f.q).multiply(o.bluecopy.q);}}
  if(o.reel){const v=d.variant==='D'?H(t,8.35,12.95):0;o.reel.o.position.copy(o.reel.p).add(B(-.65*v,.04*v,0));o.reel.o.quaternion.setFromAxisAngle(B(0,1,0),-1.60*v).multiply(o.reel.q);if(o.reelhandle)o.reelhandle.o.position.copy(o.reelhandle.p).add(B(-.65*v,.04*v,0));}
  if(o.reelfill)o.reelfill.o.visible=d.variant!=='D';
- if(o.door){let opening=d.setup==='exit'?H(t,1.6,3.6)*(1-H(t,9.45,10.6)):0;o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(opening*1.47);}
+ if(o.door){const active=d.set==='office'&&d.setup==='exit'&&d.shotId==='E01.S01.P05'&&d.variant==='A';
+  o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(d.setup==='exit'?aDoorSwing(t):0);
+  if(active&&!w.aFitting)w.aFitting=makeExitAFitting(o.door.o,w.scenery);
+  w.aFitting?.show(active);
+ }
  if(o.rail){o.rail.o.quaternion.copy(o.rail.q);}
  if(o.pool_cover){o.pool_cover.o.traverse(m=>{const map=m.morphTargetDictionary;if(map?.lift!==undefined){const held=['B','D'].includes(d.variant),amount=held?H(t,2.40,8.05):H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(held?.83:.28);m.morphTargetInfluences[map.loose]=(held?H(t,8.2,12.7):H(t,5,8))*(['D','C'].includes(d.variant)?.59:.15);}});}
  const office=d.set==='office',handover=st>=7.8&&d.setup!=='exit',kept=['A','B'].includes(d.variant),transfer=d.setup==='exit'&&(kept||t<1.6);
@@ -504,8 +573,15 @@ function cameraFor(cam,w,d,t,st){
  }else if(d.setup==='radio'){
   target=head('vera').sub(V(0,.11,0));pos=target.clone().add(V(-.67,.08,1.57));target.add(V(-.045,0,0));lens=51;
  }else if(d.setup==='exit'){
+  if(d.variant==='A'){
+   const dv=head('denis'),vv=head('vera'),cross=H(t,2.2,8.35);
+   pos=role==='denis'?B(-2.05,-1.55,1.43).lerp(B(1.25,-.72,1.62),cross):B(3.16,-1.17,1.54).lerp(B(3.14,.11,1.62),cross).lerp(B(1.94,.56,1.68),H(t,5.50,8.52));
+   target=role==='denis'?dv.clone().lerp(vv,.56):vv.clone().lerp(dv,.42);
+   target.y-=role==='denis'?.36:.32;lens=role==='denis'?32:mix(30,35,H(t,5.80,8.45));
+  }else{
   pos=role==='denis'?B(-1.36,-.45,1.57):B(3.00,-.41,1.53);
   target=B(mix(.09,2.35,H(t,.4,7.6)),mix(1.84,3.71,H(t,.8,8.0)),1.18);lens=role==='denis'?32:27;
+  }
  }else if(ext){
   if(d.variant==='C'){
    const f=blueFrame(t),worker=head('anton'),close=H(t,4.6,7.8),late=H(t,9.35,12.55);
@@ -580,5 +656,5 @@ export async function createStage(canvas){
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.aFitting?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }

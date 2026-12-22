@@ -27,7 +27,9 @@ for(const i of [3,4,5,6]){
    const q=motion.sample(h.keys,t);if(q[3]<.989)continue;const b=cast[r].bones,actual=W(b['hand_'+side]).lerp(W(b['middle_01_'+side]),.68),err=actual.distanceTo(B(...q));const id=r+':'+side;
    if(!rr.worst[id]||rr.worst[id].m<err)rr.worst[id]={m:round(err),t};rr.hands++;
    // Actual authored seam on the moving model, not just the IK target value.
-   let local=null;if(i===3 && (r==='adulta'||side==='l'))local=r==='adulta'?[.113,.029,-.066]:[-.115,.032,-.057];
+   // The sender now pushes with the deformed fingertips, not the anatomical palm center.
+   // test_e06_tablet_skin.mjs measures that real surface throughout approach, slide and release.
+   let local=null;if(i===3 && r==='adulta')local=[.113,.029,-.066];
    if(i===4||i===5)local=[r==='adultb'?.058:-.058,.025,.013];
    if(i===6&&side==='r'&&t<=10.25)local=[-.14,.010,-.139];
    if(local){const reached=p.localToWorld(new T.Vector3(...local)),gap=reached.distanceTo(actual);rr.edgeSamples=(rr.edgeSamples||0)+1;

@@ -69,6 +69,11 @@ def glassfile(p):
  for m in g['materials']:
   if m['name'] in ['fog','topglass']:
    m['alphaMode']='BLEND';m['doubleSided']=True;m['pbrMetallicRoughness']['baseColorFactor'][3]=.49 if m['name']=='fog' else .075
+   # These two station dressings use the native optical-glass name.
+   # The translucent low-alpha source used to be masked out by High.
+   # Leave the frosted privacy strip and other E09 sets untouched.
+   if m['name']=='topglass' and p.name in ('e09_accounts_d.glb','e09_accounts_v.glb'):
+    m['name']='clear_glass'
  g['buffers'][0]['byteLength']=len(b);q=align(js(g),b' ');p.write_bytes(struct.pack('<III',0x46546c67,2,28+len(q)+len(b))+struct.pack('<II',len(q),0x4e4f534a)+q+struct.pack('<II',len(b),0x004e4942)+b)
 def records(root):
  font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';bold=font.replace('.ttf','-Bold.ttf')
