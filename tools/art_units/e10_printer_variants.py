@@ -4,6 +4,7 @@ The repeated lens and room are intentional. The two viewers see one shared
 physical leaf. Only the resolved print and actually present performers load.
 """
 from pathlib import Path
+import json
 from math import cos, sin, pi
 from e02_street_reels import MODELS, hand, tr, write
 from e04_balance import bake
@@ -125,6 +126,21 @@ def create_loss(root=ROOT):
                 cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in cast],dressing={'model':mod},clip=clip)
     register(root,rows)
 
+def create_mutual(root=ROOT):
+    # Explicit migration of our four existing M rows. Unrelated or independently
+    # changed rows are not rewritten.
+    root=Path(root);shape(root)
+    path=root/'art/catalog.json';book=json.loads(path.read_bytes())
+    for e in PAPER:
+        key='E10.PR.M'+e;r=book['shots'][key]
+        mod=V+'e10_return_printer_ink'+('' if e=='A' else '_'+e.lower())+'.glb'
+        if r['model'] not in (V+'set01.glb',ROOM) or r['dressing']!={'model':mod} or r['clip']!=V+'clips/e10_final_printer_ma.json':
+            raise ValueError('conflicting mutual print '+key)
+        w=layer(e);tray(w);w.emit(root/mod);r['model']=ROOM
+    path.write_text(json.dumps(book,ensure_ascii=False,separators=(',',':'))+'\n')
+
 
 if __name__=='__main__':
-    create_loss()
+    import sys
+    if '--mutual' in sys.argv:create_mutual()
+    else:create_loss()

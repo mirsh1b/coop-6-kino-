@@ -10,7 +10,8 @@ const read=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 const src=read('assets/visual/stage.mjs').toString().replace(/(['"])\.\//g,'$1'+visual.href)
  +'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible,cameraFor,paperAndProps,sheetFrame};';
 const stage=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
-const specIds=['MA','DC','VD'],specs=specIds.map(id=>json('art/catalog.json').shots['E10.PR.'+id]),raw=specs.map(s=>json(s.clip));
+const book=json('art/catalog.json').shots,specIds=['MA','DC','VD','MA'];
+const specs=specIds.map((id,i)=>i===3?{...book['E10.PR.MA'],model:book['E01.S01.P01'].model}:book['E10.PR.'+id]),raw=specs.map(s=>json(s.clip));
 const c=raw.map(x=>readClip(x,stage.curve));
 const pos=(clip,k,t)=>sample(clip.props.get(k).transform,t),approach=(x,y,n,p)=>assert.ok(Math.abs(x-y)<=n,p+' '+x+' vs '+y);
 function meta(p){const b=read(p);return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));}
@@ -57,8 +58,8 @@ async function bench(i){
  return {pose,actors,backdrop,camera,target,w};
 }
 
-test('same canonical set, lens, lens axis, physical paper feed/pause; zero duplicate synthetic leaves',async()=>{
- const src=json('art/catalog.json').shots['E01.S01.P01'];assert.equal(src.model,specs[0].model);const set=await bench(0),ep01c=set.camera.clone(),leaf=set.backdrop.getObjectByName('sheet'),orig=leaf.position.clone();
+test('same office and lens, exact physical paper feed/pause; zero duplicate synthetic leaves',async()=>{
+ const src=json('art/catalog.json').shots['E01.S01.P01'];assert.equal(src.model,'assets/visual/set01.glb');assert.equal(specs[0].model,'assets/visual/e10_return_office.glb');const set=await bench(0),ep01c=set.camera.clone(),leaf=set.backdrop.getObjectByName('sheet'),orig=leaf.position.clone();
  stage.cameraFor(ep01c,set.w,{...src,role:'denis'},0,0);ep01c.updateMatrixWorld(true);const printed=set.backdrop.getObjectByName('final_form_ink');let past;
  for(const t of [0,.28,.32,1.4,3.8,4.35,6.6,7.6,8.2,12.0,20]){
   set.pose(t);assert.ok(!set.w.paper.visible&&leaf.visible&&printed.visible);assert.ok(set.camera.position.equals(ep01c.position));assert.ok(set.camera.quaternion.angleTo(ep01c.quaternion)<1e-6);assert.ok(Math.abs(set.camera.fov-ep01c.fov)<1.e-8);
@@ -115,11 +116,11 @@ test('real solo performance: correct empty seat, contacts, and visible resolved 
  console.log('solo contacts',proof);
 });
 test('scene-local real tray exposes the moving leaf without changing the lens or moving the chairs',async()=>{
- const stock=await bench(0),d=await bench(1),v=await bench(2),testTimes=[.50,1.4,2.4,4.35,7.44];
+ const stock=await bench(3),m=await bench(0),d=await bench(1),v=await bench(2),testTimes=[.50,1.4,2.4,4.35,7.44];
  const counts=[];
  for(const t of testTimes){
   const probes=[];
-  for(const b of [stock,d,v]){
+  for(const b of [stock,m,d,v]){
    b.pose(t,true);
    const p=b.backdrop.getObjectByName('sheet');
    let count=0;
@@ -134,10 +135,10 @@ test('scene-local real tray exposes the moving leaf without changing the lens or
   assert.equal(d.camera.fov,stock.camera.fov);assert.equal(v.camera.fov,stock.camera.fov);
   counts.push(probes);
  }
- console.log('visible sampled paper points, stock / D / V:',counts);
- assert.ok(counts.every(([off,b,c])=>off===0&&b>=10&&c>=10));
+ console.log('visible sampled paper points, stock / M / D / V:',counts);
+ assert.ok(counts.every(([off,a,b,c])=>off===0&&a>=10&&b>=10&&c>=10));
 });
 test('regression evidence: original machine hides the early output and the first visible edge does not pass acceptance',async()=>{
- const b=await bench(0),leaf=b.backdrop.getObjectByName('sheet');for(const t of [.32,4.35,7.44,9.3]){b.pose(t,true);assert.throws(()=>b.target(leaf.localToWorld(stage.B(.110,-.141,.00165)),'early physical lip',['sheet','final_form_ink']),/occluded by/);}
+ const b=await bench(3),leaf=b.backdrop.getObjectByName('sheet');for(const t of [.32,4.35,7.44,9.3]){b.pose(t,true);assert.throws(()=>b.target(leaf.localToWorld(stage.B(.110,-.141,.00165)),'early physical lip',['sheet','final_form_ink']),/occluded by/);}
  b.pose(293/30,true);b.target(leaf.localToWorld(stage.B(.110,-.141,.00165)),'first verified lip',['sheet','final_form_ink']);
 });

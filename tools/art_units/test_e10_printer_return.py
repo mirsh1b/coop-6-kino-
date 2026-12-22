@@ -22,7 +22,7 @@ class PrinterReturn(unittest.TestCase):
     grants=[];grant=lambda p:grants.append(p)or p
     x=self.c.project('E10.S07',r,w,{},grant);shots=x['shots'];self.assertEqual(len(shots),1)
     if shots[0]['id']=='E10.PR.MA':
-     self.assertIn(specific,grants);self.assertEqual(w['flags']['ending'],'A');self.assertTrue(w['flags']['bond.mutual']);self.assertEqual([a['uniformTier'] for a in shots[0]['visual']['cast']],['elite','elite']);self.assertEqual([s['atMs'] for s in x['cues']],[320,1400,7400]);self.assertEqual(shots[0]['durationMs'],20000);self.assertEqual(shots[0]['visual']['modelUrl'],'assets/visual/set01.glb')
+     self.assertIn(specific,grants);self.assertEqual(w['flags']['ending'],'A');self.assertTrue(w['flags']['bond.mutual']);self.assertEqual([a['uniformTier'] for a in shots[0]['visual']['cast']],['elite','elite']);self.assertEqual([s['atMs'] for s in x['cues']],[320,1400,7400]);self.assertEqual(shots[0]['durationMs'],20000);self.assertEqual(shots[0]['visual']['modelUrl'],'assets/visual/e10_return_office.glb')
     else:
      self.assertNotIn(specific,grants)
      if not shots[0]['id'].startswith('E10.PR.M'):self.assertNotIn('assets/visual/clips/e10_final_printer_ma.json',grants)
