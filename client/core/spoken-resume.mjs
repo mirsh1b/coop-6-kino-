@@ -17,7 +17,7 @@ export function spokenResume(old,s,mark,mixer,target){
  // upcoming voice the retained host hold must precede its start exactly.
  if(prior>0&&(floor<=0||Math.abs(prior-floor)>24)||prior===0&&floor!==0)return null;
  if(mixer.nodes?.get(key)?.source)return null;
- const keep=Math.max(edge,c.atMs+floor),full=Math.min(c.durationMs,file.duration*1000);
+ const keep=Math.max(edge,c.atMs+floor),full=Math.min(c.durationMs,file.duration*1000-Math.max(0,c.sampleOffsetMs||0));
  if(!Number.isFinite(keep)||keep>=target||keep>=c.atMs+full)return null;
  // Reserve maximum ordinary clock catch-up and a frame around the whole
  // remaining original 1x voice. Never push it into another finite cue/edit.

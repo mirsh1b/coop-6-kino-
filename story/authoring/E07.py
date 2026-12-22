@@ -5,6 +5,7 @@ ROOT=pathlib.Path(__file__).resolve().parents[1]
 def build():
     b=Episode(7);ID=b.sid
     s=b.scene(1,'Сбор перед выездом',42)
+    s['soundEdit']={'preset': 'training-room-radio-v1', 'splitMs': 5600, 'dispatchAtMs': 10073, 'responseAtMs': 15773, 'returnAtMs': 28095}
     with (ROOT/'production/lines-E01-pilot.tsv').open(encoding='utf-8',newline='') as f:early={r['id']:r for r in csv.DictReader(f,delimiter='\t')}
     for i,tag in enumerate('ABCD'):
         d=1+i//2;v=1+i%2;cond=F('opening.publicClip',tag)

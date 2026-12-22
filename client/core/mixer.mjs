@@ -148,7 +148,8 @@ export class SceneMixer {
     const now=this.context.currentTime; let talk=false;
     for(const c of this.cues){
       const file=this.cache.get(c.url); if(!file) continue;
-      const looping=!!(c.loop&&c.fxId&&c.bus==='ambience');const full=looping?c.durationMs:Math.min(file.buffer.duration*1000,c.durationMs||Infinity);
+      const from=Math.max(0,c.sampleOffsetMs||0)/1000; // authorized sub-window of this same original recording
+      const looping=!!(c.loop&&c.fxId&&c.bus==='ambience');const full=looping?c.durationMs:Math.min((file.buffer.duration-from)*1000,c.durationMs||Infinity);
       const limit=Math.min(full,edge-c.atMs);if(limit<=0) continue;
       // Do not bend the pitch of spoken words in response to LAN jitter.
       const audioRate=c.bus==='ambience'?speed:1;
@@ -171,7 +172,7 @@ export class SceneMixer {
       source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n){n.source=null;this.remember(key,n,this.context.currentTime,true);
         if(n.speechStop!=null&&n.speechStop<n.speechEnd){this.nodes.delete(key);this.speechMiss=true;}}};
       if(looping){source.loop=true;source.start(now+pre+delay,offset%file.buffer.duration);source.stop(now+pre+delay+Math.max(0,limit/1000-offset)/audioRate);}
-      else{source.start(now+pre+delay,offset,Math.max(0,limit/1000-offset));
+      else{source.start(now+pre+delay,from+offset,Math.max(0,limit/1000-offset));
         if(speechLease){n.speechEnd=n.when+n.limit-n.offset;this.setSpeechStop(n);}}
     }
     if(this.ducked!==talk){this.ducked=talk;this.applyGain('ambience',talk?.035:.22);}
@@ -188,7 +189,7 @@ export class SceneMixer {
       if(offset>=n.limit||!hasSpeechAt(c,offset*1000))continue;
       if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=offset*c.envelopeHz,k=Math.floor(ix),f=ix-k;
         return {speaker:c.speaker,mouth:clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1)};}
-      const file=this.cache.get(c.url);if(!file)continue;const ix=offset*1000/file.stepMs,k=Math.floor(ix),f=ix-k;
+      const file=this.cache.get(c.url);if(!file)continue;const ix=(offset*1000+Math.max(0,c.sampleOffsetMs||0))/file.stepMs,k=Math.floor(ix),f=ix-k;
       return {speaker:c.speaker,mouth:(file.bins[k]||0)*(1-f)+(file.bins[k+1]||0)*f};
     } return {speaker:null,mouth:0};
   }

@@ -8,6 +8,7 @@ from pathlib import Path
 from server.court_surround import city_for
 from server.e06_shoreline import shoreline_cut
 from .e09_return_lamp import return_lamp
+from .training_radio import edit_training
 from server.e08_wrap_exit import wrap_exit
 
 from .catalog_files import _object_file, _path_below, _load_visual_units, load_campaign
@@ -488,6 +489,9 @@ class Campaign:
             cue = self._cue(raw, world, grant, scene["durationMs"], has_take=bool(take))
             if cue:
                 cues.append(cue)
+        if (scene_id == "E07.S01" and world["flags"].get("edit.trainingRadioV1") is True
+                and scene.get("soundEdit", {}).get("preset") == "training-room-radio-v1"):
+            cues = edit_training(cues, scene["soundEdit"])
         switches=[c for c in cues if c.get("bedSwitch")]
         if switches and (len(switches)!=1 or len([c for c in cues if c.get("holdBed") and c.get("atMs")==0])!=1):
             raise StoryError("one timed bed change must follow one authorized starting bed")

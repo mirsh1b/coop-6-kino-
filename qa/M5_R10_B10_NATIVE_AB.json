@@ -1,0 +1,237 @@
+{
+  "purpose": "Audio montage after an authentic frozen picture. Real protocol + own original High capture, not a sound-quality or complete scene acceptance.",
+  "base": "b21e24a11f91c542923331931b45600269398202",
+  "localCandidate": "ec05d131f13861617dc39f839ebc8885a49fc428",
+  "scene": "E07.S01",
+  "recipe": "d",
+  "actualArchiveVariant": "A/P30",
+  "requestedCamera": "two separately authenticated native High clients; 960x540, Mesa software, sound from game only, original normal rate, no microphone, no player screen outside game",
+  "article": "No new recorded voice, line or permission. Same 42,000ms, original public footage, original choice preceding and following this scene. Prior started checkpoint retains prior editorial order; newly entered sessions use the new order. Scope: only recognition/montage on the actually observed A/P30, not the other three live variants.",
+  "checks": {
+    "A": {
+      "build": "b21e24a11f91c542923331931b45600269398202",
+      "sceneWallSeconds": 78.74,
+      "coordinatedHoldWallSeconds": 24.51,
+      "rolesLeftTarget": true,
+      "decisions": {
+        "E07.C01": {
+          "vera": "V1",
+          "denis": "D1"
+        }
+      },
+      "JSerrorCount": 0,
+      "seats": {
+        "denis": {
+          "viewportSHA256": "10c1a369bfc4f2a7325b8b311712e916c45822c034862b75853448c03621b67b",
+          "gameMixSHA256": "f067da5ef09cb557ad4bf1d2cf2b04ed848f6ef10f3f66ec08cc9c4c056480a8",
+          "endACKms": 42000,
+          "audioChunks": 113,
+          "lostAudioChunks": 0,
+          "clippedAudioSamples": [
+            0,
+            0
+          ],
+          "peak": [
+            0.68497,
+            0.68497
+          ],
+          "anchors": {
+            "E01.L006": [
+              9,
+              9
+            ],
+            "E01.L008": [
+              8,
+              8
+            ],
+            "E07.L001": [
+              23,
+              23
+            ],
+            "E07.L002": [
+              21,
+              21
+            ],
+            "E07.L003": [
+              18,
+              18
+            ]
+          },
+          "observedFrozenFramePTS": 59.12,
+          "observedFrozenFrameReceiptMs": 14487,
+          "reactionWaveformVsAlreadyFrozenFrameMs": -23544,
+          "timeMeaning": "Difference of recorder-clock original-source fit and the clock burned into this ALREADY visible selected frame. Not first transition, calibrated device latency or lip-sync accuracy."
+        },
+        "vera": {
+          "viewportSHA256": "0f686f26a7b3a9647270c73ba1b2503a9b560217d5c04267ce78e249bc91d819",
+          "gameMixSHA256": "802127877a40ceecaa52aeb705f8671fbacbc56f0a72e40992e3735ea36b4aa9",
+          "endACKms": 42000,
+          "audioChunks": 111,
+          "lostAudioChunks": 0,
+          "clippedAudioSamples": [
+            0,
+            0
+          ],
+          "peak": [
+            0.70354,
+            0.70354
+          ],
+          "anchors": {
+            "E01.L006": [
+              9,
+              9
+            ],
+            "E01.L008": [
+              8,
+              8
+            ],
+            "E07.L001": [
+              23,
+              23
+            ],
+            "E07.L002": [
+              21,
+              21
+            ],
+            "E07.L003": [
+              18,
+              18
+            ]
+          },
+          "observedFrozenFramePTS": 58.56,
+          "observedFrozenFrameReceiptMs": 14217,
+          "reactionWaveformVsAlreadyFrozenFrameMs": -23222,
+          "timeMeaning": "Difference of recorder-clock original-source fit and the clock burned into this ALREADY visible selected frame. Not first transition, calibrated device latency or lip-sync accuracy."
+        }
+      }
+    },
+    "B": {
+      "build": "ec05d131f13861617dc39f839ebc8885a49fc428",
+      "sceneWallSeconds": 70.34,
+      "coordinatedHoldWallSeconds": 18.35,
+      "rolesLeftTarget": true,
+      "decisions": {
+        "E07.C01": {
+          "vera": "V1",
+          "denis": "D1"
+        }
+      },
+      "JSerrorCount": 0,
+      "seats": {
+        "denis": {
+          "viewportSHA256": "e51acdce6d3be139ea726ec738cb14d596aef869cf02e5a9ca67f654d77b5b0d",
+          "gameMixSHA256": "c631f4e28c88bc7eea92cc16fd6c8a4406448ff3c92edbc9c3fad27bcd997656",
+          "endACKms": 42000,
+          "audioChunks": 103,
+          "lostAudioChunks": 0,
+          "clippedAudioSamples": [
+            0,
+            0
+          ],
+          "peak": [
+            0.6861,
+            0.6861
+          ],
+          "anchors": {
+            "E01.L006": [
+              9,
+              9
+            ],
+            "E01.L008": [
+              8,
+              8
+            ],
+            "E07.L001": [
+              23,
+              23
+            ],
+            "E07.L002": [
+              21,
+              21
+            ],
+            "E07.L003": [
+              18,
+              18
+            ]
+          },
+          "observedFrozenFramePTS": 55.96,
+          "observedFrozenFrameReceiptMs": 14207,
+          "reactionWaveformVsAlreadyFrozenFrameMs": 1340,
+          "timeMeaning": "Difference of recorder-clock original-source fit and the clock burned into this ALREADY visible selected frame. Not first transition, calibrated device latency or lip-sync accuracy."
+        },
+        "vera": {
+          "viewportSHA256": "cd8b93f41d77d48427588ad34a376caf69dc320fb6c1f1f08c761a6d3379a541",
+          "gameMixSHA256": "f3b8fb27008dbf65fe7af6a30c6de2f7aebbc575df19e5ea4d304d90650d1eab",
+          "endACKms": 42000,
+          "audioChunks": 101,
+          "lostAudioChunks": 0,
+          "clippedAudioSamples": [
+            0,
+            0
+          ],
+          "peak": [
+            0.69353,
+            0.69353
+          ],
+          "anchors": {
+            "E01.L006": [
+              9,
+              9
+            ],
+            "E01.L008": [
+              8,
+              8
+            ],
+            "E07.L001": [
+              23,
+              23
+            ],
+            "E07.L002": [
+              21,
+              21
+            ],
+            "E07.L003": [
+              18,
+              18
+            ]
+          },
+          "observedFrozenFramePTS": 54.32,
+          "observedFrozenFrameReceiptMs": 14122,
+          "reactionWaveformVsAlreadyFrozenFrameMs": 1352,
+          "timeMeaning": "Difference of recorder-clock original-source fit and the clock burned into this ALREADY visible selected frame. Not first transition, calibrated device latency or lip-sync accuracy."
+        }
+      }
+    }
+  },
+  "control": {
+    "fourArchiveVariantsTwoSeatsTwoEditions": 16,
+    "nativeRestorations": 12,
+    "restoredSeatChecks": 24,
+    "clientMixerAndRecoveryChecks": 29,
+    "originalRadio": "d124124cfbf6c6f48f15f0b0fad3b269a803cf8028b0d659e0db4794d321340a",
+    "reassembledDecodedMaster": "64910abc749f423277703c8afab3f96d9be83c87f4a77f00fdde2073999b3c54",
+    "partitionOfOriginalSampleStream": {
+      "rateHz": 48000,
+      "splitAt": 268800,
+      "peakIn100msWindowDbfs": -90.74
+    },
+    "unchangedDisposition": "Original 10.699s radio sample stream is partitioned once without loss, same speed/actual source, separate captions and jaw windows. Previous editions already in this scene keep their original sequence and timeline, no forced migration. Both branch lists intact."
+  },
+  "visualReview": {
+    "denis": {
+      "assessor": "M5",
+      "A": "Modern reaction caption visible while archival footage remains fullscreen.",
+      "B": "Original PTS54.80 and 55.96 already show the physical projector and two facing observers; a raised bent arm toward the projection precedes the reaction caption and later turn. Current transmission is labelled radio. Reaction first stable waveform occurs about 1.34s after a definitely frozen frame on the same seat; not sample-accurate picture/audio calibration."
+    },
+    "vera": {
+      "assessor": "M3 (independent)",
+      "A": "Physical archival projection and direction of the raised forearm clear near original PTS60.08; early current reply still starts during the archival run.",
+      "B": "The same pose changes from fullscreen archive to the physical projection with two observers. Between PTS54.96 and 55.44 the bent arm gestures towards the picture; by 59.08 the partner turns away. The labelled radio precedes the visible change to the listener’s own caption; its small prefix could be missed. No claim of contact or fluidity between sampled pictures."
+    }
+  },
+  "limits": [
+    "Only the actual d route (archive A/P30) was seen in native A/B; B/C/D archive selections tested only on both route projections.",
+    "Source matching is not artistic listening. No complete artistic release. Software stand held 24.51s A and 18.35s B.",
+    "Old saves already in the middle of this scene deliberately retain the earlier ordering; normal canonical routes and saves before the transfer receive the new edit."
+  ]
+}

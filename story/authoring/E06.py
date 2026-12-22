@@ -131,6 +131,6 @@ def build():
     b.say(s,19.5,55,'lida','Новая калитка есть на фотографии, не в проверенном плане. В темноте никто не должен считать её известной.','both','radio',when=F('map.checked',False))
     b.say(s,30,56,'vera','Сохрани оба канала. То, что не вошло в мой кадр, не перестало от этого происходить.')
     b.fx(s,34,21)  # Civilian ferry recedes under the end of the shared line.
-    s['outcomes']=[route('E07.S01')];s['edit']={'action':[[15000,39000]],'decisionAction':False}
+    s['outcomes']=[route('E07.S01',eff=effect({'edit.trainingRadioV1':True}))];s['edit']={'action':[[15000,39000]],'decisionAction':False}
     return b
 if __name__=="__main__":build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)

@@ -5,6 +5,13 @@
       "id": "E07.S01",
       "chapter": "E07",
       "title": "Сбор перед выездом",
+      "soundEdit": {
+        "preset": "training-room-radio-v1",
+        "splitMs": 5600,
+        "dispatchAtMs": 10073,
+        "responseAtMs": 15773,
+        "returnAtMs": 28095
+      },
       "durationMs": 42000,
       "shots": [
         {
