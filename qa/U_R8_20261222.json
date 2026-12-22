@@ -11,7 +11,8 @@
     "fixedCutoffExtension": [
       "2026-12-22T03:34:40Z",
       "2026-12-22T04:00:00Z"
-    ]
+    ],
+    "latestApprovedAbsoluteCutoff": "2026-12-22T04:40:00Z"
   },
   "meaning": "Independent role render, microphone-free in-game native capture and playback receipts. No subjective audio verdict, visual certification, Windows physical-link claim or archive delivery.",
   "ordinaryRouteSuite": [
