@@ -20,8 +20,8 @@ class TestActors(unittest.TestCase):
     self.assertTrue({'head','hand_l','hand_r','foot_l','foot_r','spine_03','calf_l','calf_r'}<=labels)
     self.assertGreaterEqual(len(j['skins'][0]['joints']),50)
     duty=key in ('actor01','actor02','actor05','actor06','actor07','actor08','actor10','actor11')
-    # Original render inputs plus the two explicit fitted wardrobe additions.
-    extra={'actor01':4,'actor09':2}.get(key,0)
+    # Fixed High pilot map additions, not an allowance for arbitrary growth.
+    extra={'actor01':11,'actor08':6,'actor09':6,'actor15':4}.get(key,0)
     self.assertEqual(len(j['images']),(14 if key in ('actor01','actor02') else 8 if duty else 7)+extra)
     if key in ('actor01','actor02'):
      for tier in ('trainee','patrol','elite'):self.assertGreaterEqual(sum(o.startswith('Kit_'+tier+'_') for o in labels),6)
