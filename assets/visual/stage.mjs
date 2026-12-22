@@ -307,6 +307,35 @@ function soleContact(a){const geom=a.shadow.geometry,pos=geom.attributes.positio
  for(let i=0;i<2;i++){const foot=world(a.bones['foot_'+(i?'r':'l')]),rise=Math.max(0,foot.y-.076),v=a.group.worldToLocal(foot);
   write(i+1,v.x,v.z+.049,.094+rise*.16,.169+rise*.14,Math.max(.18,.93-rise*5.7),.024);}
  pos.needsUpdate=true;col.needsUpdate=true;}
+// Only the documented witness in E09.S05: resolve the physical cushion from
+// its real, already granted dressing once per loaded room. No runtime scene
+// with a different chair/actor/clip acquires this corrective performance.
+function bindThresholdCushion(scenery,a,id){
+ if(a?.role!=='adultb'||!/^E09\.S05\.P(?:0[1-9]|10)$/.test(id||''))return;
+ const room=scenery.getObjectByName('press_quiet_room');if(!room)return;
+ room.updateWorldMatrix(true,true);
+ const ray=new T.Raycaster(B(4.63,-3,1),V(0,-1,0),0,.68);
+ const hit=ray.intersectObject(room,true).find(s=>{
+  const m=Array.isArray(s.object.material)?s.object.material[s.face.materialIndex]:s.object.material;
+  return m?.name==='felt'&&s.point.y>=.455&&s.point.y<=.505;
+ });if(!hit)return;
+ a.group.updateMatrixWorld(true);
+ a.thresholdCushion={x:hit.point.x,z:hit.point.z,top:hit.point.y,restHip:world(a.bones.pelvis).y};
+}
+function thresholdSeatFit(a,m){
+ const c=a.thresholdCushion;if(!c||!m.feet?.l||!m.feet?.r||m.visible===false)return null;
+ const deep=H(-(m.drop||0),.32,.42),r=Math.hypot(m.pos.x-c.x,m.pos.z-c.z);if(!deep||r>.16)return null;
+ const up=(c.top+.124-c.restHip-(m.pelvis||0)-(m.drop||0))*deep;
+ const advance=.110*deep;
+ const f=V(Math.sin(m.yaw),0,Math.cos(m.yaw)),feet={};
+ for(const [side,d]of [['l',.306],['r',.332]]){
+  const v=m.feet[side].clone(),reach=(v.x-m.pos.x)*f.x+(v.z-m.pos.z)*f.z;
+  // A planted shoe already in front is not pulled back. Only feet beneath
+  // the missing standing mark move forward; floor height remains authored.
+  if(reach<d+advance)v.addScaledVector(f,Math.max(0,d+advance-reach)*deep);
+  feet[side]=v;
+ }return{up,feet,forward:f,advance};
+}
 function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
 function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;const inYard=setup==='square-left'||setup==='square-right',fabric=inYard&&((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role)));if(fabric){m.drop=-.28*H(t,.35,2.3)+.19*H(t,3.9,8.9);m.spine=[.32*H(t,.3,2.4)-.15*H(t,5,9),0,0];}
@@ -316,7 +345,8 @@ function perform(a,m,ctx,t,st,setup,variant){
  if(m.heldPhase!==undefined){st=m.heldPhase;t=m.heldPhase;ctx={...ctx,waiting:false,speaker:null,mouth:0};}
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
  const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
- mesh.position.y=(m.pelvis||0)+(m.drop||0)+.0018*Math.sin(1.7*clock+ph);
+ const chair=thresholdSeatFit(a,m);if(chair){group.position.addScaledVector(chair.forward,chair.advance);group.updateMatrixWorld(true);}
+ mesh.position.y=(m.pelvis||0)+(m.drop||0)+(chair?.up||0)+.0018*Math.sin(1.7*clock+ph);
  b.spine_02.rotateX(breathing);b.head.rotateY(.044*Math.sin(clock*.41+ph));
  b.neck_01.rotateX(.035*Math.sin(clock*.47+ph));b.head.rotateZ(.019*Math.sin(clock*.62+ph));
  // Look before the reaching hand moves.
@@ -345,7 +375,7 @@ function perform(a,m,ctx,t,st,setup,variant){
  const liftRadio=useRadio?H(st,6.20,8.35)*(1-H(st,14.20,16.65)):0;
  for(let i=0;i<2;i++){
   const s=legNames[i],sign=i===0?1:-1;
-  let to=m.feet?.[s]||local(sign*.139,.075,.035*(i===0?-1:1));
+  let to=chair?.feet[s]||m.feet?.[s]||local(sign*.139,.075,.035*(i===0?-1:1));
   const baseline=frame(b['foot_'+s]);solve(b['thigh_'+s],b['calf_'+s],b['foot_'+s],to,local(sign*.16,.53,.45));
   b['foot_'+s].quaternion.copy(frame(b['foot_'+s].parent).invert().multiply(baseline));b['foot_'+s].updateWorldMatrix(true,true);
  }
@@ -434,6 +464,7 @@ function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null,surr
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
+ bindThresholdCushion(scenery,actors.adultb,d.shotId);
  // Three updates the entire world matrix tree before onBeforeRender, then
  // checks this bounded skin independently in the colour and shadow passes.
  const boundCrowd=bindCrowdFrusta(T,Object.values(actors));if(boundCrowd)scene.onBeforeRender=boundCrowd;

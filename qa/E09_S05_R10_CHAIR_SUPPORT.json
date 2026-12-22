@@ -1,0 +1,22 @@
+{
+  "cases": 20,
+  "pelvisRange": [
+    0.6027223235031283,
+    0.6061331503358156
+  ],
+  "minPelvisGarment": 0.493361691612881,
+  "minimumThighGarment": 0.4688111918362876,
+  "minimumContactVertices": 31,
+  "spineInside": 0,
+  "scene": "E09.S05",
+  "source": "Actual native D/P01 and V/P04 at +2.4 s before and after the single scoped lower-body fix on the separately corrected witness arms. Same actor, camera, environment, timings, authentic authored costume and actual measured room furniture. Camera A and B incomplete artistic acceptance.",
+  "gate": "Only the adultb model within 0.16 m of the physical felt cushion, only E09.S05.P01–P10, only a fully authored deep seat. No toe raise, save/model/cast changes or replacement animations. A standing/walking performer or headquarter without this furniture is not changed. The preceding E09.S04 is intentionally not certified or modified here.",
+  "boneBeforeMeters": {
+    "pelvis": 0.346,
+    "spine2": 0.479,
+    "cushionTop": 0.4805
+  },
+  "previousCloth": "In the fixed P01 source, 106 spine_01 and 10 spine_02 garment vertices lay inside the 7.1 cm thick cushion; after, none. At least 31 pelvis/thigh fabric samples lie within 12 mm of the top in each of 20 separate instants. Small soft-seat compression is expected.",
+  "render": "At +2.4 s the slab does not pass through the waist. Knees are forward of the leading edge and the shoes are on the floor; upper limb is M5-R10-06, not claimed by this fix.",
+  "acceptance": false
+}
