@@ -21,6 +21,11 @@ class InstallationPolicy(unittest.TestCase):
     def test_complete_composition(self):
         installed_layout(names(),CAMPAIGN,lambda p:PTH)
         self.assertIn('licenses/sources/scene-modules.json',NOTICES.values())
+    def test_absent_stage_submodule_invalidates_even_a_self_consistent_manifest(self):
+        for name in ("assets/visual/stage_space.mjs", "assets/visual/stage_lighting.mjs"):
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                game_layout(names()-{name}, CAMPAIGN)
+
     def test_missing_game_component_or_referenced_episode(self):
         for name in ['audio/catalog.json','story/episodes/E01.json','server/playback_clock.py','server/seat_projection.py','client/app.mjs','client/ui.css']:
             with self.subTest(name=name),self.assertRaises(ValueError):

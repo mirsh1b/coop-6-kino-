@@ -398,6 +398,17 @@ class Transport(unittest.TestCase):
         success=p.getresponse();payload=json.loads(success.read())
         self.assertEqual(success.status,200);self.assertTrue(payload["self"]["manualPause"])
 
+    def test_split_stage_modules_use_javascript_mime_and_exact_names(self):
+        target = self.root / "assets/visual"
+        target.mkdir(exist_ok=True)
+        for name in ("stage_space.mjs", "stage_lighting.mjs"):
+            (target/name).write_text("export const example = 1;")
+            status, data, headers = self.clients["denis"].call("/assets/visual/"+name, raw=True)
+            self.assertEqual((status, data), (200, b"export const example = 1;"))
+            self.assertEqual(headers["Content-Type"].split(";")[0], "text/javascript")
+        (target/"stage_notes.mjs").write_text("not public")
+        self.assertNotEqual(self.clients["denis"].call("/assets/visual/stage_notes.mjs", raw=True)[0], 200)
+
     def test_only_named_visual_modules_are_public(self):
         target=self.root/"assets/visual";target.mkdir(exist_ok=True)
         for name in ("look.mjs","skin_frusta.mjs","reading_box_surface.mjs","station_copy_annex.mjs","private.mjs"):(target/name).write_text("export const test = true;")
