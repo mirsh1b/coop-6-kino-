@@ -10,7 +10,7 @@ const read=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 const src=read('assets/visual/stage.mjs').toString().replace(/(['"])\.\//g,'$1'+visual.href)
  +'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible,cameraFor,paperAndProps,sheetFrame};';
 const stage=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
-const book=json('art/catalog.json').shots,specIds=['MA','DC','VD','MA','HHA','HDA','HVA'];
+const book=json('art/catalog.json').shots,specIds=['MA','DC','VD','MA','HHA','HDA','HVA','FA','XA','PA'];
 const specs=specIds.map((id,i)=>i===3?{...book['E10.PR.MA'],model:book['E01.S01.P01'].model}:book['E10.PR.'+id]),raw=specs.map(s=>json(s.clip));
 const c=raw.map(x=>readClip(x,stage.curve));
 const pos=(clip,k,t)=>sample(clip.props.get(k).transform,t),approach=(x,y,n,p)=>assert.ok(Math.abs(x-y)<=n,p+' '+x+' vs '+y);
@@ -146,6 +146,49 @@ test('remote routes use the actual empty places, visible receivers and physical 
   proof[kind]={n,max,worst,clear};
   console.log('remote contact',kind,proof[kind]);
   assert.ok(n>90&&max<.040&&clear>=3,JSON.stringify(proof));
+ }
+});
+test('three other healthy outcomes: tea handoff, untouched tray, and journal/date contact',async()=>{
+ const friend=await bench(7),space=await bench(8),clerk=await bench(9);
+ const cup=friend.backdrop.getObjectByName('return_blue_cup');
+ const record=clerk.backdrop.getObjectByName('return_case_ledger'),stamp=clerk.backdrop.getObjectByName('return_work_stamp'),date=clerk.backdrop.getObjectByName('return_work_date');
+ const contact={};
+ function check(b,idx,role,side,node,off,kind){
+  const rig=c[idx].actors.get(role),pTrack=rig.hands[side].keys;
+  let n=0,max=0,worst=0;
+  for(let i=0;i<=160;i++){
+   const t=i/8;b.pose(t);if(sample(pTrack,t)[3]<.996)continue;
+   const q=node.localToWorld(stage.B(...off)),gap=palm(b.actors[role],side).distanceTo(q);
+   n++;if(gap>max){max=gap;worst=t;}
+  }
+  contact[kind]={n,max,worst};
+ }
+ check(friend,7,'denis','r',cup,[.063,0,.049],'teaOffer');
+ check(friend,7,'vera','l',cup,[-.034,0,.043],'teaReceive');
+ check(clerk,9,'vera','r',record,[.086,.028,0],'ledger');
+ check(clerk,9,'vera','l',stamp,[0,0,.090],'dateStamp');
+ console.log('healthy extra contacts',contact);
+ for(const d of Object.values(contact))assert.ok(d.n>24&&d.max<.037,JSON.stringify(contact));
+ friend.pose(7.85);assert.ok(palm(friend.actors.denis,'r').distanceTo(palm(friend.actors.vera,'l'))>.075);
+ assert.notDeepEqual(raw[7].actors.vera.root,raw[0].actors.vera.root);
+ const distance=t=>{space.pose(t);return space.actors.denis.group.position.distanceTo(space.actors.vera.group.position)};
+ assert.ok(distance(15)>1.4&&distance(15)>distance(0)+.20);
+ assert.ok(!c[8].actors.get('vera').hands?.r);
+ space.pose(4.35);const leaf=space.backdrop.getObjectByName('sheet'),fixed=leaf.position.clone();
+ space.pose(20);assert.ok(fixed.distanceTo(leaf.position)<1e-8);
+ clerk.pose(14.4);assert.ok(!date.visible);
+ const doc=clerk.backdrop.getObjectByName('sheet');
+ clerk.pose(16.27);assert.ok(date.visible);
+ assert.ok(Math.abs(doc.position.y-(record.position.y+.019))<.003);
+ const goals=[[friend,cup,[0,0,.082],7.85,'tea'],[clerk,record,[-.114,-.15,.016],12.2,'ledger'],[clerk,stamp,[0,0,.073],15.8,'stamp']];
+ for(const [b,o,off,t,label] of goals){
+  let seen=0;
+  for(const z of [t-.8,t,t+.8]){
+   b.pose(z,true);
+   const p=o.localToWorld(stage.B(...off));
+   try{b.target(p,label+' '+z,[o.name]);seen++;}catch(e){console.log(e.message.split('\n')[0]);}
+  }
+  assert.ok(seen>=2,label+' visible '+seen);
  }
 });
 test('scene-local real tray exposes the moving leaf without changing the lens or moving the chairs',async()=>{

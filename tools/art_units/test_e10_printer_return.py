@@ -103,4 +103,25 @@ class PrinterReturn(unittest.TestCase):
       self.assertEqual(out['cues'][-1]['bus'],'radio')
       self.assertEqual(set(p for p in grants if 'e10_return_printer_'in p),{f'assets/visual/e10_return_printer_{key.lower()}.glb'})
      self.assertEqual(self.c.transition('E10.S07',w,{}),'E10.S08')
+ def test_other_healthy_outcomes_are_naturally_reachable(self):
+  from tools.qa.checkpoint_preflight import _prefix
+  pair=lambda d,v:{'denis':d,'vera':v}
+  base=json.loads((ROOT/'story/tests/routes/a.json').read_bytes())
+  finals={'A':(('D2','V1'),('D2','V1')),'B':(('D1','V1'),('D2','V2')),
+          'C':(('D1','V1'),('D1','V1')),'D':(('D1','V1'),('D1','V3'))}
+  for label,friend in [('F',('D1','V1')),('X',('D2','V2')),('P',('D1','V2'))]:
+   for ending,(record,vote)in finals.items():
+    route={**base,'E03.C04':pair('D2','V1'),'E07.C04':pair(*friend),'E10.C02':pair(*record),'E10.C04':pair(*vote)}
+    for old in (False,True):
+     w,_,elapsed=_prefix(self.c,route,'E10.S07',extended_cut=old)
+     self.assertEqual(elapsed,2652000 if old else 2352000)
+     w=json.loads(json.dumps(w))
+     for r in ('denis','vera'):
+      grants=[];out=self.c.project('E10.S07',r,w,{},lambda p:grants.append(p)or p)
+      shot,=out['shots'];key=label+ending
+      self.assertEqual((shot['variant'],shot['durationMs'],shot['visual']['role']),(key,20000,r))
+      self.assertEqual([x['role'] for x in shot['visual']['cast']],['denis','vera'])
+      self.assertEqual(set(p for p in grants if 'e10_return_printer_'in p),{f'assets/visual/e10_return_printer_{key.lower()}.glb'})
+      self.assertEqual([x.get('speaker')for x in out['cues']],([None,'denis']if label=='X'else[None,'denis','vera']))
+     self.assertEqual(self.c.transition('E10.S07',w,{}),'E10.S08')
 if __name__=='__main__':unittest.main()
