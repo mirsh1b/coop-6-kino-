@@ -1,0 +1,89 @@
+{
+  "scope": "E02.S02, existing shared on-location plaque only. No new line, recorded evidence, vote, character or grant. Not a complete episode, listening test, A/V sync or Windows/Radmin acceptance.",
+  "ordinaryBaseline": {
+    "sha": "c273d3e4b51dec3403e125c102d18ee794aea52d",
+    "capture": "kino-qa-round8-contexts-c273",
+    "cut": "ordinary default cut",
+    "witness": "Two independent closed game-only Opus taps; neither lost chunks. First and following words both independently anchored to exact OGG; no packet-gap padding used for sample counts. The separate prior actual visual review is documented in qa/M2_E02_STREET_PROBE.json; no new video produced for this patch.",
+    "seats": {
+      "denis": {
+        "captureSha256": "45f448a47a7a8d23e3c37007e7e0502713fba56da9b39d6cf81c546e79dce20d",
+        "neighborVoiceAnchors": {
+          "E02.L012": [
+            25,
+            0.984
+          ],
+          "E02.L014": [
+            15,
+            0.9729
+          ]
+        },
+        "neighborOriginSpreadMs": 8.6,
+        "decodedStereoRate": 48000,
+        "samplesPerChannelCoveringBothContacts": 19853,
+        "nonzeroPerChannel": [
+          0,
+          0
+        ],
+        "measuredPeakAbsPerChannel": [
+          0.0,
+          0.0
+        ],
+        "reportedAdjacentSceneMs": [
+          21844,
+          22711,
+          23544
+        ]
+      },
+      "vera": {
+        "captureSha256": "ccb04cc8b37fcca4e475e1fa9c0831b30ee9405ca5784ab433f25850d105dcc4",
+        "neighborVoiceAnchors": {
+          "E02.L012": [
+            25,
+            0.9369
+          ],
+          "E02.L014": [
+            15,
+            0.998
+          ]
+        },
+        "neighborOriginSpreadMs": 19.0,
+        "decodedStereoRate": 48000,
+        "samplesPerChannelCoveringBothContacts": 20352,
+        "nonzeroPerChannel": [
+          0,
+          0
+        ],
+        "measuredPeakAbsPerChannel": [
+          0.0,
+          0.0
+        ],
+        "reportedAdjacentSceneMs": [
+          22127,
+          22944,
+          23794
+        ]
+      }
+    }
+  },
+  "candidate": {
+    "base": "d426e6c2afadc3a551d7a19a02aefe9d08988bf6",
+    "physicalKeysMatchBothActualRoleTracks": {
+      "sharedPlaqueFirstContactSceneMs": 22760,
+      "firstRippleVisibleMs": 22762,
+      "smallerReboundMs": 23020,
+      "nextIssuedSpeechMs": 23200
+    },
+    "durationMs": 388,
+    "assetSha256": "a573395076f53a93a99bef57b892ca4056c160afe59c1f94383ac4058794dc20",
+    "checks": "16 complete projection before/after comparisons: 2 existing edits × all 4 legal preceding answers × both seats. Exact original Ogg on two separate normal page/state/issued-asset reads in the restored LAN server.",
+    "decoded10msRmsCentersAfterEachPhysicalContactMs": [
+      8.79,
+      12.33
+    ],
+    "smallerReboundDbVsFirst50ms": -9.48,
+    "effectFinishesBeforeAnyFollowingSpeechMs": 52,
+    "newNativePairRecorded": false,
+    "artisticApproval": false
+  }
+}

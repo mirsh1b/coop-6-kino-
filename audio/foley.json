@@ -409,5 +409,13 @@
     "loop": false,
     "sha256": "fc7ee14830982958dbf5aa3eae84d500257b10b8a4f0e821f6a0a738f8d60144",
     "url": "/assets/audio/fc7ee14830982958.ogg"
+  },
+  "FX.56": {
+    "bus": "ambience",
+    "description": "wet-sign-flat-contact-and-short-edge-return",
+    "durationMs": 388,
+    "loop": false,
+    "sha256": "a573395076f53a93a99bef57b892ca4056c160afe59c1f94383ac4058794dc20",
+    "url": "/assets/audio/a573395076f53a93.ogg"
   }
 }
