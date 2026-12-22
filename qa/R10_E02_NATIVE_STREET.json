@@ -1,0 +1,143 @@
+{
+  "source": "6a86e4d684cbfae01ab7de7347bba95e6e7955f9",
+  "candidateBase": "6c3678a02e96cf168850b60a99de3493586c6317",
+  "physicalInput": "same 4 separately granted shots, two private seat profiles; 3 times (0, 9, 16 shot-local seconds); actual 960x540 High WebGL framebuffer, llvmpipe",
+  "scope": "one physical town asset already shown in first shot of each seat; previous clips, foreground and actor data unchanged. Static buffer comparison, not continuous A/V. Shadows/poses are untouched by this correction.",
+  "comparisons": [
+    {
+      "frame": "a-denis-E02.S02.P03-0.00.png",
+      "rgbDifferenceAtLeast12": 58063,
+      "bbox": [
+        336,
+        0,
+        959,
+        294
+      ],
+      "before": "e71f04119c1b45737ab019ca35259c08818bd0d55a01d3dcc0ac968e73fa9568",
+      "after": "c48f1e264dcfce664fa1db1c599c01178b47a41395987ce21b5476458e52a998"
+    },
+    {
+      "frame": "a-denis-E02.S02.P03-16.00.png",
+      "rgbDifferenceAtLeast12": 10418,
+      "bbox": [
+        828,
+        0,
+        959,
+        263
+      ],
+      "before": "042ee040f6e7ac7779597861ebf81540c2ef9fe72ddb081ea5a041b6e0161242",
+      "after": "5b5a002636b7db679de79484a3f4f3040d1e8ce6bd28c32f701e33bfee2c2ac8"
+    },
+    {
+      "frame": "a-denis-E02.S02.P03-9.00.png",
+      "rgbDifferenceAtLeast12": 17515,
+      "bbox": [
+        615,
+        0,
+        959,
+        219
+      ],
+      "before": "a512fcc7ad1d052f26fdc7c9ecdb68719551dac0cc474f8b1dbf290cef5b5e3a",
+      "after": "7578370f51a39b44a302fc1509fb1d1bf710c072071f068f2702d27754f55901"
+    },
+    {
+      "frame": "a-denis-E02.S02.P05-0.00.png",
+      "rgbDifferenceAtLeast12": 0,
+      "bbox": null,
+      "before": "fc56ec37099dadfedab52cb0e2b58f3b8ed94d43a72eabce9e62e7fe1c301f08",
+      "after": "fc56ec37099dadfedab52cb0e2b58f3b8ed94d43a72eabce9e62e7fe1c301f08"
+    },
+    {
+      "frame": "a-denis-E02.S02.P05-16.00.png",
+      "rgbDifferenceAtLeast12": 35792,
+      "bbox": [
+        582,
+        0,
+        959,
+        277
+      ],
+      "before": "1758dc404d347624500e73c9df45c8f0c1d9e02ac5d6c95f01fc395e6c0dafb1",
+      "after": "a5aa3dea7212bc05ed4922fe1b75292f5d012a1b571b5e4ac1538a1d2f197630"
+    },
+    {
+      "frame": "a-denis-E02.S02.P05-9.00.png",
+      "rgbDifferenceAtLeast12": 40733,
+      "bbox": [
+        409,
+        0,
+        959,
+        179
+      ],
+      "before": "448cfdefbb670c23a3c74e594cb17ec364da5ae5dbb530f012a668c711d22e40",
+      "after": "ad3c837d3218b493491f5630fc3e653d7c251a6f87d40d155f4c472672d6d45a"
+    },
+    {
+      "frame": "a-vera-E02.S02.P04-0.00.png",
+      "rgbDifferenceAtLeast12": 29614,
+      "bbox": [
+        0,
+        0,
+        347,
+        110
+      ],
+      "before": "625db59096381aa25b241db985630773384205267fb7656872c32a17b32ced39",
+      "after": "196f443fd1500d2523bc1e218e28ecdcd38c54de9224079550d0eb035da02b24"
+    },
+    {
+      "frame": "a-vera-E02.S02.P04-16.00.png",
+      "rgbDifferenceAtLeast12": 0,
+      "bbox": null,
+      "before": "833bcd235ee7058324e60a1f63a9a19e6a4d5252b637fb00c73962acda939ee8",
+      "after": "833bcd235ee7058324e60a1f63a9a19e6a4d5252b637fb00c73962acda939ee8"
+    },
+    {
+      "frame": "a-vera-E02.S02.P04-9.00.png",
+      "rgbDifferenceAtLeast12": 333,
+      "bbox": [
+        0,
+        0,
+        168,
+        2
+      ],
+      "before": "fcf2bb3de89c901e18d0858a582e62b3300176f6576425335b497e2502bfbc8b",
+      "after": "57b30dc8809467c4c61171a0d5a922e432f8d23cc666dd01ec5c255c938b434f"
+    },
+    {
+      "frame": "a-vera-E02.S02.P06-0.00.png",
+      "rgbDifferenceAtLeast12": 17781,
+      "bbox": [
+        0,
+        0,
+        401,
+        48
+      ],
+      "before": "94747d0cd4d5ad653dbfca58a1480070d1b300bcea86cbe3a3e207313525975d",
+      "after": "7c80fe0b22145390eb0430e1c051512f568982b0ef5193f33dfa0086173b8d94"
+    },
+    {
+      "frame": "a-vera-E02.S02.P06-16.00.png",
+      "rgbDifferenceAtLeast12": 54434,
+      "bbox": [
+        0,
+        0,
+        242,
+        279
+      ],
+      "before": "143e4bf762940dae67ac3cf66a8047930f5d1a9b81004193da546e7b03807950",
+      "after": "a152a0a9bee33a75d564e5fc47d8a4b3ff66fb66266b23cab6f2e2276775ba2f"
+    },
+    {
+      "frame": "a-vera-E02.S02.P06-9.00.png",
+      "rgbDifferenceAtLeast12": 43879,
+      "bbox": [
+        0,
+        0,
+        278,
+        192
+      ],
+      "before": "fc88db5fefc8996fac11dd248eee7db87f1167683610a58a27f71f97405cdf8b",
+      "after": "b6247e30df23f796b5c67402a11d34676c53978b6ade3c783dfdb7cc9ba830b5"
+    }
+  ],
+  "newSignedReviews": 0
+}

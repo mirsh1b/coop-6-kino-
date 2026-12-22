@@ -24,13 +24,14 @@ export function validateStageTicket(d){
 }
 export function worldKey(s){
  if(s.dressing!=null&&(!s.dressing||typeof s.dressing.modelUrl!=='string'||!s.dressing.modelUrl))throw Error('Для плана не опубликована дополнительная декорация.');
- return JSON.stringify([modelCacheKey(s),s.dressing?modelCacheKey(s.dressing):null,(s.cast||[]).map(x=>[x.role,modelCacheKey(x)])]);
+ if(s.surround!=null && (!s.dressing||!s.surround?.modelUrl))throw Error('Для улицы не опубликован дальний план.');
+ return JSON.stringify([modelCacheKey(s),s.dressing?modelCacheKey(s.dressing):null,s.surround?modelCacheKey(s.surround):null,(s.cast||[]).map(x=>[x.role,modelCacheKey(x)])]);
 }
-export function attachDressing(scenery,source){
+export function attachDressing(scenery,source,name='shot_dressing'){
  if(!source)return;
  const extra=source.clone(true),existing=new Set();scenery.traverse(n=>{if(n!==scenery&&n.name)existing.add(n.name);});
  extra.traverse(n=>{if(n!==extra&&n.name&&existing.has(n.name))throw Error('Повторяется узел постановочной декорации.');});
- extra.name='shot_dressing';scenery.add(extra);
+ extra.name=name;scenery.add(extra);
  instanceE02PublicFacade(scenery,extra); // P52-E02: finite already-granted exterior shell.
  attachRainShop(scenery,extra);
  attachStationCopyAnnex(scenery,extra);
@@ -539,9 +540,9 @@ function perform(a,m,ctx,t,st,setup,variant){
  if(m.tableau){a.tableauBase=mesh.quaternion.clone();mesh.rotateZ(m.tableau[0]*Math.PI/180);mesh.position.y+=m.tableau[1];}
  mesh.updateWorldMatrix(true,true);soleContact(a); 
 }
-function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
+function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null,surround=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='e04_shop_glazing'&&o.parent?.name!=='e04_shop_glazing'&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return'&&o.name!=='court_glazing'&&o.parent?.name!=='court_glazing';}});
+ const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);attachDressing(scenery,surround,'public_surround');scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='e04_shop_glazing'&&o.parent?.name!=='e04_shop_glazing'&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return'&&o.name!=='court_glazing'&&o.parent?.name!=='court_glazing';}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -684,10 +685,10 @@ export async function createStage(canvas){
  const setURL=d.modelUrl,setKey=d.modelKey;
  const actorAsset=x=>asset(x.modelUrl,x.modelKey);
  if(!worlds.has(key)){
-  const promise=Promise.all([asset(setURL,setKey),d.dressing?actorAsset(d.dressing):null,...d.cast.map(actorAsset)]).then(([sc,dress,...objs])=>{
+  const promise=Promise.all([asset(setURL,setKey),d.dressing?actorAsset(d.dressing):null,d.surround?actorAsset(d.surround):null,...d.cast.map(actorAsset)]).then(([sc,dress,surround,...objs])=>{
     if(closed)throw Error('Постановка закрыта.');
     const outside=!isInteriorSet(d.set);if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
-    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress);
+    const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress,surround);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
  const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl),p.atlas]))]);return [w,c,clip,portraits];}

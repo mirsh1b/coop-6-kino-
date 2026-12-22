@@ -5,6 +5,7 @@ import json
 import math
 import re
 from pathlib import Path
+from server.court_surround import city_for
 from server.e06_shoreline import shoreline_cut
 from .e09_return_lamp import return_lamp
 from server.e08_wrap_exit import wrap_exit
@@ -521,6 +522,10 @@ class Campaign:
                     layer={}
                     self._models(dressing,layer,grant,stable)
                     vis["dressing"]=layer
+                    public_city=city_for(raw["id"], visual)
+                    if public_city:
+                        vis["surround"]={}
+                        self._models(public_city,vis["surround"],grant,stable)
                 portraits=self._portraits(visual, role, world, allowed, grant, stable, scene_id, raw["id"])
                 if portraits:vis["portraits"]=portraits
                 if visual.get("clip"):
