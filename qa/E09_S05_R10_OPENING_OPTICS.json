@@ -1,0 +1,48 @@
+{
+  "base": "6a86e4d684cbfae01ab7de7347bba95e6e7955f9",
+  "scene": "E09.S05",
+  "samplesSeconds": [
+    1.6,
+    2.4,
+    4.8
+  ],
+  "method": "12 physical native 960x540 High WebGL buffers per configuration, two saved branch layouts and their separately authorized seats (3 image times x 4 seat/layout cases). Fixed frames are not a paired motion/audio acceptance.",
+  "savedGameWorldAndBothSeatProjections": "no change in 6 route recipes at both normal and extended cut; canonical SaveStore prepared in two independent checkouts, 12 world hashes and 24 projections compared equal",
+  "openingAt2_4": "Both paired assignments now frame the people and workstation on opposite sides of the physical threshold instead of a foreground body filling the image. Direct light is still excessive on one face; an unmodeled, pale empty background remains prominent.",
+  "analyticRayTest": {
+    "only": "deformed High mesh visibility of a face point and a hand point; not proof of eye, grip, acting, audio or real time",
+    "unobscuredSubjectFaceBefore": [
+      0,
+      5,
+      0,
+      4
+    ],
+    "unobscuredSubjectFaceAfter": [
+      9,
+      9,
+      9,
+      9
+    ],
+    "earlyFaceAndHandBefore": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "earlyFaceAndHandAfter": [
+      4,
+      3,
+      3,
+      3
+    ]
+  },
+  "sha256": {
+    "assets/visual/clips/e09_exit_p01.json": "183e6cf29cd98b844155f433ed5a845c6ee863496ce381a67ce2258041ef0d02",
+    "assets/visual/clips/e09_exit_p02.json": "559e0930e1a711479d6760a5f34a47d471bc8f06813775a6cb6a221c59bb1e2c",
+    "assets/visual/clips/e09_threshold_03.json": "adacce2c0f93f53e0f78b47522ecbb641ebd56b4696473a8b96d43630edc02a0",
+    "assets/visual/clips/e09_threshold_04.json": "c0997517b01822ebb9069869377b076a9ed73caa876f8a96b94a1c6368443df8",
+    "tools/art_units/e09_threshold_lens.py": "dabbe598fd24d3892ea0e0fc2ad7bcc1048cd22e40de57846a1445c5a44a4703",
+    "tools/art_units/verify_e09_approach_framing.mjs": "e567877ccc139c4e8e0276bef7acceb25ed36f82bbe5360175bb4e76c0eaea9e"
+  },
+  "acceptance": false
+}

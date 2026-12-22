@@ -44,7 +44,36 @@ OUTSIDE_SAFE = (
 )
 
 
+def approach_coverage(station, keys):
+    """Keep both cut anchors; roll the camera out on the cleared side of the jamb.
+    Subject, physical action and all actor/prop transforms remain as authored.
+    The second layout still gets its own earlier approved eye-line offset.
+    """
+    drift = {"d":(-1.05,.05,.06,.05,.92), "v":(-.85,.45,.10,.03,.90)}[station]
+    def ease(t):
+        value=max(0.,min(1.,t))
+        return value*value*(3-2*value)
+    def sample(t):
+        for left,right in zip(keys,keys[1:]):
+            if t<=right[0]:
+                u=ease((t-left[0])/(right[0]-left[0]))
+                return [a+(b-a)*u for a,b in zip(left[1:],right[1:])]
+        return list(keys[-1][1:])
+    times=sorted({row[0] for row in keys}|{.8,1.6,6.6,7.3})
+    result=[]
+    for t in times:
+        if t==keys[0][0] or t==keys[-1][0]:
+            result.append(list(keys[0] if t==keys[0][0] else keys[-1]));continue
+        w=ease(t/1.6) if t<1.6 else ease((8-t)/1.4) if t>6.6 else 1.
+        cx,cy,cz,tx,ty,tz,lens=sample(t)
+        x,y,z,h,k=drift
+        result.append([round(n,6) for n in (t,cx+x*w,cy+y*w,cz+z*w,tx,ty,tz+h*w,lens*(1+(k-1)*w))])
+    return result
+
+
 def camera(role,duration):
+    if duration==8:
+        return approach_coverage(role, INSIDE_APPROACH if role=="d" else OUTSIDE_APPROACH)
     return [list(row) for row in {
         ("d",8):INSIDE_APPROACH, ("v",8):OUTSIDE_APPROACH,
         ("d",10):INSIDE_SAFE, ("v",10):OUTSIDE_SAFE,
