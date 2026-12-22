@@ -1,0 +1,19 @@
+// Finite surface test: a hand or glove triangle must not cut across the
+// rectangular median plane of the real sheet. Contact on its face is valid.
+// Skin geometry and production posing, without screen or audio acceptance.
+import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
+const root=path.resolve(process.argv[2]||'.'),check=process.argv.includes('--report-only');
+let s=fs.readFileSync(path.join(root,'tools/art_units/e05_transfer_metric_helpers.mjs'),'utf8')
+ .replace("j('art/units/E05.json').shots[sid]","j('art/catalog.json').shots[sid]")
+ .replace("?'everyday':'trainee'","?'everyday':'elite'").replace("t,t,'measured','base'","t,t,row.setup,'MB'");
+const has=fs.readFileSync(path.join(root,'assets/visual/stage.mjs'),'utf8').includes('function refineReturnSheet(');
+if(has) s=s.replace('export {curve,footing,still,actorFrom,perform,dressVisible,B};','export {curve,footing,still,actorFrom,perform,dressVisible,B,refineReturnSheet};')
+ .replace('B,attachDressing}','B,attachDressing,refineReturnSheet}')
+ .replace('applyProps(ctx,c,t,T,B);frameCamera','applyProps(ctx,c,t,T,B);for(const g of c.props.get("sheet").edgePinch||[])refineReturnSheet(actors[g.actor],ctx.n.sheet.o,g.hand,g.x,t);frameCamera');
+const {setup,T}=await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));const plan=process.argv.find(arg=>arg.startsWith('--plan='))?.slice(7)||'MB';
+assert(['MB','VD','DC','HDA'].includes(plan));const h=await setup('E10.PR.'+plan),leaf=h.obj('sheet'),sheet=leaf.children[0];
+sheet.geometry.computeBoundingBox();const {min,max}=sheet.geometry.boundingBox;
+
+const v=new T.Vector3(),I=new T.Matrix4(),ptsByRole={};for(const [id,a]of Object.entries(h.actors)){let side=id==='denis'?'l':'r';ptsByRole[id]=[];a.mesh.traverse(m=>{if(!m.isSkinnedMesh||!m.visible)return;const g=m.geometry.attributes,vi=m.geometry.index.array,ok=new Set(),faces=[];for(let i=0;i<g.position.count;i++){let wt=0;for(let j=0;j<4;j++){let w=g.skinWeight.getComponent(i,j),b=m.skeleton.bones[g.skinIndex.getComponent(i,j)]?.name||'';if(b.endsWith('_'+side)&&/^(hand|thumb_|index_|middle_|ring_|pinky_)/.test(b))wt+=w;}if(wt>.67)ok.add(i);}if(!ok.size)return;const ids=new Set();for(let j=0;j<vi.length;j+=3){let f=[vi[j],vi[j+1],vi[j+2]];if(f.some(x=>ok.has(x))){faces.push(f);for(const i of f)ids.add(i);}}ptsByRole[id].push([m,[...ids],faces,Array.from({length:g.position.count})]);});}
+function lineClip(v,w){let a=0,b=1;for(let dim of ['x','z']){let d=w[dim]-v[dim];if(Math.abs(d)<1e-10){if(v[dim]<min[dim]||v[dim]>max[dim])return null;continue;}let k=(min[dim]-v[dim])/d,l=(max[dim]-v[dim])/d;a=Math.max(a,Math.min(k,l));b=Math.min(b,Math.max(k,l));if(a>b)return null;}let q=v.clone().lerp(w,(a+b)*.5);return Math.max(0,Math.min(max.x-q.x,q.x-min.x,max.z-q.z,q.z-min.z))*1000;}
+const ticks=Array.from({length:201},(_,i)=>i*.1);let peak={};for(let t of ticks){h.present(t);I.copy(leaf.matrixWorld).invert();for(let [id,ms]of Object.entries(ptsByRole)){let hits=0,maxdepth=0,by={};for(const [m,idx,faces,p]of ms){for(const i of idx){p[i]??=new T.Vector3();m.getVertexPosition(i,p[i]).applyMatrix4(m.matrixWorld).applyMatrix4(I);}for(const f of faces){let ps=f.map(i=>p[i]);if(ps.every(q=>q.y>=0)||ps.every(q=>q.y<=0))continue;let seg=[];for(let j=0;j<3;j++){let a=ps[j],b=ps[(j+1)%3];if((a.y>0)!==(b.y>0))seg.push(a.clone().lerp(b,-a.y/(b.y-a.y)));}if(seg.length!==2)continue;let depth=lineClip(...seg);if(depth!==null){hits++;maxdepth=Math.max(maxdepth,depth);by[m.name]=(by[m.name]||0)+1;}}}peak[id]??={positions:0,triangles:0,depth:0};if(hits)peak[id].positions++;peak[id].triangles+=hits;peak[id].depth=Math.max(peak[id].depth,maxdepth);}}console.log(JSON.stringify({poses:ticks.length,peak}));if(!check){assert(has);for(const r of Object.values(peak))assert.equal(r.positions,0,'hand or glove cuts through the paper');}

@@ -368,15 +368,16 @@ function paperGrip(a,p,w,handSide='l'){
 // The last shift repeats the locked camera. Bring the fingers to the real leaf,
 // not the leaf to the camera. All inputs are current posed world-space values.
 function refineReturnSheet(a,leaf,side,x,t){
- const blend=H(t,6.20,7.70);if(blend<=0)return;
+ const blend=H(t,3.8,5.15);if(blend<=0)return;
+ const approach=1-H(t,5.60,7.70);
  const at=(u,h,v)=>leaf.localToWorld(new T.Vector3(u,h,v));
- const origin=at(x,0,.135),pt=(u,h,v)=>at(x+u,h,.135+v);
+ const origin=at(x,0,.135+approach*.085),pt=(u,h,v)=>at(x+u,h,.135+approach*.085+v);
  const dir=(u,h,v)=>pt(u,h,v).sub(origin).normalize();
  const inward=dir(0,0,-1),n=dir(0,1,0),across=dir(side==='l'?1:-1,0,0);
  const b=a.bones,su='_'+side,w=b['hand'+su],arm=b['upperarm'+su],elbow=b['lowerarm'+su],sgn=side==='l'?1:-1;
  const q=frame(w),current=basis(world(b['middle_01'+su]).sub(world(w)),world(b['index_01'+su]).sub(world(b['pinky_01'+su])));
- const orient=basis(inward.clone().addScaledVector(n,-.13),across.clone().addScaledVector(n,.20)).multiply(current.invert()).multiply(q);
- const wrist=pt(-sgn*.033,.010,side==='l'?.108:.103);
+ const orient=basis(inward.clone().addScaledVector(n,-.13),across.clone().addScaledVector(n,side==='l'?.406:.38)).multiply(current.invert()).multiply(q);
+ const wrist=side==='l'?pt(-.0094,.0007,.1345):pt(.0433,-.0327,.080);
  const pole=world(elbow);
  solve(arm,elbow,w,world(w).lerp(wrist,blend),pole);
  w.quaternion.copy(frame(w.parent).invert().multiply(q.slerp(orient,blend)));w.updateWorldMatrix(true,true);
@@ -385,7 +386,7 @@ function refineReturnSheet(a,leaf,side,x,t){
   // Opposing soft pads share the same contact patch. The remaining fingers
   // follow the underside, progressively nearer the outside edge.
   const fingerOff=[0,0,-.019,-.036,-.052][k]*sgn;
-  const tip=pt(fingerOff,k===0?.012:above*(k===1?.0045:.007),k>1?(k-1)*.006:0);
+  const tip=pt(fingerOff,k===0?(side==='l'?.01315:.01014):above*(k===1?.0045:.007),k>1?(k-1)*.006:0);
   const towards=inward.clone().addScaledVector(n,-above*.48).addScaledVector(across,k===0?-.3:.04).normalize();
   const length=(side==='l'?[.0303,.0272,.0265,.023,.020]:[.027,.0245,.0233,.021,.018])[k];
   const target=tip.clone().addScaledVector(towards,-length),pole=world(one).addScaledVector(n,above*.080).addScaledVector(across,k===0?.025:-.007);
