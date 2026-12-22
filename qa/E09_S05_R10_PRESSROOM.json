@@ -1,0 +1,51 @@
+{
+  "base": "6a86e4d684cbfae01ab7de7347bba95e6e7955f9",
+  "comparison": "Same corrected optics, per-seat native buffers at 1.6, 2.4 and 4.8 s, both legal route assignments. Exact matched poses; no playback, audio or frame-rate claim from these frames.",
+  "modelBinding": {
+    "scene": "E09.S05",
+    "shots": [
+      "P01",
+      "P02",
+      "P03",
+      "P04",
+      "P05",
+      "P06",
+      "P07",
+      "P08",
+      "P09",
+      "P10"
+    ],
+    "field": "model",
+    "new": "assets/visual/e09_printworks_return.glb",
+    "policy": "Reuse same public full hall as next cut. Keep private dressing and its original contents isolated."
+  },
+  "realGeometry": "Original 3.18 m booth wall replaced by a physical roughly 2.13 m wide clear opening with a deep soffit, timber sill and side sash. An inactive proofing press and metal sort cases are seen through distinct apertures. No new or duplicated actor, no global light changes.",
+  "nativeQuality": "High 960x540; 2 roles x 2 regular layouts x 3 poses. At 2.4 s count of almost-uniform source clear-colour #a8b8ba pixels in same places, RGB per-channel tolerance 1/255.",
+  "beforeClearColorPixels": [
+    58637,
+    130207,
+    119636,
+    51620
+  ],
+  "afterSamePixels": [
+    0,
+    3,
+    4,
+    0
+  ],
+  "order": [
+    "wd.D",
+    "wd.V",
+    "wv.D",
+    "wv.V"
+  ],
+  "physicalSightlines": "Actual unpacked triangle rays: 7/20 directed samples meet the inner press first, 24/28 the sort cases through the outside viewing bay; tall inner wall is still present. Subject and palm ray checks on the selected shots remain unchanged.",
+  "compatibility": "6 route saves x normal/extended; 12 worlds and 24 deep own-role projections match except the authorized change of the common public room model. Camera, actors, timing, audio, private granting logic, save schema untouched.",
+  "needs": "full paired live motion, sound and independent follow-up at scene entry. Original face is still overexposed in early frames. Not accepted.",
+  "sha256": {
+    "assets/visual/e09_exit_d.glb": "70243752c50cbe5448956a7da945b3b72a815ee03ff96fc9125a9dbf8603ae4d",
+    "assets/visual/e09_exit_v.glb": "99142643b06d393dfefc40bd1201768ba51eec7efc9279f68709b17b870b6da3",
+    "tools/art_units/e09_threshold_pressroom.py": "e12c6119a74c852e99e44652a1197698be8b7ab544a146a5ccb51d082305dba1",
+    "tools/art_units/test_e09_threshold_pressroom.py": "3be8415ee65b03be252c0d9f71f53def5a4a5a5d9024819ac8dd4a9578233045"
+  }
+}
