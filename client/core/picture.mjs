@@ -32,13 +32,27 @@ export class Picture {
   this.canvas.addEventListener?.('webglcontextrestored',()=>{this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;});
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
+ // The canvas has one Stage owner. Multiple projections may share its opening;
+ // a reset revokes that ownership even while a module or async factory is pending.
+ openStage(){
+  if(this.stage)return Promise.resolve(this.stage);if(this.opening)return this.opening.ready;
+  const ticket={building:false};this.opening=ticket;
+  const valid=()=>{if(this.opening!==ticket)throw new DOMException('Aborted','AbortError');};
+  ticket.ready=(async()=>{try{
+   if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=GRAPHICS_PROFILE;const mod=await this.loader();valid();
+   if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');
+   if(this.retiring)await this.retiring;valid();ticket.building=true;
+   const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){stage.dispose?.();valid();}
+   this.stage=stage;return stage;
+  }finally{if(this.opening===ticket)this.opening=null;}})();return ticket.ready;
+ }
  async prepare(scene,pose,signal){
   const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
-  if(hasStage&&!this.stage){if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=GRAPHICS_PROFILE;const mod=await this.loader();if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');this.stage=await mod.createStage(this.canvas);}
+  if(hasStage&&!this.stage)await this.openStage();
   // Prepare only THIS projection. A private cast/clip never enters a global preload.
   for(const s of scene.shots){if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
    if(s.kind==='stage'){
@@ -80,7 +94,7 @@ export class Picture {
  }
  draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,inactiveFreeze=false,interactiveChoice=false,now=performance.now()}={}){
   this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
-  const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key)this.activate(s).catch(e=>{this.problem=e;});return this.current;}
+  const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key){const gen=this.generation;this.activate(s).catch(e=>{if(gen===this.generation&&this.pendingKey===key)this.problem=e;});}return this.current;}
   const local=clamp(time-s.atMs,0,s.durationMs),timeline=visualTimeline(this.scene,s,time,local);
   if(s.kind==='stage'){try{
    // A slow adapter can otherwise redraw the same waiting pose on every beat,
@@ -124,5 +138,9 @@ export class Picture {
   if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
   return a;
  }
- reset(){this.generation++;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
+ reset(){const opening=this.opening;this.opening=null;
+  // An import cannot allocate after revocation. A factory already running on
+  // this canvas must clean up its own renderer before its successor starts.
+  if(opening?.building){const retiring=opening.ready.catch(()=>{});this.retiring=retiring;retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}
+  this.generation++;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
 }
