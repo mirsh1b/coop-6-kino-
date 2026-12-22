@@ -1,0 +1,57 @@
+{
+  "schema": 1,
+  "scene": "E09.S04",
+  "recipe": "d",
+  "original": "b587d3f2aaed1bcc2bca9cfc12dfa47e8b11cc38",
+  "build": "021a214b46daeeb7cf867218e4f37284e993da90",
+  "highPx": [
+    1280,
+    720
+  ],
+  "actualRate": 1,
+  "bothLeftTarget": true,
+  "filmSeconds": 52,
+  "wallSeconds": 65.76,
+  "phaseWallSeconds": {
+    "playing": 52.11,
+    "hold": 13.39,
+    "choice": 0.25
+  },
+  "runtimeErrors": 0,
+  "separateGameMix": {
+    "denis": {
+      "mixSeconds": 85.08,
+      "peakDownmixDbfs": -3.18,
+      "clippedDownmixSamples": 0,
+      "lostRecorderPackets": 0,
+      "ownSpeechOrRadioWithTwoStrongAnchors": 6,
+      "ownCuesWithAnchorSpacingOverHalfSecond": 2,
+      "artisticListening": false
+    },
+    "vera": {
+      "mixSeconds": 91.14,
+      "peakDownmixDbfs": -3.31,
+      "clippedDownmixSamples": 0,
+      "lostRecorderPackets": 0,
+      "ownSpeechOrRadioWithTwoStrongAnchors": 6,
+      "ownCuesWithAnchorSpacingOverHalfSecond": 3,
+      "artisticListening": false
+    }
+  },
+  "visualReview": {
+    "exterior": {
+      "reviewer": "U",
+      "result": "specific initial resting-arm defect independently cleared in directly matched real footage; background, profile and furniture align",
+      "registeredBackgroundNCC": 0.9949694,
+      "maskExcludesSubjectAndHUD": true,
+      "scope": "initial composition only"
+    },
+    "interior": {
+      "reviewer": "M4",
+      "result": "working counter and one interlocutor readable on selected real frames; following turn temporarily masks a face and the next overhead cut crops the seated head. Transfer of the object not proven",
+      "scope": "partial, not accepted"
+    }
+  },
+  "audioVerdict": "Strong waveform matches prove presence, not listening, mix continuity, lip sync, or artistic approval. Several separate recorded anchors do not preserve one continuous onset across a shared hold.",
+  "releaseAcceptance": false
+}
