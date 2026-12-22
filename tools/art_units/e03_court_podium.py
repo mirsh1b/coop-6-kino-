@@ -2,6 +2,7 @@
 printed honours; there is no announcement over the muted microphone. The waiting
 children remain beyond the camera with their coaches, never moved onto the dais.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 import math,io
 from PIL import Image,ImageDraw,ImageFont
@@ -104,7 +105,7 @@ def create(root=ROOT,merge=True):
  [[0,3.98,.30,1.55,2.13,2.29,1.34,41],[1.8,3.91,.53,1.55,2.16,2.02,1.2,40],[3.91,3.53,.61,1.46,2.10,1.63,1.14,39],[5.4,3.28,.62,1.42,1.83,1.21,1.15,40],[6.81,2.83,.37,1.43,.44,.74,1.18,39],[8.08,2.59,.23,1.41,.99,.73,1.23,44],[9.5,2.57,.23,1.42,1.59,.89,1.24,44],[10.5,2.81,.37,1.47,1.89,1.34,1.33,40],[12,3.25,.25,1.52,2.44,1.95,1.25,39]]]
  for i,(l,cam) in enumerate(zip('dv',cams),5):
   dressing=V+f'e03_court_podium_{l}.glb';room(l).emit(root/dressing);clip=V+f'clips/ce03s01p0{i}.json'
-  write(root/clip,dict(version=1,clock='shot',baked=True,duration=12,camera=cam,actors=a,props=p));entries[f'E03.S01.P0{i}']=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing=dict(model=dressing),cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  write(root/clip,dict(version=1,clock='shot',baked=True,duration=12,camera=cam,actors=a,props=p));entries[f'E03.S01.P0{i}']=dict(set='courtyard',setup='measured',model=WORLD,dressing=dict(model=dressing),cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  if merge:merge_unit(root,'E03',dict(schema=1,shots=entries),entries,replace=True)
  return entries
 if __name__=='__main__':

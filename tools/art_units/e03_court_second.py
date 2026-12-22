@@ -3,6 +3,7 @@ The monitor only receives a still, properly licensed photograph on the designate
 seat. Public figures are neither modeled nor animated. All action is performed by
 the existing fictional cast. Run after e03_court_opening.py.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 import math,sys,hashlib
 from PIL import Image,ImageOps
@@ -104,7 +105,7 @@ def create(root=ROOT,merge=True):
  [[0,2.55,.47,1.59,-.34,1.92,1.18,43],[1.2,2.45,.46,1.51,.71,2.00,1.01,40],[2.53,2.20,.41,1.34,1.39,1.77,.62,39],[3.9,1.92,.52,1.10,.96,1.90,.37,40],[5.4,1.75,.50,1.08,.67,1.97,.34,40],[7.4,1.92,.37,1.39,1.44,2.64,1.02,41],[9.4,2.05,.34,1.47,2.42,2.91,1.33,43],[11.3,2.07,.69,1.53,2.84,3.19,1.52,48],[13.2,2.07,.76,1.54,2.81,3.19,1.51,48],[14.59,2.06,.40,1.48,1.73,2.60,1.31,43],[16,2.01,.29,1.48,1.27,2.40,1.30,42]]]
  for i,(seat,letter,cam) in enumerate(zip(('denis','vera'),'dv',cams),3):
   model=V+f'e03_court_second_{letter}.glb';second_set(letter).emit(root/model);clip=V+f'clips/ce03s01p0{i}.json'
-  write(root/clip,dict(version=1,clock='shot',baked=True,duration=16,camera=cam,actors=a,props=p));entry=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing=dict(model=model),cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  write(root/clip,dict(version=1,clock='shot',baked=True,duration=16,camera=cam,actors=a,props=p));entry=dict(set='courtyard',setup='measured',model=WORLD,dressing=dict(model=model),cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
   if seat=='vera':entry['portraits']=[dict(visibility='vera',node='court_monitor_still',photo=V+'portraits/g03.webp')]
   entries[f'E03.S01.P0{i}']=entry
  if merge:merge_unit(root,'E03',dict(schema=1,shots=entries),entries,replace=True)

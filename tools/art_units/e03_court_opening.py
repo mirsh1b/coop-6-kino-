@@ -2,6 +2,7 @@
 Runs on the original civilian ensemble. The private readable inserts are
 measured world-space surfaces; neither is granted to the opposite seat.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from e02_street_reels import ROOT,MODELS,rig,rows,hand,write,tr
 from e04_balance import bake
@@ -49,6 +50,6 @@ def create(root=ROOT):
  for k,(letter,cam) in enumerate(zip('dv',cams),1):
   key=f'E03.S01.P0{k}';clip=V+f'clips/ce03s01p0{k}.json'
   frame=dict(version=1,clock='shot',baked=True,duration=14,camera=cam,actors=a,props=p);write(root/clip,frame)
-  entries[key]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing=dict(model=V+f'e03_court_{letter}.glb'),cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  entries[key]=dict(set='courtyard',setup='measured',model=WORLD,dressing=dict(model=V+f'e03_court_{letter}.glb'),cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  merge_unit(root,'E03',dict(schema=1,shots=entries),entries,replace=True)
 if __name__=='__main__':create()
