@@ -8,6 +8,8 @@ ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / 'tools/art_units'))
 from e04_final_pharmacy import produce as pharmacy
 from e04_final_cabin import produce as cabin
+from e04_final_shelter_route import CAMS as shelter_lenses
+from e04_duty_close import CAMS as duty_lenses
 
 
 class AuthoredLenses(unittest.TestCase):
@@ -28,6 +30,14 @@ class AuthoredLenses(unittest.TestCase):
                 stem = pathlib.Path(name).stem
                 self.assertNotIn(stem, expected)
                 expected[stem] = clip['camera']
+
+        # S05 has two more pairs after the cabin: the shelter and the duty desk.
+        # Both published scores use these exact source constants, not the clip JSON.
+        for pair in (shelter_lenses, duty_lenses):
+            for number, camera in pair.items():
+                stem = 'e04_e04_s05_p%02d' % number
+                self.assertNotIn(stem, expected)
+                expected[stem] = camera
 
         clips = {p.stem: p for p in (ROOT / 'assets/visual/clips').glob('e04_e04_s*_p*.json')}
         self.assertEqual(clips.keys(), expected.keys())
