@@ -3,6 +3,7 @@ The non-caller's previous handset performance is removed. Replacements retain th
 """
 from pathlib import Path
 from math import sin,pi,sqrt,hypot,acos,degrees,atan2
+from cinematic_blocking import local_step
 from e10_call_cable import continuous_azimuth
 from e10_call_duty import ROOT,V,hold,spin,weight,rnd,freeze,rv,D,CAM,tr,load,write,MODELS,rig,bake,window,at,install,source_cast,clean
 T=sorted({i/4 for i in range(179)}|{.3,1.4,6.3,7.63,8.2,9.3,10.5,12,12.45,17.4,18.3,28.5,30,36.3,40.5,42.1,43.2,43.7,44.25,44.5})
@@ -80,7 +81,11 @@ def create(root=ROOT,caller='vera',person='vera',activate=False):
  for tag,n1,n2,prev in [('d',1,5,5),('v',2,6,6)]:
   ref=sets[f'E10.S03.P0{prev}'];pre=load(root/ref['clip']);a,p,cam=physical(pre,tag,caller,person);real,cast=source_cast(a,caller,person)
   for n,b,e in [(n1,0,12),(n2,30,44.5)]:
-   cp=V+f'clips/e10_call_{stem}_{n:02}.json';write(root/cp,dict(version=1,clock='shot',baked=True,duration=e-b,camera=window(cam,b,e),actors=window(real,b,e),props=window(p,b,e)));gr[f'E10.S04.P{n:02}']={key:dict(set='contest_hall',setup='measured',model=V+'e10_competition_hall.glb',dressing={'model':dm},cast=cast,clip=cp)}
+   cp=V+f'clips/e10_call_{stem}_{n:02}.json';performance=window(real,b,e)
+   if b==0 and (caller=='staff' or caller!=person):
+    walking='timur'if caller=='staff'else person
+    if local_step(performance[walking],walking) is None:raise ValueError('missing authored walking marks '+walking)
+   write(root/cp,dict(version=1,clock='shot',baked=True,duration=e-b,camera=window(cam,b,e),actors=performance,props=window(p,b,e)));gr[f'E10.S04.P{n:02}']={key:dict(set='contest_hall',setup='measured',model=V+'e10_competition_hall.glb',dressing={'model':dm},cast=cast,clip=cp)}
  if activate:install(root,gr)
  return gr
 if __name__=='__main__':
