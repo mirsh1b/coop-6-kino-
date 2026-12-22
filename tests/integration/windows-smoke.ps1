@@ -34,6 +34,10 @@ foreach ($pass in 0..1) {
     if (-not $live) { throw 'Embedded runtime/launcher failed to open the lobby' }
     $output = Join-Path $clean 'technical'
     $params = @('tests/integration/duo.py','--origin',$base,'--build',$Revision,'--mode','first','--native-diagnostics','--indices',"$pass","$pass",'--output',$output,'--load-timeout','170','--scene-timeout','170')
+    if ($mode -eq 'smoke-viewport') {
+      $params += @('--width','960','--height','540')
+      Write-Output 'Diagnostic viewport 960x540; same production High mode, same clocks and real inputs. Not shipping-performance evidence.'
+    }
     if ($pass -eq 1) { $params += '--reconnect' }
     # Keep raw engine errors private to this throwaway VM. Public logs carry technical codes only.
     python @params *> (Join-Path $clean 'private-test-log.txt')
