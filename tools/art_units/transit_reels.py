@@ -26,7 +26,10 @@ def boat():
  hand(b,'r',[(0,.47,1.95,1.14,.78),(.88,.365,1.87,1.16,.94),(1.72,.24,1.81,1.18,1),(2.24,.185,1.75,1.18,1),(2.7,.175,1.73,1.18,1),(3.2,.36,1.76,1.25,1),(3.71,.45,1.75,1.27,1),(4.23,.475,1.754,1.274,1),(5.07,.78,1.791,1.283,1),(6,1.41,1.845,1.276,1)],[(0,.14),(1.72,.10),(2.17,.23),(2.49,.73),(3,.80),(6,.76)])
  hand(b,'l',[(0,.46,1.59,1.14,.72),(.91,.34,1.59,1.15,.88),(1.87,.22,1.58,1.16,.98),(2.35,.17,1.57,1.16,1),(2.8,.21,1.59,1.19,1),(3.22,.36,1.62,1.26,1),(3.71,.44,1.63,1.28,1),(4.23,.465,1.634,1.284,1),(5.07,.77,1.671,1.293,1),(6,1.40,1.725,1.286,1)],[(0,.10),(1.85,.09),(2.24,.29),(2.57,.71),(3.4,.66),(6,.67)])
  props={'municipal_launch':tr(*travel),'folded_blanket':{'holdChain':[{'actor':'adulta','hand':'r','socket':'palm','offset':[0,-.047,0],'weight':rows((0,1),(2.28,1),(2.62,1),(2.86,0),(6,0))},{'actor':'adultb','hand':'r','socket':'palm','offset':[0,-.063,0],'weight':rows((0,0),(2.18,0),(2.44,.40),(2.68,.92),(2.85,1),(6,1))}]}}
- return private_set('e06_launch',[('adulta',14),('adultb',15)]),cam,dict(adulta=a,adultb=b),props,6
+ # The basin is the same launch with the published, tangible shore extension.
+ # Rebuilding camera tracks must not roll a shipped environment back to its bare shell.
+ s=private_set('e06_launch',[('adulta',14),('adultb',15)]);s['model']='assets/visual/e06_s05_basin.glb'
+ return s,cam,dict(adulta=a,adultb=b),props,6
 def plane():
  # Camera never leaves the depot. A real geometric fuselage travels behind
  # the window mullions, separated from an independently wheeled local practical.
