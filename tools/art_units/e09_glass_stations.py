@@ -29,7 +29,9 @@ def path(number, reverse_middle=False):
 
 def source(root, scene_catalog, number):
     entry = deepcopy(scene_catalog[name(number)])
-    clip = next(iter(entry['performances'].values()))['clip']
+    # Irrespective of a retouched ordinary lens, IV is authored from its
+    # known original staging, not from the newly mounted ordinary camera.
+    clip = path(number) if number == 1 else next(iter(entry['performances'].values()))['clip']
     return entry, load(root / clip)
 
 
