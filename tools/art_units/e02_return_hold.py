@@ -2,6 +2,7 @@
 municipal bus goes first, rear cabin stays shut, and the original note and
 marker return to the same lawful tray marks as the published common cut."""
 from copy import deepcopy
+from e02_door_support import support as door_support
 from e02_return import ROOT,V,MODELS,r1,pose,mounted,tr,blend,at,load,write,tail,alltimes,contact,floor
 from merge_unit import write as merge
 D=19
@@ -60,6 +61,7 @@ def create(root=ROOT):
   for side,tb in [('r',vr),('l',vl)]:
    tb[0]=(0,*vsource['hands'][side]['keys'][-1][1:]);tb[-1]=(19,*vn['hands'][side]['keys'][0][1:])
    contact(a['vera'],side,tb,[(q[0],q[-1]*.45)for q in tb]);a['vera']['hands'][side]['pad']='palm_locked'
+  door_support(a['vera'],False)
   # Retain exact first props for each role; carry forward no foreign phone/screen.
   for key in ('sq_display','sq_pen','sq_wipe','sq_arrow','phone','sq_phone_d','sq_phone_v','decision_watch','decision_tick'):
    if key not in source['props']:p.pop(key,None)

@@ -20,7 +20,10 @@ export function readClip(raw,makeCurve){
   validate(a.root,4,id);const seg=[];for(let i=0;i<a.root.length-1;i++){const A=a.root[i],B=a.root[i+1];seg.push(Math.hypot(B[1]-A[1],B[2]-A[2])>.025?makeCurve([[A[1],A[2]],[B[1],B[2]]]):null);}
   for(const name of ['spine','neck'])if(a[name])validate(a[name],4,name);
   if(a.elbows){for(const [side,v] of Object.entries(a.elbows)){if(!['r','l'].includes(side))throw Error('Неизвестный локоть.');validate(v,4,'опора локтя');}}
-  if(a.feet){for(const [side,v] of Object.entries(a.feet)){if(!['r','l'].includes(side))throw Error('Неизвестная стопа.');validate(v,4,'опорная стопа');}}if(a.drop)validate(a.drop,2,'опора');if(a.elevation)validate(a.elevation,2,'высота ступени');if(a.visible)validate(a.visible,2,'видимость роли');for(const h of Object.values(a.hands||{})){if(!['local','world'].includes(h.space))throw Error('Система кисти.');validate(h.keys,5,'кисть');if(h.grip)validate(h.grip,2,'пальцы');}
+  if(a.feet){for(const [side,v] of Object.entries(a.feet)){if(!['r','l'].includes(side))throw Error('Неизвестная стопа.');validate(v,4,'опорная стопа');}}if(a.drop)validate(a.drop,2,'опора');if(a.elevation)validate(a.elevation,2,'высота ступени');if(a.visible)validate(a.visible,2,'видимость роли');for(const h of Object.values(a.hands||{})){if(!['local','world'].includes(h.space))throw Error('Система кисти.');validate(h.keys,5,'кисть');if(h.grip)validate(h.grip,2,'пальцы');
+   // Switch the contact solver only at an explicitly keyed fully free hand.
+   // No discontinuity in a live hold, before a backward seek, or on old clips.
+   if(h.palmLockFrom!==undefined&&!(h.pad==='palm'&&Number.isFinite(h.palmLockFrom)&&h.palmLockFrom>=0&&h.palmLockFrom<=raw.duration&&h.keys.some((k,i)=>i>0&&i<h.keys.length-1&&k[0]===h.palmLockFrom&&h.keys[i-1][4]===0&&k[4]===0&&h.keys[i+1][4]===0)))throw Error('Нужна свободная кисть до смены хвата.');}
   if(raw.baked){for(const k of Object.values(a.feet||{}))linear.add(k);for(const h of Object.values(a.hands||{})){linear.add(h.keys);if(h.grip)linear.add(h.grip);}for(const n of ['drop','elevation'])if(a[n])linear.add(a[n]);}
   actors.set(id,{...a,seg});}
  for(const [id,p] of Object.entries(raw.props||{})){if(!/^[a-z][a-z0-9_]{0,32}$/.test(id))throw Error('Неизвестный реквизит.');
@@ -39,7 +42,7 @@ export function block(c,role,t,footing,still){const a=c.actors.get(role);if(!a)r
  const m=path?footing(path,f):still(A[1],A[2],yaw);m.yaw=yaw;
  const get=(k,z)=>a[k]?sample(a[k],t):z;m.elevation=get('elevation',[0])[0];m.visible=get('visible',[1])[0]>.5;m.drop=get('drop',[0])[0];m.spine=get('spine',[0,0,0]).map(rads);m.neck=get('neck',[0,0,0]).map(rads);
  if(phase!==null)m.heldPhase=phase;if(a.tableau)m.tableau=sample(a.tableau,t);
- m.hands={};for(const [id,h] of Object.entries(a.hands||{})){m.hands[id]={space:h.space,pad:h.pad||null,values:sample(h.keys,t),grip:h.grip?sample(h.grip,t)[0]:0};}
+ m.hands={};for(const [id,h] of Object.entries(a.hands||{})){m.hands[id]={space:h.space,pad:h.palmLockFrom!==undefined&&t>=h.palmLockFrom?'palm_locked':h.pad||null,values:sample(h.keys,t),grip:h.grip?sample(h.grip,t)[0]:0};}
  if(a.elbows){m.elbows={};for(const [side,table] of Object.entries(a.elbows)){const [x,y,z]=sample(table,t);m.elbows[side]=m.pos.clone().set(x,z,-y);}}
  if(a.feet){m.feet={};for(const [side,table] of Object.entries(a.feet)){const [x,y,z]=sample(table,t);const f=m.pos.clone();f.set(x,z,-y);m.feet[side]=f;}m.fixedFeet=true;if(c.clock==='take')m.pelvis=0;}
  return m;

@@ -3,6 +3,7 @@ Keep both ballot paths intact. The optional selector stages a single pair, never
 """
 import sys
 from e02_hall_arrival import *
+from e02_door_support import support as door_support
 def stage_variant(root,kind):
  assert kind in ('K','R');r=kind=='R';dur=12;old=load(root/(V+'clips/ce02s04p06.json'));actors={}
  # Routes start at the actual last curb marks; no instant switch from the room
@@ -98,6 +99,7 @@ def stage_variant(root,kind):
    hand.append((t,*val))
   pp[vphone]=transform_at(vphone,v,pivot);pp[vphone]['visible']=[[0,1],[.85,1],[1.05,0],[12,0]];pp[dphone]=hold(source['props'][dphone],18,dur)
   contact(aa['vera'],'l',hand,[(0,.32),(.89,.30),(1.3,0),(4.75,.01),(5.4,.64),(7.7,.67),(12,.58)])
+  if r:door_support(aa['vera'],True)
   yield i,seat,aa,pp
 def make(root=ROOT,kind='K'):
  root=Path(root);cams=load(root/'tests/client/authoring/e02_s04_variants_cameras.json')['tracks'];patch={'schema':1,'shots':{}};reels={}
