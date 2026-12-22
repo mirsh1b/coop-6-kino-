@@ -123,6 +123,27 @@ def common_props(prior, actors, inside, outcome):
         palm = [row[0],row[1]+.002,row[2]+.105]
         keys.append([t,*[round(s+(d-s)*w,6) for s,d in zip(prior_hand,palm)], old["keys"][-1][-1] if not i else 1])
         grips.append([t, round(old["grip"][-1][1]+(.53-old["grip"][-1][1])*w,6)])
+    if inside == "vera" and outcome == "wound":
+        # Enter the clear western side of the jamb; only open the left arm
+        # sideways AFTER the lamp crosses the narrow threshold. A separate
+        # observer kneels in front; do not extend into their torso.
+        lamp=[list(row) for row in lamp]
+        for light, palm, grasp in zip(lamp, keys, grips):
+            t=light[0]
+            if t<=0 or t>=DURATION: continue
+            u=f([(0,0),(1.45,1),(8.05,1),(10,0)],t)[0]
+            passed=f([(0,0),(2.20,0),(4.20,1),(10,1)],t)[0]
+            ff=.205-.260*passed
+            ll=.012+.338*passed
+            zz=-.195-.040*passed
+            angle=radians(f(actors[holder]["root"],t)[2])
+            retract=sin(radians(180*max(0,min(1,(t-8.05)/1.95))))**2
+            step=(u*(ll*cos(angle)+ff*sin(angle))+0.080*retract,u*(ll*sin(angle)-ff*cos(angle))+0.140*retract,u*zz-.120*retract)
+            for axis,delta in enumerate(step,1):
+                light[axis]=round(light[axis]+delta,6)
+                palm[axis]=round(palm[axis]+delta,6)
+            light[6]=round(light[6]-95*u,6)
+            grasp[1]=round(grasp[1]+(.28-grasp[1])*u,6)
     p["p09_exit_lamp"] = tr(*lamp)
     hand(actors[holder], "l", keys, grips)
     actors[holder]["hands"]["l"]["pad"] = "palm_locked"

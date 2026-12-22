@@ -1,0 +1,48 @@
+{
+  "scene": "E09.S05",
+  "scope": "P07/P08, inverse placement wound, outside left hand and physical lamp only. The first/last transforms, actors, cameras, existing role grants and save fields are unchanged.",
+  "source": "Real deformed High rigs at 1/8 s; conservative five capsules versus actual skinned meshes at 1/4 s; real per-seat fixed native High renders on private combined candidate. Not a complete two-client playback on this patch.",
+  "before": {
+    "poses": 81,
+    "atScene14s": {
+      "wrist": 131.7,
+      "elbow": 13.1,
+      "palmToHandle": 0.02403844483504703
+    },
+    "centralWristDegreesMax": 144.5,
+    "centralElbowDegreesMin": 10.8,
+    "centralPalmToHandleMetersMax": 0.024038569502651798,
+    "easternmostJambCrossX": 3.2123928351304825,
+    "centerSectionOwnSkinRimWorstPenetrationMeters": 0.057,
+    "otherActorIntersectionsBeforeTerminalFrame": 0
+  },
+  "after": {
+    "poses": 81,
+    "atScene14s": {
+      "wrist": 57.3,
+      "elbow": 104.1,
+      "palmToHandle": 0.021487739278869197
+    },
+    "centralWristDegreesMax": 58,
+    "centralElbowDegreesMin": 59.8,
+    "centralPalmToHandleMetersMax": 0.021487856113079604,
+    "easternmostJambCrossX": 3.164196540104171,
+    "centerSectionOwnSkinRimWorstPenetrationMeters": 0.0047503168394310985,
+    "otherActorIntersectionsBeforeTerminalFrame": 0
+  },
+  "measuredStation": {
+    "solidEasternJambBoundaryX": 3.205,
+    "palmModel": "68% from wrist to first middle-finger joint; not proof of articulated finger-skin surface grasp.",
+    "rayOnly": "Archived matching render checks at +14.00 and +14.70. Role D still sees mostly the foreground shoulder; role V sees only an outer sliver of the formerly hidden lamp. Cameras remain a separate blocker."
+  },
+  "open": [
+    "Shared opening/terminal handoff still intersects the original holder near t=0 and t=10. Terminal 2.8 mm capsule/other sleeve overlap is unchanged.",
+    "No claim that saved shoulder obstruction, unreviewed route/scene or a finger contact was accepted."
+  ],
+  "shippedPoseClockControl": {
+    "eachSeatSamples": 81,
+    "centralWristDegreesMax": 57.9,
+    "centralElbowDegreesMin": 59.5,
+    "comment": "Standalone test also advances independent scene time by preceding 8 s, not just shot time. Previously tabulated geometry used the numerical helper’s shot-only perturbation; both checks remain below/above the stated thresholds."
+  }
+}
