@@ -1,0 +1,291 @@
+{
+  "scope": "Technical baseline, not artistic acceptance. Two separate genuine local Chromium seats, 1×/High 960×540; distinct own game buses; additional matched physical buffers in both actor assignments use normal local host grants. No internet assets or player data required.",
+  "build": "6a86e4d684cbfae01ab7de7347bba95e6e7955f9",
+  "scene": "E09.S05",
+  "montage": "standard",
+  "recordedRoute": "m2e09wv",
+  "nativeBufferRoutes": [
+    "m2e09wd",
+    "m2e09wv"
+  ],
+  "nativeShotFrames": [
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P01",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "denis",
+      "recipe": "m2e09wd",
+      "seconds": 1.6,
+      "sha256": "d3117148f5333a0d8cb73e9cdbb7464b533061631a444b8fa72d566a477c2b6a"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P01",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "denis",
+      "recipe": "m2e09wd",
+      "seconds": 2.4,
+      "sha256": "7eaedb64dcc0fbed1a2b2e90c64df951a2e928dbcba1261ba891ad1953ccdfd6"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P01",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "denis",
+      "recipe": "m2e09wd",
+      "seconds": 4.8,
+      "sha256": "1a37ebe3f033e8dfd8affafc802dc5275d89206d99f3e17c736672a0be87e127"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P02",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "vera",
+      "recipe": "m2e09wd",
+      "seconds": 1.6,
+      "sha256": "e84d6304cefff3906eb4cf09909d3b2ccf1053348b5d1e47c371406dc6123f72"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P02",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "vera",
+      "recipe": "m2e09wd",
+      "seconds": 2.4,
+      "sha256": "ba972f919e0dbc36e5b432cee66b13d6c1c1b6ea94f22aafc1fdb962d1901b11"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P02",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "vera",
+      "recipe": "m2e09wd",
+      "seconds": 4.8,
+      "sha256": "f61d9e7a69786150261cd9bae7042eee177ae3a4c46286b64c943abcaa0f1d74"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P03",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "denis",
+      "recipe": "m2e09wv",
+      "seconds": 1.6,
+      "sha256": "a3222b9c79d3d02fbcc74dd5041e83142529af5202b05037ced758a7568e21d6"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P03",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "denis",
+      "recipe": "m2e09wv",
+      "seconds": 2.4,
+      "sha256": "d5e3f2f33e77cf175af150baedec51aff5a9c27004e600717771056cab9becb4"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P03",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "denis",
+      "recipe": "m2e09wv",
+      "seconds": 4.8,
+      "sha256": "a103f6f2d2b7838e30b3188d8d601ae99326cc0eb1c81220371d5d599b606593"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P04",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "vera",
+      "recipe": "m2e09wv",
+      "seconds": 1.6,
+      "sha256": "2f983477a595f8f6d937718c4cbbb3ab05e1806cee5ed31193ee95568ef1254e"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P04",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "vera",
+      "recipe": "m2e09wv",
+      "seconds": 2.4,
+      "sha256": "5f7c5e9508d90a56205e1a8a0fa95948349d6dc7bcef708ceab87f727104cbd6"
+    },
+    {
+      "scene": "E09.S05",
+      "shot": "E09.S05.P04",
+      "quality": "high",
+      "backend": "software",
+      "gl": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "role": "vera",
+      "recipe": "m2e09wv",
+      "seconds": 4.8,
+      "sha256": "a17ade23c3caa19b488241906570b29c3e6e732245de4ffdb2984234a4c01be7"
+    }
+  ],
+  "durationMs": 18000,
+  "motion": {
+    "wallSeconds": 27.29,
+    "phaseWallSeconds": {
+      "playing": 19.09,
+      "hold": 8.21
+    },
+    "endedOnBoth": false,
+    "chapters": [
+      "E09"
+    ],
+    "cutIds": [
+      "E09.S05"
+    ],
+    "declaredFilmSeconds": 18.0,
+    "decisions": {},
+    "route": [],
+    "unseenRequestedKeys": [],
+    "artisticApproval": false,
+    "choiceSource": "scripted normal inputs, no added discussion time"
+  },
+  "target": {
+    "scene": "E09.S05",
+    "leftOnBoth": true,
+    "fullRun": false
+  },
+  "runtimeErrors": [],
+  "ownSeats": {
+    "denis": {
+      "high": {
+        "stageBackend": "software",
+        "stageBuffer": "960x540",
+        "stagePoseMaxMs": "3.90",
+        "stageSubmitMaxMs": "19.80",
+        "stageSampleCount": "3",
+        "stageFrameCount": "40",
+        "stageCalls": "154",
+        "stageTriangles": "216857"
+      },
+      "displayIntervals": {
+        "samples": 105,
+        "medianMs": 16.7,
+        "p95Ms": 866.6,
+        "over100ms": 41,
+        "maxMs": 1333.3
+      },
+      "audioChunks": 59,
+      "lostChunks": 0,
+      "alignment": {
+        "matchedFrames": 50,
+        "p50AudioOffsetS": 0.224,
+        "videoClockSpanMs": 1701,
+        "clockQuality": "inspect capture jitter",
+        "durationS": 50.24,
+        "file": "game-area-with-sound.mkv"
+      },
+      "audioWaveformOnly": {
+        "mixSeconds": 46.2,
+        "peakDBFS": -4.033,
+        "clippedDownmixedSamples": 0,
+        "references": [
+          {
+            "id": "E09.S05.Q004",
+            "bus": "speech",
+            "authoredAtMs": 100,
+            "anchorMaxNormalized": 0.7942,
+            "peakMatchMixPts": 19.3685
+          },
+          {
+            "id": "E09.S05.Q006",
+            "bus": "speech",
+            "authoredAtMs": 4800,
+            "anchorMaxNormalized": 0.9687,
+            "peakMatchMixPts": 31.409
+          },
+          {
+            "id": "E09.S05.Q009",
+            "bus": "radio",
+            "authoredAtMs": 10500,
+            "anchorMaxNormalized": 0.9906,
+            "peakMatchMixPts": 37.0448
+          }
+        ]
+      },
+      "originalMuxSha256": "45c566affb9fc33a9ca29aed1f82a7fe945ca7d3efb6b21db6bd680613b0d816"
+    },
+    "vera": {
+      "high": {
+        "stageBackend": "software",
+        "stageBuffer": "960x540",
+        "stagePoseMaxMs": "8.70",
+        "stageSubmitMaxMs": "1897.60",
+        "stageSampleCount": "2",
+        "stageFrameCount": "40",
+        "stageCalls": "151",
+        "stageTriangles": "235521"
+      },
+      "displayIntervals": {
+        "samples": 127,
+        "medianMs": 16.7,
+        "p95Ms": 883.3,
+        "over100ms": 39,
+        "maxMs": 1949.9
+      },
+      "audioChunks": 59,
+      "lostChunks": 0,
+      "alignment": {
+        "matchedFrames": 49,
+        "p50AudioOffsetS": 0.15,
+        "videoClockSpanMs": 1908,
+        "clockQuality": "inspect capture jitter",
+        "durationS": 49.2,
+        "file": "game-area-with-sound.mkv"
+      },
+      "audioWaveformOnly": {
+        "mixSeconds": 46.14,
+        "peakDBFS": -4.302,
+        "clippedDownmixedSamples": 0,
+        "references": [
+          {
+            "id": "E09.S05.Q004",
+            "bus": "speech",
+            "authoredAtMs": 100,
+            "anchorMaxNormalized": 0.8791,
+            "peakMatchMixPts": 18.8394
+          },
+          {
+            "id": "E09.S05.Q006",
+            "bus": "speech",
+            "authoredAtMs": 4800,
+            "anchorMaxNormalized": 0.9461,
+            "peakMatchMixPts": 30.7664
+          },
+          {
+            "id": "E09.S05.Q009",
+            "bus": "radio",
+            "authoredAtMs": 10500,
+            "anchorMaxNormalized": 0.9452,
+            "peakMatchMixPts": 36.3922
+          }
+        ]
+      },
+      "originalMuxSha256": "749fed2c7f1fc52a9c2b64cb3d8c1d5f966b0cc05ed68a4c0fcf8e274f84b026"
+    }
+  },
+  "formalApproval": false
+}
