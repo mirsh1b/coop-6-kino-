@@ -13,6 +13,7 @@ from e04_reels import at
 from e04_balance import bake
 from e04_final_tracks import xform
 from e02_street_reels import MODELS
+from fit_actor07_e08_fringe import fit as fit_fringe,MODEL as TAKE_ACTOR
 D,VV,T,A,N,B,C,W,J='denis','vera','timur','asya','nina','adulta','adultb','worker','major'
 SCOPE=[('Npre_Tpre',0,45),('Nsafe_Tpre',45,90),('Nsafe_Tsafe',90,135)]
 # Keep the handover on the open side of the carriers instead of between
@@ -249,10 +250,11 @@ def sliceall(v,lo,hi,linear=False):
  return [[lo,*boundary(lo)],*[q for q in v if lo<q[0]<hi],[hi,*boundary(hi)]]
 def bake_take(root=ROOT,activate=False,parts=None):
  root=Path(root);lampkit(root)
+ fit_fringe(root/(V+'actor07.glb'),root/TAKE_ACTOR)
  old,p0=incoming();a=body(old);p=score(a,old,p0);rr={}
  for ch in 'mr':
   sid='E08.T01.'+ch.upper()
-  cast=[{'role':r,'model':V+MODELS[r]+'.glb'} for r in a]
+  cast=[{'role':r,'model':TAKE_ACTOR if r==T else V+MODELS[r]+'.glb'} for r in a]
   record={'set':'blackout_court','setup':'measured','model':V+'e08_night_court.glb','dressing':{'model':V+'e08_take_props.glb'},'cast':cast,'variantOnly':True,'performances':{}}
   c=list(camera(a,p,ch))
   for idx,(variant,lo,hi) in enumerate(SCOPE,1):
