@@ -61,7 +61,7 @@ class Handoffs(unittest.TestCase):
                             self.assertEqual([(x['atMs'],x['durationMs']) for x in dto['shots']],[(0,10000),(10000,22000)])
                             shot=dto['shots'][-1]; g=shot['visual']
                             self.assertEqual((shot['variant'],shot['id']),(variant,f'{SCENE}.P{num:02}'))
-                            self.assertTrue(g['modelUrl'].endswith('/e09_printworks.glb'))
+                            self.assertTrue(g['modelUrl'].endswith('/e09_printworks_return.glb'))
                             self.assertTrue(g['dressing']['modelUrl'].endswith(f'/e09_return_handoff_{seat[0]}_{name}.glb'))
                             self.assertNotIn('portraits',g)
                             self.assertFalse(any(a['role'] in (seat,) for a in g['cast']))
