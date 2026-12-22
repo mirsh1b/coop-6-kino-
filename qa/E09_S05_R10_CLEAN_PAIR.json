@@ -1,0 +1,164 @@
+{
+  "scene": "E09.S05",
+  "build": "04017fb31b21d4a42404fb3131aa77af57b43b8e",
+  "score": "m2e09wv",
+  "target": "both seats left the scene after 18 s, ordinary own role state; not a full campaign",
+  "source": "authentic separate Chromium contexts/controllers, native 960x540 High Mesa, no time scaling",
+  "wallSeconds": 25.87,
+  "phaseWallSeconds": {
+    "playing": 19.47,
+    "hold": 6.4
+  },
+  "errorCount": 0,
+  "privateReviews": {
+    "denis": {
+      "receiptMatchedSamples": [
+        [
+          54,
+          21.76
+        ],
+        [
+          1806,
+          25.56
+        ],
+        [
+          2410,
+          26.4
+        ],
+        [
+          3855,
+          30.36
+        ],
+        [
+          5256,
+          31.24
+        ],
+        [
+          5989,
+          32.44
+        ],
+        [
+          7805,
+          33.92
+        ],
+        [
+          9906,
+          35.44
+        ],
+        [
+          12239,
+          39.88
+        ],
+        [
+          15240,
+          44.92
+        ]
+      ],
+      "reviewers": "M2, M5",
+      "finding": "На 1,806–2,410 с читаются профиль и рабочая группа, на 3,855–7,805 с читаются встречные руки; после 12,239–15,240 с ближайшая куртка занимает левую треть/половину, предмет частично или полностью перекрыт. Хват не подтверждён.",
+      "nativeAudioChunks": 54,
+      "lostAudioChunks": 0,
+      "sourceAudioMatchPerCue": [
+        {
+          "id": "E09.S05.Q004",
+          "bus": "speech",
+          "authoredAtMs": 100,
+          "anchorMaxNormalized": 0.9409,
+          "peakMatchMixPts": 19.6307
+        },
+        {
+          "id": "E09.S05.Q006",
+          "bus": "speech",
+          "authoredAtMs": 4800,
+          "anchorMaxNormalized": 0.9952,
+          "peakMatchMixPts": 27.0851
+        },
+        {
+          "id": "E09.S05.Q009",
+          "bus": "radio",
+          "authoredAtMs": 10500,
+          "anchorMaxNormalized": 0.6307,
+          "peakMatchMixPts": 34.5543
+        }
+      ],
+      "mixPeakDbfs": -4.145,
+      "mixClippedDownmixSamples": 0,
+      "captureClockSpanMs": 1941,
+      "hearing": "Separate own buses matched; no independent subjective hearing or subframe synchronization claimed."
+    },
+    "vera": {
+      "receiptMatchedSamples": [
+        [
+          131,
+          21.4
+        ],
+        [
+          1479,
+          25.08
+        ],
+        [
+          2410,
+          26.4
+        ],
+        [
+          3240,
+          28.12
+        ],
+        [
+          5103,
+          29.8
+        ],
+        [
+          6679,
+          31.88
+        ],
+        [
+          7551,
+          33.56
+        ],
+        [
+          12403,
+          39.52
+        ],
+        [
+          14886,
+          43.8
+        ]
+      ],
+      "reviewers": "M2, M4",
+      "finding": "На 3,240–6,679 с руки появляются в действии; спина вновь закрывает обе на нативных PTS 33,56–36,16. Поздняя кисть частично скрыта; за окном читается настоящий цех. В этой версии край стула пересекает торс гражданской.",
+      "nativeAudioChunks": 56,
+      "lostAudioChunks": 0,
+      "sourceAudioMatchPerCue": [
+        {
+          "id": "E09.S05.Q004",
+          "bus": "speech",
+          "authoredAtMs": 100,
+          "anchorMaxNormalized": 0.9242,
+          "peakMatchMixPts": 19.3981
+        },
+        {
+          "id": "E09.S05.Q006",
+          "bus": "speech",
+          "authoredAtMs": 4800,
+          "anchorMaxNormalized": 0.9822,
+          "peakMatchMixPts": 26.8813
+        },
+        {
+          "id": "E09.S05.Q009",
+          "bus": "radio",
+          "authoredAtMs": 10500,
+          "anchorMaxNormalized": 0.8219,
+          "peakMatchMixPts": 32.4143
+        }
+      ],
+      "mixPeakDbfs": -4.049,
+      "mixClippedDownmixSamples": 0,
+      "captureClockSpanMs": 1981,
+      "hearing": "Separate own buses matched; no independent subjective hearing or subframe synchronization claimed."
+    }
+  },
+  "priorOpticsOnly": "Second readers inspected same P03/P04 viewport preparation samples on both legal layouts; neither inferred action through opaque backs.",
+  "lateBlocker": "Crowded arms/nearest body occlude the lamp on both tracks; a suspect bent wrist in movement remains open. This build precedes the seat and directional lamp fixes; it cannot certify either.",
+  "acceptance": false
+}
