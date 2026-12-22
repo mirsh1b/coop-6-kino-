@@ -78,4 +78,29 @@ class PrinterReturn(unittest.TestCase):
      self.assertEqual(*projected)
      self.assertEqual(self.c.transition('E10.S07',w,{}),'E10.S08')
   self.assertEqual(seen,{'DB','DC','DD','VB','VC','VD'})
+ def test_hospital_variants_are_reachable_in_both_editions(self):
+  from tools.qa.checkpoint_preflight import _prefix
+  pair=lambda d,v:{'denis':d,'vera':v}
+  base=json.loads((ROOT/'story/tests/routes/a.json').read_bytes())
+  final={'A':(('D2','V1'),('D2','V1')),'B':(('D1','V1'),('D2','V2')),
+         'C':(('D1','V1'),('D1','V1')),'D':(('D1','V1'),('D1','V3'))}
+  for kind,mods,status,cast,remote in [
+    ('HH',{'E08.C04':pair('D1','V2'),'E09.C04':pair('RETURN','MOVE')},('wounded','wounded'),[],'denis'),
+    ('HD',{'E09.C04':pair('RETURN','MOVE')},('wounded','healthy'),['vera'],'denis'),
+    ('HV',{'E08.C04':pair('D1','V2')},('healthy','wounded'),['denis'],'vera')]:
+   for ending,(record,vote) in final.items():
+    route={**base,**mods,'E10.C02':pair(*record),'E10.C04':pair(*vote)}
+    for old in (False,True):
+     w,_,_=_prefix(self.c,route,'E10.S07',extended_cut=old)
+     w=json.loads(json.dumps(w))
+     self.assertEqual(tuple(w['status'][r]for r in ('denis','vera')),status)
+     for r in ('denis','vera'):
+      grants=[];out=self.c.project('E10.S07',r,w,{},lambda p:grants.append(p)or p)
+      shot,=out['shots'];key=kind+ending
+      self.assertEqual((shot['variant'],shot['durationMs']),(key,20000))
+      self.assertEqual([x['role']for x in shot['visual']['cast']],cast)
+      self.assertEqual([x.get('speaker')for x in out['cues']],[None,remote])
+      self.assertEqual(out['cues'][-1]['bus'],'radio')
+      self.assertEqual(set(p for p in grants if 'e10_return_printer_'in p),{f'assets/visual/e10_return_printer_{key.lower()}.glb'})
+     self.assertEqual(self.c.transition('E10.S07',w,{}),'E10.S08')
 if __name__=='__main__':unittest.main()

@@ -10,7 +10,7 @@ const read=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 const src=read('assets/visual/stage.mjs').toString().replace(/(['"])\.\//g,'$1'+visual.href)
  +'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible,cameraFor,paperAndProps,sheetFrame};';
 const stage=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
-const book=json('art/catalog.json').shots,specIds=['MA','DC','VD','MA'];
+const book=json('art/catalog.json').shots,specIds=['MA','DC','VD','MA','HHA','HDA','HVA'];
 const specs=specIds.map((id,i)=>i===3?{...book['E10.PR.MA'],model:book['E01.S01.P01'].model}:book['E10.PR.'+id]),raw=specs.map(s=>json(s.clip));
 const c=raw.map(x=>readClip(x,stage.curve));
 const pos=(clip,k,t)=>sample(clip.props.get(k).transform,t),approach=(x,y,n,p)=>assert.ok(Math.abs(x-y)<=n,p+' '+x+' vs '+y);
@@ -114,6 +114,39 @@ test('real solo performance: correct empty seat, contacts, and visible resolved 
   assert.ok(seen>=2,prop+' visible only '+seen);proof[role].clearProp=seen;
  }
  console.log('solo contacts',proof);
+});
+test('remote routes use the actual empty places, visible receivers and physical hand targets',async()=>{
+ const positions={HD:[.036,0,-.010],HV:[.055,0,-.024]}, proof={};
+ for(const [index,kind,role,side,device,until] of [[4,'HH',null,null,null,0],[5,'HD','vera','l','return_hospital_phone_d',20],[6,'HV','denis','r','return_hospital_phone_v',15.2]]){
+  const b=await bench(index);
+  assert.deepEqual(Object.keys(b.actors),role?[role]:[]);
+  if(kind==='HH'){
+   const leaf=b.backdrop.getObjectByName('sheet'),dx=leaf.position.clone();
+   b.pose(4.35);const still=leaf.position.clone();
+   b.pose(20);assert.ok(still.distanceTo(leaf.position)<1e-8&&dx.distanceTo(still)>.1);
+   const left=b.backdrop.getObjectByName('return_headset_d_led'),right=b.backdrop.getObjectByName('return_headset_v_led');
+   assert.ok(left&&right);
+   b.pose(1.6,true);assert.ok(left.visible&&!right.visible);
+   b.target(stage.B(-1.366,1.680,.915),'left live receiver',['return_headset_d','return_headset_d_led']);
+   b.pose(13.45,true);assert.ok(right.visible&&!left.visible);
+   b.target(stage.B(-.556,1.680,.915),'right standby receiver',['return_headset_v','return_headset_v_led']);
+   continue;
+  }
+  let n=0,max=0,worst=0,clear=0;
+  const obj=b.backdrop.getObjectByName(device);
+  for(let i=0;i<=Math.floor(until*8);i++){
+   const t=i/8;b.pose(t);const q=obj.localToWorld(stage.B(...positions[kind])),gap=palm(b.actors[role],side).distanceTo(q);
+   n++;if(gap>max){max=gap;worst=t;}
+  }
+  for(const t of [1.4,3.8,7.5,12,15.2]){
+   b.pose(t,true);
+   const q=obj.localToWorld(stage.B(0,0,.013));
+   try{b.target(q,device+' '+t,[device]);clear++;}catch(e){console.log(e.message.split('\n')[0]);}
+  }
+  proof[kind]={n,max,worst,clear};
+  console.log('remote contact',kind,proof[kind]);
+  assert.ok(n>90&&max<.040&&clear>=3,JSON.stringify(proof));
+ }
 });
 test('scene-local real tray exposes the moving leaf without changing the lens or moving the chairs',async()=>{
  const stock=await bench(3),m=await bench(0),d=await bench(1),v=await bench(2),testTimes=[.50,1.4,2.4,4.35,7.44];
