@@ -10,6 +10,7 @@ import time
 import unicodedata
 
 from . import playback_clock
+from . import seat_projection
 from .media import MediaAccess
 from .rendezvous import ColdStart
 from .rules import ROLES, StoryError, initial_world, personal_statistics
@@ -288,86 +289,13 @@ class Game:
         return now
 
     def _reasons(self, now):
-        if self.s["phase"] in ("lobby", "finished"):
-            return []
-        reasons = []
-        if self.s["manual"]:
-            reasons.append("manual")
-        if any(not self._online(r, now) for r in ROLES):
-            reasons.append("connection")
-        if self.awaiting:
-            reasons.append("loading")
-        if self.s["display"]["recovery"]:
-            reasons.append("recovery")
-        for reason in ("background", "drift", "media"):
-            if any(reason in holds for holds in self.holds.values()):
-                reasons.append(reason)
-        return reasons
+        return seat_projection.reasons(self, now)
 
     def _scene_scope(self, role):
-        s=self.s
-        return s["campaignId"],s["sceneRev"],role,s["world"]["actors"][role]
+        return seat_projection.scene_scope(self, role)
 
     def _snapshot(self, role, now, seen_tag=None):
-        s = self.s
-        other = "vera" if role == "denis" else "denis"
-        def info(r):
-            entry = s["seats"][r] or {}
-            return {"role": r, "character": s["world"]["actors"][r], "nick": entry.get("nick", ""),
-                    "ready": entry.get("ready", False), "submitted": r in s["answers"],
-                    "online": self._online(r, now)}
-        me, partner = info(role), info(other)
-        me.update(manualPause=role in s["manual"], holds=sorted(self.holds[role]),
-                  needsLoad=role in self.awaiting, newConfirmed=role in s["newVotes"])
-        rec = s["display"]["recovery"].get(role)
-        me["recovery"] = dict(rec, ready=self._can_recover(now)) if rec else None
-        partner["newConfirmed"] = other in s["newVotes"]
-        scene, decision, tag = None, None, None
-        sid = s["scene"]
-        if sid:
-            cache = self._scene_scope(role)
-            self.media.begin(role, (s["campaignId"], s["sceneRev"], me["character"]))
-            if cache not in self.projections:
-                projected = self.c.project(sid, role, s["world"], s["answers"],
-                                           lambda path: self.media.issue(role, path),
-                                           lambda path: self.media.cache_key(role, path))
-                # Process-local, seat-local tag: a restart or change of actor can
-                # invalidate media grants even when a numeric scene revision matches.
-                self.projections[cache] = (secrets.token_urlsafe(16), projected)
-            tag, scene = self.projections[cache]
-            if s["phase"] == "choice":
-                grant = lambda path: self.media.issue(role, path)
-                gate = s["relayGate"]
-                if not me["submitted"]:
-                    decision = self.c.options(sid, role, s["world"], s["answers"], grant)
-                    if decision and gate and not gate["done"] and gate["owner"] != role:
-                        decision["waitPeerAudio"] = True
-                elif not gate or not gate["done"]:
-                    cue = self.c.committed_relay(sid, role, s["world"], s["answers"], grant, own=True)
-                    if cue is not None:
-                        me["relay"] = cue
-                        if gate and gate["owner"] == role:
-                            me["relayNeedsAck"] = True
-        reasons = self._reasons(now)
-        out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
-               "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
-               "serverTimeMs": self.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
-        if self.startup.plan is not None and sid:
-            out["startPlan"]=dict(self.startup.plan)
-        if tag is not None:
-            out["sceneTag"] = tag
-            if seen_tag == tag:
-                out["scene"] = None
-                out["sceneUnchanged"] = True
-        out["endBarrier"] = bool(sid and s["phase"] == "playing" and
-                                 s["elapsedMs"] == self.c.scenes[sid]["durationMs"] and
-                                 not self._end_confirmed(s["elapsedMs"]))
-        if s.get("takeBed") and sid:
-            anchor = s["takeBed"]
-            out["takeBed"] = {"id":anchor["id"],"activeMs":max(0,self._active_film_clock()-anchor["start"])}
-        if s["phase"] == "finished":
-            out["statistics"] = personal_statistics(s["world"], role)
-        return out
+        return seat_projection.snapshot(self, role, now, seen_tag)
 
     def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False, seen_tag=None, ack_tag=None):
         with self.lock:
