@@ -1,0 +1,358 @@
+{
+  "E07.S01.P15": {
+    "timur": {
+      "probes": 315,
+      "maxWristDeflectionDeg": 48.229,
+      "minLateralM": 0.27101,
+      "minPalmToTrunkAxisM": 0.36888,
+      "maxTravelPer12_5msM": 0.01678
+    },
+    "gleb": {
+      "probes": 551,
+      "maxWristDeflectionDeg": 25.847,
+      "minLateralM": 0.27072,
+      "minPalmToTrunkAxisM": 0.37033,
+      "maxTravelPer12_5msM": 0.01267
+    },
+    "vera": {
+      "probes": 225,
+      "maxWristDeflectionDeg": 46.657,
+      "minLateralM": 0.31526,
+      "minPalmToTrunkAxisM": 0.39804,
+      "maxTravelPer12_5msM": 0.01288
+    }
+  },
+  "E07.S01.P16": {
+    "timur": {
+      "probes": 315,
+      "maxWristDeflectionDeg": 48.229,
+      "minLateralM": 0.27101,
+      "minPalmToTrunkAxisM": 0.36888,
+      "maxTravelPer12_5msM": 0.01678
+    },
+    "gleb": {
+      "probes": 551,
+      "maxWristDeflectionDeg": 25.847,
+      "minLateralM": 0.27072,
+      "minPalmToTrunkAxisM": 0.37033,
+      "maxTravelPer12_5msM": 0.01267
+    },
+    "vera": {
+      "probes": 225,
+      "maxWristDeflectionDeg": 46.657,
+      "minLateralM": 0.31526,
+      "minPalmToTrunkAxisM": 0.39804,
+      "maxTravelPer12_5msM": 0.01288
+    }
+  },
+  "source": "Observed E07.S01.P15/P16 under prior turnover clearance. Wrist deflection 140.41deg, right elbow medial 133.57mm. Only Vera right free hand is remapped in mid-turn; no prop, physical action endpoints, voice or time changed.",
+  "nativePoseSkinChecks": {
+    "15": {
+      "stepSeconds": 0.025,
+      "samples": 441,
+      "errors": [],
+      "global": {
+        "shoulderElevationDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "shoulderElevationDeg",
+          "value": 108.07,
+          "sceneMs": 15000,
+          "localMs": 0,
+          "inFrame": true,
+          "ndcXY": [
+            0.33,
+            -0.23
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "elbowFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "elbowFlexDeg",
+          "value": 144.68,
+          "sceneMs": 16450,
+          "localMs": 1450,
+          "inFrame": true,
+          "ndcXY": [
+            0.19,
+            -0.25
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "wristDeflectionDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "wristDeflectionDeg",
+          "value": 48.01,
+          "sceneMs": 16875,
+          "localMs": 1875,
+          "inFrame": true,
+          "ndcXY": [
+            0.06,
+            -0.25
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "elbowMedialPoleMm": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "elbowMedialPoleMm",
+          "value": -2.81,
+          "sceneMs": 24450,
+          "localMs": 9450,
+          "inFrame": true,
+          "ndcXY": [
+            0.13,
+            0.14
+          ],
+          "shoulderElevationDeg": 49.99,
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "thumbFlexDeg": {
+          "actor": "vera",
+          "hand": "r",
+          "kind": "thumbFlexDeg",
+          "value": 77.43,
+          "sceneMs": 24200,
+          "localMs": 9200,
+          "inFrame": true,
+          "ndcXY": [
+            0.5,
+            0.05
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "indexFlexDeg": {
+          "actor": "vera",
+          "hand": "r",
+          "kind": "indexFlexDeg",
+          "value": 65.47,
+          "sceneMs": 21225,
+          "localMs": 6225,
+          "inFrame": true,
+          "ndcXY": [
+            0.87,
+            0.08
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "middleFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "middleFlexDeg",
+          "value": 66.08,
+          "sceneMs": 16025,
+          "localMs": 1025,
+          "inFrame": true,
+          "ndcXY": [
+            0.32,
+            -0.28
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "ringFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "ringFlexDeg",
+          "value": 68.04,
+          "sceneMs": 15900,
+          "localMs": 900,
+          "inFrame": true,
+          "ndcXY": [
+            0.33,
+            -0.27
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        },
+        "pinkyFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "pinkyFlexDeg",
+          "value": 70.96,
+          "sceneMs": 15000,
+          "localMs": 0,
+          "inFrame": true,
+          "ndcXY": [
+            0.33,
+            -0.23
+          ],
+          "shot": "E07.S01.P15",
+          "scene": "E07.S01",
+          "seat": "denis"
+        }
+      },
+      "candidateCount": 0
+    },
+    "16": {
+      "stepSeconds": 0.025,
+      "samples": 441,
+      "errors": [],
+      "global": {
+        "shoulderElevationDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "shoulderElevationDeg",
+          "value": 108.07,
+          "sceneMs": 15000,
+          "localMs": 0,
+          "inFrame": true,
+          "ndcXY": [
+            -0.14,
+            -0.23
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "elbowFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "elbowFlexDeg",
+          "value": 144.68,
+          "sceneMs": 16450,
+          "localMs": 1450,
+          "inFrame": true,
+          "ndcXY": [
+            0.76,
+            -0.5
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "wristDeflectionDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "wristDeflectionDeg",
+          "value": 48.01,
+          "sceneMs": 16875,
+          "localMs": 1875,
+          "inFrame": true,
+          "ndcXY": [
+            0.69,
+            -0.58
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "elbowMedialPoleMm": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "elbowMedialPoleMm",
+          "value": -2.81,
+          "sceneMs": 24450,
+          "localMs": 9450,
+          "inFrame": true,
+          "ndcXY": [
+            0.4,
+            0.13
+          ],
+          "shoulderElevationDeg": 49.99,
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "thumbFlexDeg": {
+          "actor": "vera",
+          "hand": "r",
+          "kind": "thumbFlexDeg",
+          "value": 77.43,
+          "sceneMs": 24200,
+          "localMs": 9200,
+          "inFrame": true,
+          "ndcXY": [
+            -0.07,
+            -0.2
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "indexFlexDeg": {
+          "actor": "vera",
+          "hand": "r",
+          "kind": "indexFlexDeg",
+          "value": 65.47,
+          "sceneMs": 21225,
+          "localMs": 6225,
+          "inFrame": true,
+          "ndcXY": [
+            -0.3,
+            -0.32
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "middleFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "middleFlexDeg",
+          "value": 66.08,
+          "sceneMs": 16025,
+          "localMs": 1025,
+          "inFrame": true,
+          "ndcXY": [
+            0.71,
+            -0.35
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "ringFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "ringFlexDeg",
+          "value": 68.04,
+          "sceneMs": 15900,
+          "localMs": 900,
+          "inFrame": true,
+          "ndcXY": [
+            0.6,
+            -0.33
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        },
+        "pinkyFlexDeg": {
+          "actor": "timur",
+          "hand": "r",
+          "kind": "pinkyFlexDeg",
+          "value": 70.96,
+          "sceneMs": 15000,
+          "localMs": 0,
+          "inFrame": true,
+          "ndcXY": [
+            -0.14,
+            -0.23
+          ],
+          "shot": "E07.S01.P16",
+          "scene": "E07.S01",
+          "seat": "vera"
+        }
+      },
+      "candidateCount": 0
+    }
+  },
+  "limits": "Technical high-rig pose checks on both real camera tracks, no live A/V acceptance"
+}

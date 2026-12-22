@@ -14,7 +14,7 @@ def srow(table,t,smooth=False,yaw=False):
    return out
 def protect(raw):
  if raw['duration']!=11:return raw
- for who,side,sg,marks in [('timur','r',-1,(2.25,3.20,7.40,8.35)),('gleb','l',1,(0,.42,7.52,8.35))]:
+ for who,side,sg,marks in [('timur','r',-1,(2.25,3.20,7.40,8.35)),('gleb','l',1,(0,.42,7.52,8.35)),('vera','r',-1,(3.0,4.35,7.15,8.75))]:
   actor=raw['actors'][who];h=actor['hands'][side];orig=h['keys'];out=[]
   # Work in the actor's turning body frame, not the room coordinates of the
   # prior pose. A few decimetres forward/to the same side keeps the cloth clear.
