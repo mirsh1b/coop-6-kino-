@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 from math import cos,sin,radians
 from e04_reels import at
+from e08_plant_release import plant_release
 
 ROOT=Path(__file__).resolve().parents[2]
 START,END=51.75,66.0
@@ -72,6 +73,7 @@ def produce(root=ROOT):
             raw=json.loads(path.read_bytes())
             assert (raw['clock'],raw['duration'])==('take',135)
             steer(raw['actors']['adultb'])
+            plant_release(raw,mode)
             if mode!='Nloss_Tpre':unwrap_page(raw['props']['night_nina_page']['transform'])
             path.write_text(json.dumps(raw,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
 

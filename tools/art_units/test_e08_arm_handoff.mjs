@@ -16,6 +16,11 @@ for(const mode of ['Nsafe_Tpre','Nwound_Tpre','Nloss_Tpre']){
   if(baseline){
    const f=path.join(baseline,path.basename(h.row.clip)),before=JSON.parse(fs.readFileSync(f));
    const a=structuredClone(h.raw);a.actors.adultb.hands.l=before.actors.adultb.hands.l;
+   // The independently tested foreground release is not part of this test's
+   // adultb/paper A/B control. Keep every other pose and all props exact.
+   if(a.actors.asya.hands.l&&!before.actors.asya.hands.l)delete a.actors.asya.hands.l;
+   if(mode!=='Nloss_Tpre')a.actors.nina.hands.l=before.actors.nina.hands.l;
+   if(mode==='Nsafe_Tpre'&&a.actors.nina.hands.r&&!before.actors.nina.hands.r)delete a.actors.nina.hands.r;
    const tr=a.props.night_nina_page.transform,prior=before.props.night_nina_page.transform;
    assert.equal(tr.length,prior.length);
    for(let i=0;i<tr.length;i++){
