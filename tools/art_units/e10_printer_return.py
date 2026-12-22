@@ -69,7 +69,7 @@ def create(root=ROOT):
  root=Path(root);sheet=[];ink=[]
  for t in TIMES:
   x,y,z,tilt=pose(t);sheet.append([t,x-P[0],y-P[1],z-P[2],tilt,0,0]);ink.append([t,x,y,z,tilt,0,0])
- props={'sheet':{**tr(*sheet),'visible':[[0,1],[20,1]]},'final_form_ink':tr(*ink)};clip=V+'clips/e10_final_printer_ma.json'
+ props={'sheet':{**tr(*sheet),'visible':[[0,1],[20,1]],'edgePinch':[{'actor':'denis','hand':'l','x':.027},{'actor':'vera','hand':'r','x':-.072}]},'final_form_ink':tr(*ink)};clip=V+'clips/e10_final_printer_ma.json'
  write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=[[0,*LOCK],[20,*LOCK]],actors=actors(),props=props))
  shot=dict(set='office',setup='return-printer',model=V+'set01.glb',cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in ['denis','vera']],clip=clip)
  # Per-ending ink is private to the authored resolved view. The authored M

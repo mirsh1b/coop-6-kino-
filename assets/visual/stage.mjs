@@ -365,6 +365,35 @@ function paperGrip(a,p,w,handSide='l'){
   solve(a1,a2,a3,world(a3).lerp(kn.clone().add(d),w),kn.clone().addScaledVector(p.n,-.080).addScaledVector(p.v,-.035));turnTip(a,name+'_03'+sideSuffix,p.u.clone().multiplyScalar(-.79).addScaledVector(p.n,.50),w);
  }
 }
+// The last shift repeats the locked camera. Bring the fingers to the real leaf,
+// not the leaf to the camera. All inputs are current posed world-space values.
+function refineReturnSheet(a,leaf,side,x,t){
+ const blend=H(t,6.20,7.70);if(blend<=0)return;
+ const at=(u,h,v)=>leaf.localToWorld(new T.Vector3(u,h,v));
+ const origin=at(x,0,.135),pt=(u,h,v)=>at(x+u,h,.135+v);
+ const dir=(u,h,v)=>pt(u,h,v).sub(origin).normalize();
+ const inward=dir(0,0,-1),n=dir(0,1,0),across=dir(side==='l'?1:-1,0,0);
+ const b=a.bones,su='_'+side,w=b['hand'+su],arm=b['upperarm'+su],elbow=b['lowerarm'+su],sgn=side==='l'?1:-1;
+ const q=frame(w),current=basis(world(b['middle_01'+su]).sub(world(w)),world(b['index_01'+su]).sub(world(b['pinky_01'+su])));
+ const orient=basis(inward.clone().addScaledVector(n,-.13),across.clone().addScaledVector(n,.20)).multiply(current.invert()).multiply(q);
+ const wrist=pt(-sgn*.033,.010,side==='l'?.108:.103);
+ const pole=world(elbow);
+ solve(arm,elbow,w,world(w).lerp(wrist,blend),pole);
+ w.quaternion.copy(frame(w.parent).invert().multiply(q.slerp(orient,blend)));w.updateWorldMatrix(true,true);
+ for(const [finger,k,above]of [['thumb',0,1],['index',1,-1],['middle',2,-1],['ring',3,-1],['pinky',4,-1]]){
+  const one=b[finger+'_01'+su],two=b[finger+'_02'+su],three=b[finger+'_03'+su];
+  // Opposing soft pads share the same contact patch. The remaining fingers
+  // follow the underside, progressively nearer the outside edge.
+  const fingerOff=[0,0,-.019,-.036,-.052][k]*sgn;
+  const tip=pt(fingerOff,k===0?.012:above*(k===1?.0045:.007),k>1?(k-1)*.006:0);
+  const towards=inward.clone().addScaledVector(n,-above*.48).addScaledVector(across,k===0?-.3:.04).normalize();
+  const length=(side==='l'?[.0303,.0272,.0265,.023,.020]:[.027,.0245,.0233,.021,.018])[k];
+  const target=tip.clone().addScaledVector(towards,-length),pole=world(one).addScaledVector(n,above*.080).addScaledVector(across,k===0?.025:-.007);
+  solve(one,two,three,world(three).lerp(target,blend),pole);
+  turnTip(a,finger+'_03'+su,towards,blend);
+ }
+}
+
 function blueFrame(t){
  const release=H(t,7.79,9.09),show=H(t,9.10,11.86),start=B(3.40,1.601,1.409),pulled=B(3.28,1.39,1.50),end=B(2.71,.89,1.36);
  const origin=start.lerp(pulled,release).lerp(end,show),q=basis(B(1,0,0),B(0,0,1)).slerp(basis(B(.96,.22,.02),B(.05,-.21,.97)),show);
@@ -660,10 +689,13 @@ export async function createStage(canvas){
  const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
  if(!ctx.finalFrame&&previousClip===d&&stamp>=lastPose&&stamp-lastPose<step-.7&&wall-previousWall<250)return false;
  previousClip=d;lastPose=stamp;previousWall=wall;
- const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);syncSubmittedPose(a);}
+ const pinches=clip?.props.get('sheet')?.edgePinch;
+ const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);if(!pinches)syncSubmittedPose(a);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  for(const it of w.portraitSurfaces.values())if(it.atlas&&it.atlas.refresh(ms))it.frame.map.needsUpdate=true;
- paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
+ paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);
+  if(pinches){const o=w.n.sheet.o;for(const p of pinches)refineReturnSheet(w.actors[p.actor],o,p.hand,p.x,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
+  frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {contextLost:()=>!closed&&gl.isContextLost(),canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
  if(w.readingBox||d.set==='reading_hall')configureReadingBox(w,d.shotId);
  for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}

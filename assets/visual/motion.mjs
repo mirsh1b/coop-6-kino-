@@ -31,6 +31,9 @@ export function readClip(raw,makeCurve){
   if(raw.baked){for(const k of Object.values(a.feet||{}))linear.add(k);for(const h of Object.values(a.hands||{})){linear.add(h.keys);if(h.grip)linear.add(h.grip);if(h.digitPose)linear.add(h.digitPose.weight);}for(const n of ['drop','elevation'])if(a[n])linear.add(a[n]);}
   actors.set(id,{...a,seg});}
  for(const [id,p] of Object.entries(raw.props||{})){if(!/^[a-z][a-z0-9_]{0,32}$/.test(id))throw Error('Неизвестный реквизит.');
+ if(p.edgePinch!==undefined){
+  if(id!=='sheet'||!p.transform||!Array.isArray(p.edgePinch)||p.edgePinch.length!==2||new Set(p.edgePinch.map(x=>x?.actor)).size!==2||p.edgePinch.some(g=>!g||!actors.has(g.actor)||!['l','r'].includes(g.hand)||!Number.isFinite(g.x)||Math.abs(g.x)>.09))throw Error('Неверные точки хвата листа.');
+ }
  if(p.holdChain&&(!Array.isArray(p.holdChain)||p.holdChain.length>5))throw Error('Слишком много передач.');for(const hold of (p.holdChain||[])){if(!actors.has(hold.actor)||!['l','r'].includes(hold.hand)||!['palm','device'].includes(hold.socket||'device'))throw Error('Не задан участник передачи.');validate(hold.weight,2,'передача');if(hold.offset&&(!Array.isArray(hold.offset)||hold.offset.length!==3||hold.offset.some(x=>!Number.isFinite(x)||Math.abs(x)>.5)))throw Error('Неверное смещение хвата.');}
  if(p.held){if(p.held.socket&&!['palm','device'].includes(p.held.socket))throw Error('Неизвестный хват.');if(!actors.has(p.held.actor)||!['l','r'].includes(p.held.hand))throw Error('Не задан держатель предмета.');validate(p.held.weight,2,'хват');}
  if(p.worn!==undefined){const h=p.worn,vec=(a,max)=>a===undefined||(Array.isArray(a)&&a.length===3&&a.every(x=>Number.isFinite(x)&&Math.abs(x)<=max));
