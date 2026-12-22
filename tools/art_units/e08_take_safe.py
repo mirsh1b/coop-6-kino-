@@ -254,6 +254,8 @@ def sliceall(v,lo,hi,linear=False):
 def bake_take(root=ROOT,activate=False,parts=None):
  root=Path(root);lampkit(root)
  fit_fringe(root/(V+'actor07.glb'),root/TAKE_ACTOR)
+ from e08_take_surface import finish as finish_take_surface
+ finish_take_surface(root/TAKE_ACTOR,root/TAKE_ACTOR)
  old,p0=incoming();a=body(old);p=score(a,old,p0);rr={}
  for ch in 'mr':
   sid='E08.T01.'+ch.upper()
