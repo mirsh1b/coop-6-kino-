@@ -184,6 +184,8 @@ def inject(path,windows):
 
 def build_static(root=ROOT):
  base=Path(root)/V/'e08_night_court.glb';surface().emit(base);inject(base,False)
+ from e08_courtyard_backing import build as finish_outer_district
+ finish_outer_district(base,base)
  for tag in 'dvx':
   path=Path(root)/V/('e08_court_reels_'+tag+'.glb');rolling(tag).emit(path);inject(path,True)
 if __name__=='__main__':build_static()

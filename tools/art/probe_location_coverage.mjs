@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import {pathToFileURL} from 'node:url';
 const root=path.resolve(process.argv[2]||'.'),args=process.argv.slice(3);
 const val=k=>{const i=args.indexOf(k);return i<0?undefined:args[i+1];};
-const opt={set:val('--set'),model:val('--model'),id:val('--id'),lightGuard:val('--light-guard'),step:+(val('--step')||.5),aspect:+(val('--aspect')||16/9),dense:args.includes('--dense'),
+const opt={set:val('--set'),model:val('--model'),id:val('--id'),lightGuard:val('--light-guard'),lightSet:val('--light-set')||'office',step:+(val('--step')||.5),aspect:+(val('--aspect')||16/9),dense:args.includes('--dense'),
  marks:(val('--marks')||'').split(',').filter(Boolean).map(Number),baseline:val('--baseline-dir'),baselineCatalog:val('--baseline-catalog'),sampleMax:+(val('--samples')||12)};
 assert(opt.step>0&&opt.step<=2&&Number.isFinite(opt.aspect)&&opt.aspect>=1);
 const base=path.join(root,'assets/visual'),prefix=pathToFileURL(base+'/').href;
@@ -87,7 +87,7 @@ function nearest(tree,limit=cam.far,double=false){
  traverse(tree);return best;
 }
 const cache=new Map();async function tree(p,baseline=false){
- const f=baseline?path.join(opt.baseline,path.basename(p)):path.join(root,p);
+ const f=baseline?path.join(opt.baseline,path.basename(p)):path.resolve(root,p);
  if(cache.has(f))return cache.get(f);
  const b=meshTree(await rgbaNeutral(fs.readFileSync(f)));cache.set(f,b);
  if(cache.size>7)cache.delete(cache.keys().next().value);
@@ -98,28 +98,39 @@ function members(r){
  const choices=[...(r.clip?[[r.clip,'native']]:[]),...Object.entries(r.performances||{}).filter(([,p])=>p.clip).map(([k,p])=>[p.clip,k])];
  return [...new Map(choices.map(i=>[i[0],i])).values()];
 }
-async function officeLightGuard(p){
+async function practicalLightGuard(p){
  // The actual office's key is directional; its shadow camera samples only
  // geometry in front of the light's near plane. The window uses a real
  // separate pinned source. Intersect double-sided for conservative safety.
- const scene=new T.Scene();stage.sceneLights(scene,false,null,'office');
+ const scene=new T.Scene(),office=opt.lightSet==='office';assert(office||opt.lightSet==='blackout_court');
+ stage.sceneLights(scene,!office,null,opt.lightSet);
  const key=scene.children.find(n=>n.isDirectionalLight&&n.castShadow),win=scene.getObjectByName('office-window-transmission');
- assert(key&&win);
+ let localLights=[];
+ if(office){assert(win);localLights=[win.position];}
+ else{
+  const sc=await rgbaNeutral(read('assets/visual/e08_night_court.glb'));sc.updateMatrixWorld(true);
+  sc.traverse(o=>{if(o.isPointLight&&o.name.startsWith('night_'))localLights.push(o.getWorldPosition(new T.Vector3()));});
+  assert.equal(localLights.length,2,'night courtyard must retain both physical fixed practicals');
+ }
+ assert(key);
  const toward=key.position.clone().sub(key.target.position).normalize();
- const f=await tree(p);const point=new T.Vector3(),vec=new T.Vector3(),checks={shadow:0,window:0,blockers:[]};
- for(let x=-2.6;x<=3.01;x+=.40)for(let y=-.85;y<=3.41;y+=.35)for(const z of [.02,.81,1.31,1.69,1.95]){
+ const f=await tree(p);const point=new T.Vector3(),vec=new T.Vector3(),checks={set:opt.lightSet,shadow:0,window:0,blockers:[]};
+ const [x0,x1,y0,y1,xy]=office?[-2.6,3.01,-.85,3.41,.4]:[-5.20,6.20,-1.90,6.49,.47];
+ for(let x=x0;x<=x1;x+=xy)for(let y=y0;y<=y1;y+=.35)for(const z of [.02,.81,1.31,1.69,1.95]){
   point.copy(stage.B(x,y,z));
   const limit=vec.subVectors(key.position,point).dot(toward)-key.shadow.camera.near;
   if(limit>cam.near){
    ray.ray.set(point,toward);checks.shadow++;
    const hit=nearest(f,limit,true);if(hit)checks.blockers.push({light:'key',x,y,z,hit});
   }
-  vec.subVectors(win.position,point);const dist=vec.length();ray.ray.set(point,vec.normalize());checks.window++;
-  const hit=nearest(f,dist,true);if(hit)checks.blockers.push({light:'window',x,y,z,hit});
+  for(const light of localLights){
+   vec.subVectors(light,point);const dist=vec.length();ray.ray.set(point,vec.normalize());checks.window++;
+   const hit=nearest(f,dist,true);if(hit)checks.blockers.push({light:'practical',x,y,z,hit});
+  }
  }
- win.map?.dispose();assert.equal(checks.blockers.length,0,JSON.stringify(checks.blockers.slice(0,8)));return checks;
+ win?.map?.dispose();assert.equal(checks.blockers.length,0,JSON.stringify(checks.blockers.slice(0,8)));return checks;
 }
-const lighting=opt.lightGuard?await officeLightGuard(opt.lightGuard):null;
+const lighting=opt.lightGuard?await practicalLightGuard(opt.lightGuard):null;
 const results=[];const grid=opt.dense?[11,7]:[7,5];
 const picked=Object.entries(rows).filter(([id,r])=>r?.model&&(!opt.set||r.set===opt.set)&&(!opt.model||opt.model.split(',').includes(path.basename(r.model)))&&(!opt.id||id.startsWith(opt.id)))
  .sort((a,b)=>a[1].model.localeCompare(b[1].model)||a[0].localeCompare(b[0]));
@@ -148,9 +159,10 @@ for(const [id,r] of picked){
  const oriDressing=compare&&originalCatalogue?.[id]?(bd?await tree(bd):null):dressing;
  for(const {selector,poses,lens} of cases){
   const misses=[],blocked=[],stats={id,selector,set:r.set,model:path.basename(r.model),poses:poses.length,rays:0,
-   missing:0,horizonDown:0,baselineMissing:compare?0:null,baselineHorizonDown:compare?0:null,newNear:0,oldNear:0,nearestNew:null,top:null,missingExamples:misses,newNearExamples:blocked};
+   missing:0,horizonDown:0,baselineMissing:compare?0:null,baselineHorizonDown:compare?0:null,newNear:0,oldNear:0,nearestNew:null,top:null,marked:[],missingExamples:misses,newNearExamples:blocked};
   for(const t of poses){
    lens(t);cam.updateMatrixWorld(true);
+   const marked=opt.marks.includes(t)?{seconds:t,missing:0,oldMissing:0,horizon:0,oldHorizon:0}:null;
    for(let x=0;x<grid[0];x++)for(let y=0;y<grid[1];y++){
     ++stats.rays;ray.setFromCamera(uv.set(.985*(2*x/(grid[0]-1)-1),.985*(2*y/(grid[1]-1)-1)),cam);
     const a=nearest(base),b=compare?nearest(compare):a,
@@ -159,6 +171,7 @@ for(const [id,r] of picked){
     const current=ds||a,old=od||b;
     const direc=ray.ray.direction,elev=T.MathUtils.radToDeg(Math.asin(direc.y));
     const sample=()=>({t,x,y,elev:+elev.toFixed(2),origin:cam.position.toArray(),direction:direc.toArray()});
+    if(marked){if(!current){marked.missing++;if(elev<=.86)marked.horizon++;}if(!old){marked.oldMissing++;if(elev<=.86)marked.oldHorizon++;}}
     if(!current){stats.missing++;if(elev<=.86)stats.horizonDown++;if(misses.length<opt.sampleMax)misses.push(sample());if(stats.top==null||elev>stats.top)stats.top=elev;}
     if(compare){
      if(!old){stats.baselineMissing++;if(elev<=.86)stats.baselineHorizonDown++;}
@@ -170,6 +183,7 @@ for(const [id,r] of picked){
      if(old&&old.distance<4.2)stats.oldNear++;
     }
    }
+   if(marked)stats.marked.push(marked);
   }
   results.push(stats);
  }
