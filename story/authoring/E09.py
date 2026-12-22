@@ -151,7 +151,7 @@ def build():
     for i,(tag,cond,mark) in enumerate(variants):b.pair(s,5+2*i,8,18,'pump',mark,'Видна вторая сторона попытки помощи; чужой выбор не показан текстом.','Движение с противоположного места: физическая помощь и её предел.','Горизонт или рукав остаются в этом состоянии для следующей сцены.',cond,tag)
     b.reply(s,c4,.1,4.4)
     b.say(s,10.5,140,'asya','Со мной остался один. Не закрывай журнал.','both','radio',direction='Негромкое сообщение, бережно, без крика.')
-    b.fx(s,9.64,33,when=off(anyof(F('lead.result','loss'),F('lead.result','wound'))))  # Small unoccupied frame lands on paper, after the last reply.
+    b.fx(s,9.64,53,when=off(anyof(F('lead.result','loss'),F('lead.result','wound'))))  # Small frame and wet leaf meet at the existing physical contact.
     # Same visible cart/gutter as the opening, quieter from under the canopy.
     # Bind this to the existing filmed S plan only, never to the still-unseen next result.
     ordinary_rain=off(anyof(F('lead.result','loss'),F('lead.result','wound')))

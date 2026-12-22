@@ -385,5 +385,13 @@
     "loop": false,
     "sha256": "9afe6e91973aaefa4be5a30e0eee81a9b04c42ea6e9191d0d4ded5da9816c0f3",
     "url": "/assets/audio/9afe6e91973aaefa.ogg"
+  },
+  "FX.53": {
+    "bus": "ambience",
+    "description": "light-notice-frame-settles-on-wet-paper",
+    "durationMs": 720,
+    "loop": false,
+    "sha256": "2899dcb5f628dea61d9870eb38a0b1374df6b90b61f917dd4ee35f3a6b3b5b93",
+    "url": "/assets/audio/2899dcb5f628dea6.ogg"
   }
 }
