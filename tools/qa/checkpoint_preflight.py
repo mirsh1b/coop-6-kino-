@@ -23,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from server import playback_clock as playback_clock_runtime
 from server import campaign as campaign_runtime, game as game_runtime, rules as rules_runtime, store as store_runtime
 from server.campaign import Campaign
 from server.game import Game, Reject
@@ -48,7 +49,7 @@ class ReadyCheckpoint:
 
 
 def _exact_runtime(root: Path) -> None:
-    for module in (game_runtime, store_runtime, campaign_runtime, rules_runtime):
+    for module in (game_runtime, playback_clock_runtime, store_runtime, campaign_runtime, rules_runtime):
         loaded = Path(module.__file__).resolve()
         try:
             same = loaded.read_bytes() == (root / "server" / loaded.name).read_bytes()

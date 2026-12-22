@@ -9,6 +9,7 @@ import threading
 import time
 import unicodedata
 
+from . import playback_clock
 from .media import MediaAccess
 from .rendezvous import ColdStart
 from .rules import ROLES, StoryError, initial_world, personal_statistics
@@ -198,141 +199,31 @@ class Game:
 
 
     def _start_available(self, now):
-        return (not self.awaiting and not self.s["manual"] and not any(self.holds.values()) and
-                all(self._online(r,now) for r in ROLES))
+        return playback_clock.start_available(self, now)
 
     def _prepare_cold(self, now):
-        c=self.startup
-        if not c.eligible or c.released or self.s["phase"]!="loading":
-            return False
-        dirty=False
-        for seat in ROLES:
-            if not self._online(seat,now) and (seat in c.ready or c.plan):
-                c.invalidate(seat);self.awaiting.add(seat);dirty=True
-        if not self._start_available(now):
-            return c.invalidate() or dirty
-        return c.propose(self.s["sceneRev"]) or dirty
+        return playback_clock.prepare_cold(self, now)
 
     def _advance(self, now):
-        prior, self.last = self.last, now
-        s, phase = self.s, self.s["phase"]
-        if phase not in ("loading", "playing", "choice"):
-            return
-        if phase=="loading" and self.startup.eligible and not self.startup.released:
-            if self._prepare_cold(now):self._changed()
-            c=self.startup
-            if (c.plan and c.plan["stage"]=="go" and now>=c.deadline and self._start_available(now)):
-                # Do not add any offer/arm/lead time to the cinematic clock.
-                self.s["phase"]=phase="playing";c.released=True
-                prior=max(prior,c.deadline);self._changed()
-        # Even if the host sleeps for minutes, never advance beyond the first
-        # missing heartbeat. Never let a local clock jump skip a decision boundary.
-        cutoff = min([now] + [v + self.OFFLINE_MS for v in self.seen.values() if v is not None])
-        can_run = not self.awaiting and not s["manual"] and not s["display"]["recovery"] and not any(self.holds.values()) and all(
-            t is not None for t in self.seen.values())
-        delta = max(0, cutoff - prior) if can_run else 0
-        if phase == "choice":
-            s["metrics"]["choiceMs"] += delta
-        elif phase == "playing" and delta:
-            length = self.c.scenes[s["scene"]]["durationMs"]
-            used = min(delta, max(0, length - s["elapsedMs"]))
-            s["elapsedMs"] += used
-            s["metrics"]["cinemaMs"] += used
-        # Avoid leaving the cut while a peer is gone. For the v1 render-aware
-        # clients both must additionally have drawn (not just downloaded) its tail.
-        self._try_boundary(now)
-        for r in ROLES:
-            if not self._online(r, now) and self.s["phase"] in ("playing", "choice"):
-                if r not in self.awaiting:
-                    self.awaiting.add(r)
-                    self._schedule_recovery(r)
-                    self._changed()
-                    self._save()
-        # An authorized seat can present new frames while its partner and the
-        # common movie clock remain frozen. Bound how far a process restart
-        # can roll back that seat, without writing for unchanged heartbeats.
-        if self.s["phase"] in ("playing", "choice") and (delta or self.recovery_receipt_dirty) and now - self.flushed >= self.FLUSH_MS:
-            self._save()
+        return playback_clock.advance(self, now)
 
     def _schedule_recovery(self, seat, refresh=False, force=False):
-        # The healthy peer keeps its frame and does NOT replay the missed sound.
-        # The returning peer catches up from its own last actual presentation, at
-        # normal speed, while the PHYSICAL world and all decisions remain frozen.
-        s = self.s; dto = s["display"]
-        if s["phase"] != "playing" or not dto["recoverEnabled"].get(seat):
-            return False
-        to = s["elapsedMs"]; start = min(to, max(0, dto["confirmed"].get(seat,0)))
-        previous = dto["recovery"].get(seat)
-        if previous is not None:
-            if refresh:
-                previous["fromMs"] = max(previous["fromMs"], start)
-            return True
-        if to <= start or (to - start < 100 and not force):
-            return False
-        dto["recovery"][seat] = {"sceneRev": s["sceneRev"], "fromMs": start, "toMs": to}
-        return True
+        return playback_clock.schedule_recovery(self, seat, refresh, force)
 
     def _can_recover(self, now):
-        return (not self.awaiting and not self.s["manual"] and all(self._online(r,now) for r in ROLES)
-                and all(not (holds & {"background","media"}) for holds in self.holds.values()))
+        return playback_clock.can_recover(self, now)
 
     def _frame_aware(self):
-        return all(self.s["display"]["enabled"].get(r, False) for r in ROLES)
+        return playback_clock.frame_aware(self)
 
     def _end_confirmed(self, length):
-        return not self._frame_aware() or all(self.s["display"]["confirmed"].get(r, -1) >= max(0, length-50)
-                                               for r in ROLES)
+        return playback_clock.end_confirmed(self, length)
 
     def _try_boundary(self, now):
-        s = self.s
-        if s["phase"] != "playing":
-            return
-        length = self.c.scenes[s["scene"]]["durationMs"]
-        if s["elapsedMs"] != length or self._reasons(now) or not self._end_confirmed(length):
-            return
-        backup, temp = copy.deepcopy(s), self._ephemeral()
-        try:
-            self._changed()
-            checkpoint = None
-            if self.c.scenes[s["scene"]].get("decision"):
-                s["phase"] = "choice"
-            else:
-                checkpoint = self._finish_current()
-            self._save(checkpoint)
-        except (SaveError, StoryError):
-            self._recover(backup, temp)
-            raise
+        return playback_clock.try_boundary(self, now)
 
     def _frame(self, role, frame, now, supports_recovery=False):
-        if not frame or self.s["phase"] != "playing":
-            return
-        rev, pos = frame
-        if (type(rev) is not int or type(pos) is not int or pos < 0 or
-                rev != self.s["sceneRev"] or pos > self.s["elapsedMs"] + 300):
-            return
-        # Ignore implausible future stamps; never expedite the authoritative
-        # clock and never let a stamp from a preceding branch unlock this cut.
-        display = self.s["display"]
-        display["enabled"][role] = True
-        if supports_recovery:
-            display["recoverEnabled"][role] = True
-        previous=display["confirmed"].get(role,0)
-        display["confirmed"][role] = max(previous, min(pos, self.s["elapsedMs"]))
-        rc=display["recovery"].get(role)
-        if rc and display["confirmed"][role] > previous and self._can_recover(now):
-            self.recovery_receipt_dirty = True
-        margin=min(50,(rc["toMs"]-rc["fromMs"])//4) if rc else 0
-        if rc and self._can_recover(now) and pos >= rc["toMs"] - margin:
-            del display["recovery"][role]
-            self.holds[role].discard("drift")
-            self._changed()
-            self._save()
-        if self.startup.released and self.startup.plan and all(display["confirmed"].get(r,0)>0 for r in ROLES):
-            # Both have now actually presented motion; a reconnect later in the
-            # same cut must use the ordinary per-seat recovery, not rerun this GO.
-            self.startup.finished_id=self.startup.plan["id"]
-            self.startup.eligible=False;self.startup.plan=None
-        self._try_boundary(now)
+        return playback_clock.frame(self, role, frame, now, supports_recovery)
 
     def _seat_for(self, token):
         if not isinstance(token, str) or not token.isascii() or not 16 <= len(token) <= 128:
