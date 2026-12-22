@@ -1,0 +1,39 @@
+{
+  "E07.S01.P15": {
+    "timur": {
+      "probes": 315,
+      "minLateralM": 0.27101,
+      "minPalmToTrunkAxisM": 0.36888,
+      "maxTravelPer12_5msM": 0.01678
+    },
+    "gleb": {
+      "probes": 551,
+      "minLateralM": 0.27072,
+      "minPalmToTrunkAxisM": 0.37033,
+      "maxTravelPer12_5msM": 0.01267
+    }
+  },
+  "E07.S01.P16": {
+    "timur": {
+      "probes": 315,
+      "minLateralM": 0.27101,
+      "minPalmToTrunkAxisM": 0.36888,
+      "maxTravelPer12_5msM": 0.01678
+    },
+    "gleb": {
+      "probes": 551,
+      "minLateralM": 0.27072,
+      "minPalmToTrunkAxisM": 0.37033,
+      "maxTravelPer12_5msM": 0.01267
+    }
+  },
+  "scope": "two free hands only, no artistic approval; independent Vera wrist metric in unchanged score is open",
+  "skinEvidence": {
+    "beforeMaxInsideOwnTorsoMm": {
+      "timur": 122.47,
+      "gleb": 133.97
+    },
+    "afterPoseSamplesBothSeats": 882,
+    "namedActorsFlaggedAfter": 0
+  }
+}

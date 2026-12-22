@@ -139,7 +139,8 @@ def training(root=ROOT,activate=False):
  rows((0,1.94,1.95,1.62,.26,3.57,1.79,41),(1.24,2.00,1.73,1.66,-.10,2.60,1.60,39),(3.57,2.83,.77,1.58,-.05,2.63,1.44,40),(6.24,2.32,.078,1.61,.35,1.56,1.21,39),(7.74,2.32,.29,1.70,.879,1.52,1.04,41),(9.52,2.49,.62,1.76,.85,1.48,1.10,41),(11,2.73,.94,1.79,.65,1.59,1.21,39))]
  for i,n in enumerate((30,15,16)):
   sid=f'E07.S01.P{n}';fp=V+f'clips/e07_training_{n}.json'
-  write(root/fp,take(a,p,0 if i==0 else 1.4,1.4 if i==0 else 12.4,cams[i]))
+  from e07_training_clearance import protect
+  write(root/fp,protect(take(a,p,0 if i==0 else 1.4,1.4 if i==0 else 12.4,cams[i])))
   def plates(variants,roles):
    return [{'node':'lesson_screen','photo':V+f'portraits/e07_archive_{v.lower()}_{r[0]}.webp','visibility':r,'when':{'eq':['flag.opening.publicClip',v]}} for v in variants for r in roles]
   row={'set':'e07_training','setup':'measured','model':V+'e07_training.glb','cast':[{'role':r,'model':V+f'actor{k:02}.glb'} for r,k in CAST.items()],'clip':fp}
