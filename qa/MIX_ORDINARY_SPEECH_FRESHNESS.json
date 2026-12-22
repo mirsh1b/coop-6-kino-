@@ -1,0 +1,147 @@
+{
+  "schema": 1,
+  "kind": "ordinary_native_audio_staleness",
+  "baseline": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+  "originalCommonSourceSHA256": "c9ece1dca866e2947820aea0792b26c1643ab3199cdbe86f8b8d749e31738ef6",
+  "controlledAudioThreadExperiment": {
+    "scope": "Single browser with two isolated role contexts per arm. No WebGL, room renderer, microphone, system audio or human listening. Each session got its original cue from a real independently registered/reopened native host seat. Only the time of the assigned local film updates is synthetic. Optional missing-opening detector was added after the waveform experiment and is covered by the separate clock/Screen tests.",
+    "testedMixerSHA256": "19cf13b1f2f3c857126ae72cfc33dbea6f136eab983024fdfc8369e0bbf01715",
+    "finalMixerSHA256": "0ec78595b77a150e448477477bcdb5787a1df6ff6944a2586c9dc72d3c460de1",
+    "cut": "E01.S02A",
+    "source": "E01.L010",
+    "lastOrdinaryHostMs": 13120,
+    "cueMs": 13800,
+    "sameExistingFreshBudgetMs": 1100,
+    "explicitHeldBoundaryMs": 14220,
+    "secondsWithoutFurtherMixerTick": 6.5,
+    "followedBy": "grant for the missing part up to 14220, then normal release from 14220 with regular host-clock renewals",
+    "measurements": {
+      "baseline": {
+        "denis": {
+          "rawSHA256": "74ca443c32847072d9364c53d1d2852bcf9b5924cee034048ed7a952b99cb0a5",
+          "encodedBytes": 87580,
+          "lostChunks": 0,
+          "graphCount": 1,
+          "openingSourceWindowCorr": 0.9344,
+          "openingSourceZeroRecorderMs": 1038.38,
+          "heldMsRemembered": 5195.533,
+          "requiredAuthorityBoundaryMs": 420,
+          "finiteRecoverySourcesToComplete420ms": 0,
+          "reopenedOriginalSourceOffsetMs": null,
+          "steadySuffixWindows": 10,
+          "suffixTimestampSpreadMs": 0.0,
+          "wholeCueSuffixZeroRecorderMs": 1038.38,
+          "secondSourceToFirstExtraMs": 0.0,
+          "suffixCorrelationRange": [
+            0.9818,
+            0.998
+          ],
+          "middleNoPollRMSdBFS": -19.514,
+          "middleNoPollPeakDBFS": 0.018,
+          "middleNoPollNonzeroSamplesAt8k": 27040,
+          "middleSamplesAt8k": 27040,
+          "lateAdditionalStallsOnPulsedSuffix": 0,
+          "pulses": 10
+        },
+        "vera": {
+          "rawSHA256": "2f257afbe9a04e4e9c7005d0bcd41a7c6fde0a19255412a0773369902fec85fb",
+          "encodedBytes": 87580,
+          "lostChunks": 0,
+          "graphCount": 1,
+          "openingSourceWindowCorr": 0.9329,
+          "openingSourceZeroRecorderMs": 1048.38,
+          "heldMsRemembered": 5195.533,
+          "requiredAuthorityBoundaryMs": 420,
+          "finiteRecoverySourcesToComplete420ms": 0,
+          "reopenedOriginalSourceOffsetMs": null,
+          "steadySuffixWindows": 10,
+          "suffixTimestampSpreadMs": 0.0,
+          "wholeCueSuffixZeroRecorderMs": 1048.38,
+          "secondSourceToFirstExtraMs": 0.0,
+          "suffixCorrelationRange": [
+            0.9803,
+            0.9977
+          ],
+          "middleNoPollRMSdBFS": -19.592,
+          "middleNoPollPeakDBFS": -0.046,
+          "middleNoPollNonzeroSamplesAt8k": 27040,
+          "middleSamplesAt8k": 27040,
+          "lateAdditionalStallsOnPulsedSuffix": 0,
+          "pulses": 10
+        }
+      },
+      "candidate": {
+        "denis": {
+          "rawSHA256": "c2773fc5a46b50ddbbe4c9a03c1d9d9441f380b0731715ed302f026e3a97af95",
+          "encodedBytes": 97100,
+          "lostChunks": 0,
+          "graphCount": 1,
+          "openingSourceWindowCorr": 0.9524,
+          "openingSourceZeroRecorderMs": 1010.3800000000001,
+          "heldMsRemembered": 405.533,
+          "requiredAuthorityBoundaryMs": 420,
+          "finiteRecoverySourcesToComplete420ms": 1,
+          "reopenedOriginalSourceOffsetMs": 420.0,
+          "steadySuffixWindows": 9,
+          "suffixTimestampSpreadMs": 20.0,
+          "wholeCueSuffixZeroRecorderMs": 6948.88,
+          "secondSourceToFirstExtraMs": 5938.5,
+          "suffixCorrelationRange": [
+            0.7322,
+            0.9591
+          ],
+          "middleNoPollRMSdBFS": -136.609,
+          "middleNoPollPeakDBFS": -115.648,
+          "middleNoPollNonzeroSamplesAt8k": 1466,
+          "middleSamplesAt8k": 27040,
+          "lateAdditionalStallsOnPulsedSuffix": 0,
+          "pulses": 19
+        },
+        "vera": {
+          "rawSHA256": "ea5f984b255c3d90988cc919900d0ffc8d94ede36cf636b5194936978224d7da",
+          "encodedBytes": 96467,
+          "lostChunks": 0,
+          "graphCount": 1,
+          "openingSourceWindowCorr": 0.9158,
+          "openingSourceZeroRecorderMs": 998.75,
+          "heldMsRemembered": 420.0,
+          "requiredAuthorityBoundaryMs": 420,
+          "finiteRecoverySourcesToComplete420ms": 0,
+          "reopenedOriginalSourceOffsetMs": 420.0,
+          "steadySuffixWindows": 10,
+          "suffixTimestampSpreadMs": 0.0,
+          "wholeCueSuffixZeroRecorderMs": 6960.5,
+          "secondSourceToFirstExtraMs": 5961.75,
+          "suffixCorrelationRange": [
+            0.8604,
+            0.9818
+          ],
+          "middleNoPollRMSdBFS": -115.516,
+          "middleNoPollPeakDBFS": -94.667,
+          "middleNoPollNonzeroSamplesAt8k": 2519,
+          "middleSamplesAt8k": 27040,
+          "lateAdditionalStallsOnPulsedSuffix": 0,
+          "pulses": 19
+        }
+      }
+    }
+  },
+  "priorIndependentFullGameObservations": {
+    "description": "This same shared source was separated from the same first shared source differently on each role across two ordinary independent native game-mix recordings. Not a claim that the entire difference is unauthorized, or that a subsequent whole route is fixed. Finite role catch-up may correctly play during a partner hold.",
+    "buildsAndMeasuredSeparationMs": {
+      "684bac2": {
+        "denis": 13298.87,
+        "vera": 22104.5,
+        "heldAtMs": 14220
+      },
+      "c273": {
+        "denis": 13321.62,
+        "vera": 21894.62,
+        "heldAtMs": 13795
+      }
+    }
+  },
+  "functionalRegression": "node --test tests/client/mixer-fresh-speech.test.mjs tests/client/audio-authority-edge.test.mjs tests/client/cold-authority.test.mjs tests/client/mixer-boundary.test.mjs",
+  "positiveNormalHostEntry": "Both independently registered own seats: /, /app.mjs, current /core/screen.mjs and /core/mixer.mjs, projected original voice bytes match digest. No stage run in this test.",
+  "remaining": "Full native film A/B, typical Windows hardware, perceptual review, and all recovery scenarios are not certified by this test."
+}

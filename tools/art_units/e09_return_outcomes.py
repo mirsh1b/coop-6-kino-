@@ -52,6 +52,13 @@ def camera_witness(n,old):
    if i<3:fram[i]=(row[0],row[1]+.17,row[2]+.16,row[3]-.08,2.16,-2.25,.48+i*.13,row[7]+3)
  return [list(z) for z in fram]+[old[-1]]
 
+def clear_vera_sightline(rows):
+ # Slide on the same side of the carried object. Both endpoints and all focus
+ # points remain exact. The previous camera passed through the older witness.
+ weights={5.25:.43,6.65:1,7.7:1,8.65:1,9.2:.82}
+ return [[t,round(x+.65*weights[t],6),round(y-.35*weights[t],6),round(z+.04*weights[t],6),*tail[:-1],round(tail[-1]-8*weights[t],6)]
+         if t in weights else [t,x,y,z,*tail] for t,x,y,z,*tail in rows]
+
 def alter(root,n,kind):
  seat='d' if n%2 else 'v';base=1 if n%2 else 2;cat=load(root/'art/units/E09.json')['shots'];g=deepcopy(cat[f'E09.S06.P{base:02}']);q=load(root/g['clip']);a,p=q['actors'],q['props'];q['camera']=camera_witness(n,q['camera']);
  for name in list(p):
@@ -89,7 +96,7 @@ def alter(root,n,kind):
    across,forward=(-.80,.97) if n==5 else (.10,1.48)
    ex=x+across*u+forward*fwd[0];ey=y+across*v+forward*fwd[1];gx=(px*.70+x*.30);gy=(py*.70+y*.30)
    lens.append([t,round(ex,6),round(ey,6),1.43 if n==5 else 1.57,round(gx,6),round(gy,6),1.26 if n==5 else 1.35,40 if n==5 else 46]);
-  q['camera']=lens+[end]
+  q['camera']=clear_vera_sightline(lens+[end]) if n==6 else lens+[end]
  # Corpses do not animate and there is no revived point of view or private portrait.
  g['dressing']={'model':V+'e09_return_care_'+seat+'.glb'};g['variantOnly']=True;g['performances']={('W' if sitting else 'L'): {}};name=V+f'clips/e09_return_care_{n:02}.json';write(root/name,q);g['clip']=name;return g
 

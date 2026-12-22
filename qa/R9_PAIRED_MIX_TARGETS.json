@@ -1,0 +1,158 @@
+{
+  "schema": 1,
+  "kind": "closed_normal_game_mix_targeted_observations",
+  "renderedBuild": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+  "scope": "Actual independent role outputs, normal local game rate (1x) on a cloud renderer; per-seat game-only Opus capture, no listening or physical Windows validation. These are isolated target visits, not a complete campaign. They predate the proposed ordinary speech-clock fixes.",
+  "scenes": {
+    "E02.S02": {
+      "recipe": "a",
+      "originalEffectSha256": "a573395076f53a93a99bef57b892ca4056c160afe59c1f94383ac4058794dc20",
+      "observations": {
+        "denis": {
+          "encodedBytes": 747867,
+          "chunks": 131,
+          "lostChunks": 0,
+          "capturedMixSha256": "390949328088f1c1c739c1b6bbd5a9cc23c75011113cf579322ec6d87f846f5d",
+          "exactFollowingVoiceWindows": 15,
+          "initialContactWholeStreamCorrelation": 0.9598,
+          "secondaryContactWholeStreamCorrelation": 0.9762,
+          "separationMs": 259.875,
+          "contactMinusInferredFromFollowingVoiceMs": 0.45
+        },
+        "vera": {
+          "encodedBytes": 789079,
+          "chunks": 138,
+          "lostChunks": 0,
+          "capturedMixSha256": "3389e76b32b372519585c7ebeb13dab53e500575faa98dc2d3f20d9c4ce16f1b",
+          "exactFollowingVoiceWindows": 15,
+          "initialContactWholeStreamCorrelation": 0.9978,
+          "secondaryContactWholeStreamCorrelation": 0.9942,
+          "separationMs": 260.0,
+          "contactMinusInferredFromFollowingVoiceMs": -3.35
+        }
+      },
+      "interpretation": "Both original native recordings had zeros in the earlier contact windows (see AUDIO_E02_WET_SIGN). With the change, each mix contains first impact and smaller return, independently identified against exact decoded original effect and next original line. Relative to the soundtrack, not physical display latency."
+    },
+    "E09.S06": {
+      "recipe": "h1",
+      "originalEffectSha256": "fc7ee14830982958dbf5aa3eae84d500257b10b8a4f0e821f6a0a738f8d60144",
+      "observations": {
+        "denis": {
+          "encodedBytes": 410785,
+          "chunks": 88,
+          "lostChunks": 0,
+          "capturedMixSha256": "52a2c4432bc11532f03fe1a23014e952e61b737f79b989a828271e0929a20e6d",
+          "privateVoiceWindows": 9,
+          "bestPrivateKeyFullFileCorrelation35ms": 0.9807,
+          "bestPrivateKeyFullFileCorrelation48ms": 0.9804
+        },
+        "vera": {
+          "encodedBytes": 310239,
+          "chunks": 89,
+          "lostChunks": 0,
+          "capturedMixSha256": "acadcf8e339989b554f0624e4cde8326f00f5eb5c8d94ca6703cf9f15b89679a",
+          "privateVoiceWindows": 0,
+          "bestPrivateKeyFullFileCorrelation35ms": 0.4997,
+          "bestPrivateKeyFullFileCorrelation48ms": 0.4991
+        }
+      },
+      "interpretation": "h1: owned 52ms key resolves once; opposite seat has no high-confidence key/voice match. The owner has a real hold 124ms after the original private cue start: active original private voice windows +70/80/90/100ms match beside the key; +120ms onward match after release. Do not count the held suffix as missing or claim all other routes sound identical."
+    },
+    "E08.S03": {
+      "recipe": "ownkv",
+      "originalEffectSha256": null,
+      "observations": {
+        "denis": {
+          "encodedBytes": 750079,
+          "chunks": 94,
+          "lostChunks": 0,
+          "capturedMixSha256": "5524eed433e5dbe612dc5af9f3a188e6543d90068bf2aec6796444892e064737",
+          "authorizedOriginalVoicesMatched": 6,
+          "otherRoleOnlyVoicesWithMatch": 0,
+          "duplicateVoiceConsensus": 0,
+          "truePeaksDBTP": [
+            -3.73,
+            -3.73
+          ],
+          "overs": [
+            0,
+            0
+          ]
+        },
+        "vera": {
+          "encodedBytes": 748465,
+          "chunks": 93,
+          "lostChunks": 0,
+          "capturedMixSha256": "82cc4cf048987b338584285be680d098e96fe3b508a7addcd3063945ad9b6114",
+          "authorizedOriginalVoicesMatched": 6,
+          "otherRoleOnlyVoicesWithMatch": 0,
+          "duplicateVoiceConsensus": 0,
+          "truePeaksDBTP": [
+            -3.84,
+            -3.84
+          ],
+          "overs": [
+            0,
+            0
+          ]
+        }
+      },
+      "interpretation": "Six authorized original voices on each role (including a distinct own channel); opposite private line did not match. Negative means no supported waveform consensus, not human verification."
+    },
+    "E10.S07": {
+      "recipe": "r7prhh",
+      "originalEffectSha256": null,
+      "observations": {
+        "denis": {
+          "encodedBytes": 57068,
+          "chunks": 46,
+          "lostChunks": 0,
+          "capturedMixSha256": "341c691c0016284a2c62335744926c9c157bfb508b5bd054c4158d382474845b",
+          "authorizedOriginalVoicesMatched": 1,
+          "otherRoleOnlyVoicesWithMatch": 0,
+          "duplicateVoiceConsensus": 0,
+          "truePeaksDBTP": [
+            -5.78,
+            -5.78
+          ],
+          "overs": [
+            0,
+            0
+          ],
+          "motorFirstFiveRateAdjusted120msCorrelation": [
+            0.9633,
+            0.9916,
+            0.9987,
+            0.9981,
+            0.9976
+          ]
+        },
+        "vera": {
+          "encodedBytes": 56777,
+          "chunks": 46,
+          "lostChunks": 0,
+          "capturedMixSha256": "c3cf541c09d3fcc24657cbc91bd4ec6297ab63492eff4773d92b758410044fb4",
+          "authorizedOriginalVoicesMatched": 1,
+          "otherRoleOnlyVoicesWithMatch": 0,
+          "duplicateVoiceConsensus": 0,
+          "truePeaksDBTP": [
+            -5.48,
+            -5.48
+          ],
+          "overs": [
+            0,
+            0
+          ],
+          "motorFirstFiveRateAdjusted120msCorrelation": [
+            0.9737,
+            0.9848,
+            0.9978,
+            0.9976,
+            0.9968
+          ]
+        }
+      },
+      "interpretation": "Both role mixes contain the projected original speech, plus the same original motor effect (120ms windows with rate sweep; a speech-only matcher misses this mechanical source)."
+    }
+  }
+}

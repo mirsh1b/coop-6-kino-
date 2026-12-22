@@ -40,6 +40,11 @@ export class SceneClock {
   startFromZero(now=this.now()){
     this.base=0;this.anchor=now;this.rate=1;this.running=true;this.stalled=false;
   }
+  // Only for the first accepted post-hold sample. The next normal clock
+  // samples already close this small gap gradually; never seek a running shot.
+  retainSpokenStart(position,now){
+    if(this.running&&!this.stalled&&this.rate===1&&this.anchor===now&&Number.isFinite(position)&&position>=0&&position<=this.base&&this.base-position<=300)this.base=position;
+  }
   // sent/received are performance.now() on THIS client. Call on current
   // snapshots only. Loading, choice, and either player's pause stop both clocks.
   sample(s, sent, received = this.now()) {

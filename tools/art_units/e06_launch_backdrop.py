@@ -123,8 +123,41 @@ def chunks(raw):
     return json.loads(raw[20:20+size]),raw[28+size:]
 
 
+def smooth_launch_water(doc, blob):
+    """Weld lighting only, not topology: Blender exported independent normals per wave cell.
+
+    Identical coordinates on opposite sides of a water-cell boundary must reflect
+    the same light. Adjacent sampled cells contribute equally; the original hull
+    geometry, silhouettes, glazing, UVs, crests and even seam vertices are kept.
+    """
+    import math
+    n,=[n for n in doc['nodes'] if n.get('name')=='water_surface__Water']
+    prim,=doc['meshes'][n['mesh']]['primitives']
+    def floats(label):
+        acc=doc['accessors'][prim['attributes'][label]];v=doc['bufferViews'][acc['bufferView']]
+        if acc['type']!='VEC3' or acc['componentType']!=5126 or v.get('byteStride',12)!=12 or v['buffer']!=0:
+            raise ValueError('unexpected water vertex layout')
+        off=acc.get('byteOffset',0)+v.get('byteOffset',0)
+        return off,acc['count'],struct.iter_unpack('<3f',memoryview(blob)[off:off+12*acc['count']])
+    _,ct,positions=floats('POSITION');off,norm_count,normals=floats('NORMAL')
+    if ct!=norm_count:raise ValueError('incomplete water normals')
+    keys=[];cells={}
+    for xyz,nrm in zip(positions,normals):
+        keys.append(xyz);cells.setdefault(xyz,set()).add(nrm)
+    smoothed={}
+    for key,ns in cells.items():
+        # Stable accumulation, independent of Python set order.
+        x,y,z=map(sum,zip(*sorted(ns)));d=math.sqrt(x*x+y*y+z*z)
+        if not d or y<=0:raise ValueError('incorrect water winding')
+        smoothed[key]=struct.pack('<3f',x/d,y/d,z/d)
+    out=bytearray(blob)
+    out[off:off+12*ct]=b''.join(smoothed[key] for key in keys)
+    return bytes(out)
+
+
 def extend(base,extra):
     a,data=chunks(base);b,append=chunks(extra)
+    data=smooth_launch_water(a,data)
     if any(k in b for k in ('extensions','animations','cameras','skins')) or len(a['buffers'])!=1 or len(b['buffers'])!=1:
         raise ValueError('new launch environment must be plain static GLB')
     names={q.get('name')for q in a['nodes']}

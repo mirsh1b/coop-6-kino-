@@ -1,0 +1,37 @@
+{
+  "workflowNumber": 11,
+  "runId": 50970736949,
+  "jobId": 157355217822,
+  "build": "37af5b00cb0c268579bf61e8dbbac8c9fb2ab164",
+  "platform": "hosted Windows software Edge, shared browser and two separate contexts, High 960x540",
+  "package": "succeeded",
+  "passedTwoOutcomes": false,
+  "firstFailedStep": 5,
+  "reportedPositionMs": 7349,
+  "submittedFrames": [
+    20,
+    20
+  ],
+  "independentHead": {
+    "success": 83,
+    "failure": 10,
+    "p95Ms": 1437
+  },
+  "observerWake": {
+    "p95Ms": 2360,
+    "maxMs": 5078
+  },
+  "timersP95Ms": [
+    6717,
+    6890
+  ],
+  "phaseReasons": [
+    "connection",
+    "loading",
+    "recovery"
+  ],
+  "exit": 1,
+  "script": "windows-smoke.ps1:72",
+  "physicalRadmin": "not tested",
+  "finalZip": "not issued"
+}

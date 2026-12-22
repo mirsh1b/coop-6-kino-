@@ -65,7 +65,7 @@ function nearest(tree,cutoff=settings.far){
 // test uses the real production projection and otherwise unchanged GLB meshes.
 test('textured scenery at a distance behind all six original moving views',async()=>{
  assert.equal(ids.length,6);
- assert.deepEqual(Object.keys(rows).filter(k=>rows[k].dressing?.model===PATH),ids);
+ assert.deepEqual(Object.keys(rows).filter(k=>rows[k].dressing?.model===PATH),[...ids,'E02.S02.P01','E02.S02.P02']);
  const doc=glb(PATH);
  assert.equal(new Set(doc.images.map(x=>x.name)).size,4);
  assert.ok(doc.images.every(x=>x.mimeType==='image/jpeg'&&doc.bufferViews[x.bufferView]?.byteLength>1024));

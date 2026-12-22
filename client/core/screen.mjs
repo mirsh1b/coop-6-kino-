@@ -1,3 +1,5 @@
+import {spokenResume} from './spoken-resume.mjs';
+import {SPEECH_FRESH_MS} from './mixer.mjs';
 import {PreflightComparison} from './preflight-comparison.mjs';
 import {replacedGrant} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
@@ -48,14 +50,24 @@ export class Screen{
  close(){this.stageInterrupted=false;this.heldZero=null;if(!this.showing)return;this.showing=false;this.hasPicture=false;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
-  const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
+  const old=this.s,wasOffline=this.offline,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   if(this.firstPresented||this.pendingPresent||this.preflight)this.picture?.checkStage?.();
   if(this.stageInterrupted){if(s.phase!=='finished')this.autoHold('media',true);this.updateUI();return;}
   const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.clock=new SceneClock();this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
+  if(cmd==='resume'&&!changed&&!wasOffline&&this.prepared&&!this.localError&&!document.hidden&&!this.gate.id){
+   const keep=spokenResume(old,s,this.renderAck,this.mixer,this.clock.position(now));if(keep!==null)this.clock.retainSpokenStart(keep,now);
+  }
   if(changed){this.heldZero=null;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
   this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
+  if(cmd!=='invalid'&&cmd!=='stale'){
+   const live=s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.catchUp.active&&!this.clock.stalled;
+   const missed=this.mixer.syncSpeechClock?.(live,s.elapsedMs);
+   // A poll may be the first callback after an expensive frame. Do not lose
+   // the unheard suffix by letting the new clock erase that stale interval.
+   if(missed&&!changed&&!this.gate.id&&this.renderAck?.rev===s.sceneRev){this.clock.holdAt(this.renderAck.ms,now);this.mixer.stop();}
+  }
   // The host can replace or revoke this seat's playback grant between two very
   // expensive picture frames. Stop the old audio at this received update, not
   // at the next rAF; continuing the unchanged, already-playing bounded grant
@@ -195,7 +207,7 @@ export class Screen{
   this.pendingPresent=null;
   // An unresponsive poll must not allow the camera to drift several unseen
   // seconds into danger. Freeze near the last presented frame, not at wall time.
-  if(ordinary&&!this.clock.stalled&&t-this.clock.lastSample>1100&&this.renderAck?.rev===s.sceneRev){this.clock.holdAt(this.renderAck.ms,t);this.mixer.stop();this.autoHold('drift',true);}
+  if(ordinary&&!this.clock.stalled&&t-this.clock.lastSample>SPEECH_FRESH_MS&&this.renderAck?.rev===s.sceneRev){this.clock.holdAt(this.renderAck.ms,t);this.mixer.stop();this.autoHold('drift',true);}
   const tscene=this.catchUp.active?this.catchUp.play(!!resuming,t):this.gate.id&&!released?0:this.clock.position(t);
   const playing=ordinary&&!this.clock.stalled||!!resuming&&tscene<this.catchUp.hi, visiblePlayback=ordinary&&!this.clock.stalled||!!resuming;
   const waiting=s.phase==='choice'&&!s.paused&&!this.offline&&!this.catchUp.active;

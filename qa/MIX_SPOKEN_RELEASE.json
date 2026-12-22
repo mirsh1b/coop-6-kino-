@@ -1,0 +1,73 @@
+{
+  "schema": 1,
+  "kind": "same_role_post_recovery_release_small_speech_prefix",
+  "nativeBaselineBuild": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+  "scene": "E01.S02A",
+  "sharedOriginal": "E01.L010",
+  "actualPriorHeldSceneMs": 13685,
+  "originalStartAtSceneMs": 13800,
+  "baselineActualSessions": {
+    "denis": {
+      "sampleOffsetMs": 0,
+      "lastVisibleFrameMs": 13685,
+      "firstReleasedHostMs": 13685,
+      "scheduledAtFilmMs": 13686.15,
+      "commonAnchorSeparationMs": 21845.2,
+      "firstSourceWindowsMsCorrOffsetLevel": [
+        [
+          77,
+          0.918,
+          0.18,
+          -41.44
+        ],
+        [
+          81,
+          0.953,
+          0.18,
+          -38.79
+        ],
+        [
+          93,
+          0.974,
+          0.18,
+          -24.9
+        ]
+      ],
+      "capturedMixSHA256": "864458482508e771bbdb71916e50061c992d477297c75a5dab21c0ed74c84897"
+    },
+    "vera": {
+      "sampleOffsetMs": 91.0,
+      "lastVisibleFrameMs": 13685,
+      "firstReleasedHostMs": 13888,
+      "scheduledAtFilmMs": 13891.2,
+      "commonAnchorSeparationMs": 21840.6,
+      "firstSourceWindowsMsCorrOffsetLevel": [
+        [
+          77,
+          0.453,
+          1.9,
+          -83.43
+        ],
+        [
+          81,
+          0.243,
+          -0.48,
+          -72.17
+        ],
+        [
+          93,
+          0.996,
+          0.02,
+          -24.92
+        ]
+      ],
+      "capturedMixSHA256": "a6e54fcc883781d0a94f4884df0405b7ef31cca054d438e451b7e3ac1e1df8e2"
+    }
+  },
+  "realNativeBaseline": "Original role outputs from two complete closed normal-game recorders; passive own accepted state/source callbacks, no dropped rows. The last visible record on both equals the authorized hold. A real graphics stall legitimately delayed both shared words. The first V release additionally started the original file at +91ms, including roughly 10ms of low-level initial speech; do not describe all 91ms as an audible word.",
+  "candidateProof": "Exact cleanly scoped clock samples and original voice profile from these sessions replayed into the actual Screen.accept, SceneClock and SceneMixer (recording source.start arguments, not a physical output device). Source start offset V 91ms -> 0; D unaffected 0, same lookahead. Declared duration, authored cue times and scene end unchanged. Small retained local interval then reconverges under the ordinary 1.07 maximum rate; recorded spoken pitch stays 1. Covers original new/partially heard single voices only.",
+  "scope": "Same issued role, character, tag, revision, exact physically witnessed old recovery edge. Waiting, loaded/changed/stale/overlap/active old node/gate, more than 300ms debt, or possible collision with a finite cue, shot or scene end: default unchanged. Never emits cursor or extends grant.",
+  "limitations": "Candidate has not been viewed or heard end-to-end on physical Windows; no actual corrected gameplay recording asserted here. Does not certify all recovery paths or historic 199/214ms incidents.",
+  "regression": "node --test tests/client/spoken-resume.test.mjs",
+  "sharedOriginalSHA256": "c9ece1dca866e2947820aea0792b26c1643ab3199cdbe86f8b8d749e31738ef6"
+}

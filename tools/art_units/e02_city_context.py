@@ -1,4 +1,4 @@
-"""Generate the distant physical streets seen only from E02.S01.
+"""Generate the distant physical streets around the existing E02 courtyard.
 
 No background billboard, new characters, labels or shared render changes. All
 geometry starts outside the original playable marks and uses original procedural
@@ -15,7 +15,7 @@ from e03_court_model import Model
 
 ROOT=Path(__file__).resolve().parents[2]
 ASSET='assets/visual/e02_s01_city_context.glb'
-SHOTS=tuple(f'E02.S01.P{i:02}' for i in range(1,7))
+SHOTS=tuple(f'E02.S01.P{i:02}' for i in range(1,7))+('E02.S02.P01','E02.S02.P02')
 
 
 def texture(seed, kind):
@@ -116,12 +116,12 @@ def make():
 
 def mount_rows(root):
     root=Path(root)
-    if not (root/ASSET).is_file():raise ValueError('missing staged E02.S01 city context')
+    if not (root/ASSET).is_file():raise ValueError('missing staged courtyard city context')
     catalogue=root/'art/catalog.json';data=json.loads(catalogue.read_bytes())
     for key in SHOTS:
         row=data['shots'][key]
         if row.get('model')!='assets/visual/set06.glb' or row.get('dressing') not in (None, {'model':ASSET}):
-            raise ValueError(f'not the assigned unmodified E02.S01 location: {key}')
+            raise ValueError(f'not the assigned unmodified courtyard: {key}')
         row['dressing']={'model':ASSET}
     catalogue.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
 

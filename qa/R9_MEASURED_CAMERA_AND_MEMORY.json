@@ -1,0 +1,118 @@
+{
+  "scope": "No final A/V signoff; real matched duration intervals and controlled actual High frames, not smoothness or full-route acceptance. Linux software renderer.",
+  "confirmedSpecificCameraRetest": {
+    "build": "1939003376615046f1026723a110ef014d563cb8",
+    "scene": "E08.S03",
+    "route": "ownkv",
+    "role": "denis",
+    "oldFrameIssueMs": [
+      20684,
+      27821
+    ],
+    "trueNewNativeFrameTimesMs": [
+      19501,
+      21047,
+      21781,
+      24064,
+      26747,
+      27763
+    ],
+    "finding": "full face and intended sign are both visible in these six native frames; the partner moves behind the speaker",
+    "otherSeatOrRemainingVariantsNotImplied": true,
+    "bothReachedNextScene": true
+  },
+  "isolatedAssetFramePairs": [
+    {
+      "case": "yard",
+      "changedPixels": 61286,
+      "atLeast8Levels": 56717,
+      "changedBox": [
+        0,
+        0,
+        222,
+        309
+      ],
+      "otherwiseIdenticalFiles": 2109
+    },
+    {
+      "case": "front",
+      "changedPixels": 2382,
+      "atLeast8Levels": 1211,
+      "changedBox": [
+        749,
+        55,
+        888,
+        197
+      ],
+      "otherwiseIdenticalFiles": 2109
+    },
+    {
+      "case": "back",
+      "changedPixels": 665,
+      "atLeast8Levels": 300,
+      "changedBox": [
+        424,
+        67,
+        463,
+        89
+      ],
+      "otherwiseIdenticalFiles": 2109
+    },
+    {
+      "case": "groom",
+      "changedPixels": 5028,
+      "atLeast8Levels": 448,
+      "changedBox": [
+        455,
+        110,
+        548,
+        233
+      ],
+      "otherwiseIdenticalFiles": 2109
+    }
+  ],
+  "additionalSampling": {
+    "originalTargetedRuns": 7,
+    "independentPairedTimeSamples": 112,
+    "frames": 224,
+    "maximumDifferenceBetweenClosestRoleTimesMs": 700,
+    "notExactEyeAudioSync": true,
+    "scope": "selected actual frames, not every frame or sound approval"
+  },
+  "heldMemoryCandidate": {
+    "controlBuild": "8cb3306",
+    "candidateBuild": "faef022",
+    "ordinaryCutsReached": [
+      5,
+      5
+    ],
+    "observedWallSec": [
+      272.94,
+      268.03
+    ],
+    "heldFilmMs": [
+      35690,
+      33138
+    ],
+    "bothRoleWebGLContextsLostAndGpuProcessChangedInBoth": true,
+    "strictMatchedTimepoints": 5,
+    "medianCandidateMinusControlSharedGpuProcessRssMiB": -222.46,
+    "observedPeakSharedGpuProcessRssMiB": [
+      2281.5,
+      1913.11
+    ],
+    "nativeSmallFramebufferComparisons": 9,
+    "equalComparisons": 9,
+    "nativeHandleCount": [
+      6,
+      4
+    ],
+    "inDefaultMain": false,
+    "reason": "single cloud process; lower observed memory did not prevent or postpone observed next stop; not a speed or stability claim"
+  },
+  "otherOpenVisualIssues": [
+    "E09.S06 h1 earlier role lens suffered severe foreground head obstruction around 7.416 s",
+    "E02.S02 a native view shows physical contact with the solid ledge, needs scoped fix and another genuine check",
+    "E06.S02 spontaneous context loss at 45.809 s remains an incomplete scene proof"
+  ]
+}

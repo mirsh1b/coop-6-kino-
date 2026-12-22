@@ -1,0 +1,476 @@
+{
+  "schema": 1,
+  "kind": "ordinary_native_pair_scoped_speech_AB_and_release_C",
+  "hostScene": "E01.S02A",
+  "sharedFocusedSource": "E01.L010",
+  "originalSourceSHA256": "c9ece1dca866e2947820aea0792b26c1643ab3199cdbe86f8b8d749e31738ef6",
+  "scope": "Independent Linux Chromium role contexts, true rendered game scenes at normal rate, scoped actual source event ledger and sealed game-only recordings. No microphone, listener, artistic or physical Windows/Radmin assessment. Three independently timed runs, not identical hold histories. Their comparative waveform intervals do not establish hardware latency or a percentage improvement for the whole film.",
+  "nodeFieldKey": {
+    "authority": "[elapsedMs of accepted own host state, own finite grant fromMs, own finite grant toMs, last physically witnessed frameMs]",
+    "finite": "finite source boundary, or null for ordinary play",
+    "film": "current locally presented / scheduled scene position requested by the real mixer",
+    "sourceBeginMs": "beginning source file offset passed to native output",
+    "lastHeardFloorMs": "floor actually credited when native source ended or stopped"
+  },
+  "arms": {
+    "stock": {
+      "exactRenderedBuild": "1939003376615046f1026723a110ef014d563cb8",
+      "1x": true,
+      "isolatedTargetCompletedOnBoth": true,
+      "size": [
+        768,
+        432
+      ],
+      "roles": {
+        "denis": {
+          "captureSha256": "16822e9066359b2845666cecd1450f18fe17bda954b3faa75e62db2629aaf9e0",
+          "lostRecorderChunks": 0,
+          "capturedBytes": 246170,
+          "fullScaleSamples": 0,
+          "commonSourceSeparationMs": 23802.0,
+          "scopedLastVoiceNodes": [
+            {
+              "finite": 13951,
+              "film": 12621.6,
+              "authority": [
+                13951,
+                9855,
+                13951,
+                12138
+              ],
+              "sourceBeginMs": 0,
+              "lastHeardFloorMs": 151
+            },
+            {
+              "finite": null,
+              "film": 13951,
+              "authority": [
+                13951,
+                null,
+                null,
+                13951
+              ],
+              "sourceBeginMs": 151,
+              "lastHeardFloorMs": 5196
+            }
+          ],
+          "orderedLandmarksByOriginalVoice": {
+            "E01.L006": [
+              10,
+              10
+            ],
+            "E01.L008": [
+              10,
+              10
+            ],
+            "E01.L010": [
+              11,
+              12
+            ]
+          },
+          "separateRadioSourceStarts": 1
+        },
+        "vera": {
+          "captureSha256": "4980a710ad51f50395c14dc90656ca2fb6397597c7259ebcb9d91d4fddebd04b",
+          "lostRecorderChunks": 0,
+          "capturedBytes": 238856,
+          "fullScaleSamples": 0,
+          "commonSourceSeparationMs": 13174.2,
+          "scopedLastVoiceNodes": [
+            {
+              "finite": null,
+              "film": 12383.345,
+              "authority": [
+                12383,
+                null,
+                null,
+                10322
+              ],
+              "sourceBeginMs": 0,
+              "lastHeardFloorMs": 5196
+            }
+          ],
+          "orderedLandmarksByOriginalVoice": {
+            "E01.L006": [
+              10,
+              10
+            ],
+            "E01.L008": [
+              10,
+              10
+            ],
+            "E01.L010": [
+              12,
+              12
+            ]
+          },
+          "separateRadioSourceStarts": 1
+        }
+      },
+      "differenceInRelativeSourceIntervalsMs": 10627.8
+    },
+    "freshOrdinaryClock": {
+      "exactRenderedBuild": "2babc7ce097ce011f8ad691b3010be0d5968d5d9",
+      "1x": true,
+      "isolatedTargetCompletedOnBoth": true,
+      "size": [
+        768,
+        432
+      ],
+      "roles": {
+        "denis": {
+          "captureSha256": "73443087f96fbd71e5ec24119f0c037c0d4e8a278f252d0a91d22148701d3933",
+          "lostRecorderChunks": 0,
+          "capturedBytes": 245328,
+          "fullScaleSamples": 0,
+          "commonSourceSeparationMs": 23087.2,
+          "scopedLastVoiceNodes": [
+            {
+              "finite": 14309,
+              "film": 12598.3,
+              "authority": [
+                14309,
+                9981,
+                14309,
+                12132
+              ],
+              "sourceBeginMs": 0,
+              "lastHeardFloorMs": 509
+            },
+            {
+              "finite": null,
+              "film": 14309,
+              "authority": [
+                14309,
+                null,
+                null,
+                14309
+              ],
+              "sourceBeginMs": 509,
+              "lastHeardFloorMs": 5196
+            }
+          ],
+          "orderedLandmarksByOriginalVoice": {
+            "E01.L006": [
+              10,
+              10
+            ],
+            "E01.L008": [
+              10,
+              10
+            ],
+            "E01.L010": [
+              12,
+              12
+            ]
+          },
+          "separateRadioSourceStarts": 1
+        },
+        "vera": {
+          "captureSha256": "fc242dff595f8dd39c40cbfed70c75dd512f3c7c4e06c32fead79b9980facfb8",
+          "lostRecorderChunks": 0,
+          "capturedBytes": 251279,
+          "fullScaleSamples": 0,
+          "commonSourceSeparationMs": 23073.2,
+          "scopedLastVoiceNodes": [
+            {
+              "finite": null,
+              "film": 12734.534,
+              "authority": [
+                12736,
+                null,
+                null,
+                10548
+              ],
+              "sourceBeginMs": 0,
+              "lastHeardFloorMs": 308
+            },
+            {
+              "finite": 14309,
+              "film": 13115,
+              "authority": [
+                14309,
+                10548,
+                14309,
+                13115
+              ],
+              "sourceBeginMs": 308,
+              "lastHeardFloorMs": 509
+            },
+            {
+              "finite": null,
+              "film": 14311,
+              "authority": [
+                14311,
+                null,
+                null,
+                14309
+              ],
+              "sourceBeginMs": 511,
+              "lastHeardFloorMs": 5196
+            }
+          ],
+          "orderedLandmarksByOriginalVoice": {
+            "E01.L006": [
+              10,
+              10
+            ],
+            "E01.L008": [
+              10,
+              10
+            ],
+            "E01.L010": [
+              12,
+              12
+            ]
+          },
+          "separateRadioSourceStarts": 1
+        }
+      },
+      "differenceInRelativeSourceIntervalsMs": 14.0
+    },
+    "bothProtected": {
+      "exactRenderedBuild": "56ecbaec4968c57296441f9b2cd9a61f12862322",
+      "1x": true,
+      "isolatedTargetCompletedOnBoth": true,
+      "size": [
+        768,
+        432
+      ],
+      "roles": {
+        "denis": {
+          "captureSha256": "de0f6b992da493ea98c32bd8c41dc80d95c0064ae55dcb7b29825cd8be28e480",
+          "lostRecorderChunks": 0,
+          "capturedBytes": 254500,
+          "fullScaleSamples": 0,
+          "commonSourceSeparationMs": 22704.3,
+          "scopedLastVoiceNodes": [
+            {
+              "finite": null,
+              "film": 12835.508,
+              "authority": [
+                12836,
+                null,
+                null,
+                10548
+              ],
+              "sourceBeginMs": 0,
+              "lastHeardFloorMs": 136
+            },
+            {
+              "finite": 14357,
+              "film": 12836,
+              "authority": [
+                14357,
+                10548,
+                14357,
+                12836
+              ],
+              "sourceBeginMs": 136,
+              "lastHeardFloorMs": 557
+            },
+            {
+              "finite": null,
+              "film": 14357,
+              "authority": [
+                14621,
+                null,
+                null,
+                14357
+              ],
+              "sourceBeginMs": 557,
+              "lastHeardFloorMs": 5196
+            }
+          ],
+          "orderedLandmarksByOriginalVoice": {
+            "E01.L006": [
+              10,
+              10
+            ],
+            "E01.L008": [
+              10,
+              10
+            ],
+            "E01.L010": [
+              12,
+              12
+            ]
+          },
+          "separateRadioSourceStarts": 1
+        },
+        "vera": {
+          "captureSha256": "d13620f8c3336af48ab7821bd22d3d6534f619b38a925c77e03e6796408a7072",
+          "lostRecorderChunks": 0,
+          "capturedBytes": 246369,
+          "fullScaleSamples": 0,
+          "commonSourceSeparationMs": 22709.2,
+          "scopedLastVoiceNodes": [
+            {
+              "finite": 14357,
+              "film": 12306,
+              "authority": [
+                14357,
+                10065,
+                14357,
+                11956
+              ],
+              "sourceBeginMs": 0,
+              "lastHeardFloorMs": 557
+            },
+            {
+              "finite": null,
+              "film": 14357,
+              "authority": [
+                14357,
+                null,
+                null,
+                14357
+              ],
+              "sourceBeginMs": 557,
+              "lastHeardFloorMs": 5196
+            }
+          ],
+          "orderedLandmarksByOriginalVoice": {
+            "E01.L006": [
+              10,
+              10
+            ],
+            "E01.L008": [
+              10,
+              10
+            ],
+            "E01.L010": [
+              12,
+              12
+            ]
+          },
+          "separateRadioSourceStarts": 1
+        }
+      },
+      "differenceInRelativeSourceIntervalsMs": 4.9
+    }
+  },
+  "observations": [
+    "A: Vera scheduled the original entire 5196ms ordinary voice before the missing state/hold was received; when notified the engine credited it fully. Held scene 13951ms allowed only 151ms then. Other seat had a 151ms bounded slice. This is not a private alternate line.",
+    "B: with ordinary freshness protection the native graph independently stopped the earlier issued ordinary source after 308ms. Explicit ready grant covered 308..509ms; first normal release began at 511ms (2ms residual). Other seat covered 0..509..end. All selected 32 ordered original-speech landmarks found for each seat.",
+    "C: real host first resumed Denis at 14621ms after a witnessed edge of 14357ms. Exact bounded output had reached 557ms into the shared voice; the first normal output kept 557ms, not 821ms. Vera first resumed at the held edge, with the same 557ms full-file offset. All sampled landmarks found, including five distinct active original windows in the otherwise 264ms skipped range on Denis. The specific 91ms never-before-started case is tested against its original tuples, not claimed to have recurred in C.",
+    "Several short radio windows have similar internal phrases on every arm. One source start plus ordered full-clip matches was used instead of equating every secondary short correlation with replay."
+  ],
+  "fiveRescuedOriginalWindows": {
+    "denis": [
+      {
+        "sourceWindow": [
+          569,
+          612
+        ],
+        "rmsDBFS": -19.7,
+        "corr": 0.9914,
+        "inferredSourceZeroMs": 36678.125,
+        "differenceFromOtherSuffixWindowsMs": 10.025,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          614,
+          664
+        ],
+        "rmsDBFS": -21.18,
+        "corr": 0.9873,
+        "inferredSourceZeroMs": 36678.125,
+        "differenceFromOtherSuffixWindowsMs": 10.025,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          664,
+          714
+        ],
+        "rmsDBFS": -22.14,
+        "corr": 0.9839,
+        "inferredSourceZeroMs": 36678.125,
+        "differenceFromOtherSuffixWindowsMs": 10.025,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          720,
+          767
+        ],
+        "rmsDBFS": -19.73,
+        "corr": 0.9901,
+        "inferredSourceZeroMs": 36678.125,
+        "differenceFromOtherSuffixWindowsMs": 10.025,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          766,
+          810
+        ],
+        "rmsDBFS": -27.57,
+        "corr": 0.9922,
+        "inferredSourceZeroMs": 36678.125,
+        "differenceFromOtherSuffixWindowsMs": 10.025,
+        "strongPeaks": 1
+      }
+    ],
+    "vera": [
+      {
+        "sourceWindow": [
+          569,
+          612
+        ],
+        "rmsDBFS": -19.7,
+        "corr": 0.9623,
+        "inferredSourceZeroMs": 36250.25,
+        "differenceFromOtherSuffixWindowsMs": 0.05,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          614,
+          664
+        ],
+        "rmsDBFS": -21.18,
+        "corr": 0.9207,
+        "inferredSourceZeroMs": 36250.25,
+        "differenceFromOtherSuffixWindowsMs": 0.05,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          664,
+          714
+        ],
+        "rmsDBFS": -22.14,
+        "corr": 0.911,
+        "inferredSourceZeroMs": 36250.25,
+        "differenceFromOtherSuffixWindowsMs": 0.05,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          720,
+          767
+        ],
+        "rmsDBFS": -19.73,
+        "corr": 0.9511,
+        "inferredSourceZeroMs": 36250.25,
+        "differenceFromOtherSuffixWindowsMs": 0.05,
+        "strongPeaks": 1
+      },
+      {
+        "sourceWindow": [
+          766,
+          810
+        ],
+        "rmsDBFS": -27.57,
+        "corr": 0.9775,
+        "inferredSourceZeroMs": 36250.25,
+        "differenceFromOtherSuffixWindowsMs": 0.05,
+        "strongPeaks": 1
+      }
+    ]
+  },
+  "otherScope": "Both guarded product patches kept only genuine own role materials. Repeated private key/voice and role-change controls exercised separately. No full-film or perceptual acceptance."
+}

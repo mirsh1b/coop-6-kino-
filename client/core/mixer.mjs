@@ -3,6 +3,7 @@ import {TakeBed,scopedBed} from './take-bed.mjs';
 // Speech, radio and room tone share a sample-accurate Web Audio clock. Audio is
 // attached to scene events (not camera changes) and is never synthesized online.
 // Fixed master headroom is applied once after all buses (including ordered radio).
+export const SPEECH_FRESH_MS=1100; // same no-fresh-state budget as the visible player
 export const MASTER_GAIN=10**(-2/20);
 const BUSES = ['speech', 'radio', 'ambience'];
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
@@ -28,7 +29,7 @@ export class SceneMixer {
     this.context=context; this.fetcher=fetcher; this.base=base; this.sends={};
     this.volumes={speech:1,radio:.92,ambience:.68}; this.cache=new Map();
     this.heard=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
-    this.untilMs=Infinity;this.longBed=new TakeBed(this);this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
+    this.speechUntil=Infinity;this.speechMiss=false;this.untilMs=Infinity;this.longBed=new TakeBed(this);this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
   }
   async unlock() {
     if (!this.context) { const C=globalThis.AudioContext||globalThis.webkitAudioContext;
@@ -54,11 +55,41 @@ export class SceneMixer {
     const g=this.volumes[bus]*(bus==='ambience'&&this.ducked?.40:1);
     this.sends[bus].gain.setTargetAtTime(g,this.context.currentTime,fade);
   }
+  // Ordinary spoken tracks have no finite host interval. Renew one Web Audio
+  // stop on each *accepted* live clock sample, never on a draw/RAF. If JS
+  // disappears the audio thread stops by itself; healthy polls do not restart
+  // the source, pitch it, or move its start sample. Explicit catch-up has its
+  // own authoritative end and must not be reduced by this watchdog.
+  syncSpeechClock(live,hostMs){
+    if(!live||this.context?.state!=='running'){this.speechUntil=Infinity;this.speechMiss=false;return false;}
+    const now=this.context.currentTime,expired=now>=this.speechUntil;this.speechUntil=now+SPEECH_FRESH_MS/1000;
+    for(const [key,n] of this.nodes){if(!n.source||n.speechStop==null)continue;
+      if(n.speechStop<n.speechEnd&&now>=n.speechStop){
+        this.remember(key,n,now);n.source.onended=null;try{n.source.disconnect();}catch{}this.nodes.delete(key);this.speechMiss=true;
+      }else this.setSpeechStop(n);
+    }
+    // A future word may have been outside the last safe start window. A late
+    // poll arriving before the next frame is not proof its opening was heard.
+    if(expired&&Number.isFinite(hostMs)&&hostMs>this.lastPosition){
+      for(const c of this.cues){if(c.bus==='ambience')continue;
+        const key=keyOf(c),n=this.nodes.get(key),duration=Math.min(c.durationMs||Infinity,(this.cache.get(c.url)?.buffer?.duration||0)*1000);
+        const due=Math.min(duration,hostMs-c.atMs);
+        if(due<=Math.max(0,this.lastPosition-c.atMs))continue;
+        const already=n?.speechEnd!=null&&now>=n.speechEnd&&n.speechStop===n.speechEnd?n.limit:this.heard.get(key)||0;
+        if(due>already*1000+1){this.speechMiss=true;break;}
+      }
+    }
+    const missed=this.speechMiss;this.speechMiss=false;return missed;
+  }
+  setSpeechStop(n){const stop=Math.min(n.speechEnd,this.speechUntil);
+    if(stop!==n.speechStop){n.source.stop(stop);n.speechStop=stop;}
+  }
   // The audio thread may have progressed while a software renderer or a poll
   // was stalled. A returned visual playhead must never replay audible syllables.
   remember(key,n,now,ended=false) {
     if(!n.once || (!ended && now<=n.when))return;
-    const heard=ended?n.limit:Math.min(n.limit,n.offset+Math.max(0,now-n.when)*n.speed);
+    const capped=n.speechStop!=null&&n.speechStop<n.speechEnd;
+    const heard=ended&&!capped?n.limit:Math.min(n.limit,n.offset+Math.max(0,Math.min(now,n.speechStop??Infinity)-n.when)*n.speed);
     this.heard.set(key,Math.max(this.heard.get(key)||0,heard));
   }
   stopVoices() {
@@ -132,13 +163,16 @@ export class SceneMixer {
       const relative=(t-c.atMs)/1000,offset=Math.max(0,relative,floor);
       const delay=Math.max(0,offset-relative)/Math.max(.01,speed);
       // A seek backwards defers the unheard suffix; it does not play it early.
-      if(delay>1.5)continue;
+      const speechLease=edge===Infinity&&c.bus!=='ambience'&&Number.isFinite(this.speechUntil);
+      if(delay>1.5||(speechLease&&now+pre+delay>=this.speechUntil))continue;
       const source=this.context.createBufferSource(); source.buffer=file.buffer; source.connect(this.sends[c.bus]);
       source.playbackRate.value=audioRate;
       const n={source,speed:audioRate,offset,when:now+pre+delay,limit:limit/1000,once}; this.nodes.set(key,n);
-      source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n){n.source=null;this.remember(key,n,this.context.currentTime,true);}};
+      source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n){n.source=null;this.remember(key,n,this.context.currentTime,true);
+        if(n.speechStop!=null&&n.speechStop<n.speechEnd){this.nodes.delete(key);this.speechMiss=true;}}};
       if(looping){source.loop=true;source.start(now+pre+delay,offset%file.buffer.duration);source.stop(now+pre+delay+Math.max(0,limit/1000-offset)/audioRate);}
-      else source.start(now+pre+delay,offset,Math.max(0,limit/1000-offset));
+      else{source.start(now+pre+delay,offset,Math.max(0,limit/1000-offset));
+        if(speechLease){n.speechEnd=n.when+n.limit-n.offset;this.setSpeechStop(n);}}
     }
     if(this.ducked!==talk){this.ducked=talk;this.applyGain('ambience',talk?.035:.22);}
   }
@@ -149,7 +183,7 @@ export class SceneMixer {
     const now=this.context?.currentTime;
     if(this.ready&&this.context?.state==='running')for(const c of this.cues){
       if(!c.speaker||c.bus==='ambience')continue;
-      const n=this.nodes.get(keyOf(c));if(!n?.source||now<n.when)continue;
+      const n=this.nodes.get(keyOf(c));if(!n?.source||now<n.when||(n.speechStop!=null&&now>=n.speechStop))continue;
       const offset=n.offset+(now-n.when)*n.speed;
       if(offset>=n.limit||!hasSpeechAt(c,offset*1000))continue;
       if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=offset*c.envelopeHz,k=Math.floor(ix),f=ix-k;

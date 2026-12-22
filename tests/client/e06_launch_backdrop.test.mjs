@@ -68,12 +68,18 @@ function basename(o){
  return false;
 }
 
-test('launch extension only changes the four allowed scene-local model refs and preserves stock GLB bytes',()=>{
+test('launch extension only changes the four allowed scene-local model refs and preserves original buffers except the intentional water-normal repair',()=>{
  assert.deepEqual(Object.keys(rows).filter(k=>rows[k].model===PATH).sort(),ids);
  assert.ok(Object.values(rows).every(r=>r.model!==stage),'keep only packaged composite');
  const a=glb(stage),b=glb(PATH),oldRaw=read(stage),newRaw=read(PATH);
  const oldData=oldRaw.subarray(28+oldRaw.readUInt32LE(12)),newData=newRaw.subarray(28+newRaw.readUInt32LE(12));
- assert.ok(newData.subarray(0,oldData.length).equals(oldData));
+ const water=a.nodes.find(n=>n.name==='water_surface__Water');
+ const w=a.meshes[water.mesh].primitives[0],view=a.bufferViews[a.accessors[w.attributes.NORMAL].bufferView];
+ // All embedded sources, positions, indices, materials, UVs and the hull/boat are exact.
+ const lo=view.byteOffset,hi=lo+view.byteLength;
+ assert.ok(newData.subarray(0,lo).equals(oldData.subarray(0,lo)));
+ assert.ok(newData.subarray(hi,oldData.length).equals(oldData.subarray(hi)));
+ assert.ok(!newData.subarray(lo,hi).equals(oldData.subarray(lo,hi)));
  assert.deepEqual(b.animations,a.animations);
  for(const k of ['accessors','bufferViews','materials','meshes','nodes','textures','images','samplers']){
   if(a[k])assert.deepEqual(b[k].slice(0,a[k].length),a[k],k);

@@ -416,6 +416,16 @@ function perform(a,m,ctx,t,st,setup,variant){
  }else if(role==='vera' && ['record','partner','radio','printer'].includes(setup)){b.head.rotateY(.19*H(st,6.1,8.1)-.13*H(st,9.3,11.9)-.31*H(st,14.7,17.1));b.neck_01.rotateX(.046*H(st,6.6,8.6)-.066*H(st,12.0,13.7));}
  if(m.spine){b.spine_02.rotateX(m.spine[0]);b.spine_02.rotateY(m.spine[1]);b.spine_02.rotateZ(m.spine[2]);}
  if(m.neck){b.neck_01.rotateX(m.neck[0]);b.head.rotateY(m.neck[1]);b.head.rotateZ(m.neck[2]);}
+ // The witness recognises the signature, then asks to see its reverse. One
+ // physical performance for both lenses: glance leads the hand; neither grasps paper.
+ const hisCopy=inYard&&role==='anton'&&variant==='A';
+ const own=hisCopy?H(t,2.95,3.98)*(1-H(t,4.52,5.75)):0;
+ const ask=hisCopy?H(t,5.95,7.36)*(1-H(t,8.48,10.05)):0;
+ const listen=hisCopy?H(t,8.42,10.08)*(1-H(t,11.50,13.65)):0;
+ if(hisCopy){
+  b.head.rotateX(.075*H(t,2.57,3.1)*(1-H(t,3.86,4.52))+.08*H(t,5.50,6.12)*(1-H(t,7.15,7.84)));
+  b.head.rotateY(.135*H(t,3.65,4.53)*(1-H(t,8.45,9.78)));
+ }
  const upper=(role==='anton'&&['A','B','D'].includes(variant));if(upper)b.spine_02.rotateX(.17*H(t,.2,2.4));
  mesh.updateWorldMatrix(true,true);
  const local=(x,y,z)=>group.localToWorld(V(x,y,z));
@@ -442,6 +452,7 @@ function perform(a,m,ctx,t,st,setup,variant){
   }
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
+  if(hisCopy&&s==='r'){target.lerp(local(-.13,1.19,.206),own).lerp(local(-.26,1.04,.436),ask).lerp(local(-.245,.84,.13),listen);}
   const contact=inYard?yardHands(role,variant,t,s):null;if(contact)target.lerp(contact[0],contact[1]);
   // Optional measured elbow pole for seated performers: a wrist target alone cannot tell whether the elbow rests beside the ribs or points horizontally across a face.
   if(m.elbows?.[s])pole=m.elbows[s];
