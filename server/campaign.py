@@ -6,6 +6,7 @@ import math
 import re
 from pathlib import Path
 from server.e06_shoreline import shoreline_cut
+from .e09_return_lamp import return_lamp
 from server.e08_wrap_exit import wrap_exit
 
 from .receipt_desk import field_desk
@@ -498,6 +499,7 @@ class Campaign:
             visual = self._performance(raw.get("visual", self.visual.get(raw["id"])), raw)
             visual = field_desk(visual, raw, world)
             visual = self._closing_archive_desk(visual, raw["id"], world)
+            visual = return_lamp(visual, raw, world)
             visual = shoreline_cut(visual, raw["id"], world)
             visual = wrap_exit(visual, raw["id"], world)
             visual = self._print_post(visual, raw["id"], world)

@@ -119,6 +119,10 @@ def published_visual_media(art,episodes):
             from server.inside_post import paths as print_paths
             alternate_clip, alternate_dress = print_paths(shot_id,v['insideVeraCut'])
             add(alternate_clip);add(alternate_dress)
+        if 'lossLampReturn' in v:
+            if not isinstance(shot_id,str) or not re.fullmatch(r'E09\.S06\.P0[1-6]',shot_id) or v['lossLampReturn']!={k:f'assets/visual/clips/e09_return_lamp_{shot_id[-2:]}_{k[0]}.json' for k in ('denis','vera')}:
+                raise ValueError('invalid lamp continuity cut')
+            for p in v['lossLampReturn'].values():add(p)
         if 'remoteDeskPartner' in v:
             if not isinstance(shot_id,str) or not re.fullmatch(r'E07\.S04\.P0[1-8]',shot_id) or v['remoteDeskPartner'] != f'assets/visual/clips/e07_receipt_solo{shot_id[-2:]}.json':
                 raise ValueError('invalid packaged remote desk cut')
