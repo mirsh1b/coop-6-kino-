@@ -50,6 +50,15 @@ def actors():
   side='l' if de else 'r';hand(a,side,keys,grips);a['hands'][side]['pad']='palm_locked';bake(a,20)
   for side,tab in a['feet'].items():a['feet'][side]=bounded_linear(tab)
  return {'denis':d,'vera':v}
+def common_cast():
+ # Same shared fixed lens as shift one. Keep the gaze exchange legible behind
+ # the printer: hips transfer weight to the already fixed (world-space) feet.
+ cast=actors()
+ for role,delta,strength in [('denis',-.045,{6.6:.6,8.2:1,11.38:.5}),('vera',.135,{6.6:.12,7.7:1,9.5:1,11.38:.53})]:
+  for key in cast[role]['root']:
+   step=delta*strength.get(key[0],0);key[1]=round(key[1]+.90*step,5);key[2]=round(key[2]-.44*step,5)
+ return cast
+
 def register(root, rows):
  # PR.* is intentionally not an ordinary E10.Sxx.Pxx key. Preserve the chapter
  # slot validator and every unrelated entry in the shared catalog.
@@ -70,7 +79,7 @@ def create(root=ROOT):
  for t in TIMES:
   x,y,z,tilt=pose(t);sheet.append([t,x-P[0],y-P[1],z-P[2],tilt,0,0]);ink.append([t,x,y,z,tilt,0,0])
  props={'sheet':{**tr(*sheet),'visible':[[0,1],[20,1]],'edgePinch':[{'actor':'denis','hand':'l','x':.027},{'actor':'vera','hand':'r','x':-.072}]},'final_form_ink':tr(*ink)};clip=V+'clips/e10_final_printer_ma.json'
- write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=[[0,*LOCK],[20,*LOCK]],actors=actors(),props=props))
+ write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=[[0,*LOCK],[20,*LOCK]],actors=common_cast(),props=props))
  shot=dict(set='office',setup='return-printer',model=V+'set01.glb',cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in ['denis','vera']],clip=clip)
  # Per-ending ink is private to the authored resolved view. The authored M
  # poses are the same in A–D, so there is only one physical animation.
