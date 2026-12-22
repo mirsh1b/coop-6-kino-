@@ -19,7 +19,7 @@ def surface(m,n,lo,hi,seed,narrow):
  for j in range(170):
   x,y=rng.randint(0,511),rng.randint(0,511);r=(2,2,3,7,9)[j%5];q=tuple(max(0,c-rng.randint(5,20)) for c in im.getpixel((x,y)));d.line((x,y,x+r,y+r/4),fill=q,width=1)
  image(m,n,im);return n
-def civic():
+def civic(*, surround=True):
  m=Model();pal=[('struct','babcaa',.86,0,('concrete',(82,80,70),(171,158,138),52,7)),('paving','a8aaa4',.51,.06,('wetcrete',(55,61,57),(126,124,111),302,5)),('road','a0a092',.47,.05,('asphalt',(38,45,43),(83,92,86),722,10)),('paint','c7ba8a',.91,0,None),('white','cbc8ad',.82,0,None),('porcelain','a9ada2',.72,0,None),('seam','454d47',.86,0,None),('dry','afa999',.86,0,None),('damp','737f7d',.25,.21,None),('sill','838678',.45,.22,None),('rail','64706d',.51,.40,None),('steel','a3a595',.49,.53,None),('ivory','c6ba96',.83,0,None),('slate','57625e',.70,0,None),('window','8da8a0',.29,.35,None),('dark','272f2c',.68,0,None),('tape','8a5a43',.80,0,None),('amber','cfb787',.53,0,None),('paper','bcb59f',.75,0,None),('pine','898174',.91,0,None)]
  for k,c,r,z,src in pal:m.mat(k,c,r,z,surface(m,*src) if src else None)
  b=m.box;q=m.quad;t=m.tube
@@ -88,6 +88,9 @@ def civic():
  for x in (-3.77,3.77):b(n,'paving',(x,6.51,-.04),(.70,2.96,.14))
  # Quiet recessed public door, incompatible with sensitive practical layouts: deliberately stage-local and fictional.
  x,y=4.64,12.1;b(n,'slate',(x,y,1.14),(.09,1.08,2.23));b(n,'steel',(x-.052,y-.04,1.14),(.025,.034,2.28));b(n,'amber',(x-.077,y-.255,1.39),(.014,.11,.057))
+ if surround:
+  from e07_link_surround import dress
+  dress(m)
  return m
 def create(root=ROOT):civic().emit(Path(root)/(V+'e07_civic_link.glb'))
 if __name__=='__main__':
