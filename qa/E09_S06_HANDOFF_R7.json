@@ -1,0 +1,53 @@
+{
+  "schema": 1,
+  "baseline": "a5652c15e502700c41d2e9b906b1338b492d23d9",
+  "scene": "E09.S06",
+  "scope": {
+    "declaredHighBefore": 8,
+    "declaredHighAfter": 20,
+    "newPerspectivePositions": 12,
+    "pressHallContinuationMs": 22000,
+    "perSeatSceneMs": 32000
+  },
+  "legalRecipes": [
+    "h1",
+    "h2",
+    "h3",
+    "returnvt",
+    "returnva",
+    "d"
+  ],
+  "standardAndExtendedFormulae": 12,
+  "technicalChecks": {
+    "localRealHttpBothSeatsForEachOfSixRecipes": true,
+    "exactAudioHashAndDecode": 6,
+    "distinctScopedVideoTicketPerRole": true,
+    "otherSeatClipAndVoiceTicketDenied": true,
+    "preservesDesignedRecipientOnlyLateLine": true,
+    "ownerOnlyLastSignal": true,
+    "normalAndPreviousWoundLossTestsUnchanged": true
+  },
+  "cpuStage": {
+    "independentCameras": 12,
+    "poseTimesPerCamera": 10,
+    "focusVisible": 119,
+    "focusSampled": 120,
+    "fullPalmConstraints": 96,
+    "maximumPalmErrorMillimetres": 10,
+    "minimumActorRootSpacingMillimetres": 596.4,
+    "meaning": "Actual game High film evaluator and real skinned meshes, targeted ray probes only. Contact occludes a number of prop centers as expected; inspect actual recordings."
+  },
+  "firstRetest": {
+    "recipe": "h1",
+    "cutMs": 10000,
+    "privateCueMs": 21500,
+    "otherSeatCopyWorkMs": [
+      26200,
+      29400
+    ]
+  },
+  "actualMovingPairedAcceptance": false,
+  "artisticListening": false,
+  "physicalWindowsRadmin": false,
+  "newAcceptedScenes": 0
+}
