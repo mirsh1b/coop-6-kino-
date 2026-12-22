@@ -6,6 +6,7 @@ export const root=path.resolve(process.argv[2]||'.'),vs=path.join(root,'assets/v
 export const T=await import(prefix+'vendor/three.mjs'),{GLTFLoader}=await import(prefix+'vendor/gltf.mjs'),{readClip,block,applyProps,frameCamera,sample}=await import(prefix+'motion.mjs');
 const source=fs.readFileSync(path.join(vs,'stage.mjs'),'utf8').replace(/(['"])\.\//g,'$1'+prefix)+'\nexport {curve,footing,still,actorFrom,perform,dressVisible,B};';
 export const {curve,footing,still,actorFrom,perform,dressVisible,B,attachDressing}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const {applyCourtPage}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const cache=new Map();
 async function model(p){if(!cache.has(p)){let b=fs.readFileSync(path.join(root,p)),n=b.readUInt32LE(12),doc=JSON.parse(b.subarray(20,20+n));
  delete doc.images;delete doc.textures;delete doc.samplers;
@@ -20,7 +21,7 @@ export async function setup(sid){
  const raw=j(row.clip);for(const person of row.cast){actors[person.role]=actorFrom(await model(person.model),person.role,new T.Texture());dressVisible(actors[person.role],raw.actors[person.role]?.costume==='everyday'?'everyday':'trainee');scene.add(actors[person.role].group);}
  if(row.dressing)attachDressing(sc,await model(row.dressing.model));
  const c=readClip(raw,curve),ctx={scenery:sc,actors,n:{}},ray=new T.Raycaster();
- function present(t){for(const [role,a]of Object.entries(actors)){perform(a,block(c,role,t,footing,still),{speaker:null,mouth:0},t,t,'measured','base');a.group.updateMatrixWorld(true);}applyProps(ctx,c,t,T,B);frameCamera(cam,c,t,T,B);scene.updateMatrixWorld(true);}
+ function present(t){for(const [role,a]of Object.entries(actors)){perform(a,block(c,role,t,footing,still),{speaker:null,mouth:0},t,t,'measured','base');a.group.updateMatrixWorld(true);}applyProps(ctx,c,t,T,B);frameCamera(cam,c,t,T,B);if(c.props.get('night_nina_page')?.courtEdge===true)applyCourtPage(actors,ctx.n.night_nina_page.o,t);scene.updateMatrixWorld(true);}
  function visible(obj){for(let o=obj;o;o=o.parent)if(!o.visible||(o.userData?.stageGrantOnly===true&&!c.props.has(o.name)))return false;return true;}
  function hit(f,expect,withActors=false){const vec=f.clone().sub(cam.position);ray.set(cam.position,vec.clone().normalize());ray.near=cam.near;ray.far=vec.length()-.013;
   const arr=[sc,...(withActors?Object.values(actors).map(a=>a.mesh):[])];

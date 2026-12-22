@@ -1,7 +1,8 @@
+import {opposingPadGap} from './e08_paper_pads.mjs';
 import assert from 'node:assert/strict';import fs from 'node:fs';import path from 'node:path';import {pathToFileURL} from 'node:url';
 const root=path.resolve(process.argv[2]||'.'),src=path.join(root,'tools/art_units/e05_transfer_metric_helpers.mjs');
 const source=fs.readFileSync(src,'utf8').replace("const row=j('art/units/E05.json').shots[sid],sc=","const [k,v]=sid.split('/');const base=j('art/catalog.json').shots[k];const row={...base,...base.performances[v]},sc=").replace("raw.actors[person.role]?.costume==='everyday'?'everyday':'trainee'","raw.actors[person.role]?.costume==='everyday'?'everyday':(['denis','vera'].includes(person.role)?'elite':'trainee')");
-const {setup,palm,round,world,B}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const {setup,palm,round,world,B,T}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const segments=['Npre_Tpre','Nsafe_Tpre','Nsafe_Tsafe'];const ranges=[[0,45],[45,90],[90,135]];
 let poses=0,tests=0,gap=Infinity,near=Infinity,contacts={},clues=[],bad=[],boundaries={},lensAngles=[];const pairs={};
 const ck=(c,why)=>{tests++;if(!c)bad.push(why);};
@@ -28,8 +29,8 @@ for(const mode of ['M','R']){
    }
    measure('lamp',t,palm(m.asya,'r'),h.pt('night_hand_lamp',0,0,-.021),.055);
    for(const [s,dx] of [['l',.259],['r',-.259]])measure('chair '+s,t,palm(m.worker,s),h.pt('night_empty_chair',dx,.303,.99),.065);
-   if(t<=57.61)measure('nina page',t,palm(m.nina,'l'),h.pt('night_nina_page',.052,.044,-.004),t===0?.080:.060);
-   if(t>=56.41)measure('adult hand page',t,palm(m.adultb,'r'),h.pt('night_nina_page',.061,-.028,-.004),.060);
+   if(h.c.props.get('night_nina_page')?.courtEdge&&t<=57.61){const g=opposingPadGap(h,'nina',{T});ck(g<(t<48.3?.060:.003),[mode,t,'opposed giver skin',g]);}else if(t<=57.61)measure('nina page',t,palm(m.nina,'l'),h.pt('night_nina_page',.052,.044,-.004),t===0?.080:.060);
+   if(h.c.props.get('night_nina_page')?.courtEdge&&t>=56.41){const g=opposingPadGap(h,'adultb',{T});ck(g<(t>87.4?.060:.003),[mode,t,'opposed receiver skin',g]);}else if(t>=56.41)measure('adult hand page',t,palm(m.adultb,'r'),h.pt('night_nina_page',.061,-.028,-.004),.060);
    for(const [nm,rad,dx,dy]of [['fl',.083,.26,-.247],['fr',.083,-.26,-.247],['rl',.132,.26,.235],['rr',.132,-.26,.235]]){
     const c=h.pt('night_side_'+nm),d=h.pt('night_empty_chair',dx,dy,rad);ck(c.distanceTo(d)<.003&&Math.abs(c.y-rad)<.001,[mode,t,'wheel detach',nm,round(c.distanceTo(d))]);
    }

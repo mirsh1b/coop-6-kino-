@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 const root=path.resolve(process.argv[2]||'.'),step=Number(process.argv[3]||.25);
+const branch=process.argv[4]||'Nsafe_Tpre';assert(['Nsafe_Tpre','Nwound_Tpre'].includes(branch));
 assert(step>=.025&&step<=.5);
 const source=fs.readFileSync(path.join(root,'tools/art_units/e05_transfer_metric_helpers.mjs'),'utf8')
- .replace("const row=j('art/units/E05.json').shots[sid],sc=","const base=j('art/catalog.json').shots[sid],row={...base,...base.performances.Nsafe_Tpre},sc=");
+ .replace("const row=j('art/units/E05.json').shots[sid],sc=",`const base=j('art/catalog.json').shots[sid],row={...base,...base.performances[${JSON.stringify(branch)}]},sc=`);
 const H=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const {T}=H,h=await H.setup('E08.T01.V'),leaf=h.obj('night_nina_page');
 leaf.geometry.computeBoundingBox();const box=leaf.geometry.boundingBox;
@@ -55,4 +56,4 @@ for(const t of [...new Set([57.90,...Array.from({length:Math.floor(14/step)+1},(
  const area=Math.abs(points.reduce((sum,[x,y],i)=>{const [u,v]=points[(i+1)%4];return sum+x*v-u*y;},0))/2;
  rows.push({takeSec:t,projectedPagePx2:Math.round(area),contacts:hit,grips});
 }
-console.log(JSON.stringify({version:1,physicalPageMm:[241,173,5],sampleStepS:step,rows,view:'V at 960×540; geometry only'}));
+console.log(JSON.stringify({version:1,physicalPageMm:[241,173,5],sampleStepS:step,branch,rows,view:'V at 960×540; geometry only'}));

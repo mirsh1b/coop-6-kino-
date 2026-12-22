@@ -1,3 +1,4 @@
+import {opposingPadGap} from './e08_paper_pads.mjs';
 import fs from 'node:fs'; import path from 'node:path'; import assert from 'node:assert/strict';
 import {armPair} from './rig_pose_metrics.mjs';
 const root=path.resolve(process.argv[2]||'.'),baseline=process.argv[3]||null;
@@ -7,7 +8,7 @@ for(const mode of ['Nsafe_Tpre','Nwound_Tpre','Nloss_Tpre']){
  const source=src.replace("const row=j('art/units/E05.json').shots[sid],sc=",
   `const base=j('art/catalog.json').shots[sid];const row={...base,...base.performances[${JSON.stringify(mode)}]},sc=`)
   .replace("'everyday':'trainee'","'everyday':(['denis','vera'].includes(person.role)?'patrol':'trainee')");
- const {setup}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+ const {setup,T}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
  let reference=null;
  for(const camera of 'MRKV'){
   const h=await setup('E08.T01.'+camera);
@@ -40,7 +41,7 @@ for(const mode of ['Nsafe_Tpre','Nwound_Tpre','Nloss_Tpre']){
    bmax=Math.max(bmax,p.left.wristFlex);
    if(mode!=='Nloss_Tpre'&&t>=56.6){
     const target=h.pt('night_nina_page',.061,-.028,-.004);
-    maxGrip=Math.max(maxGrip,p.right.palm.distanceTo(target));
+    maxGrip=Math.max(maxGrip,h.c.props.get('night_nina_page')?.courtEdge?opposingPadGap(h,'adultb',{T}):p.right.palm.distanceTo(target));
    }
    frames++;
   }

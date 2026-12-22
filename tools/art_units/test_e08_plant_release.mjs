@@ -1,3 +1,4 @@
+import {opposingPadGap} from './e08_paper_pads.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -62,11 +63,12 @@ for(const [mode,branch] of [['Nsafe_Tpre','safe'],['Nwound_Tpre','wound'],['Nlos
       const t=56.62+i*.03125;
       h.present(t);
       const p=h.pt('night_nina_page',.061,-.028,-.004);
-      worstGrip=Math.max(worstGrip,H.palm(h.actors.adultb,'r').distanceTo(p));
+      const edge=h.c.props.get('night_nina_page')?.courtEdge;
+      worstGrip=Math.max(worstGrip,edge?opposingPadGap(h,'adultb',H):H.palm(h.actors.adultb,'r').distanceTo(p));
       if(old && t<57.599){
         old.present(t);
         const a=H.palm(h.actors.nina,'l'), b=H.palm(old.actors.nina,'l');
-        exactContact=Math.max(exactContact,a.distanceTo(b));
+        if(edge)assert.ok(opposingPadGap(h,'nina',H)<.003,'new opposed pads');else exactContact=Math.max(exactContact,a.distanceTo(b));
       }
     }
     assert.ok(worstGrip<.014&&exactContact<1e-10,JSON.stringify({id,branch,worstGrip,exactContact}));

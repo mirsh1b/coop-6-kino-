@@ -1,0 +1,30 @@
+// The two independent holders approach different edges of the same original lead sheet.
+// The clamp runs only on its specifically authored, lawful take. No camera or story state is read.
+import * as T from './vendor/three.mjs';
+export function refineCourtPage(actors,leaf,t,{H,world,frame,basis,solve,turnTip}){
+ const giver=H(t,45.10,48.3)*(1-H(t,58.45,59.42)),receiver=H(t,52.85,54.24)*(1-H(t,87.4,90));
+ for(const [role,side,w] of [['nina','l',giver],['adultb','r',receiver]]){
+  if(w<=0)continue;const a=actors[role],b=a.bones,su='_'+side;
+  const retreat=side==='l'?.150*H(t,57.57,58.43):.138*(1-H(t,54.25,56.30));
+  const drop=side==='l'?.150*H(t,57.60,58.28):0;
+  const pt=(u,h,v)=>{const p=leaf.localToWorld(side==='l'?new T.Vector3(.1152+v+retreat,h,-u-.024):new T.Vector3(u+.033,h,.081+v+retreat));p.y-=drop;return p;};
+  const org=pt(0,0,0),dir=(x,y,z)=>pt(x,y,z).sub(org).normalize(),inward=dir(0,0,-1),normal=dir(0,1,0),across=dir(side==='l'?1:-1,0,0);
+  const hand=b['hand'+su],arm=b['upperarm'+su],elbow=b['lowerarm'+su];
+  const rest=frame(hand),cur=basis(world(b['middle_01'+su]).sub(world(hand)),world(b['index_01'+su]).sub(world(b['pinky_01'+su])));
+  const wanted=basis(inward.clone().addScaledVector(normal,-.13),across.clone().addScaledVector(normal,side==='l'?.405:.38)).multiply(cur.invert()).multiply(rest);
+  const wrist=side==='l'?pt(-.0094,.0007,.1225):pt(.0433,-.0327,.080);
+  const pole=world(elbow).lerp(wrist.clone().addScaledVector(inward,-.24).addScaledVector(normal,-.095).addScaledVector(across,-.025),w);
+  solve(arm,elbow,hand,world(hand).lerp(wrist,w),pole);
+  hand.quaternion.copy(frame(hand.parent).invert().multiply(rest.slerp(wanted,w)));hand.updateWorldMatrix(true,true);
+  for(const [k,f] of ['thumb','index','middle','ring','pinky'].entries()){
+   const above=k===0?1:-1,one=b[f+'_01'+su],two=b[f+'_02'+su],three=b[f+'_03'+su],sgn=side==='l'?1:-1;
+   const tip=pt([0,0,-.019,-.036,-.052][k]*sgn,k===0?(side==='l'?.0104:.0113):above*(k===1?.0045:.007),k>1?(k-1)*.006:(k===0&&side==='l'?-.008:0));
+   const towards=inward.clone().addScaledVector(normal,-above*.48).addScaledVector(across,k===0?-.3:.04).normalize();
+   const length=(side==='l'?[.0303,.0272,.0265,.023,.020]:[.027,.0245,.0233,.021,.018])[k];
+   const first=world(one),mid=world(two),last=world(three),reach=first.distanceTo(mid)+mid.distanceTo(last);
+   const target=k<2?tip.clone().addScaledVector(towards,-length):first.clone().addScaledVector(inward,reach*.82).addScaledVector(normal,-.018).addScaledVector(across,.003*(k-2));
+   const pole=first.clone().addScaledVector(normal,above*.080).addScaledVector(across,k===0?.025:-.007);
+   solve(one,two,three,world(three).lerp(target,w),pole);turnTip(a,f+'_03'+su,towards,w);
+  }
+ }
+}

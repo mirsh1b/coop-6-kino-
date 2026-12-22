@@ -1,9 +1,10 @@
 // Real geometry, not an artistic review: the east camera follows the individual
 // after the transfer. Four cut-specific data tickets must have one physical act.
+import {opposingPadGap} from './e08_paper_pads.mjs';
 import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 const root=path.resolve(process.argv[2]||'.'),src=path.join(root,'tools/art_units/e05_transfer_metric_helpers.mjs');
 const source=fs.readFileSync(src,'utf8').replace("const row=j('art/units/E05.json').shots[sid],sc=","const base=j('art/catalog.json').shots[sid];const row={...base,...base.performances.Nwound_Tpre},sc=");
-const {setup,world,palm,round,j}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
+const {setup,world,palm,round,j,T}=await import('data:text/javascript;base64,'+Buffer.from(source).toString('base64'));
 const reference=j('assets/visual/clips/e08_t01_m_2w.json'),safe=j('assets/visual/clips/e08_t01_m_2.json');
 const report={poses:0,checks:0,minOtherHeadM:Infinity,closestBodyM:Infinity,paperMaxM:0,visible:[],failed:[]};
 const check=(v,why)=>{report.checks++;if(!v)report.failed.push(why);};
@@ -22,7 +23,7 @@ for(const [ch,wearer]of [['M','timur'],['R','asya'],['K','denis'],['V','vera']])
    if(key!==wearer){const dist=world(q.bones.head).distanceTo(h.cam.position);report.minOtherHeadM=Math.min(report.minOtherHeadM,round(dist));check(dist>.32,[ch,t,'head',key,round(dist)]);}
    for(const [key2,other] of people.slice(ix+1)){const p=world(other.group),dist=Math.hypot(p.x-g.x,p.z-g.z);report.closestBodyM=Math.min(report.closestBodyM,round(dist));check(dist>.32,[ch,t,'body',key,key2,round(dist)]);}
   }
-  if(t>=58.5){const p=h.pt('night_nina_page',.061,-.028,-.004);const dist=palm(h.actors.adultb,'r').distanceTo(p);report.paperMaxM=Math.max(report.paperMaxM,round(dist));check(dist<.055,[ch,t,'recipient grip',round(dist)]);}
+  if(t>=58.5){const p=h.pt('night_nina_page',.061,-.028,-.004);const dist=h.c.props.get('night_nina_page')?.courtEdge?opposingPadGap(h,'adultb',{T}):palm(h.actors.adultb,'r').distanceTo(p);report.paperMaxM=Math.max(report.paperMaxM,round(dist));check(dist<.055,[ch,t,'recipient grip',round(dist)]);}
   if((ch==='R'||ch==='V')&&[59,62,69,77,85,89].includes(t)){
    const v=head.clone().project(h.cam),hit=h.hit(head,n.group,true);report.visible.push([ch,t,round(v.x),round(v.y),hit??'',!hit&&Math.abs(v.x)<.83&&Math.abs(v.y)<.94&&v.z>-1&&v.z<1]);
   }

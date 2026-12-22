@@ -31,6 +31,7 @@ export function readClip(raw,makeCurve){
   if(raw.baked){for(const k of Object.values(a.feet||{}))linear.add(k);for(const h of Object.values(a.hands||{})){linear.add(h.keys);if(h.grip)linear.add(h.grip);if(h.digitPose)linear.add(h.digitPose.weight);}for(const n of ['drop','elevation'])if(a[n])linear.add(a[n]);}
   actors.set(id,{...a,seg});}
  for(const [id,p] of Object.entries(raw.props||{})){if(!/^[a-z][a-z0-9_]{0,32}$/.test(id))throw Error('Неизвестный реквизит.');
+ if(p.courtEdge!==undefined&&(id!=='night_nina_page'||p.courtEdge!==true||raw.clock!=='take'||raw.duration!==135||!p.transform||!actors.get('nina')?.hands?.l||!actors.get('adultb')?.hands?.r))throw Error('Неверные точки передачи листа.');
  if(p.edgePinch!==undefined){
   if(id!=='sheet'||!p.transform||!Array.isArray(p.edgePinch)||(p.edgePinch.length<1||p.edgePinch.length>2)||new Set(p.edgePinch.map(x=>x?.actor)).size!==p.edgePinch.length||p.edgePinch.some(g=>!g||!actors.get(g.actor)?.hands?.[g.hand]||!['l','r'].includes(g.hand)||!Number.isFinite(g.x)||Math.abs(g.x)>.09))throw Error('Неверные точки хвата листа.');
  }

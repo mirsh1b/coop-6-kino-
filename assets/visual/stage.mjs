@@ -1,5 +1,6 @@
 import {attachStationCopyAnnex,releaseStationCopyAnnex} from './station_copy_annex.mjs';
 import {configureReadingBox} from './reading_box_surface.mjs';
+import {refineCourtPage} from './court_paper_grip.mjs';
 import {syncSubmittedPose} from './pose_palette.mjs';
 import {instanceE02PublicFacade} from './e02_public_facade.mjs';
 import {bindCrowdFrusta} from './skin_frusta.mjs';
@@ -16,8 +17,7 @@ import {V,B,clamp,H,mix,PI,world,frame} from './stage_space.mjs';
 import {sceneLights} from './stage_lighting.mjs';
 import {curve,footing,still,aDoorSwing,motion} from './stage_paths.mjs';
 import {lightProbe,finishMaterial,finishCoverMaterial,isInteriorSet} from './look.mjs';
-// Production shot dressing is one optional, explicitly granted High GLB.
-// A world instance is not reusable across different authorized dressing.
+// Production shot dressing is explicit; a world is not reusable across different authorised dressing.
 // Shared geometry caches still use the server's role-local stable keys.
 const modelCacheKey=x=>x?.modelKey||x?.modelUrl;
 // An authored object-only insert can have no on-screen performers. It must still
@@ -140,6 +140,7 @@ function paperGrip(a,p,w,handSide='l'){
 }
 // The last shift repeats the locked camera. Bring the fingers to the real leaf,
 // not the leaf to the camera. All inputs are current posed world-space values.
+export function applyCourtPage(actors,leaf,t){refineCourtPage(actors,leaf,t,{H,world,frame,basis,solve,turnTip});}
 function refineReturnSheet(a,leaf,side,x,t){
  const blend=H(t,3.8,5.15);if(blend<=0)return;
  const approach=1-H(t,5.60,7.70);
@@ -462,11 +463,12 @@ export async function createStage(canvas){
  const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
  if(!ctx.finalFrame&&previousClip===d&&stamp>=lastPose&&stamp-lastPose<step-.7&&wall-previousWall<250)return false;
  previousClip=d;lastPose=stamp;previousWall=wall;
- const pinches=clip?.props.get('sheet')?.edgePinch;
- const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);if(!pinches)syncSubmittedPose(a);}
+ const pinches=clip?.props.get('sheet')?.edgePinch,court=clip?.props.get('night_nina_page')?.courtEdge===true;
+ const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);if(!pinches&&!court)syncSubmittedPose(a);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  for(const it of w.portraitSurfaces.values())if(it.atlas&&it.atlas.refresh(ms))it.frame.map.needsUpdate=true;
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);
+  if(court){applyCourtPage(w.actors,w.n.night_nina_page.o,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
   if(pinches){const o=w.n.sheet.o;for(const p of pinches)refineReturnSheet(w.actors[p.actor],o,p.hand,p.x,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
   frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {contextLost:()=>!closed&&gl.isContextLost(),canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
