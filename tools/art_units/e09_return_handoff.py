@@ -56,34 +56,8 @@ def set_table(root,seat,person):
     # Bounded physical background: old glazed transoms, limewash above
     # a scuffed enamel dado and pipework. The previous base is open south
     # and east, which otherwise produces a featureless sky at eye level.
-    wall='handoff_back_wall'
-    b(wall,'plaster',(0,-4.20,1.55),(11.76,.18,3.1))
-    b(wall,'tile',(0,-4.096,.402),(11.60,.025,.804))
-    b(wall,'darkmetal',(0,-4.073,.82),(11.61,.045,.032))
-    b(wall,'plaster',(5.79,-.415,1.55),(.19,7.53,3.10))
-    b(wall,'tile',(5.685,-.415,.402),(.024,7.48,.804))
-    b(wall,'brick',(-5.65,-2.904,1.505),(.27,2.51,3.01))
-    for k,cx in enumerate((-4.45,-2.47,-.5,1.60,3.55,5.03)):
-        # Glass is tinted by the dry atrium, not a featureless wall shader.
-        b(wall,'darkmetal',(cx,-4.079,1.91),(.99,.034,1.31))
-        for j in range(3):
-            b(wall,('window','ink_cold','window')[j],(cx-.315+.315*j,-4.052,1.945),(.273,.017,1.14))
-        b(wall,'nickel',(cx,-4.035,1.94),(1.00,.035,.027))
-        b(wall,'oak',(cx,-3.993,1.34),(1.08,.18,.042))
-        if k%2==0:
-            t(wall,'steel',(cx+.52,-4.027,.03),(cx+.52,-4.027,3.05),.026,9)
-            for h in (.28,.95,2.41):
-                t(wall,'darkmetal',(cx+.52,-4.027,h),(cx+.52,-4.027,h+.048),.040,9)
-    for k,cy in enumerate((-3.31,-.92,1.42)):
-        b(wall,'darkmetal',(5.668,cy,1.95),(.039,1.36,1.46))
-        for j in range(4):
-            b(wall,('window','ink_cold')[j%2],(5.640,cy-.495+j*.33,1.97),(.016,.257,1.29))
-        b(wall,'nickel',(5.627,cy,1.84),(.031,1.34,.031))
-        b(wall,'oak',(5.558,cy,1.29),(.196,1.45,.042))
-    t(wall,'steel',(-5.45,-4.030,2.68),(5.60,-4.030,2.68),.018,9)
-    for i in range(9):
-        x=-5.24+i*1.29
-        b(wall,'darkmetal',(x,-3.999,2.68),(.039,.035,.077))
+    from e09_composing_annex import architecture
+    architecture(w)
     # No extra portrait or private document is painted onto this shared layer.
     # The vacated and still-active wired microphones are physically the
     # same size and remain at the exact anchors from all filmed prologues.
@@ -174,6 +148,8 @@ def set_table(root,seat,person):
     for i in range(5):b('handoff_copy','ink',(0,-.042+i*.018,.006),(.145,.004,.002))
     path=V+f'e09_return_handoff_{seat[0]}_{person}.glb'
     w.emit(root/path)
+    from e09_composing_annex import finish
+    finish(root/path)
     return path
 
 def actor_from(base,path,face,lean,drop):
