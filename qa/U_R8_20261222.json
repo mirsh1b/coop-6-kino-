@@ -1,0 +1,294 @@
+{
+  "windowUTC": {
+    "initial": [
+      "2026-12-22T01:04:40Z",
+      "2026-12-22T02:04:40Z"
+    ],
+    "additional": [
+      "2026-12-22T02:04:40Z",
+      "2026-12-22T03:34:40Z"
+    ],
+    "fixedCutoffExtension": [
+      "2026-12-22T03:34:40Z",
+      "2026-12-22T04:00:00Z"
+    ]
+  },
+  "meaning": "Independent role render, microphone-free in-game native capture and playback receipts. No subjective audio verdict, visual certification, Windows physical-link claim or archive delivery.",
+  "ordinaryRouteSuite": [
+    {
+      "measurement": "full-r8-217cf6d",
+      "build": "217cf6d18b1b699ad0033d573a024bf9db478035",
+      "chaptersEntered": 1,
+      "scenesEntered": 6,
+      "choicesConfirmed": 4,
+      "playedWallSec": 307.94,
+      "holdsWallSec": 58.41,
+      "endedOnBoth": false,
+      "mixFinalized": [
+        "denis"
+      ],
+      "errors": [],
+      "notArtisticReview": true
+    },
+    {
+      "measurement": "round8-shadow-a",
+      "build": "90e3b85021cd1bf2ff68df8a6014275e96f004cf",
+      "chaptersEntered": 1,
+      "scenesEntered": 5,
+      "choicesConfirmed": 3,
+      "playedWallSec": 196.91,
+      "holdsWallSec": 9.9,
+      "endedOnBoth": false,
+      "mixFinalized": [
+        "vera"
+      ],
+      "errors": [
+        [
+          "denis",
+          "pageCrashed"
+        ]
+      ],
+      "notArtisticReview": true,
+      "hostLiveness": {
+        "requestType": "unauthenticated static HEAD",
+        "responses": {
+          "n": 106,
+          "p50Ms": 0.99,
+          "p95Ms": 5.33,
+          "maxMs": 36.66
+        },
+        "observerWakeDelay": {
+          "n": 106,
+          "p50Ms": 0.12,
+          "p95Ms": 5.01,
+          "maxMs": 7.45
+        },
+        "failed": 0
+      }
+    },
+    {
+      "measurement": "round8-shadow-b",
+      "build": "d618c351e031a60d93e181e020751b44285e870c",
+      "chaptersEntered": 1,
+      "scenesEntered": 6,
+      "choicesConfirmed": 4,
+      "playedWallSec": 267.11,
+      "holdsWallSec": 17.2,
+      "endedOnBoth": false,
+      "mixFinalized": [
+        "vera"
+      ],
+      "errors": [
+        [
+          "denis",
+          "pageCrashed"
+        ]
+      ],
+      "notArtisticReview": true,
+      "hostLiveness": {
+        "requestType": "unauthenticated static HEAD",
+        "responses": {
+          "n": 141,
+          "p50Ms": 1.01,
+          "p95Ms": 4.99,
+          "maxMs": 18.94
+        },
+        "observerWakeDelay": {
+          "n": 141,
+          "p50Ms": 0.12,
+          "p95Ms": 5.31,
+          "maxMs": 12.0
+        },
+        "failed": 0
+      }
+    },
+    {
+      "measurement": "round8-normal-d1d84f",
+      "build": "d1d84f2300aae79b6e6724306a39be06fe026eaf",
+      "chaptersEntered": 2,
+      "scenesEntered": 7,
+      "choicesConfirmed": 4,
+      "playedWallSec": 273.07,
+      "holdsWallSec": 21.01,
+      "endedOnBoth": false,
+      "mixFinalized": [
+        "vera"
+      ],
+      "errors": [
+        [
+          "denis",
+          "pageCrashed"
+        ]
+      ],
+      "notArtisticReview": true,
+      "hostLiveness": {
+        "requestType": "unauthenticated static HEAD",
+        "responses": {
+          "n": 144,
+          "p50Ms": 0.95,
+          "p95Ms": 4.28,
+          "maxMs": 37.87
+        },
+        "observerWakeDelay": {
+          "n": 144,
+          "p50Ms": 0.13,
+          "p95Ms": 3.6,
+          "maxMs": 100.53
+        },
+        "failed": 0
+      },
+      "targetCrashEvents": [
+        {
+          "seat": "denis",
+          "status": "killed",
+          "code": 9,
+          "observedEpochMs": 1797906349737
+        }
+      ]
+    }
+  ],
+  "targetedChecks": [
+    {
+      "build": "09ccc3152db3797baac26a6123b455148772934f",
+      "scene": "E09.S06",
+      "recipe": "a",
+      "wallSeconds": 38.36,
+      "declaredFilmSeconds": 32.0,
+      "phaseWallSeconds": {
+        "playing": 32.31,
+        "hold": 6.05
+      },
+      "mixChunks": {
+        "denis": 76,
+        "vera": 75
+      },
+      "droppedCaptureEvents": {
+        "denis": 0,
+        "vera": 0
+      },
+      "frameIntervals": {
+        "denis": {
+          "samples": 172,
+          "medianMs": 149.95,
+          "p95Ms": 650,
+          "over100ms": 87,
+          "maxMs": 1266.6
+        },
+        "vera": {
+          "samples": 131,
+          "medianMs": 333.4,
+          "p95Ms": 816.7,
+          "over100ms": 80,
+          "maxMs": 1150
+        }
+      },
+      "runtimeErrors": [],
+      "artisticAccepted": false
+    },
+    {
+      "build": "38be264592194abe179c0ab27ede85b82d89c152",
+      "scene": "E10.S04",
+      "recipe": "r8callrr",
+      "wallSeconds": 48.47,
+      "declaredFilmSeconds": 44.5,
+      "phaseWallSeconds": {
+        "playing": 44.66,
+        "hold": 3.82
+      },
+      "mixChunks": {
+        "denis": 93,
+        "vera": 97
+      },
+      "droppedCaptureEvents": {
+        "denis": 0,
+        "vera": 0
+      },
+      "frameIntervals": {
+        "denis": {
+          "samples": 441,
+          "medianMs": 66.6,
+          "p95Ms": 283.3,
+          "over100ms": 111,
+          "maxMs": 2333.2
+        },
+        "vera": {
+          "samples": 747,
+          "medianMs": 50,
+          "p95Ms": 183.3,
+          "over100ms": 163,
+          "maxMs": 450.1
+        }
+      },
+      "runtimeErrors": [],
+      "artisticAccepted": false
+    },
+    {
+      "build": "3e9bc242a30a3076a1ac5bc551c5a5ec6d10938e",
+      "scene": "E08.S03",
+      "recipe": "ownkv",
+      "wallSeconds": 45.55,
+      "declaredFilmSeconds": 45.0,
+      "phaseWallSeconds": {
+        "playing": 45.23,
+        "choice": 0.32
+      },
+      "mixChunks": {
+        "denis": 93,
+        "vera": 92
+      },
+      "droppedCaptureEvents": {
+        "denis": 0,
+        "vera": 0
+      },
+      "frameIntervals": {
+        "denis": {
+          "samples": 180,
+          "medianMs": 249.95,
+          "p95Ms": 333.3,
+          "over100ms": 178,
+          "maxMs": 766.7
+        },
+        "vera": {
+          "samples": 163,
+          "medianMs": 266.7,
+          "p95Ms": 383.3,
+          "over100ms": 161,
+          "maxMs": 750.1
+        }
+      },
+      "runtimeErrors": [],
+      "artisticAccepted": false
+    }
+  ],
+  "approvedRelease": false,
+  "windowsPhysicalRadmin": false,
+  "archiveDelivered": false,
+  "windowsDiagnostic": {
+    "run": 50951665001,
+    "job": 157292294593,
+    "build": "9c1c24de7aa3e9addf681027589f5e03eae1e3be",
+    "packageFiles": 1792,
+    "viewport": [
+      960,
+      540
+    ],
+    "productionQuality": "high",
+    "software": true,
+    "result": "failed before first choice",
+    "bothGameElapsedMs": 7346,
+    "verifiedFinalAckMs": {
+      "denis": 5092,
+      "vera": 7346
+    },
+    "realSubmittedFrames": {
+      "denis": 20,
+      "vera": 30
+    },
+    "independentHeadReturned": 68,
+    "independentHeadMisses": 14,
+    "independentHeadP95Ms": 5000,
+    "runtimeJsErrors": 0,
+    "physicalRadmin": false,
+    "emittedToUser": false
+  }
+}
