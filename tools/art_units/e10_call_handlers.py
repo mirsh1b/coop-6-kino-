@@ -15,9 +15,30 @@ OBS={'denis':[(3.3,4.42,4.71,142),(6.3,4.39,4.70,139),(10.5,4.32,4.74,126),(18.3
 def body(old,keys,on,offset):
  roots=[[0,*old['root'][-1][1:]],*keys];neck=[[0,*old['neck'][-1][1:]],[2.6,6,-5,1],[6.3,8,7+offset,0],[8.2,14 if on else 6,-6+offset,1],[10.5,18 if on else 5,-3,1],[12,7,5+offset,0],[18.3,7,7 if on else -6,-1],[25.4,3,6,0],[30,5,6+offset,0],[36.3,9,-4,1],[40.5,5,3,0],[43.2,11 if on else 6,-4,0],[D,4,0,0]];sp=[[0,*old['spine'][-1][1:]],[3.3,5,1,1],[6.3,7,1,0],[8.2,14 if on else 5,2,1],[10.5,15 if on else 6,2,1],[12,7,1,0],[18.3,6,1,0],[30,6,0,1],[36.3,5,1,0],[42.1,8,1,0],[43.2,13 if on else 5,1,0],[D,6,0,0]];drop=[[0,old.get('drop',[[0,0]])[-1][1]],[3.3,-.03],[6.3,-.025],[8.2,-.12 if on else-.025],[10.5,-.076 if on else-.029],[12,-.028],[30,-.031],[36.3,-.029],[42.1,-.068 if on else-.026],[43.2,-.105 if on else-.025],[D,-.026]];a=rig(roots,neck,sp,drop);bake(a,D,{k:v[-1][1:]for k,v in old['feet'].items()});return a
 
+def volunteer_entry(pre,caller,person):
+ # The reserve enters on its own track, joining the caller's existing handset
+ # action only after walking around the clear front aisle. A two-person scene
+ # must never teleport a reserve onto the absent lead's starting position.
+ old=pre['actors'].get(person)
+ if old is None:
+  assert person=='timur'
+  old=rig([(0,3.10,4.24,102)],[(0,2,6,0)],[(0,3,0,0)])
+  # The left and right cameras share the same starting actor marks.
+  bake(old,.25)
+ x,y,z=old['root'][-1][1:]
+ if caller=='denis':
+  first=[(1.0,x+.08,y-.04,104),(2.6,3.70,4.28,119),(4.1,4.11,4.24,113),(5.5,4.32,4.51,133)]
+ else:
+  first=[(1.0,x+.08,y-.04,104),(2.5,3.70,4.21,97),(4.0,4.24,4.06,82),(5.4,4.97,4.31,46)]
+ return old, first+[row for row in TRACKS[caller] if row[0]>=6.3]
+
+
 def physical(pre,tag,caller,person):
  a,p,_=rv(pre,tag);a,p=clean(a,p,pre);active='major'if caller=='staff'else caller;side='l'if active=='vera'else'r';offset={'denis':0,'vera':1,'timur':-1,'asya':2,'lida':1,'major':-2}[person]
- for n in ('denis','vera','major'):a[n]=body(pre['actors'][n],TRACKS[n]if n==active else OBS[n],n==active,offset if n==active else 0)
+ for n in ('denis','vera','major'):
+  old=pre['actors'][n];keys=TRACKS[n] if n==active else OBS[n]
+  if n==active and caller in ('denis','vera') and person!=caller:old,keys=volunteer_entry(pre,caller,person)
+  a[n]=body(old,keys,n==active,offset if n==active else 0)
  if caller=='staff':
   # Participants already shown on the duty-room margins keep their own marks,
   # regardless of which seat they now control. Timur joins from the open aisle;
