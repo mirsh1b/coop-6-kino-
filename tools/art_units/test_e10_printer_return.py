@@ -54,4 +54,28 @@ class PrinterReturn(unittest.TestCase):
       self.assertEqual([x['atMs'] for x in result['cues']],[320,1400,7400])
      self.assertEqual(self.c.transition('E10.S07',w,{}),'E10.S08')
   self.assertEqual(len({(ROOT/p).read_bytes() for p in ending_assets.values()}),4)
+ def test_solo_outcomes_keep_empty_seat_both_views_and_credits(self):
+  seen=set()
+  for standard in (False,True):
+   for sample,survivor,missed in [('d','denis','vera'),('h1','vera','denis'),('h2','vera','denis'),('h3','vera','denis')]:
+    for vote in ((d,v) for d in ('D1','D2','D3') for v in ('V1','V2','V3')):
+     w=self.run_to_printer(sample,standard=standard,vote=vote)
+     w=json.loads(json.dumps(w))
+     projected=[]
+     for r in ('denis','vera'):
+      grants=[];out=self.c.project('E10.S07',r,w,{},lambda p:grants.append(p)or p)
+      shot,=out['shots'];key=shot['variant'];seen.add(key)
+      self.assertEqual(key,missed[0].upper()+w['flags']['ending'])
+      self.assertEqual((shot['durationMs'],shot['atMs']),(20000,0))
+      a,=shot['visual']['cast'];self.assertEqual(a['role'],survivor)
+      self.assertNotEqual(w['actors'][missed],missed);self.assertNotEqual(a['role'],w['actors'][missed])
+      self.assertEqual(shot['visual']['modelUrl'],'assets/visual/e10_return_office.glb')
+      self.assertEqual(shot['visual']['dressing']['modelUrl'],f'assets/visual/e10_return_printer_{key.lower()}.glb')
+      self.assertEqual(set(p for p in grants if 'e10_return_printer_' in p),{shot['visual']['dressing']['modelUrl']})
+      self.assertEqual([x.get('speaker') for x in out['cues']],[None,survivor])
+      self.assertEqual(shot['visual']['role'],r)
+      projected.append({**shot,'visual':{k:v for k,v in shot['visual'].items() if k!='role'}})
+     self.assertEqual(*projected)
+     self.assertEqual(self.c.transition('E10.S07',w,{}),'E10.S08')
+  self.assertEqual(seen,{'DB','DC','DD','VB','VC','VD'})
 if __name__=='__main__':unittest.main()

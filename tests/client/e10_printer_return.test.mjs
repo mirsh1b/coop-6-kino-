@@ -10,7 +10,7 @@ const read=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 const src=read('assets/visual/stage.mjs').toString().replace(/(['"])\.\//g,'$1'+visual.href)
  +'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible,cameraFor,paperAndProps,sheetFrame};';
 const stage=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
-const specs=[json('art/catalog.json').shots['E10.PR.MA']],raw=[json(specs[0].clip)];
+const specIds=['MA','DC','VD'],specs=specIds.map(id=>json('art/catalog.json').shots['E10.PR.'+id]),raw=specs.map(s=>json(s.clip));
 const c=raw.map(x=>readClip(x,stage.curve));
 const pos=(clip,k,t)=>sample(clip.props.get(k).transform,t),approach=(x,y,n,p)=>assert.ok(Math.abs(x-y)<=n,p+' '+x+' vs '+y);
 function meta(p){const b=read(p);return JSON.parse(b.subarray(20,20+b.readUInt32LE(12)));}
@@ -36,16 +36,16 @@ async function bench(i){
  const vp=backdrop.getObjectByName('sheet'),w={n:{sheet:{o:vp,p:vp.position.clone(),q:vp.quaternion.clone()}},scenery:backdrop,actors,paper:new T.Mesh(new T.PlaneGeometry(.2,.3))};
  function pose(t,rays=false){
   for(const [role,a] of Object.entries(actors)){
-   stage.perform(a,block(c[i],role,t,stage.footing,stage.still),{},t,t,s.setup,'MA');a.group.updateMatrixWorld(true);
+   stage.perform(a,block(c[i],role,t,stage.footing,stage.still),{},t,t,s.setup,specIds[i]);a.group.updateMatrixWorld(true);
    if(rays)a.mesh.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});
   }
   stage.paperAndProps(w,s,t,t);applyProps(w,c[i],t,T,stage.B);scene.updateMatrixWorld(true);
   frameCamera(camera,c[i],t,T,stage.B);camera.updateMatrixWorld(true);
  }
  const visible=h=>{for(let obj=h.object;obj;obj=obj.parent)if(!obj.visible)return false;return true;};
- function target(q,n,allowed=[]){
+ function target(q,n,allowed=[],margin=.043){
   const v=q.clone().project(camera);assert.ok(Math.abs(v.x)<.94&&Math.abs(v.y)<.94&&Math.abs(v.z)<1,n+' projection '+v.toArray());
-  const d=q.clone().sub(camera.position),rc=new T.Raycaster(camera.position,d.clone().normalize(),.06,d.length()-.043);
+  const d=q.clone().sub(camera.position),rc=new T.Raycaster(camera.position,d.clone().normalize(),.06,d.length()-margin);
   const hits=rc.intersectObjects([backdrop,...Object.values(actors).map(a=>a.mesh)],true);
   const deepest=hits.find(x=>{
    if(!visible(x)||x.object.material?.transparent&&x.object.material.opacity<.15)return false;
@@ -89,6 +89,54 @@ test('locked camera sees both faces, sheet and double hold in the actual set',as
  assert.deepEqual(issues,[]);
 });
 
+const palm=(a,side)=>a.bones['hand_'+side].getWorldPosition(new T.Vector3()).lerp(a.bones['middle_01_'+side].getWorldPosition(new T.Vector3()),.68);
+test('real solo performance: correct empty seat, contacts, and visible resolved prop from the same camera',async()=>{
+ const ds=await bench(1), vs=await bench(2), proof={};
+ for(const [b,index,role,side,off,prop]of [[ds,1,'vera','r',[-.101,-.116,.0045],'return_dry_sleeve'],[vs,2,'denis','l',[-.005,-.132,.005],'return_blue_cup']]){
+  assert.deepEqual(Object.keys(b.actors),[role]);assert.ok(b.backdrop.getObjectByName(prop));
+  let n=0,max=0,cups=0,cupMax=0,lip=0;
+  for(let i=0;i<=160;i++){
+   const t=i/8;b.pose(t);const actor=b.actors[role];
+   const p=palm(actor,side),track=sample(c[index].actors.get(role).hands[side].keys,t);
+   if(t<.27&&track[3]>.997){lip=Math.max(lip,p.distanceTo(stage.B(-1.566,.687,.925)));}
+   if(t>7.72&&track[3]>.997){n++;max=Math.max(max,p.distanceTo(b.backdrop.getObjectByName('sheet').localToWorld(stage.B(...off))));}
+   if(index===2&&t<=5.25){cups++;const cup=b.backdrop.getObjectByName(prop).localToWorld(stage.B(.063,0,.049));cupMax=Math.max(cupMax,palm(actor,'r').distanceTo(cup));}
+  }
+  proof[role]={n,max,cups,cupMax,lip};
+  assert.ok(n>90&&max<.028&&cupMax<.031&&lip<.035,JSON.stringify(proof));
+  let seen=0;
+  for(const t of index===1?[2,9,16]:[1.4,3.8,5.25,9,16]){
+   b.pose(t,true);
+   const p=index===1?stage.B(-1.365,1.701,.936):b.backdrop.getObjectByName(prop).localToWorld(stage.B(0,0,.083));
+   try{b.target(p,prop+' at '+t,[prop]);seen++;}catch(e){console.log(e.message.split('\n')[0]);}
+  }
+  assert.ok(seen>=2,prop+' visible only '+seen);proof[role].clearProp=seen;
+ }
+ console.log('solo contacts',proof);
+});
+test('scene-local real tray exposes the moving leaf without changing the lens or moving the chairs',async()=>{
+ const stock=await bench(0),d=await bench(1),v=await bench(2),testTimes=[.50,1.4,2.4,4.35,7.44];
+ const counts=[];
+ for(const t of testTimes){
+  const probes=[];
+  for(const b of [stock,d,v]){
+   b.pose(t,true);
+   const p=b.backdrop.getObjectByName('sheet');
+   let count=0;
+   for(let x=0;x<5;x++)for(let y=0;y<5;y++){
+    try {b.target(p.localToWorld(stage.B(-.11+.055*x,-.141+.0705*y,.00165)),'early real paper',['sheet','final_form_ink'],.001);count++;}
+    catch {}
+   }
+   probes.push(count);
+  }
+  assert.ok(d.camera.position.equals(stock.camera.position)&&v.camera.position.equals(stock.camera.position));
+  assert.ok(d.camera.quaternion.angleTo(stock.camera.quaternion)<1e-6&&v.camera.quaternion.angleTo(stock.camera.quaternion)<1e-6);
+  assert.equal(d.camera.fov,stock.camera.fov);assert.equal(v.camera.fov,stock.camera.fov);
+  counts.push(probes);
+ }
+ console.log('visible sampled paper points, stock / D / V:',counts);
+ assert.ok(counts.every(([off,b,c])=>off===0&&b>=10&&c>=10));
+});
 test('regression evidence: original machine hides the early output and the first visible edge does not pass acceptance',async()=>{
  const b=await bench(0),leaf=b.backdrop.getObjectByName('sheet');for(const t of [.32,4.35,7.44,9.3]){b.pose(t,true);assert.throws(()=>b.target(leaf.localToWorld(stage.B(.110,-.141,.00165)),'early physical lip',['sheet','final_form_ink']),/occluded by/);}
  b.pose(293/30,true);b.target(leaf.localToWorld(stage.B(.110,-.141,.00165)),'first verified lip',['sheet','final_form_ink']);
