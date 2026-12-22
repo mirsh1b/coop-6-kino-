@@ -25,9 +25,9 @@ const bench=async(i)=>{const s=shots[i],base=await decode(s.model),detail=await 
   const d=pt.clone().sub(cam.position),rc=new T.Raycaster(cam.position,d.clone().normalize(),.06,d.length()+.017);const hit=rc.intersectObjects([base,...Object.values(actors).map(a=>a.mesh)],true).find(h=>{for(let node=h.object;node;node=node.parent)if(!node.visible)return false;return true;});
   for(let n=hit?.object;n;n=n.parent)if(n.name===needle)return;assert.fail(`${i} ${needle} blocked by ${hit?.object.name}`);}};
 };
-test('four private grants use the unchanged 15s branch and original court; never grant a false repair',()=>{
+test('four private grants use the unchanged 15s branch with the same court oriented physically; never grant a false repair',()=>{
  for(const [i,s] of shots.entries()){
-  assert.equal(s.model,'assets/visual/e03_court.glb');assert.equal(clips[i].duration,15);const g=glb(s.dressing.model),names=g.nodes.map(x=>x.name);
+  assert.equal(s.model,'assets/visual/e03_court_entry.glb');assert.equal(clips[i].duration,15);const g=glb(s.dressing.model),names=g.nodes.map(x=>x.name);
   assert.ok(names.includes(i<2?'ramp_clasp':'ramp_wood_wedge'));assert.ok(!names.includes(i>=2?'ramp_clasp':'ramp_wood_wedge'));assert.equal(g.materials.some(m=>m.name==='mark'),i%2===0);
  }
  for(const i of [0,2]){assert.deepEqual(raw[i].actors,raw[i+1].actors);assert.deepEqual(raw[i].props,raw[i+1].props);assert.notDeepEqual(raw[i].camera,raw[i+1].camera);}

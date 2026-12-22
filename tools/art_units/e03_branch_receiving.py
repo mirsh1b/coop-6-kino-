@@ -2,6 +2,7 @@
 Episode clocks, legal responses, and existing world-state predicates stay untouched.
 World metres Z up. The authored prop contact coincides with the +4.50s Foley hit.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from math import sin,pi
 from e03_court_model import Model
@@ -100,6 +101,6 @@ def create(root=ROOT):
   for letter,cam,n in zip('dv',cameras(ok),(base,base+1)):
    ident=f'E03.S02.P{n:02}';clip=V+f'clips/ce03s02p{n:02}.json';dress=V+f'e03_s02_{"latched" if ok else "wedge"}_{letter}.glb'
    dressing(ok,letter).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=15,camera=cam,actors=cast,props=props))
-   grants[ident]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in cast],clip=clip)
+   grants[ident]=dict(set='courtyard',setup='measured',model=WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in cast],clip=clip)
  merge(root,'E03',dict(schema=1,shots=grants),grants,replace=True)
 if __name__=='__main__':create()

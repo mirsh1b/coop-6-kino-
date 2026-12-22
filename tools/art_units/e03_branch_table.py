@@ -2,6 +2,7 @@
 Both roles share a moving open transport box. Only the assigned hand prop has readable ink.
 The metal ring contacts its internal divider at scene +46.20 (local +12.20).
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from math import sin,cos,pi,radians
 from io import BytesIO
@@ -87,6 +88,6 @@ def create(root=ROOT):
  [[0,-1.87,-1.72,1.52,-.72,.20,.88,40],[2,-1.67,-1.49,1.49,-.80,.34,.90,41],[4.2,-1.51,-1.15,1.38,-.88,.45,.99,39],[6.6,-1.38,-.96,1.38,-.80,.32,.88,42],[8.6,-1.22,-.65,1.32,-.69,.16,.83,43],[10.5,-1.06,-.60,1.30,-.45,.17,.84,41],[12.2,-.85,-.54,1.34,-.25,.18,.84,46],[13.6,-.83,-.53,1.33,-.24,.18,.85,46],[16,-1.14,-.80,1.42,-.49,.18,.84,38],[18.6,-1.41,-1.16,1.53,-.42,.36,1.02,37],[21,-1.55,-1.37,1.51,-.42,.38,1.07,38]],
  [[0,2.36,-1.65,1.48,.46,.32,1.20,40],[2.5,2.20,-1.52,1.46,.27,.39,1.16,37],[4.6,1.94,-1.31,1.46,-.45,.57,1.17,37],[7.2,1.75,-1.18,1.44,-.45,.53,1.10,37],[10,1.71,-1.15,1.42,-.18,.31,.99,39],[12.2,1.65,-1.26,1.44,-.18,.32,1.02,37],[14.5,1.82,-1.46,1.51,.27,.37,1.16,38],[16.4,1.32,-1.03,1.42,.66,.29,1.30,40],[18.6,1.28,-.94,1.40,.69,.29,1.28,41],[21,1.57,-1.34,1.43,.44,.35,1.25,39]]]
  for n,seat,cam in zip((7,8),'dv',cams):
-  tag=f'E03.S02.P0{n}';dress=V+f'e03_s02_table_{seat}.glb';clip=V+f'clips/ce03s02p0{n}.json';material(seat).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=21,camera=cam,actors=a,props=props));grants[tag]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  tag=f'E03.S02.P0{n}';dress=V+f'e03_s02_table_{seat}.glb';clip=V+f'clips/ce03s02p0{n}.json';material(seat).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=21,camera=cam,actors=a,props=props));grants[tag]=dict(set='courtyard',setup='measured',model=WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  merge(root,'E03',dict(schema=1,shots=grants),grants,replace=True)
 if __name__=='__main__':create()

@@ -2,6 +2,7 @@
 The two roles receive separate pre-existing domain facts only, never the partner's selector.
 Incomplete historical slots see neutral material; no result is guessed or persisted.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from math import sin,cos,pi,radians
 import struct,json
@@ -93,6 +94,6 @@ def create(root=ROOT):
   if r[0]>=12.5:
    t=r[0];r[1],r[2],r[3]=[1.82,-.38,1.39] if t<18 else [1.95,-.53,1.42];r[4],r[5],r[6]=[1.18,.99,.97] if t<14 else [1.19,.90,.93];r[7]=37
  for n,s,w in [(1,'d','N'),(7,'d','R'),(9,'d','S'),(2,'v','N'),(8,'v','M'),(10,'v','P')]:
-  tag=f'E03.S03.P{n:02}';a,p=move(s,w);clip=V+f'clips/ce03s03p{n:02}.json';dress=V+('e03_s03_sleeve_d.glb' if s=='d' else ('e03_s03_written_v.glb' if w=='P' else 'e03_s03_chair_v.glb'));transparent(geometry(s,w),root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=21,camera=d if s=='d' else miccam if w=='M' else v,actors=a,props=p));gr[tag]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  tag=f'E03.S03.P{n:02}';a,p=move(s,w);clip=V+f'clips/ce03s03p{n:02}.json';dress=V+('e03_s03_sleeve_d.glb' if s=='d' else ('e03_s03_written_v.glb' if w=='P' else 'e03_s03_chair_v.glb'));transparent(geometry(s,w),root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=21,camera=d if s=='d' else miccam if w=='M' else v,actors=a,props=p));gr[tag]=dict(set='courtyard',setup='measured',model=WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  merge(root,'E03',dict(schema=1,shots=gr),gr,replace=True)
 if __name__=='__main__':create()

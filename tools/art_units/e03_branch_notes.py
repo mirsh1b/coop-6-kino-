@@ -3,6 +3,7 @@ A low, opaque sideline drape conceals the waiting children. Only the small
 winter-gloved hands and crossing slips enter the frame; no child rendered at risk.
 Numerical tracks per seat; no changes to decision history, time or titles.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from math import sin,cos,pi
 from e03_court_model import Model
@@ -81,6 +82,6 @@ def create(root=ROOT):
  [[0,-1.63,-1.46,1.29,-.48,.37,.90,40],[1.5,-1.87,-.41,1.48,-.76,.39,.91,38],[3,-1.56,.25,1.49,-.77,.27,.99,45],[4.3,-1.48,.24,1.47,-.81,.20,1.02,47],[5.3,-1.12,.21,1.61,-.50,.24,1.0,41],[6.8,-.32,.19,1.59,.23,.22,1.01,47],[8.6,-.24,.15,1.59,.26,.15,1.02,46],[10.5,-.35,-.84,1.34,.32,.24,.99,40],[13,-.49,-1.02,1.41,.14,.35,.98,38],[16,-.71,-1.45,1.45,.05,.59,1.06,38],[19,-.98,-1.55,1.46,.13,.60,1.06,39]],
  [[0,2.53,-1.41,1.34,.55,.63,1.10,38],[3.6,2.40,-1.28,1.31,.18,.42,1.06,36],[6.2,2.16,-1.09,1.35,.23,.36,1.03,39],[8.6,2.06,-1.04,1.42,.51,.41,.99,37],[11.3,1.88,-.53,1.32,.95,1.0,.95,42],[13.2,1.78,-.31,1.30,.94,1.03,.95,43],[15.4,1.68,-.06,1.27,.85,1.13,.95,43],[17.4,1.64,.07,1.29,.79,1.27,.95,42],[19,1.87,-.06,1.37,.64,1.34,1.07,40]]]
  for n,seat,cam in zip((5,6),'dv',cams):
-  key=f'E03.S02.P0{n}';dress=V+f'e03_s02_notes_{seat}.glb';clip=V+f'clips/ce03s02p0{n}.json';geometry(seat).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=19,camera=cam,actors=a,props=p));out[key]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  key=f'E03.S02.P0{n}';dress=V+f'e03_s02_notes_{seat}.glb';clip=V+f'clips/ce03s02p0{n}.json';geometry(seat).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=19,camera=cam,actors=a,props=p));out[key]=dict(set='courtyard',setup='measured',model=WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  merge(root,'E03',dict(schema=1,shots=out),out,replace=True)
 if __name__=='__main__':create()

@@ -36,8 +36,9 @@ const clips = scope.map(k => readClip(JSON.parse(read(records[k].clip)), curve))
 test('add static civil annexes to exactly six court positions, with no change to the original GLB', () => {
   const old = glb(original), next = glb(expanded);
   assert.deepEqual(scope, ['01', '02', '03', '04', '05', '06'].map(n => `E03.S01.P${n}`));
-  assert.deepEqual(Object.keys(records).filter(k => records[k].model === expanded).sort(), scope);
-  assert.equal(Object.values(records).filter(v => v.model === original).length, 24);
+  assert.ok(scope.every(k => records[k].model === expanded));
+  assert.equal(Object.values(records).filter(v => v.model === original).length, 0);
+  assert.equal(Object.values(records).filter(v => v.model === expanded).length, 29);
   assert.deepEqual(next.nodes.slice(old.nodes.length).map(x => x.name).sort(), [
     'e03_entry_east_joinery', 'e03_entry_east_wing', 'e03_entry_west_joinery', 'e03_entry_west_wing',
   ]);

@@ -104,10 +104,10 @@ def read_glb(path):
     return json.loads(raw[20:20 + size]), raw[28 + size:]
 
 
-def build(base, output):
+def build(base, output, *, addition=wings):
     with TemporaryDirectory() as d:
         piece = Path(d) / 'wings.glb'
-        wings().emit(piece)
+        addition().emit(piece)
         add, wing_bytes = read_glb(piece)
     doc, old_bytes = read_glb(base)
     assert not {'images', 'textures', 'animations', 'skins'} & add.keys()

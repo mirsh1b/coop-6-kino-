@@ -1,4 +1,6 @@
 """E03.S04 middle: two crews really carry two boards past each other; a wheel, box and receipt exchange hands. No new choices or timings."""
+from e03_court_entry import WORLD
+from e03_court_south_return import SOUTH
 from pathlib import Path
 from io import BytesIO
 from PIL import Image,ImageDraw,ImageFont
@@ -68,6 +70,6 @@ def moving(side):
 def create(root=ROOT):
  root=Path(root);gr={};cams={'d':[[0,-.73,-2.37,1.57,-1.87,.63,1.09,40],[4.4,-1.00,-2.04,1.50,-1.75,.65,1.05,40],[7.8,-1.91,-1.41,1.44,-2.80,.39,.90,39],[10.8,-2.11,-.94,1.39,-2.81,.01,.95,43],[12.3,-2.50,-.74,1.23,-2.74,-.12,1.075,43],[14.5,-2.52,-.72,1.24,-2.74,-.12,1.073,44],[16,-2.78,-.91,1.40,-1.99,.10,1.13,38],[17.75,-2.88,-1.05,1.37,-1.97,.05,1.10,40],[20,-3.12,-1.48,1.48,-2.19,-.49,1.18,39]],'v':[[0,-4.51,2.16,1.56,-3.38,.67,1.07,42],[3.3,-3.84,2.14,1.53,-3.18,.77,1.07,42],[6.0,-3.34,2.08,1.49,-2.64,.86,1.01,40],[8.3,-3.36,1.93,1.41,-2.70,.96,.96,40],[9.8,-3.36,1.56,1.34,-2.70,.60,.83,41],[11.3,-3.32,1.56,1.42,-2.72,.64,.98,41],[13.2,-3.38,1.47,1.47,-2.79,.61,1.14,40],[16,-3.82,1.41,1.48,-3.10,.40,1.22,38],[20,-3.74,.90,1.55,-2.70,-.31,1.27,40]]}
  for s,n in [('d',5),('v',6)]:
-  a,p=moving(s);dress=V+f'e03_crews_{s}.glb';clip=V+f'clips/ce03s04p0{n}.json';geo(s).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=cams[s],actors=a,props=p));gr[f'E03.S04.P0{n}']=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  a,p=moving(s);dress=V+f'e03_crews_{s}.glb';clip=V+f'clips/ce03s04p0{n}.json';geo(s).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=cams[s],actors=a,props=p));gr[f'E03.S04.P0{n}']=dict(set='courtyard',setup='measured',model=SOUTH if n==6 else WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  merge(root,'E03',dict(schema=1,shots=gr),gr,replace=True)
 if __name__=='__main__':create()

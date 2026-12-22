@@ -2,6 +2,7 @@
 Private written material is physically absent in the other grant. The public
 cart, volunteer, sun-bleached old fixing, real green hinge, and ribbon share one clock.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from math import sin,cos,pi,hypot,radians,degrees
 from io import BytesIO
@@ -115,7 +116,7 @@ def create(root=ROOT,section='both'):
   for i0 in part:
    start,end=((0,18),(18,34))[i0];num=(3 if side=='d' else 4)+i0*2;key=f'E03.S03.P{num:02}';clip=V+f'clips/ce03s03p{num:02}.json'
    write(root/clip,dict(version=1,clock='shot',baked=True,duration=end-start,camera=cameras[side,i0],actors=window(acts,start,end),props=window(props,start,end)))
-   gr[key]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in acts],clip=clip)
+   gr[key]=dict(set='courtyard',setup='measured',model=WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in acts],clip=clip)
  merge(root,'E03',dict(schema=1,shots=gr),gr,replace=True)
 if __name__=='__main__':
  import argparse

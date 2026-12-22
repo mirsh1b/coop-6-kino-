@@ -2,6 +2,7 @@
 The photograph is rasterized offline from the game's original courtyard meshes; no external image,
 face, back-gate clue or text overlay. Two new pencil strokes exist only in the witnessing role.
 """
+from e03_court_entry import WORLD
 from pathlib import Path
 from io import BytesIO
 from math import sin,cos,tan,radians,pi,sqrt,hypot
@@ -112,6 +113,6 @@ def create(root=ROOT):
  yes=[[0,-2.62,.50,1.49,-2.22,1.75,1.15,40],[3.1,-3.39,.79,1.43,-3.06,1.93,1.08,38],[5.6,-4.88,1.15,1.40,-4.48,2.05,1.07,36],[7.2,-5.43,2.02,1.47,-4.81,2.63,1.08,36],[9.2,-5.01,3.45,1.46,-4.47,3.12,1.14,38],[10.9,-3.08,3.67,1.38,-2.85,2.93,1.07,40],[11.3,-2.75,3.52,1.30,-2.83,2.92,1.07,42],[12.15,-2.71,3.45,1.26,-2.83,2.92,1.07,44],[13.2,-2.62,3.77,1.46,-2.96,3.50,1.14,39],[15,-2.58,3.77,1.44,-2.94,3.51,1.14,41],[17.6,-2.67,3.77,1.43,-2.97,3.47,1.12,39],[20,-2.74,3.72,1.46,-3.00,3.42,1.08,38]]
  no=[[0,-2.44,.44,1.48,-2.08,1.70,1.20,38],[3,-2.15,.11,1.45,-1.66,1.34,1.14,39],[5.9,-1.28,-.05,1.42,-.89,1.10,1.11,38],[8.8,-.65,-.13,1.47,.01,.95,1.18,38],[11.3,-.13,-.04,1.40,.43,.65,1.14,41],[14,-.04,-.10,1.36,.51,.51,1.14,43],[16.4,-.07,-.12,1.40,.51,.49,1.12,41],[18.3,-.23,-.27,1.44,.50,.53,1.11,38],[20,-.33,-.30,1.45,.54,.56,1.13,38]]
  for n,side,ok in [(1,'d',True),(2,'v',True),(3,'d',False),(4,'v',False)]:
-  key=f'E03.S04.P{n:02}';a,p=kinematics(side,ok);clip=V+f'clips/ce03s04p{n:02}.json';dress=V+('e03_after_d.glb' if side=='d' else ('e03_after_witness_v.glb' if ok else 'e03_after_photo_v.glb'));art(side,ok).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=d if side=='d' else yes if ok else no,actors=a,props=p));gr[key]=dict(set='courtyard',setup='measured',model=V+'e03_court.glb',dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
+  key=f'E03.S04.P{n:02}';a,p=kinematics(side,ok);clip=V+f'clips/ce03s04p{n:02}.json';dress=V+('e03_after_d.glb' if side=='d' else ('e03_after_witness_v.glb' if ok else 'e03_after_photo_v.glb'));art(side,ok).emit(root/dress);write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=d if side=='d' else yes if ok else no,actors=a,props=p));gr[key]=dict(set='courtyard',setup='measured',model=WORLD,dressing={'model':dress},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in a],clip=clip)
  merge(root,'E03',dict(schema=1,shots=gr),gr,replace=True)
 if __name__=='__main__':create()
