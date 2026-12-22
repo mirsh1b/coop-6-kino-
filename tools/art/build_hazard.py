@@ -5,6 +5,7 @@ Usage: python tools/art/build_hazard.py [--stage-dir DIR] [--catalog PATH].
 from __future__ import annotations
 from pathlib import Path
 import argparse,json,math
+from lift_clearance import clear_lift
 ROOT=Path(__file__).resolve().parents[2]; parser=argparse.ArgumentParser()
 parser.add_argument('--stage-dir',type=Path,default=ROOT/'assets/visual/clips')
 parser.add_argument('--catalog',type=Path,default=ROOT/'art/catalog.json');args=parser.parse_args()
@@ -101,6 +102,7 @@ def write(number,outcome):
   # Do not choose the same frontal pose for the two states. Check the actual
   # repaired double-mark at chest level in R1, wedge near the foot in R2.
   cam=(camera((0,2.06,-2.75,1.26,.14,.67,1.31,32),(30,2.06,-2.75,1.26,.14,.67,1.31,32),(31.75,.87,-.60,1.66,.26,.11,1.79,46),(32.42,1.05,-.75,1.57,.31,.14,1.66,42),(34,2.29,-3.0,1.24,.26,.97,1.06,30)) if r1 else camera((0,2.18,-2.67,1.01,.00,.61,.90,30),(30,2.18,-2.67,1.01,.00,.61,.90,30),(31.1,-.99,.78,.42,-.21,.13,.095,37),(31.86,-1.01,.81,.43,-.23,.12,.098,37),(32.45,1.06,-.80,1.21,.24,.13,1.45,33),(33.15,.88,-.67,1.36,.25,.12,1.56,46),(34,2.36,-2.97,1.1,.30,.94,1.0,29)))
+ if r1:clear_lift(actors['anton'])
  return {'version':1,'clock':'scene','duration':34,'actors':actors,'props':props,'camera':cam}
 for i in range(1,13):
  outcome='R1' if i in (1,2,5,6,9,10) else 'R2';key=f'E01.S06.P{i:02}';filename=f'a{i:03}.json'
