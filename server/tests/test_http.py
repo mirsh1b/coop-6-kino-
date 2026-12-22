@@ -401,7 +401,7 @@ class Transport(unittest.TestCase):
     def test_split_stage_modules_use_javascript_mime_and_exact_names(self):
         target = self.root / "assets/visual"
         target.mkdir(exist_ok=True)
-        for name in ("stage_space.mjs", "stage_lighting.mjs", "stage_paths.mjs"):
+        for name in ("stage_space.mjs", "stage_lighting.mjs", "stage_paths.mjs", "stage_props.mjs"):
             (target/name).write_text("export const example = 1;")
             status, data, headers = self.clients["denis"].call("/assets/visual/"+name, raw=True)
             self.assertEqual((status, data), (200, b"export const example = 1;"))
