@@ -7,7 +7,7 @@ import {ballotDisplay,ChoiceDelivery} from './choices.mjs';
 import {PreflightTelemetry} from './poll-health.mjs';
 import {demandDrift,promotePresentation,mayRetainPose} from './display-gate.mjs';
 import {highQualityError} from './quality.mjs';
-import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions} from './captions.mjs';
+import {CatchUp} from './recovery.mjs';import {RenderMeter,performanceSink} from './metrics.mjs';import {PrivateRelay,authorizedRelay} from './relay.mjs';import {Inserts} from './inserts.mjs';import {SceneClock} from './clock.mjs';import {Picture} from './picture.mjs';import {Captions,captionSpeaker} from './captions.mjs';
 const $=id=>document.getElementById(id);
 const any=(a,k)=>(a||[]).includes(k);const fmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
 function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);return x===null?def:x;}catch{return def;}}
@@ -68,7 +68,11 @@ export class Screen{
   if(s.scene?.take&&s.paused&&(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x)))this.mixer.longBed.stop();
   if(old&&!old.self?.needsLoad&&s.self?.needsLoad){if(!changed)this.preflightMetrics.reset('load',this.firstPresented?.ms===0);this.acked=false;this.firstPresented=null;this.preflight=null;}
   const priorStart=this.gate.id,gateState=this.gate.inspect(s,now,this.clock.sampleAgeMs||0);if(gateState==='cancel'||gateState==='offer-new'||(gateState==='go'&&priorStart&&priorStart!==this.gate.id))this.mixer.stop();
-  const roleRelay=authorizedRelay(s);if(roleRelay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,roleRelay).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
+  const roleRelay=authorizedRelay(s);
+  // A private radio node has its own Web Audio clock. Stop at the incoming
+  // pause/load decision; waiting for a slow compositor can consume the line.
+  if(this.relay.source&&!this.canPlayRelay(s,roleRelay))this.relay.hold();
+  if(roleRelay&&this.mixer.ready){this.relay.prepare(s.sceneRev,s.self.role,roleRelay).catch(()=>{this.localError='Не удалось подготовить звук входящей реплики.';this.autoHold('media',true);this.updateUI();});}
   else if(this.relay.cue)this.relay.reset(true);
   if(old?.phase!=='choice'&&s.phase==='choice')this.choiceAt=now;
   if(!this.raf){this.raf=requestAnimationFrame(t=>this.frame(t));}
@@ -120,6 +124,7 @@ export class Screen{
  async signalLoaded(){if(this.acked||!this.prepared||this.firstPresented?.rev!==this.rev||this.firstPresented.held&&(!this.zeroVisible()||!this.eligibleZero(this.firstPresented.held))||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;this.acked=true;try{await this.action({type:'loaded',rev:this.rev,...(this.firstPresented.ms===0?{startReady:true}:{})});}
  catch(e){this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}}
  answersClear(){this.key='';this.selected=null;this.busy=false;$('answers').replaceChildren();$('choice-sheet').hidden=true;$('choice-wait').hidden=true;$('confirm').disabled=true;}
+ canPlayRelay(s,grant){return !!grant&&s.phase==='choice'&&!s.paused&&!s.self.needsLoad&&this.prepared&&!this.offline&&!this.catchUp.active&&!this.localError&&!document.hidden;}
  ballot(){return ballotDisplay(this.s,{prepared:this.prepared,offline:this.offline,problem:this.localError,relaying:!!authorizedRelay(this.s)&&!this.relay.done,shownKey:this.key});}
  renderChoices(){const s=this.s,d=s.decision;const open=s.phase==='choice'&&!s.paused&&this.prepared&&!this.offline&&!this.localError;
   const relaying=!!authorizedRelay(s)&&!this.relay.done;const waiting=open&&!relaying&&(s.self.submitted||!d||d.waitPeerAudio);$('choice-wait').hidden=!waiting;if(waiting){$('choice-wait').lastElementChild.textContent=d?.waitPeerAudio?'Напарник дослушивает передачу.':s.self.submitted?'Ваш ответ принят. Ждём напарника.':'Сейчас отвечает напарник.';}
@@ -140,7 +145,7 @@ export class Screen{
  overlay(mode,title='',info='',button=''){
   $('sync-pill').hidden=true;this.overlayMode=mode;if(mode)this.pendingPresent=null;const node=$('hold');node.hidden=!mode;if(!mode)return;$('hold-title').textContent=title;$('hold-info').textContent=info;
   $('hold-button').hidden=!button;$('hold-button').textContent=button;
-  const last=mode==='manual'&&this.captions.last;const ln=$('last-line');ln.hidden=!last;ln.textContent=last?(last.speakerLabel?last.speakerLabel+': ':'')+last.text:'';
+  const last=mode==='manual'&&this.captions.last;const ln=$('last-line');ln.hidden=!last;const label=last?captionSpeaker(last,''):'';ln.textContent=last?(label?label+': ':'')+last.text:'';
  }
  badge(kind,text){this.overlay(null);const n=$('sync-pill');if(n.dataset.reason!==kind||n.textContent!==text){n.dataset.reason=kind;n.textContent=text;}n.hidden=false;}
  async onOverlay(){switch(this.overlayMode){case 'stage-interrupted':if(this.stageInterrupted)location.reload();break;case 'unlock':await this.mixer.unlock();this.prepared=false;this.localError='';this.accept(this.s,performance.now());break;
@@ -199,7 +204,7 @@ export class Screen{
   this.lastFrame=playing?t:0;if(playing)this.frames++;
   const idle=waiting?Math.max(0,t-this.choiceAt):0;
   this.mixer.update(tscene,playing,resuming?1:this.clock.rate||1,{waiting,idleMs:idle,untilMs:resuming?this.catchUp.hi:undefined});
-  const activeRoleRelay=authorizedRelay(s),canRelay=!!activeRoleRelay&&waiting&&!this.localError;
+  const activeRoleRelay=authorizedRelay(s),canRelay=this.canPlayRelay(s,activeRoleRelay);
   const oldDone=this.relay.done;this.relay.update(canRelay);
   if(activeRoleRelay?.own&&this.relay.done&&s.self.relayNeedsAck&&this.relayAck!==this.relay.key&&t>=(this.relayRetryAt||0)){
    const ackKey=this.relay.key;this.relayAck=ackKey;this.action({type:'relay_done',rev:s.sceneRev,key:activeRoleRelay.key}).catch(e=>{if(this.relayAck===ackKey){this.relayAck=null;this.relayRetryAt=performance.now()+800;}if(e.code!=='connection'&&e.code!=='stale_scene')this.notice(e.message);});}

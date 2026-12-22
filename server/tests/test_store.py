@@ -48,6 +48,42 @@ class SaveJournal(unittest.TestCase):
         self.assertEqual(SaveStore(self.root).load(), {"choice": "old"})
         self.assertFalse(any(p.name.startswith(".pending-") for p in self.root.iterdir()))
 
+    def test_size_limit_in_bytes_preserves_both_replicas_and_checkpoint(self):
+        state = {"name": "a"}
+        self.store.write(state, "E01")
+        limit = (self.root / "session.json").stat().st_size
+        with patch.object(SaveStore, "MAX_BYTES", limit):
+            # One-digit generations keep the envelope length constant.
+            self.store.write(state, "E01")
+            self.assertEqual(SaveStore(self.root).load(), state)
+            files = [self.root / "session.json", self.root / "session.mirror.json",
+                     self.root / "chapters/E01.json"]
+            before = [p.read_bytes() for p in files]
+            # One character again, but exactly one extra UTF-8 byte.
+            with self.assertRaises(SaveError):
+                self.store.write({"name": "я"}, "E01")
+            self.assertEqual(self.store.generation, 2)
+            self.assertEqual([p.read_bytes() for p in files], before)
+            self.assertEqual(SaveStore(self.root).load(), state)
+
+    def test_missing_current_copies_must_not_overwrite_remaining_chapter(self):
+        self.store.write({"choice": "saved"}, "E10")
+        cp = self.root / "chapters/E10.json"
+        original = cp.read_bytes()
+        for name in ("session.json", "session.mirror.json"):
+            (self.root / name).unlink()
+        with self.assertRaisesRegex(SaveError, "копия главы"):
+            SaveStore(self.root).load()
+        self.assertEqual(cp.read_bytes(), original)
+        self.assertEqual([p.name for p in self.root.iterdir()], ["chapters"])
+
+    def test_empty_or_unrelated_chapter_folder_is_not_an_occupied_slot(self):
+        folder = self.root / "chapters"
+        folder.mkdir()
+        self.assertIsNone(self.store.load())
+        (folder / "notes.txt").write_text("test")
+        self.assertIsNone(self.store.load())
+
     def test_checkpoint_names_not_accepted_from_arbitrary_paths(self):
         with self.assertRaises(ValueError):
             self.store.write({}, "../outside")

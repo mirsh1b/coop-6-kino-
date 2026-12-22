@@ -6,6 +6,8 @@ import argparse, hashlib, io, json, os, re, subprocess, sys, tempfile, urllib.re
 from pathlib import Path, PurePosixPath
 
 ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
+from tools.release.install_layout import GAME_FILES, NOTICES, game_layout
 EPOCH = (2026,1,1,0,0,0)
 
 def git(*args):
@@ -172,7 +174,7 @@ def runtime(spec, cache):
     if hashlib.sha256(data).hexdigest()!=spec['sha256']:raise ValueError('wrong cached runtime hash')
     return data
 
-def pack(rev,out,cache):
+def payload(rev):
     # No mutable working-tree inputs, including the pinned runtime specification.
     commit=git('rev-parse','--verify',rev+'^{commit}').decode().strip()
     if not re.fullmatch('[a-f0-9]{40,64}',commit):raise ValueError('invalid revision')
@@ -184,6 +186,8 @@ def pack(rev,out,cache):
         if include(p):
             if prefix.split()[0] not in {b'100644',b'100755'}:raise ValueError('nonregular package member '+p)
             files.append(p)
+    if not GAME_FILES <= set(files):raise ValueError('missing mandatory game file or catalog')
+    game_layout(set(files),json.loads(read('story/campaign.json')))
     catalogs=[json.loads(read(p)) for p in ('audio/catalog.json','audio/foley.json') if p in files]
     soundtrack=soundtrack_members(catalogs)
     if not set(soundtrack)<=set(files):raise ValueError('missing referenced sound asset')
@@ -197,8 +201,14 @@ def pack(rev,out,cache):
     visual,portraits=published_visual_media(art,[json.loads(read(f)) for f in files if re.fullmatch(r'story/episodes/E\d{2}\.json',f)])
     if not visual<=set(files):raise ValueError('missing current catalog visual')
     files=[f for f in files if not f.startswith('assets/visual/') or f in visual or PurePosixPath(f).suffix=='.mjs' or f=='assets/visual/vendor/three.LICENSE.txt']
-    required={'START.bat','server/main.py','client/index.html','story/campaign.json'}
-    if not required<=set(files):raise ValueError('candidate missing required entrypoints: '+', '.join(sorted(required-set(files))))
+    for source in (*NOTICES, 'tools/release/launch-ru.txt', 'tools/release/windows-runtime.json'):
+        if not git('ls-tree','--name-only',commit,'--',source).strip():
+            raise ValueError('missing packaging input: '+source)
+    return commit,files,soundtrack,portraits
+
+def pack(rev,out,cache):
+    commit,files,soundtrack,portraits=payload(rev)
+    read=lambda p:high_metadata(p,git('show',commit+':'+p))
     spec=json.loads(read('tools/release/windows-runtime.json'))
     dependency=runtime(spec,cache)
     if out.name.casefold()=='patrol52.zip':raise ValueError('reserved final-release name; acceptance required')
@@ -218,8 +228,7 @@ def pack(rev,out,cache):
                 if p in portraits:assert_still_webp(data)
                 add(p,data)
             add('КАК_ЗАПУСТИТЬ.txt',read('tools/release/launch-ru.txt'))
-            for source,dest in [('art/SOURCES.md','licenses/visual.txt'),('audio/SOURCES.md','licenses/audio.txt'),('art/DejaVu-LICENSE.txt','licenses/DejaVu-LICENSE.txt'),('art/sources/office-surfaces.json','licenses/sources/office-surfaces.json'),('art/sources/civil-transit.json','licenses/sources/civil-transit.json')]:
-                if git('ls-tree','--name-only',commit,'--',source).strip():add(dest,read(source))
+            for source,dest in NOTICES.items():add(dest,read(source))
             with zipfile.ZipFile(io.BytesIO(dependency)) as z:
                 if not {'python.exe',spec['library'],'LICENSE.txt',spec['path_file']}<=set(z.namelist()):raise ValueError('incomplete runtime')
                 for m in sorted(z.namelist()):
@@ -236,5 +245,8 @@ def pack(rev,out,cache):
     finally:tmp.unlink(missing_ok=True)
 
 if __name__=='__main__':
-    a=argparse.ArgumentParser();a.add_argument('--revision',default='HEAD');a.add_argument('--output',type=Path,default=ROOT/'build'/'Patrol52-candidate.zip');a.add_argument('--cache',type=Path,default=ROOT/'.cache');p=a.parse_args()
-    print('commit, files, archive-sha256:',*pack(p.revision,p.output,p.cache))
+    a=argparse.ArgumentParser();a.add_argument('--revision',default='HEAD');a.add_argument('--output',type=Path,default=ROOT/'build'/'Patrol52-candidate.zip');a.add_argument('--cache',type=Path,default=ROOT/'.cache');a.add_argument('--check-layout',action='store_true',help='check referenced package members at a commit; no runtime download, ZIP or release approval');p=a.parse_args()
+    if p.check_layout:
+        commit,files,sounds,portraits=payload(p.revision)
+        print(f'{commit}: {len(files)} selected game files, {len(sounds)} sounds, {len(portraits)} portrait assets. Layout only; no ZIP created.')
+    else:print('commit, files, archive-sha256:',*pack(p.revision,p.output,p.cache))

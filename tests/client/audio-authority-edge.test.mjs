@@ -30,3 +30,22 @@ test('unchanged genuinely moving grant survives all polls, explicit revocation f
  h.accept(true);const t=performance.now();h.sc.catchUp.play(true,t);h.mixer.update(1900,true,1,{untilMs:3000});h.ctx.currentTime=3.1;h.accept(true);assert.equal(h.drops.length,0);assert.equal(h.mixer.nodes.size,1);
  h.ctx.currentTime=3.25;h.accept(false);assert.equal(h.drops.length,1);assert.equal(h.starts.length,1);
 }finally{h.done();}});
+
+test('private choice radio freezes at the host pause update even without another animation frame',async()=>{
+ const {PrivateRelay,authorizedRelay}=await import('../../client/core/relay.mjs');
+ for(const own of [true,false]){
+  const h=bench();try{
+   const r=h.sc.relay=new PrivateRelay(h.mixer,{base:'http://127.0.0.1/',storage:{},fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
+   h.ctx.decodeAudioData=async()=>({duration:3});
+   const line={id:'Q.C01.relay',key:'Q.C01',durationMs:3000,url:'/media/seat-local',bus:'radio'};
+   const state={...h.sc.s,phase:'choice',decision:own?null:{key:'Q.C01',relay:line},self:{...h.sc.s.self,submitted:own,...(own?{relay:line}: {})}};
+   const info=authorizedRelay(state);await r.prepare(state.sceneRev,state.self.role,info);r.update(true);
+   h.ctx.currentTime+=.25;h.sc.accept(state,performance.now());
+   assert.equal(h.drops.length,0,'ordinary poll does not split radio');
+   h.sc.accept({...state,paused:true,pauseReasons:['manual']},performance.now());
+   assert.equal(h.drops.length,1,'hold acts immediately');assert.equal(r.done,false);
+   h.ctx.currentTime+=5;assert.equal(r.position(),250,'no inaudible progress while held');
+   h.sc.accept(state,performance.now());r.update(true);assert.equal(h.starts.at(-1)[1],.25,'resume at the actual audible offset');
+  }finally{h.done();}
+ }
+});

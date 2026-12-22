@@ -2,8 +2,11 @@
 creates a ZIP, signs a reviewer in, fixes a ledger, or certifies artistic merit.
 Reviewers operate the actual candidate, then U records only what was witnessed.
 """
-import argparse,csv,hashlib,json,re,zipfile
+import argparse,csv,hashlib,json,re,sys,zipfile
 from pathlib import Path
+ROOT=Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
+from tools.release.install_layout import installed_layout
 REQUIRED=('complete_reachable_inventory','actual_motion_both_views','actual_listening_both_mixes',
           'all_variants_second_reviewer','unique_stable_voice_for_every_speaker','three_visible_rank_kits_on_both_leads_and_after_reconnect','u_critical_scene_replays','full_two_client_run',
           'two_distinct_completed_routes','two_clean_windows_extractions','windows_network_two_clients',
@@ -84,6 +87,10 @@ def check(base,revision,review=None,candidate=None,evidence=None):
     if meta.get('build')!=revision or len(names)!=len(set(names)) or z.testzip():blocked.add('archive_identity_or_integrity')
     expected={'Patrol52/'+p for p in meta['files']}|{'Patrol52/build.json'}
     if expected!=set(names):blocked.add('archive_manifest_members')
+    try:
+     package_files=set(meta['files'])
+     installed_layout(package_files,json.loads(z.read('Patrol52/story/campaign.json')),lambda path:z.read('Patrol52/'+path))
+    except (ValueError,TypeError,KeyError):blocked.add('incomplete_windows_installation')
     for p,s in meta['files'].items():
      if hashlib.sha256(z.read('Patrol52/'+p)).hexdigest()!=s:blocked.add('archive_manifest_member_hash')
   except (OSError,ValueError,TypeError,KeyError,zipfile.BadZipFile):blocked.add('invalid_candidate_archive')

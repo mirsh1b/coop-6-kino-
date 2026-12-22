@@ -2,21 +2,21 @@ import {hasSpeechAt} from './speech-window.mjs';
 import {localMedia,envelope} from './mixer.mjs';
 // Ordered radio exchanges use their own clock: the world (and other client)
 // remain stopped at the decision. Reload stores only an offset for this seat,
-// never the line, option, plot event or media permission.
+// and opaque projection tag, never the line, option, plot event or media permission.
 export function authorizedRelay(s){if(s?.phase!=='choice')return null;const own=s.self?.submitted?s.self?.relay:null,relay=own||s.decision?.relay;
  if(!relay)return null;const key=s.decision?.key||relay.key||(typeof relay.id==='string'&&relay.id.endsWith('.relay')?relay.id.slice(0,-6):null);
- return key?{relay,key,own:!!own}:null;}
+ return key?{relay,key,own:!!own,scope:typeof s.sceneTag==='string'&&s.sceneTag?s.sceneTag:null}:null;}
 export class PrivateRelay {
  constructor(mixer,{fetcher=globalThis.fetch?.bind(globalThis),storage,base=globalThis.location?.href}={}){this.mixer=mixer;this.fetcher=fetcher;try{this.storage=storage??globalThis.sessionStorage;}catch{this.storage=null;}this.base=base;this.run=0;this.key='';this.cue=null;this.buffer=null;this.source=null;this.elapsed=0;this.anchor=0;this.done=false;this.loading=false;this.error=null;this.lastSave=0;}
  position(){return Math.min(this.duration||0,this.elapsed+Math.max(0,this.source?(this.mixer.context.currentTime-this.anchor)*1000:0));}
  get savedKey(){return 'p52.relay.offset';}
- readMark(rev,role){try{const m=JSON.parse(this.storage?.getItem(this.savedKey)||'null');return m&&m.rev===rev&&m.role===role&&Number.isFinite(m.ms)&&m.ms>=0?m.ms:0;}catch{return 0;}}
- saveMark(){if(!this.cue)return;try{this.storage?.setItem(this.savedKey,JSON.stringify({rev:this.rev,role:this.role,ms:Math.round(this.position())}));}catch{}}
+ readMark(rev,role){try{const m=JSON.parse(this.storage?.getItem(this.savedKey)||'null');return this.scope&&m&&m.scope===this.scope&&m.rev===rev&&m.role===role&&Number.isFinite(m.ms)&&m.ms>=0?m.ms:0;}catch{return 0;}}
+ saveMark(){if(!this.cue||!this.scope)return;try{this.storage?.setItem(this.savedKey,JSON.stringify({scope:this.scope,rev:this.rev,role:this.role,ms:Math.round(this.position())}));}catch{}}
  hold(){if(!this.source)return;this.elapsed=this.position();const source=this.source;this.source=null;source.onended=null;try{source.stop();source.disconnect();}catch{}this.saveMark();}
  reset(forget=false){++this.run;this.abort?.abort();this.hold();this.key='';this.cue=null;this.buffer=null;this.curve=null;this.elapsed=0;this.lastSave=0;this.done=false;this.loading=false;this.error=null;if(forget){try{this.storage?.removeItem(this.savedKey);}catch{}}}
  async prepare(rev,role,decision){
-  const cue=decision?.relay;if(!cue){if(this.cue)this.reset(true);return;}const key=rev+':'+role+':'+decision.key+':'+cue.id;
-  if(this.key===key)return;this.reset(false);const run=this.run;this.key=key;this.rev=rev;this.role=role;this.cue=cue;this.loading=true;this.abort=new AbortController();
+  const cue=decision?.relay;if(!cue){if(this.cue)this.reset(true);return;}const scope=typeof decision.scope==='string'&&decision.scope?decision.scope:null;const key=JSON.stringify([rev,role,scope,decision.key,cue.id]);
+  if(this.key===key)return;this.reset(false);const run=this.run;this.key=key;this.scope=scope;this.rev=rev;this.role=role;this.cue=cue;this.loading=true;this.abort=new AbortController();
   try{if(!cue.url||cue.missingAudio||!(cue.durationMs>0))throw Error('Нет звука входящей реплики.');
    const res=await this.fetcher(localMedia(cue.url,this.base),{signal:this.abort.signal,cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('Не удалось получить входящую реплику.');
    const buffer=await this.mixer.context.decodeAudioData(await res.arrayBuffer());if(run!==this.run)return;

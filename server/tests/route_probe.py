@@ -64,13 +64,17 @@ def fingerprint(root):
     return h.hexdigest()
 
 
-def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,observe=None,*,extended_cut=False):
+def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,observe=None,*,extended_cut=False,payoff_anchors=()):
     root=Path(root).resolve()
     digest=fingerprint(root)
     audit=Audit(root/"story",route,extended_cut=extended_cut);expected,sequence=audit.after,audit.sequence
     camp=Campaign.from_disk(root)
     now=[100000]
     matrix={};wire_checked=set();wire_missing=set()
+    # Optional: compare an explicitly authored K1-K5 payoff across a fresh host.
+    # No special frame receipt, altered choice, shipping control, or QA sign-off.
+    anchors=set(payoff_anchors)
+    verified=set()
     count={"scenes":0,"perspectives":0,"privateCuePairs":0,"decisions":0,"retries":0,"resumeChecks":0,
            "roleSwitches":0,"wireDropsAtReassignment":0,"shippingCheckpointReopens":0,"oldAssetRevocations":0,"newOwnerOnlyMedia":0,"relayCues":0,"missingProjectedLines":set(),"takeEditMs":{}}
     with tempfile.TemporaryDirectory(prefix="p52-packet-") as tmp:
@@ -118,6 +122,36 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,obse
                 assert states[r]["self"]["role"]==r
                 if states[r]["self"]["needsLoad"]:p[r].act("loaded",rev=states[r]["sceneRev"])
             count["resumeChecks"]+=1
+        def payoff_reload(anchor, side, sid):
+            def signature(role,view):
+                # New process-local tickets/cache keys are expected. Compare the
+                # authorized assets, not cookie/token values; never print them.
+                def semantic(value):
+                    if isinstance(value,dict):
+                        return {k:semantic(v) for k,v in value.items()
+                                if k not in ("modelKey","liteKey","photoKey","clipKey")}
+                    if isinstance(value,list):return [semantic(v) for v in value]
+                    if isinstance(value,str) and value.startswith("/media/"):
+                        path=g.media.authorized_relative(role,value.split("/")[-1])
+                        assert path is not None,(anchor,side,role,"ungranted projection")
+                        return ("asset",path)
+                    return value
+                return (view["self"]["role"],view["self"]["character"],view["self"]["submitted"],
+                        view["sceneRev"],view["elapsedMs"],semantic(view["scene"]),semantic(view.get("decision")))
+            assert (anchor,side) not in verified
+            before=both(); world=json.dumps(g.s["world"],sort_keys=True)
+            assert all(v["scene"]["id"]==sid for v in before.values())
+            if side=="before":
+                assert all(x["phase"]=="choice" for x in before.values()) and anchor not in g.s["world"]["history"]
+            if side=="after":
+                assert g.s["world"]["history"][anchor]["answers"]==expected.choices[anchor]
+            signatures={r:signature(r,before[r]) for r in SEATS}
+            resume_all()  # re-open the actual SaveStore, both role cookies return via HTTP
+            after=both()
+            assert json.dumps(g.s["world"],sort_keys=True)==world,(anchor,side,"world changed on reopen")
+            for r in SEATS:
+                assert signatures[r]==signature(r,after[r]),(anchor,side,r,"restored projection differs")
+            verified.add((anchor,side))
         def transfer_boundary(sid,next_sid,changed,prior):
             # The replacement client's socket has closed before its first new
             # packet. Only the surviving peer may observe the initial transition.
@@ -156,6 +190,12 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,obse
                 switched=audit.switches.get(sid,[])
                 assert len(switched)<=1
                 next_sid=sequence[index+1] if index+1<len(sequence) else None
+                if anchors and index:
+                    prior_dec=camp.scenes[sequence[index-1]].get("decision")
+                    if prior_dec and prior_dec["key"] in anchors:
+                        payoff_reload(prior_dec["key"],"after",sid)
+                if sid in anchors:
+                    payoff_reload(sid,"witness",sid)
                 states=both()
                 assert {s["phase"] for s in states.values()}<={"loading","playing"}
                 for r in SEATS:verify_packet(states[r],sid,r)
@@ -206,6 +246,7 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,obse
                     else:both(target)
                 if not (dec:=camp.scenes[sid].get("decision")):continue
                 key=dec["key"];want=expected.choices[key]
+                if key in anchors:payoff_reload(key,"before",sid)
                 if key=="E09.C03":
                     q=both();outside=g.s["world"]["flags"]["outside"]
                     matrix["two"]="TWO" in [o["id"] for o in q[outside]["decision"]["options"]]
@@ -278,6 +319,11 @@ def run(root,route,choice_ms=15000,wire_media=False,ordered_transport=False,obse
                 else:p[second].act("choice",rev=rev,key=key,option=want[second])
                 p[first].act("choice",rev=rev,key=key,option=want[first]);count["retries"]+=1
                 assert len(g.s["world"]["history"])==count["decisions"]
+            if anchors:
+                required={(anchor,edge) for anchor in anchors
+                          for edge in (("witness",) if anchor in camp.scenes else ("before","after"))}
+                assert verified==required,("payoff checkpoint never exercised",sorted(required-verified))
+                count["verifiedPayoffReopens"]=len(verified)
             end=both()
             assert all(s["phase"]=="finished" for s in end.values())
             if observe:

@@ -28,7 +28,7 @@ export class Lobby {
  error(text){$('lobby-error').textContent=text;$('lobby-error').hidden=!text;}
  status(online){this.online=online;const n=$('link-status');n.dataset.online=String(online);n.lastElementChild.textContent=online?'ХОСТ НА СВЯЗИ':'ПОИСК ХОСТА';this.syncButtons();}
  syncButtons(){const blocked=this.busy||!this.online;$('join').disabled=blocked||!!this.full;$('ready-toggle').disabled=blocked;$('leave-seat').disabled=blocked;}
- syncLink(){const a=$('address'),raw=$('manual-ip').value,manual=!!this.canInvite&&!this.links.length;const value=manual?invitationFor(raw,this.port):this.links[Number(a.value)]?.url||'';$('invite-url').value=value;$('copy-link').disabled=!value;const note=$('manual-ip-note');note.hidden=!(manual&&raw.trim()&&!value);note.textContent=note.hidden?'':'Нужен IPv4 удалённой сети без порта. Локальный 127.0.0.1 напарнику не подойдёт.';}
+ syncLink(){const a=$('address'),raw=$('manual-ip').value,manual=!!this.canInvite&&(!this.links.length||a.value==='manual');this.manual=manual;$('manual-link').hidden=!manual;const value=manual?invitationFor(raw,this.port):this.links[Number(a.value)]?.url||'';$('invite-url').value=value;$('copy-link').disabled=!value;const note=$('manual-ip-note');note.hidden=!(manual&&raw.trim()&&!value);note.textContent=note.hidden?'':'Нужен IPv4 удалённой сети без порта. Локальный 127.0.0.1 напарнику не подойдёт.';}
  public(s){
    const seats=Array.isArray(s.seats)?s.seats:[];for(const label of document.querySelectorAll('.seat')){
     const input=label.querySelector('input');const st=seats.find(x=>x.role===input.value),occupied=!!st?.occupied;
@@ -39,9 +39,9 @@ export class Lobby {
    if(this.full&&!this.self)this.error('Оба места уже заняты. Для возврата откройте ссылку в прежнем браузере.');
    const links=(s.links||[]).filter(l=>{try{return ['http:','https:'].includes(new URL(l.url).protocol)}catch{return false}});
    this.canInvite=s.canInvite===true;this.port=s.port;const sig=JSON.stringify([links,this.canInvite,this.port]);if(sig!==this.linkSig){this.linkSig=sig;this.links=links;
-    const a=$('address'), previous=$('invite-url').value;a.replaceChildren();let selected=links.findIndex(l=>l.url===previous);
+    const a=$('address'), previous=$('invite-url').value;const manual=this.canInvite&&this.manual&&(a.value==='manual'||!!$('manual-ip').value.trim());a.replaceChildren();let selected=links.findIndex(l=>l.url===previous);
     if(selected<0)selected=links.findIndex(l=>l.preferred);if(selected<0)selected=0;
-    links.forEach((l,i)=>{const o=new Option(l.label||`Адрес ${i+1}`,String(i),false,i===selected);a.add(o);});$('known-links').hidden=!links.length;$('manual-link').hidden=links.length>0||!this.canInvite;this.syncLink();$('invite').hidden=!links.length&&!this.canInvite;
+    links.forEach((l,i)=>{const o=new Option(l.label||`Адрес ${i+1}`,String(i),false,!manual&&i===selected);a.add(o);});if(this.canInvite&&links.length)a.add(new Option('Ввести IPv4 из Radmin VPN','manual',false,manual));$('known-links').hidden=!links.length;this.syncLink();$('invite').hidden=!links.length&&!this.canInvite;
    }
  }
  seat(state){this.self=state?.self||null;$('join-form').hidden=!!this.self;$('waiting').hidden=!this.self;

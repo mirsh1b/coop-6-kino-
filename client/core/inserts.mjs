@@ -2,6 +2,7 @@
 // archive, alternate ending browser, quest replay, raw flags or HTML templates.
 const kinds=new Set(['phone','archive','credits','hospital','handoff','briefing']);
 const facts=[['rescue','Спасено людей'],['loss','Потери'],['breach','Нарушено приказов'],['cover','Взаимные прикрытия'],['lie','Ложные показания']];
+const afterFacts=[...facts,['humane','Человечность'],['command','Командование']];
 const count=(obj,key)=>Number.isSafeInteger(obj?.[key])&&obj[key]>=0?String(obj[key]):'0';
 const merits={none:'Нет отмеченных поступков',denis:'Денис',vera:'Вера',both:'Оба напарника'};
 // One permitted editorial card at a time; no totals from differences and no
@@ -13,7 +14,7 @@ export function creditGrid(item){
  case 'team':return {columns:['Люди','За смену','Вместе'],rows:facts.slice(0,2).map(([k,label])=>[label,count(d.total,k),count(d.both,k)]),note:''};
  case 'merit':return {columns:['Отличие','За эту смену'],rows:[['Человечность',merits[d.commendations?.humane]||merits.none],['Командование',merits[d.commendations?.command]||merits.none]],note:''};
  case 'after':if(!(Number.isSafeInteger(d.afterTransferDecisions)&&d.afterTransferDecisions>0))return null;
- return {columns:['После передачи связи','Ваш вклад'],rows:[['Принято решений',String(d.afterTransferDecisions)],...facts.filter(([k])=>Number(d.afterTransfer?.[k])>0).map(([k,label])=>[label,count(d.afterTransfer,k)])],note:''};
+ return {columns:['После передачи связи','Ваш вклад'],rows:[['Принято решений',String(d.afterTransferDecisions)],...afterFacts.filter(([k])=>Number.isSafeInteger(d.afterTransfer?.[k]) && d.afterTransfer[k]>0).map(([k,label])=>[label,count(d.afterTransfer,k)])],note:''};
  default:return null;}
 }
 // Normalized free space measured in this lens, not in an alternate seat.

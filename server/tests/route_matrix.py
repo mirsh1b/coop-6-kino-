@@ -1,16 +1,20 @@
 """Use the published full-choice recipes, not hidden runtime controls, to audit K1–K5."""
 from pathlib import Path
 import argparse
+import csv
 import json
 from route_probe import run
 
 
 def check(root,recipes):
     observed,actual={},{}
+    with (root/"story/production/long-chains.tsv").open(encoding="utf-8",newline="") as f:
+        payoffs={row["id"].lower():row["payoff"].split(",") for row in csv.DictReader(f,delimiter="\t")}
+    assert set(payoffs)=={f"k{i}" for i in range(1,6)}
     for file in sorted(recipes.glob("*.json")):
         route=json.loads(file.read_text(encoding="utf-8-sig"))
         actual[file.stem]=route
-        observed[file.stem]=run(root,route)
+        observed[file.stem]=run(root,route,payoff_anchors=payoffs.get(file.stem[:-1],()))
     assert len(observed)==17
     for name in "ABCD":assert observed[name.lower()]["endingCode"]==name
     for name,actor in (("h1","timur"),("h2","asya"),("h3","lida")):
@@ -29,6 +33,7 @@ def check(root,recipes):
         if i==5:assert (a["reserve"],b["reserve"])==(True,False) and (a["deployment"],b["deployment"])==(["R"],["P"])
     return {"actualHttpPaths":len(observed),"fullEndingCodes":4,"differentSuccessors":3,
             "earlySingleAnswerPairsWithVerifiedLateEffects":5,"sourceFingerprints":sorted({v["dataFingerprint"] for v in observed.values()}),
+            "verifiedLatePayoffReopens":sum(v.get("verifiedPayoffReopens",0) for v in observed.values()),
             "comparedPresentationPackets":sum(v["perspectives"] for v in observed.values()),
             "acceptedScenes":0}
 if __name__=="__main__":

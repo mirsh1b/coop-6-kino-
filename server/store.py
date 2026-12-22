@@ -25,6 +25,7 @@ class SaveStore:
     Checkpoints aren't an API or a player-visible chapter/rewind menu.
     """
     VERSION = 1
+    MAX_BYTES = 16 * 1024 * 1024
 
     def __init__(self, directory: Path):
         self.directory = Path(directory)
@@ -49,7 +50,7 @@ class SaveStore:
 
     @staticmethod
     def _valid(path: Path):
-        if path.stat().st_size > 16 * 1024 * 1024:
+        if path.stat().st_size > SaveStore.MAX_BYTES:
             raise ValueError("save too large")
         envelope = json.loads(path.read_bytes())
         if not isinstance(envelope, dict):
@@ -79,6 +80,21 @@ class SaveStore:
         if not candidates:
             if found:
                 raise SaveError("Обе копии сохранения не читаются. Исходные файлы оставлены без изменений.")
+            # A chapter checkpoint is evidence this directory was already in use;
+            # never start a fresh run here and later overwrite the only old copy.
+            # Nor silently resume the chapter: it may precede a committed choice.
+            try:
+                has_checkpoint = any(
+                    re.fullmatch(r"E(?:0[1-9]|10)\.json", child.name)
+                    for child in (self.directory / "chapters").iterdir()
+                )
+            except FileNotFoundError:
+                has_checkpoint = False
+            except OSError as exc:
+                raise SaveError("Не удалось проверить резервные копии глав. Проверьте папку сохранений.") from exc
+            if has_checkpoint:
+                raise SaveError("Обе текущие копии отсутствуют, но сохранилась копия главы. "
+                                "Для новой игры укажите другую пустую папку сохранений.")
             return None
         best = max(candidates, key=lambda x: x["generation"])
         self.generation = best["generation"]
@@ -90,6 +106,10 @@ class SaveStore:
         generation = self.generation + 1
         data = {"version": self.VERSION, "generation": generation, "state": state}
         encoded = _bytes(dict(data, sha256=hashlib.sha256(_bytes(data)).hexdigest()))
+        # Never replace the last usable generation with one load() cannot reopen.
+        # Count the entire UTF-8 envelope, including its checksum and metadata.
+        if len(encoded) > self.MAX_BYTES:
+            raise SaveError("Размер сохранения превышает допустимый. Предыдущие копии не изменены.")
         # The primary commit point. If it fails, do not acknowledge a decision.
         try:
             self._replace(self.directory / "session.json", encoded)
