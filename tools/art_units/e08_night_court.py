@@ -206,6 +206,8 @@ def build_static(root=ROOT):
  mount_canopy_return(base,base)
  from e08_inhabited_galleries import fit as furnish_side_galleries
  furnish_side_galleries(base,base)
+ from e08_porch_practical import fit as fit_porch_practical
+ fit_porch_practical(base,base)
  for tag in 'dvx':
   path=Path(root)/V/('e08_court_reels_'+tag+'.glb');rolling(tag).emit(path);inject(path,True)
 if __name__=='__main__':build_static()
