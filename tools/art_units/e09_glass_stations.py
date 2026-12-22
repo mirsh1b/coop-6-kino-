@@ -85,6 +85,14 @@ def entry_from_previous(clip, prior):
         clip['props']['p09_timestamp_card']['transform'] = [[0, *a], [20, *a]]
 
 
+def align_public_floor(outside, inside):
+    # Both authorized cameras see the same feet and public operator. The
+    # exterior may see the glass and silhouette, not the inner hand or book.
+    for field in ('root', 'feet', 'drop'):
+        outside['actors']['vera'][field] = deepcopy(inside['actors']['vera'][field])
+    return outside
+
+
 def reverse_bookends(root, catalog):
     out = {}
     for source_num, n, preceding in REVERSE:
@@ -135,6 +143,8 @@ def reverse_bookends(root, catalog):
         target = path(n)
         out[name(n)] = station(row, target, 'IV', 'denis' if n % 2 else None)
         write(root / target, clip)
+    exterior, interior = root / path(3), root / path(4)
+    write(exterior, align_public_floor(load(exterior), load(interior)))
     return out
 
 
