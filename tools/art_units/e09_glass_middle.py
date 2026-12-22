@@ -129,12 +129,21 @@ def middle(clip, variant, outside):
         gesture(a['vera'], 'spine', (5,3,-2), 1.6,12.7)
         gesture(a['older'], 'neck', (-6,12,2), 1.7,7.)
         gesture(a['denis'], 'neck', (6,-11,0), 8.,13.4)
+        # The stationary recorder accepts the physical page. A remote outside
+        # seat still watches/hears its correctly scoped station without an
+        # animated prop being moved by that absent body.
+        walk(a['archivist'],[(1.1,5.51,-.49,-87),(2.65,4.86,-.692,-80),
+            (4.25,4.83,-.677,-10),(8.2,4.82,-.663,-5),(11.3,4.84,-.683,2),
+            (12.68,5.25,-.68,79),(14.6,5.63,-.35,76)])
+        gesture(a['archivist'],'spine',(9,-2,2),2.,11.9)
+        a['archivist']['drop']=[[0,a['archivist']['drop'][0][1]],[1.7,-.02],[2.97,-.086],[4,-.067],
+            [6.8,-.055],[10.95,-.096],[11.55,-.071],[13.2,-.019],[16,a['archivist']['drop'][-1][1]]]
         if outside:
-            table_pick(clip,'vera','l','p09_witness_a',[
-                (2.9,4.35,-.335,.966,0,0,0),(4.5,4.32,-.155,1.085,20,-7,7),
-                (6.2,4.34,-.130,1.13,29,-5,9),(8.6,4.34,-.145,1.116,26,-3,8),
-                (11.15,4.35,-.335,.966,0,0,0)],(.067,.041,.013))
-            follow(clip,lambda t:tuple(at(p['p09_witness_a']['transform'],t)[:3]),(2.4,11.8),lens=-1.9,eye=(4.66,-.26,1.61))
+            table_pick(clip,'archivist','l','p09_witness_b',[
+                (2.9,4.65,-.335,.966,0,0,0),(4.5,4.69,-.447,1.083,20,-7,7),
+                (6.2,4.71,-.464,1.122,29,-5,9),(8.6,4.73,-.452,1.111,26,-3,8),
+                (11.15,4.65,-.335,.966,0,0,0)],(.064,-.048,.013))
+            follow(clip,lambda t:tuple(at(p['p09_witness_b']['transform'],t)[:3]),(2.4,11.8),lens=-1.9,eye=(5.07,.145,1.62))
         else:
             follow(clip,aim(a,'older',1.40),(4.5,8.0),-.055,-1.7)
     elif variant == 'C':

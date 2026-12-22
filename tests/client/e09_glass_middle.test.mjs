@@ -11,14 +11,14 @@ const input=(n,iv)=>{const a=entries[`E09.S04.P${String(n).padStart(2,'0')}`];
  const g=iv?a.insideVeraCut:a,clip=g.clip||Object.values(a.performances)[0].clip;
  return {base:a.model,dressing:g.dressing.model,cast:a.cast,raw:JSON.parse(read(clip))};};
 function marksFor(n,outside){
- if(n===7||n===8)return outside?[[4.8,'p09_witness_a'],[7.1,'p09_witness_a']]:[[6.2,'older']];
+ if(n===7||n===8)return outside?[[4.8,'p09_witness_b'],[7.1,'p09_witness_b']]:[[6.2,'older']];
  if(n===9||n===10)return outside?[[7.9,'p09_witness_a'],[8.75,'p09_witness_b']]:[[8.2,'older']];
  if(n===11||n===12)return outside?[[6.1,'asya']]:[[6.5,'older']];
  if(n===13||n===14)return outside?[[5.6,'asya']]:[[6.6,'older']];
  return [];
 }
-for(const [n,iv] of [...[3,4,17,18].map(n=>[n,false]),...Array.from({length:10},(_,i)=>[i+5,true]),...Array.from({length:8},(_,i)=>[i+7,false])]){
- test(`E09.S04 physical cut ${n}${iv?' IV':''}`,async()=>{
+for(const [n,iv,remote] of [[8,false,true],[7,true,true],...[3,4,17,18].map(n=>[n,false]),...Array.from({length:10},(_,i)=>[i+5,true]),...Array.from({length:8},(_,i)=>[i+7,false])]){
+ test(`E09.S04 physical cut ${n}${iv?' IV':''}${remote?' remote':''}`,async()=>{
   const {base,dressing,cast,raw}=input(n,iv),outside=!dressing.endsWith('_d.glb'),p=readClip(raw,curve);
   const scenery=(await assets(base)).clone(true),scene=new T.Scene(),camera=new T.PerspectiveCamera(42,16/9,.025,100);
   scenery.traverse(o=>{if(o.userData?.stageGrantOnly===true)o.visible=false});scene.add(scenery);attachDressing(scenery,await assets(dressing));
@@ -26,6 +26,7 @@ for(const [n,iv] of [...[3,4,17,18].map(n=>[n,false]),...Array.from({length:10},
   assert.equal(!!scenery.getObjectByName('print_source_mount'),outside);
   assert.equal(!!scenery.getObjectByName('p09_timestamp_card'),outside);
   for(const entry of cast){
+   if(remote&&entry.role===(iv?'denis':'vera'))continue;
    if([11,12,13,14].includes(n)&&['marina','gleb'].includes(entry.role))continue;
    const a=actorFrom(await assets(entry.model),entry.role,new T.Texture());w.actors[entry.role]=a;
    for(const [k,meshes]of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===(raw.actors[entry.role].costume||'trainee');
@@ -39,7 +40,7 @@ for(const [n,iv] of [...[3,4,17,18].map(n=>[n,false]),...Array.from({length:10},
     const pose=block(p,who,t,footing,still);perform(a,pose,{},t,t,'measured',null);a.group.updateMatrixWorld(true);
     positions.push([who,pose.pos]);
     for(const [side,h] of Object.entries(pose.hands)){
-     if(h.values[3] < .99 || !(who==='older'||['denis','vera','marina','gleb'].includes(who)))continue;
+     if(h.values[3] < .99 || !(who==='older'||who==='archivist'||['denis','vera','marina','gleb'].includes(who)))continue;
      const actual=wp(a.bones['hand_'+side]).lerp(wp(a.bones['middle_01_'+side]),.68),m=actual.distanceTo(B(...h.values));
      contactCount++;if(m>peek){peek=m;peekInfo=[t,who,side,actual.toArray().map(x=>x.toFixed(3)),h.values.slice(0,3).map(x=>x.toFixed(3))];}
     }
