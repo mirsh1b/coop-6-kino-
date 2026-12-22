@@ -1,0 +1,13 @@
+{
+ "clips": 87,
+ "samples": 10486,
+ "openingCameras": 4,
+ "minElbowBelowShoulderM": 0.17349,
+ "minElbowHeadDistanceM": 0.43048,
+ "elbowInteriorRangeDeg": [
+  73.45848,
+  143.5982
+ ],
+ "maxWristToThighAxisM": 0.12419,
+ "fails": []
+}

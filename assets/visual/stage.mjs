@@ -354,6 +354,21 @@ function perform(a,m,ctx,t,st,setup,variant){
   const s=legNames[i],sign=i===0?1:-1;
   let target=local(sign*(role==='anton'?.245:.232),height*.465+.009*Math.sin(clock*.73+ph+i),.075+sign*.095*gait);
   let pole=local(sign*.49,height*.58,-.16);
+  // This seated witness has no hand performance in these cuts. The standing
+  // fallback otherwise leaves her wrist at shoulder height after the pelvis
+  // drops, folding the elbow behind the neck. Use her already-posed thigh,
+  // not a world-space anchor; authored work/contact on either arm wins.
+  if(role==='adultb'&&setup==='measured'&&!m.hands?.[s]&&!m.elbows?.[s]){
+    const seat=H(-(m.drop||0),.22,.39);if(seat>0){
+      const hip=world(b['thigh_'+s]),knee=world(b['calf_'+s]),lap=hip.lerp(knee,i===0?.62:.54);
+      lap.add(V(sign*.022,.103,.015).multiplyScalar(a.scale).applyQuaternion(frame(group)));
+      const shoulder=world(b['upperarm_'+s]),out=V(sign*.115,-.186,-.017).multiplyScalar(a.scale).applyQuaternion(frame(group));
+      // A forward-sliding foot must not pull the idle elbow to full extension.
+      const elbow=world(b['lowerarm_'+s]),reach=(shoulder.distanceTo(elbow)+elbow.distanceTo(world(b['hand_'+s])))*.95;
+      lap.sub(shoulder).clampLength(0,reach).add(shoulder);
+      target.lerp(lap,seat);pole.lerp(shoulder.add(out),seat);
+    }
+  }
   if(usePaper&&s==='l'){target.lerp(recordFrame.wrist,H(st,4.22,7.42));pole=local(.43,height*.56,.075);}
   if(role==='vera'&&s==='l'&&['record','partner','radio','printer'].includes(setup)){
     const gripPoint=dock.clone().add(V(.033,-.027,-.038).applyQuaternion(frame(group)));
