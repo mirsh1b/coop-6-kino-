@@ -150,25 +150,34 @@ function refineReturnSheet(a,leaf,side,x,t){
  const b=a.bones,su='_'+side,w=b['hand'+su],arm=b['upperarm'+su],elbow=b['lowerarm'+su],sgn=side==='l'?1:-1;
  const q=frame(w),current=basis(world(b['middle_01'+su]).sub(world(w)),world(b['index_01'+su]).sub(world(b['pinky_01'+su])));
  const orient=basis(inward.clone().addScaledVector(n,-.13),across.clone().addScaledVector(n,side==='l'?.406:.38)).multiply(current.invert()).multiply(q);
- const wrist=side==='l'?pt(-.0094,.0007,.1345):pt(.0433,-.0327,.080);
- const pole=world(elbow).lerp(wrist.clone().addScaledVector(inward,-.31).addScaledVector(n,-.055).addScaledVector(across,-.025),blend);
+ const wrist=side==='l'?pt(-.0544,-.0320,.1049):pt(.0433,-.0327,.080);
+ const pole=world(elbow).lerp(wrist.clone().addScaledVector(inward,-.31).addScaledVector(n,-.055).addScaledVector(across,side==='l'?.1778:.21).addScaledVector(new T.Vector3(0,-1,0),side==='l'?.1208:-.013),blend);
  solve(arm,elbow,w,world(w).lerp(wrist,blend),pole);
  w.quaternion.copy(frame(w.parent).invert().multiply(q.slerp(orient,blend)));w.updateWorldMatrix(true,true);
  for(const [finger,k,above]of [['thumb',0,1],['index',1,-1],['middle',2,-1],['ring',3,-1],['pinky',4,-1]]){
   const one=b[finger+'_01'+su],two=b[finger+'_02'+su],three=b[finger+'_03'+su];
   // Opposing soft pads share the same contact patch. The remaining fingers
   // follow the underside, progressively nearer the outside edge.
-  const fingerOff=[0,0,-.019,-.036,-.052][k]*sgn;
-  const tip=pt(fingerOff,k===0?(side==='l'?.01315:.01014):above*(k===1?.0045:.007),k>1?(k-1)*.006:0);
-  const towards=inward.clone().addScaledVector(n,-above*.48).addScaledVector(across,k===0?-.3:.04).normalize();
+  const fingerOff=[0,side==='l'?.01758:0,-.019,-.036,-.052][k]*sgn;
+  const tip=pt(fingerOff,k===0?(side==='l'?.01315:.01014):above*(k===1?.0045:.007),k>1?(k-1)*.006:k===1&&side==='l'?-.00278:0);
+  const towards=inward.clone().addScaledVector(n,k===1&&side==='l'?1.960:-above*.48).addScaledVector(across,k===0?-.3:.04).normalize();
   const length=(side==='l'?[.0303,.0272,.0265,.023,.020]:[.027,.0245,.0233,.021,.018])[k];
   const first=world(one),mid=world(two),last=world(three),reach=first.distanceTo(mid)+mid.distanceTo(last);
   // Only thumb and index pinch. Free supporting fingers stay long and relaxed,
   // rather than being pulled back into their own knuckles to hit the same mark.
   const target=k<2?tip.clone().addScaledVector(towards,-length):first.clone().addScaledVector(inward,reach*.82).addScaledVector(n,-.018).addScaledVector(across,.003*(k-2));
   const pole=first.clone().addScaledVector(n,above*.080).addScaledVector(across,k===0?.025:-.007);
-  solve(one,two,three,world(three).lerp(target,blend),pole);
-  turnTip(a,finger+'_03'+su,towards,blend);
+  const close=k<2?H(t,5.05,5.65):blend;
+  if(close>0){
+   const goal=last.clone().lerp(target,close);
+   // While the paper is still approaching, a moving target may pass under the
+   // knuckle. Do not fold a fingertip back through its proximal segment to chase it.
+   // Preserve the actual pad once the opposite faces have been reached.
+   if(k<2){const u=first.distanceTo(mid),v=mid.distanceTo(last),lim=Math.sqrt(u*u+v*v+2*u*v*Math.cos((k===0?78:94)*Math.PI/180)),delta=goal.clone().sub(first);
+    if(delta.lengthSq()<lim*lim){if(delta.lengthSq()<1e-10)delta.copy(inward);goal.copy(first).addScaledVector(delta.normalize(),lim);}}
+   solve(one,two,three,goal,pole);
+  }
+  turnTip(a,finger+'_03'+su,towards,close);
  }
 }
 
