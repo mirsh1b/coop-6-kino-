@@ -14,6 +14,7 @@ from e04_balance import bake
 from e04_final_tracks import xform
 from e02_street_reels import MODELS
 from fit_actor07_e08_fringe import fit as fit_fringe,MODEL as TAKE_ACTOR
+from e08_arm_handoff import steer as steer_free_handoff_arm, unwrap_page
 D,VV,T,A,N,B,C,W,J='denis','vera','timur','asya','nina','adulta','adultb','worker','major'
 SCOPE=[('Npre_Tpre',0,45),('Nsafe_Tpre',45,90),('Nsafe_Tsafe',90,135)]
 # Keep the handover on the open side of the carriers instead of between
@@ -215,6 +216,8 @@ def score(a,old,p0):
   for t,g,z,b in seq:
    px,py,pz,_=dpt(a,r,t,yy,-g,z-(.026 if r==VV else 0));keys.append((t,px,py,pz,b,.17+b*.16))
   hands(a[r],side,roundrows(keys))
+ steer_free_handoff_arm(a[C])
+ unwrap_page(p['night_nina_page']['transform'])
  return p
 def camera(a,p,ch):
  r=T if ch=='m' else A
