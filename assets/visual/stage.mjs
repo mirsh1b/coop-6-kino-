@@ -1,3 +1,4 @@
+import {attachStationCopyAnnex,releaseStationCopyAnnex} from './station_copy_annex.mjs';
 import {configureReadingBox} from './reading_box_surface.mjs';
 import {syncSubmittedPose} from './pose_palette.mjs';
 import {instanceE02PublicFacade} from './e02_public_facade.mjs';
@@ -32,6 +33,7 @@ export function attachDressing(scenery,source){
  extra.name='shot_dressing';scenery.add(extra);
  instanceE02PublicFacade(scenery,extra); // P52-E02: finite already-granted exterior shell.
  attachRainShop(scenery,extra);
+ attachStationCopyAnnex(scenery,extra);
 }
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -712,5 +714,5 @@ export async function createStage(canvas){
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.scene.traverse(o=>{if(o.userData.rainOwnedGeometry)o.geometry.dispose();});w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{releaseStationCopyAnnex(w.scenery);w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.scene.traverse(o=>{if(o.userData.rainOwnedGeometry)o.geometry.dispose();});w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }
