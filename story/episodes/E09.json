@@ -6333,6 +6333,186 @@
           }
         },
         {
+          "id": "E09.S06.F015",
+          "fxId": "FX.55",
+          "atMs": 21500,
+          "visibility": "denis",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "timur"
+        },
+        {
+          "id": "E09.S06.F016",
+          "fxId": "FX.55",
+          "atMs": 21500,
+          "visibility": "denis",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "asya"
+        },
+        {
+          "id": "E09.S06.F017",
+          "fxId": "FX.55",
+          "atMs": 21500,
+          "visibility": "denis",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "denis"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.denis",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "lida"
+        },
+        {
+          "id": "E09.S06.F018",
+          "fxId": "FX.55",
+          "atMs": 21500,
+          "visibility": "vera",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "timur"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "timur"
+        },
+        {
+          "id": "E09.S06.F019",
+          "fxId": "FX.55",
+          "atMs": 21500,
+          "visibility": "vera",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "asya"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "asya"
+        },
+        {
+          "id": "E09.S06.F020",
+          "fxId": "FX.55",
+          "atMs": 21500,
+          "visibility": "vera",
+          "bus": "ambience",
+          "when": {
+            "all": [
+              {
+                "eq": [
+                  "flag.lead.result",
+                  "loss"
+                ]
+              },
+              {
+                "eq": [
+                  "flag.handoff.seat",
+                  "vera"
+                ]
+              },
+              {
+                "eq": [
+                  "actor.vera",
+                  "lida"
+                ]
+              }
+            ]
+          },
+          "ownerCharacter": "lida"
+        },
+        {
           "id": "E09.S06.Q008",
           "lineId": "E09.L150",
           "atMs": 21500,

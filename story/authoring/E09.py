@@ -178,10 +178,21 @@ def build():
     b.say(s,10,145,'lida','Врач подтвердил гибель Веры. Её позывной закрываю. Другому сотруднику отдаю его собственную связь.','both','radio',when=allof(state('vera','dead'),F('lead.result','loss'),F('lead.subject','vera')))
     b.say(s,10,146,'lida','Врач увозит раненого командира в госпиталь. Связь с рабочим столом оставляем; решение всё ещё за вами.','both','radio',when=F('lead.result','wound'))
     b.say(s,10,147,'older','Я теперь сам скажу тем людям, что сделал у двери. Вы не обязаны делать это за меня. А за то, что выслушали, спасибо.',when=F('lead.result','safe'))
+    first_private=len(s['cues']); private_calls=[]
     for i,seat in enumerate(ROLES):
         for j,(who,t) in enumerate([('timur','Это Маяк. У меня другая камера и свой список. Вызов не закрываю.'),('asya','Это Рысь. Здесь мой список площадки. Я отвечаю за собственный канал.'),('lida','Это диспетчерская. Полевую камеру не изображаю: у меня сводка и два ответа с места.')]):
-            b.say(s,21.5,150+i*3+j,who,t,seat,'radio',when=allof(F('lead.result','loss'),F('handoff.seat',seat),actor(seat,who)),owner=who)
+            voice=b.say(s,21.5,150+i*3+j,who,t,seat,'radio',when=allof(F('lead.result','loss'),F('handoff.seat',seat),actor(seat,who)),owner=who)
+            private_calls.append(voice)
     b.say(s,21.5,156,'g02','Второй лист на столе. Номер один не означает, что человека вывели первым. Проверьте копирку под исходным нарядом.','both','radio',when=allof(off(anyof(state('denis','dead'),state('vera','dead'))),off(F('lead.result','loss'))))
+    # The real hand bottoms this key at the already-issued private cue onset.
+    # Copy the voice's exact owner, visibility and predicate, then keep every
+    # old cue in its old order and the actual voice last on that channel.
+    first_new=len(s['cues'])
+    for v in private_calls:
+        b.fx(s,v['atMs']/1000,55,seat=v['visibility'],when=v['when'])
+        s['cues'][-1]['ownerCharacter']=v['ownerCharacter']
+    key_contacts=s['cues'][first_new:]; del s['cues'][first_new:]
+    s['cues'][first_private:first_private]=key_contacts
     s['outcomes']=[route('E10.S01')];E(s,[(0,19)],False,[(10,31)])
     return b
 if __name__=='__main__':build().write(pathlib.Path(sys.argv[1]) if len(sys.argv)>1 else ROOT)

@@ -401,5 +401,13 @@
     "loop": false,
     "sha256": "1db5a51b186735fbd42f94aa2633178c15e02a7c92d560301dd16b0d6493f94d",
     "url": "/assets/audio/1db5a51b186735fb.ogg"
+  },
+  "FX.55": {
+    "bus": "ambience",
+    "description": "private-handoff-transmit-key-depression",
+    "durationMs": 52,
+    "loop": false,
+    "sha256": "fc7ee14830982958dbf5aa3eae84d500257b10b8a4f0e821f6a0a738f8d60144",
+    "url": "/assets/audio/fc7ee14830982958.ogg"
   }
 }
