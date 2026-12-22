@@ -423,6 +423,11 @@ function perform(a,m,ctx,t,st,setup,variant){
   const pole=m.elbows?.[side]||local((side==='l'?1:-1)*.49,height*.58,-.16);
   solve(b['upperarm_'+side],b['lowerarm_'+side],end,target.sub(palm.sub(now)),pole);
   end.quaternion.copy(frame(end.parent).invert().multiply(q));end.updateWorldMatrix(true,true);
+  // The thumb opposes the curled fingers on a wheel rim; a handset curl alone
+  // cannot do that. The hand, wrist and elbow stay at the solved contact.
+  if(h.digitPose?.weight>0){const k=h.digitPose.weight*Math.PI/180;
+   for(const [name,v] of Object.entries(h.digitPose.joints)){const joint=b[name+'_'+side];if(!joint)continue;
+    if(v[0])joint.rotateX(k*v[0]);if(v[1])joint.rotateY(k*v[1]);if(v[2])joint.rotateZ(k*v[2]);joint.updateWorldMatrix(true,true);}}
  }
  if(inYard&&variant==='C'&&role==='anton')paperGrip(a,blueFrame(t),H(t,6.95,7.90),'r');
  if(usePaper)paperGrip(a,recordFrame,H(st,6.55,7.70));
