@@ -25,13 +25,23 @@ async function loaded(el,event,signal){
  return new Promise((ok,no)=>{const done=fn=>v=>{el.removeEventListener(event,on);el.removeEventListener('error',bad);signal?.removeEventListener('abort',cancel);clearTimeout(timer);fn(v);},on=done(ok),bad=done(()=>no(Error('Не удалось декодировать изображение'))),cancel=done(()=>no(new DOMException('Aborted','AbortError')));const timer=setTimeout(bad,12000);el.addEventListener(event,on,{once:true});el.addEventListener('error',bad,{once:true});signal?.addEventListener('abort',cancel,{once:true});});
 }
 export class Picture {
- constructor({canvas,still,film,loader=()=>import('/assets/visual/stage.mjs')}){
-  this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.stage=null;this.scene=null;this.pose=null;
+ constructor({canvas,still,film,onStageInterrupted,loader=()=>import('/assets/visual/stage.mjs')}){
+  this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.onStageInterrupted=onStageInterrupted;this.contextError=null;this.stageProjected=false;this.stage=null;this.scene=null;this.pose=null;
   this.inputPriority=new ChoiceInputPriority();this.choiceSurface=null;this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
-  this.canvas.addEventListener?.('webglcontextlost',()=>{this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;});
-  this.canvas.addEventListener?.('webglcontextrestored',()=>{this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;});
+  // A restored context does not restore the pixels of the old canvas or the
+  // generated environment targets. Never use restore as proof of presentation.
+  for(const name of ['webglcontextlost','webglcontextrestored'])this.canvas.addEventListener?.(name,()=>this.interruptContext());
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
+ interruptContext(){
+  this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;
+  if(!this.stage&&!this.opening?.building)return;
+  this.contextError??=Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});
+  if(this.stageProjected&&this.problem!==this.contextError){this.problem=this.contextError;this.onStageInterrupted?.(this.contextError);}
+ }
+ // The native lost flag can precede DOM event delivery. Check it before an
+ // outstanding stage submission can become a compositor witness on another beat.
+ checkStage(){if(this.stageProjected&&(this.contextError||this.stage?.contextLost?.()))this.interruptContext();}
  // The canvas has one Stage owner. Multiple projections may share its opening;
  // a reset revokes that ownership even while a module or async factory is pending.
  openStage(){
@@ -49,7 +59,7 @@ export class Picture {
  async prepare(scene,pose,signal){
   const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
-  const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');
+  const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');this.stageProjected=hasStage;this.checkStage();if(hasStage&&this.contextError)throw this.contextError;
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
   if(hasStage&&!this.stage)await this.openStage();
@@ -118,7 +128,7 @@ export class Picture {
     this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.stageBackend||this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');
     this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1,seq:this.sequence};
    }
-  }catch(e){this.problem=e;}}
+  }catch(e){if(e?.code==='high-context-lost')this.interruptContext();else this.problem=e;}}
   else if(['video','clip'].includes(s.kind)){const n=this.media.get(localMedia(s.url));const duration=Number.isFinite(n.duration)?n.duration:local/1000;
    const target=Math.max(0,Math.min(local/1000,duration-.001));const diff=target-n.currentTime;
    if(this.lastVideoSync===-Infinity || !playing && Math.abs(diff)>.055){n.currentTime=target;this.lastVideoSync=now;}
@@ -138,7 +148,7 @@ export class Picture {
   if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
   return a;
  }
- reset(){const opening=this.opening;this.opening=null;
+ reset(){this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
   // An import cannot allocate after revocation. A factory already running on
   // this canvas must clean up its own renderer before its successor starts.
   if(opening?.building){const retiring=opening.ready.catch(()=>{});this.retiring=retiring;retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}

@@ -14,7 +14,7 @@ function preference(key,def){try{const x=localStorage.getItem('p52.pref.'+key);r
 function savePref(k,v){try{localStorage.setItem('p52.pref.'+k,String(v));}catch{}}
 export class Screen{
  constructor({mixer,action}){
-  this.heldZero=null;this.hasPicture=false;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film')});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
+  this.heldZero=null;this.hasPicture=false;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate=new StartGate();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;this.mixer=mixer;this.catchUp=new CatchUp();this.meter=new RenderMeter(performanceSink);this.lastMarkAt=0;this.relay=new PrivateRelay(mixer);this.inserts=new Inserts($('frame'));this.action=action;this.s=null;this.clock=new SceneClock();this.picture=new Picture({canvas:$('stage'),still:$('still'),film:$('film'),onStageInterrupted:e=>this.interruptStage(e)});this.captions=new Captions($('subtitles'),$('speaker'),$('utterance'));
   this.rev=null;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.offline=false;this.busy=false;this.key='';this.selected=null;this.holdsInFlight=new Set();this.lastFrame=0;this.choiceAt=0;this.touched=performance.now();this.frames=0;this.tag='';this.showing=false;this.raf=0;this.viewShot=null;this.noticeUntil=0;this.renderAck=null;this.pendingPresent=null;this.continuous=false;
   $('camera').addEventListener('click',()=>this.switchCamera());$('pause').addEventListener('click',()=>this.manual());$('fullscreen').addEventListener('click',()=>this.fullscreen());
   $('preferences').addEventListener('click',()=>{if(!$('prefs').open)$('prefs').showModal();});
@@ -36,11 +36,21 @@ export class Screen{
  switchCamera(){if(!this.s?.scene||!this.prepared||this.s.paused)return;this.picture.nextCamera(this.clock.position());this.touched=performance.now();}
  autoHold(reason,value,extra={}){const s=this.s;if(!s?.scene||this.offline)return;const present=any(s.self.holds,reason),key=`${s.sceneRev}:${reason}`;
   if(present===value||this.holdsInFlight.has(key))return;this.holdsInFlight.add(key);this.action({type:'hold',reason,value,rev:s.sceneRev,...extra}).catch(e=>{if(!['stale_scene','stale_start'].includes(e.code))this.notice(e.message);}).finally(()=>this.holdsInFlight.delete(key));}
+ interruptStage(error){
+  if(this.stageInterrupted||!this.showing||!this.s?.scene||this.s.phase==='finished')return;
+  this.stageInterrupted=true;this.localError=error.message;this.cancel?.abort();this.loading=false;this.prepared=false;this.acked=false;
+  this.pendingPresent=null;this.heldZero=null;this.preflight=null;this.firstPresented=null;this.hasPicture=false;
+  // Keep the *already witnessed* cursor only. A browser restoration cannot
+  // release this hold; a deliberate fresh document uses the normal seat recovery.
+  this.saveCursor();this.catchUp.play(false,performance.now());this.mixer.stop();this.relay.hold();this.autoHold('media',true);this.updateUI();
+ }
  lost(){if(!this.showing||this.offline)return;this.preflightMetrics.reset('lost',this.firstPresented?.ms===0);this.offline=true;this.pendingPresent=null;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=performance.now();this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
- close(){this.heldZero=null;if(!this.showing)return;this.showing=false;this.hasPicture=false;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
+ close(){this.stageInterrupted=false;this.heldZero=null;if(!this.showing)return;this.showing=false;this.hasPicture=false;this.gate.clear();this.preflight=null;this.firstPresented=null;this.disconnectedAt=0;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
   if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
   const old=this.s,now=performance.now();this.s=s;this.offline=false;this.showing=true;
+  if(this.firstPresented||this.pendingPresent||this.preflight)this.picture?.checkStage?.();
+  if(this.stageInterrupted){if(s.phase!=='finished')this.autoHold('media',true);this.updateUI();return;}
   const reissued=!!replacedGrant(old,s),changed=s.sceneRev!==this.rev||reissued;if(reissued){this.clock=new SceneClock();this.hasPicture=false;this.picture.reset();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.captions.clear();this.clock.revision=null;} const cmd=this.clock.sample(s,sent,now);
   if(changed){this.heldZero=null;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
@@ -133,7 +143,7 @@ export class Screen{
   const last=mode==='manual'&&this.captions.last;const ln=$('last-line');ln.hidden=!last;ln.textContent=last?(last.speakerLabel?last.speakerLabel+': ':'')+last.text:'';
  }
  badge(kind,text){this.overlay(null);const n=$('sync-pill');if(n.dataset.reason!==kind||n.textContent!==text){n.dataset.reason=kind;n.textContent=text;}n.hidden=false;}
- async onOverlay(){switch(this.overlayMode){case 'unlock':await this.mixer.unlock();this.prepared=false;this.localError='';this.accept(this.s,performance.now());break;
+ async onOverlay(){switch(this.overlayMode){case 'stage-interrupted':if(this.stageInterrupted)location.reload();break;case 'unlock':await this.mixer.unlock();this.prepared=false;this.localError='';this.accept(this.s,performance.now());break;
  case 'manual':this.manual();break;case 'missing':this.localError='';this.loading=false;this.prepared=false;this.picture.problem=null;this.relay.reset(false);this.prepare();break;
  case 'finished':await this.action({type:'new_campaign'});break;}}
  updateUI(){const s=this.s;if(!s||!this.showing)return;this.renderChoices();$('pause').textContent=s.self.manualPause?'Продолжить':'Пауза';$('pause').disabled=!s.scene||s.phase==='finished'||this.offline;
@@ -141,6 +151,7 @@ export class Screen{
   if(this.offline&&this.hasPicture&&now-this.disconnectedAt<4500){this.badge('offline','Связь прервана · кадр сохранён');}
   else if(this.offline){this.overlay('offline','Связь прервана','Кино поставлено на паузу. Оставьте страницу открытой: вернёмся на это место после подключения.');}
   else if(s.phase==='finished'){this.overlay('finished','Конец сеанса',s.self.newConfirmed?'Ждём согласия напарника на новую кампанию.':'Прохождение сохранено. Начать новую историю можно только вдвоём.',s.self.newConfirmed?'':'Начать новую кампанию');}
+  else if(this.stageInterrupted){this.overlay('stage-interrupted','Графический контекст потерян','Переоткройте этот экран, чтобы заново загрузить высокую графику и вернуться на своё место.','Переоткрыть экран');}
   else if(!this.mixer.ready||this.mixer.context?.state!=='running'){this.overlay('unlock','Вернуться к просмотру','Нажмите кнопку, чтобы разрешить звук в этом браузере и вернуться на своё место.','Продолжить со звуком');}
   else if(this.localError){this.overlay('missing','Материалы не готовы',this.localError,'Повторить загрузку');}
   else if(s.self.manualPause||any(s.pauseReasons,'manual')){this.overlay('manual','Общая пауза',s.self.manualPause?'Оба клиента стоят на одном моменте.':'Напарник поставил кино на паузу.',s.self.manualPause?'Снять свою паузу':'');}
@@ -158,6 +169,7 @@ export class Screen{
   if(this.disconnectedAt&&t-this.disconnectedAt>=4500&&!$('sync-pill').hidden)this.updateUI();
   if(this.noticeUntil&&t>this.noticeUntil){this.noticeUntil=0;$('screen-status').hidden=true;}
   const showTools=String(t-this.touched<2400||s.phase==='choice'||s.phase==='finished');if($('frame').dataset.tools!==showTools)$('frame').dataset.tools=showTools;
+  if(this.pendingPresent||this.preflight)this.picture?.checkStage?.();
   if(!this.prepared||!s.scene||this.localError||s.phase==='finished'||document.hidden){this.lastFrame=0;this.meter.close();return;}
   // A submitted frame first has to survive one compositor opportunity, outside
   // the loading overlay. Only then may a seat advertise startReady.
