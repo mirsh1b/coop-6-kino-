@@ -15,6 +15,11 @@ from e04_final_tracks import xform
 from e02_street_reels import MODELS
 D,VV,T,A,N,B,C,W,J='denis','vera','timur','asya','nina','adulta','adultb','worker','major'
 SCOPE=[('Npre_Tpre',0,45),('Nsafe_Tpre',45,90),('Nsafe_Tsafe',90,135)]
+# Keep the handover on the open side of the carriers instead of between
+# a foreground canopy post and their bodies. World metres, same story beats.
+HANDOFF_SHIFT=[(52.5,0,0,0),(55,-.02,-.13,.015),
+               (57,-.06,-.25,.017),(61.5,-.04,-.15,.012),(64.8,0,0,0)]
+
 O=(0,0,0)
 PATHS={
  D:[(4.0,-1.47,4.50,76),(9.0,-1.51,4.73,44),(15,-1.64,4.72,-81),(22,-1.57,4.64,-71),(29,-1.53,4.43,-96),(38,-1.32,4.49,-87),(45,-1.29,4.53,-90),(49,-1.25,4.53,-97),(55,-1.13,4.60,145),(61,-1.41,4.78,-110),(69,-1.65,4.74,-92),(78,-1.52,4.45,-80),(85,-1.63,4.46,-91),(90,-1.65,4.47,-91),(95,-1.67,4.53,-92),(101,-1.52,4.66,-122),(109,-1.11,4.83,71),(118,-1.18,4.54,104),(122,-1.43,4.32,103),(126,-1.40,4.31,90),(131,-1.20,4.52,84),(135,-1.20,4.52,84)],
@@ -26,6 +31,10 @@ PATHS={
  W:[(7,1.626,2.38,28),(16,1.50,2.44,21),(26,1.32,2.51,14),(32,1.18,2.56,8),(45,1.15,2.62,5),(54,1.12,2.62,3),(66,1.03,2.58,1),(82,.81,2.60,-13),(94,.66,2.58,-11),(110,.56,2.59,20),(123,.54,2.52,34),(135,.54,2.52,34)],
  B:[(4.3,-4.99,3.66,-114),(10,-4.54,3.82,-110),(17,-4.13,4.05,-114),(28,-3.95,4.08,-121),(38,-3.86,4.22,-138),(45,-3.81,4.42,-144),(54,-3.79,4.56,-151),(60,-3.87,4.69,-160),(69,-3.77,4.70,-160),(76,-3.78,4.83,-155),(85,-3.78,5.04,-157),(90,-3.76,5.066,-163),(99,-3.59,5.177,-121),(105,-3.11,5.333,3),(109,-3.05,5.13,2),(114,-2.99,4.70,22),(119,-2.57,4.52,88),(124,-2.23,3.96,86),(129,-1.77,3.60,74),(132,-.68,3.45,79),(135,-.05,3.45,12)],
  C:[(7,4.42,2.48,-144),(17,4.16,2.92,-140),(26,3.89,3.39,-135),(35,3.63,3.89,-156),(45,3.66,4.13,-154),(52,3.61,4.28,-116),(55,3.60,4.30,-108),(59,3.48,4.00,-99),(63,3.60,3.67,-83),(71,3.51,3.32,-97),(83,3.32,3.21,-132),(99,3.11,3.23,-125),(111,2.90,3.20,-128),(123,2.68,2.98,-128),(131,2.31,2.84,-132),(135,2.31,2.84,-132)]}
+# A short step along the open side of the handover, without changing the
+# outgoing blocking. Foot targets are joined on a landing, not slid on paving.
+TRANSFER_ROOT={55:(3.46,4.05),59:(3.44,3.89)}
+REJOIN={'l':(62.3,62.733333,62.4),'r':(61.833333,62.266667,62.866667)}
 META1={T:[(1.5,6,9,0),(7.5,4,-8,0),(18.3,12,5,1),(26,3,9,-2),(36,12,-11,0),(42,8,7,0),(45,12,6,1)],A:[(4,4,-11,0),(9,9,10,1),(16.4,6,-3,0),(28,14,9,0),(36.7,10,-16,1),(45,12,6,1)],N:[(2,7,-4,0),(10,14,2,1),(17,19,-6,0),(26,4,-12,1),(34,21,6,0),(41.1,16,-7,0),(45,14,9,0)]}
 def roundrows(rows):
  return [[round(x,6) for x in q] for q in rows]
@@ -46,10 +55,28 @@ def hground(x,y):
  return 0
 def level(x,y): # pelvis follows the short rise smoothly between known physical treads
  return max((min(.184,max(0,(y-dy+.332)*.23)) for dx,dy in DOORS.values() if abs(x-dx)<.72),default=0)
-def shape_a(a,prev,r,i):
+def rejoin_feet(a, stock_root, start):
+ stock=bake({'root':stock_root},135,start)
+ for side,(lift,land,match) in REJOIN.items():
+  local=a['feet'][side]; original=stock[side]
+  goal=next(q[1:] for q in original if q[0]==match)
+  assert goal[2]==.074
+  landing=next(q[1:] for q in local if q[0]==land)
+  assert landing[2]==.074 and any(q[0]==lift and q[3]==.074 for q in local)
+  approach=[]
+  for t,x,y,z in local:
+   if t>land:break
+   f=max(0,min(1,(t-lift)/(land-lift)));f=f*f*(3-2*f)
+   approach.append([t,round(x+(goal[0]-landing[0])*f,5),
+                    round(y+(goal[1]-landing[1])*f,5),z])
+  a['feet'][side]=approach+[q for q in original if q[0]>max(land,match)]
+
+def shape_a(a,prev,r,i,stock_root):
  a['costume']=prev.get('costume','everyday') if r in (B,C,W) else None
  if a['costume'] is None:del a['costume']
- bake(a,135,{s:tuple(rr[-1][1:]) for s,rr in prev['feet'].items()})
+ start={s:tuple(rr[-1][1:]) for s,rr in prev['feet'].items()}
+ bake(a,135,start)
+ if r==C:rejoin_feet(a,stock_root,start)
  feet={}
  for s,v in a['feet'].items():
   feet[s]=[v[0]]+[[t,x,y,round(z+hground(x,y),6)] for t,x,y,z in v[1:]]
@@ -59,13 +86,14 @@ def shape_a(a,prev,r,i):
 def body(old):
  a={}
  for i,(r,prev) in enumerate(old.items()):
-  root=anglepath([tail(prev['root'])]+PATHS[r])
+  stock=anglepath([tail(prev['root'])]+PATHS[r]);root=stock
+  if r==C:root=[[t,*TRANSFER_ROOT.get(t,(x,y)),a] for t,x,y,a in stock]
   neck=[tail(prev['neck']),*META1.get(r,[(4,2,5-i,1),(13,8,-9+i,.5),(23,3,7,0),(30,14,-4,1),(38,6,-4,-1),(45,8,2-i,0)]),
    (49,10,7-i,1),(53,18,-8+i,0),(57,21,5-i,1),(61,14,5,0),(67,9,-8,1),(71,4,10-i,0),(76,8,3,-1),(83,6,11-i,0),(90,8,-6+i,1),
    (94,8,1-i,0),(100,7,-7+i,-1),(106,12,7,0),(111,10,-7,0),(116,13,9-i,0),(121,7,2,1),(127,11,4-i,0),(132,6,-2,0),(135,4,1-i,0)]
   spine=[tail(prev['spine']),(4,5,1,0),(16,4,2,0),(20,9,1,0),(25,4,-2,1),(33,8,1,0),(39,7,0,-1),(45,6,1,0),(49,7,-2,0),(55,9,1,1),(58,11,0,0),(60,5,-2,0),(72,3,3,1),(80,6,-3,0),(90,5,-1,0),(94,5,-3,0),(98,7,1,1),(108,5,0,0),(113,6,2,0),(119,8,-1,1),(130,4,1,0),(135,4,0,0)]
   drop=[(0,0),(13,-.023),(22,-.019),(44,-.027),(45,-.027),(49,-.021),(55,-.043),(59,-.036),(67,-.013),(73,-.018),(90,-.027),(95,-.023),(109,-.007),(120,-.028),(135,0)]
-  a[r]=stance(r,root,neck,spine,drop);shape_a(a[r],prev,r,i)
+  a[r]=stance(r,root,neck,spine,drop);shape_a(a[r],prev,r,i,stock)
  return a
 def dpt(a,r,t,u,v,z):
  x,y,yaw=at(a[r]['root'],t);px,py=spin(x,y,yaw,u,v);return(px,py,z+at(a[r]['elevation'],t)[0],yaw)
@@ -148,6 +176,8 @@ def score(a,old,p0):
    f=at([(0,0),(56,0),(58.4,1),(135,1)],t)[0]
    pg=tuple(x+(y-x)*f for x,y in zip(n,c))
    if t>56 and t<58.4:pg=(pg[0],pg[1],pg[2]+.019*sin(f*pi),pg[3],pg[4],n[5]+((c[5]-n[5]+180)%360-180)*f)
+   dx,dy,dz=at(HANDOFF_SHIFT,t)
+   pg=(pg[0]+dx,pg[1]+dy,pg[2]+dz,*pg[3:])
    j=at([(0,6),(15,11),(31,17),(45,15),(54,6),(63,-2),(72,14),(84,24),(90,19),(105,10),(114,7),(123,8),(130,20),(135,20)],t)[0]
    lp=carry(A,t,-.219,-.29,at([(0,1.11),(14,1.26),(24,1.33),(40,1.23),(50,1.14),(77,1.23),(90,1.24),(104,1.156),(117,1.15),(128,1.096),(135,1.096)],t)[0],j)
    x,y,_,rz=dpt(a,W,t,0,-.696,0)
