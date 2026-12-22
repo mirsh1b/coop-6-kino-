@@ -152,6 +152,10 @@ def build():
     b.reply(s,c4,.1,4.4)
     b.say(s,10.5,140,'asya','Со мной остался один. Не закрывай журнал.','both','radio',direction='Негромкое сообщение, бережно, без крика.')
     b.fx(s,9.64,33,when=off(anyof(F('lead.result','loss'),F('lead.result','wound'))))  # Small unoccupied frame lands on paper, after the last reply.
+    # Same visible cart/gutter as the opening, quieter from under the canopy.
+    # Bind this to the existing filmed S plan only, never to the still-unseen next result.
+    ordinary_rain=off(anyof(F('lead.result','loss'),F('lead.result','wound')))
+    b.fx(s,8,52,when=ordinary_rain)
     s['rules']=[rule(F('asya.cause','loss'),effect({'pump.asya':'loss','last.asya':'E09.L140'},[event('E09.A','loss','both','asya')],{'asya':'dead'})),rule(F('asya.cause','wound'),effect({'pump.asya':'wound'},[event('E09.A','rescue','both','asya')],{'asya':'wounded'})),rule(off(anyof(F('asya.cause','loss'),F('asya.cause','wound'))),effect({'pump.asya':'safe'},[event('E09.A','rescue','both','asya')]))]
     outs=[]
     for i,seat in enumerate(ROLES):

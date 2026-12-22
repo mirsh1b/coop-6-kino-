@@ -377,5 +377,13 @@
     "loop": false,
     "sha256": "73c6bf09dc771c28d91501a14083d3ac8d1db9cf7658cf4a283ae7d8e4af89f5",
     "url": "/assets/audio/73c6bf09dc771c28.ogg"
+  },
+  "FX.52": {
+    "bus": "ambience",
+    "description": "distant-zinc-cart-runoff-under-press-canopy",
+    "durationMs": 10000,
+    "loop": false,
+    "sha256": "9afe6e91973aaefa4be5a30e0eee81a9b04c42ea6e9191d0d4ded5da9816c0f3",
+    "url": "/assets/audio/9afe6e91973aaefa.ogg"
   }
 }

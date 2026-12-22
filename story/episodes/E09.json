@@ -5440,6 +5440,31 @@
               ]
             }
           }
+        },
+        {
+          "id": "E09.S05.F011",
+          "fxId": "FX.52",
+          "atMs": 8000,
+          "visibility": "both",
+          "bus": "ambience",
+          "when": {
+            "not": {
+              "any": [
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "loss"
+                  ]
+                },
+                {
+                  "eq": [
+                    "flag.lead.result",
+                    "wound"
+                  ]
+                }
+              ]
+            }
+          }
         }
       ],
       "outcomes": [
