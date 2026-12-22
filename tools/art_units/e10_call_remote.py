@@ -5,6 +5,7 @@ another home, an unavailable performer or the other seat's ward take.
 from pathlib import Path
 from math import sin,pi,hypot,sqrt,acos,degrees,atan2
 from e07_open_corridor import annex
+from e10_call_cable import continuous_azimuth
 from e10_call_handlers import ROOT,V,hold,spin,weight,rnd,freeze,rv,D,CAM,tr,load,write,MODELS,rig,bake,window,at,install,source_cast,clean,body,OBS,T
 
 WARD=V+'e10_call_ward_outpost.glb'
@@ -102,7 +103,7 @@ def ward_clip(who):
     hold(a,side,hand,[[0,.03],[8.2,.3],[9.3,.60],[43.2,.58],[43.7,.35],[44.25,.04],[D,.04]])
     props={PHONE:tr(*rnd(prop)),'ward_line_pulse':{'visible':[[0,0],[8,0],[8.10,1],[12.25,1],[40.6,1],[43.85,0],[D,0]]}}
     for name,rows in cord.items():
-        props[name]={'transform':rnd(rows),'visible':[[0,1],[D,1]]}
+        props[name]={'transform':rnd(continuous_azimuth(rows)),'visible':[[0,1],[D,1]]}
     if left:
         camera=[[0,.94,1.39,1.61,.20,-.11,1.36,33],[2.65,.907,1.392,1.605,.20,-.088,1.388,34],
                  [6.3,.865,1.381,1.598,.165,-.044,1.325,34],[9.3,.808,1.336,1.576,.125,.061,1.18,32],

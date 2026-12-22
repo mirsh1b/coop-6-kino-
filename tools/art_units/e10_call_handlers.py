@@ -3,6 +3,7 @@ The non-caller's previous handset performance is removed. Replacements retain th
 """
 from pathlib import Path
 from math import sin,pi,sqrt,hypot,acos,degrees,atan2
+from e10_call_cable import continuous_azimuth
 from e10_call_duty import ROOT,V,hold,spin,weight,rnd,freeze,rv,D,CAM,tr,load,write,MODELS,rig,bake,window,at,install,source_cast,clean
 T=sorted({i/4 for i in range(179)}|{.3,1.4,6.3,7.63,8.2,9.3,10.5,12,12.45,17.4,18.3,28.5,30,36.3,40.5,42.1,43.2,43.7,44.25,44.5})
 TRACKS={
@@ -57,7 +58,7 @@ def physical(pre,tag,caller,person):
   for i,(name,out)in enumerate(curves.items()):
    r=bent(i/16);s=bent((i+1)/16);dx,dy,dz=[yy-xx for xx,yy in zip(r,s)];mag=max(.001,sqrt(dx*dx+dy*dy+dz*dz));out.append([t,*r,degrees(acos(max(-1,min(1,dz/mag)))),0,degrees(atan2(dx,-dy)),mag+.0011])
  p['call_phone_receiver']=tr(*rnd(rec));
- for name,out in curves.items():p[name]={'transform':rnd(out),'visible':[[0,0],[8.7,0],[9,1],[43.4,1],[43.8,0],[D,0]]}
+ for name,out in curves.items():p[name]={'transform':rnd(continuous_azimuth(out)),'visible':[[0,0],[8.7,0],[9,1],[43.4,1],[43.8,0],[D,0]]}
  hold(a[active],side,hands,[[0,.03],[8.2,.3],[9.3,.60],[43.2,.58],[43.7,.35],[44.25,.04],[D,.04]])
  seat='denis'if tag=='d'else'vera';cam=[]
  for t in sorted({i/2 for i in range(90)}|{x[0]for x in CAM[tag]}|{12,30,36.3,44.5}):

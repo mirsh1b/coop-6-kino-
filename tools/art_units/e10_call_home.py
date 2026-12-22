@@ -9,6 +9,7 @@ from io import BytesIO
 import random
 from PIL import Image,ImageDraw,ImageFilter
 from e04_balance import bake
+from e10_call_cable import continuous_azimuth
 from e10_quiet_call import ROOT,V,recess,inject,hold,spin,weight,rnd,freeze
 from merge_unit import write as merge
 D=44.5
@@ -113,7 +114,7 @@ def rv(clip,tag):
    r=bent(i/16);s=bent((i+1)/16);dx,dy,dz=[yy-xx for xx,yy in zip(r,s)];magn=max(.001,sqrt(dx*dx+dy*dy+dz*dz))
    out.append([t,*r,degrees(acos(max(-1,min(1,dz/magn)))),0,degrees(atan2(dx,-dy)),magn+.0011])
  p['call_phone_receiver']=tr(*rnd(receiver))
- for name,out in curves.items():p[name]={'transform':rnd(out),'visible':[[0,0],[8.7,0],[9,1],[43.4,1],[43.8,0],[D,0]]}
+ for name,out in curves.items():p[name]={'transform':rnd(continuous_azimuth(out)),'visible':[[0,0],[8.7,0],[9,1],[43.4,1],[43.8,0],[D,0]]}
  p['call_phone_coil']['visible']=[[0,1],[8.7,1],[9,0],[43.4,0],[43.8,1],[D,1]]
  hold(a['denis'],'r',hands,[[0,.03],[8.2,.28],[9.3,.59],[43.2,.58],[43.7,.36],[44.25,.04],[D,.04]])
  seat='denis' if tag=='d' else 'vera';c=[]
