@@ -443,7 +443,8 @@ function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
 function paperAndProps(w,d,t,st){
  const o=w.n;
  // A measured last-shift take moves the actual printer leaf itself. E01's fallback handoff must not spawn a duplicate sheet.
- if(d.set==='office'&&d.setup==='return-printer'){w.paper.visible=false;return;}
+ const objectOnlyReturn=d.setup==='measured'&&d.cast?.length===0&&d.clipUrl&&/^E10\.PR\.HH[ABCD]$/.test(d.shotId);
+ if(d.set==='office'&&(d.setup==='return-printer'||objectOnlyReturn)){w.paper.visible=false;return;}
  if(o.bluecopy){o.bluecopy.o.visible=d.variant==='C';if(o.bluecopy.o.visible){const f=blueFrame(t);o.bluecopy.o.position.copy(f.origin);o.bluecopy.o.quaternion.copy(f.q).multiply(o.bluecopy.q);}}
  if(o.reel){const v=d.variant==='D'?H(t,8.35,12.95):0;o.reel.o.position.copy(o.reel.p).add(B(-.65*v,.04*v,0));o.reel.o.quaternion.setFromAxisAngle(B(0,1,0),-1.60*v).multiply(o.reel.q);if(o.reelhandle)o.reelhandle.o.position.copy(o.reelhandle.p).add(B(-.65*v,.04*v,0));}
  if(o.reelfill)o.reelfill.o.visible=d.variant!=='D';

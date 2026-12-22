@@ -132,7 +132,8 @@ def create(root=ROOT):
                     w.tube(n,'empty_chair_support',(x,1.701,.858),(x,1.68,.908),.012,8)
                 w.box(n,'empty_chair_support',(-.570,1.657,.904),(.254,.314,.014))
             mod=V+f'e10_return_printer_{kind.lower()}{e.lower()}.glb';w.emit(root/mod)
-            rows['E10.PR.'+kind+e]=dict(set='office',setup='return-printer',model=ROOM,
+            # Empty acting cast is legal only for an explicitly measured object insert.
+            rows['E10.PR.'+kind+e]=dict(set='office',setup='measured' if kind=='HH' else 'return-printer',model=ROOM,
                     cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in cast],dressing={'model':mod},clip=clip)
     register(root,rows)
 
