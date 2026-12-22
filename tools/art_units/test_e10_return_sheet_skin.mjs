@@ -10,7 +10,8 @@ const has=fs.readFileSync(path.join(root,'assets/visual/stage.mjs'),'utf8').incl
 if(has) s=s.replace('export {curve,footing,still,actorFrom,perform,dressVisible,B};','export {curve,footing,still,actorFrom,perform,dressVisible,B,refineReturnSheet};')
  .replace('B,attachDressing}','B,attachDressing,refineReturnSheet}')
  .replace('applyProps(ctx,c,t,T,B);frameCamera','applyProps(ctx,c,t,T,B);for(const g of c.props.get("sheet").edgePinch||[])refineReturnSheet(actors[g.actor],ctx.n.sheet.o,g.hand,g.x,t);frameCamera');
-const {setup,T}=await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));const h=await setup('E10.PR.MB'),leaf=h.obj('sheet'),sheet=leaf.children[0];
+const {setup,T}=await import('data:text/javascript;base64,'+Buffer.from(s).toString('base64'));const plan=process.argv.find(arg=>arg.startsWith('--plan='))?.slice(7)||'MB';
+assert(['MB','VD','DC','HDA'].includes(plan));const h=await setup('E10.PR.'+plan),leaf=h.obj('sheet'),sheet=leaf.children[0];
 sheet.geometry.computeBoundingBox();const {min,max}=sheet.geometry.boundingBox;
 const probes={},totals={};let samples=0;
 for(const [id,a]of Object.entries(h.actors)){let side=id==='denis'?'l':'r';probes[id]={};totals[id]={thumbMaxGap:0,indexMaxGap:0,maxIntoLeaf:0,bad:0,missing:0};for(const finger of ['thumb','index']){
