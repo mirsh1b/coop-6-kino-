@@ -8,6 +8,7 @@ from e02_street_reels import load,rig,hand,tr,write as dump
 from e04_balance import bake
 from e09_print_set import ROOT,V
 from e09_exit_props import bits,bridge
+from e09_threshold_lens import camera
 from merge_unit import write as merge
 PREV={'d':('15','01','09'),'v':('16','02','10')}
 LAMP0=(3.285,-.628,1.012);FRAME=(2.136,-1.682,.038);LEAF=(2.143,-2.729,.017)
@@ -76,22 +77,13 @@ def after(prior,oldProps):
  handlock(a['vera'],'l',V,[[0,.58],[7.81,.50],[10,.54]])
  handlock(a['older'],'l',O,[[0,0],[6.02,0],[7.48,.21],[8.91,.24],[10,0]])
  p['p09_exit_lamp']=tr(*L);return a,p
-def camera(role,prior,duration):
- s=prior['camera'][-1][1:];op=duration==8
- table={
- ('d',True):([(0,*s[:3]),(2.28,3.28,-2.29,1.552),(4.12,2.82,-1.80,1.49),(6.3,2.79,-1.73,1.543),(8,2.798,-1.72,1.550)],[(0,*s[3:]),(1.37,3.40,-1.69,1.36,31),(3.4,2.88,-1.21,1.31,34),(5.3,2.85,-1.31,1.33,36),(7.1,2.89,-1.03,1.47,31),(8,2.91,-.931,1.446,31)]),
- ('v',True):([(0,*s[:3]),(1.80,3.40,-.928,1.54),(3.54,2.99,-.92,1.55),(5.2,2.87,-.989,1.568),(8,2.864,-1.005,1.57)],[(0,*s[3:]),(1.9,3.22,-.684,1.20,28),(3.7,2.93,-1.31,1.32,28),(5.8,2.83,-1.45,1.28,29),(6.85,2.84,-1.5,1.342,29),(8,2.83,-1.5,1.352,29)]),
- ('d',False):([(0,*s[:3]),(1.47,2.906,-1.85,1.52),(3.5,2.93,-1.88,1.53),(6.21,2.975,-1.832,1.56),(10,2.97,-1.78,1.57)],[(0,*s[3:]),(1.64,2.139,-2.431,.538,28),(2.71,2.145,-2.628,.14,29),(4.07,2.79,-1.68,1.35,27),(6.45,2.79,-1.29,1.29,28),(8.29,2.76,-.88,1.36,27),(10,2.87,-.61,1.40,26)]),
- ('v',False):([(0,*s[:3]),(2.0,2.89,-.947,1.575),(4.0,3.09,-.832,1.59),(6.42,3.24,-.856,1.56),(8.78,3.32,-.835,1.584),(10,3.38,-.836,1.588)],[(0,*s[3:]),(1.51,2.65,-1.67,1.21,29),(3.37,2.86,-1.61,1.30,28),(6.38,2.745,-1.32,1.30,29),(7.67,2.86,-1.12,1.24,34),(8.99,2.87,-.85,1.355,29),(10,2.82,-.67,1.434,28)])}
- e,l=table[(role,op)]
- return [rnd([t,*f(e,t),*f(l,t)]) for t in sorted({i/4 for i in range(duration*4+1)}|{k[0] for k in e+l})]
 def pair(root,src,records,dur,a,p):
  out={};clips={}
  for role,(raw,view,num) in records.items():
   g={k:v for k,v in raw.items() if k not in ('performances','variantOnly','clip','portraits')}
   g['dressing']={'model':V+'e09_exit_'+role+'.glb'}
   name='E09.S05.P'+num;file=V+'clips/e09_exit_p'+num+'.json';physical={**{k:copy_end(v,dur) for k,v in view['props'].items()},**{k:v for k,v in p.items() if k.startswith('p09_exit_')}}
-  score=dict(version=1,clock='shot',baked=True,duration=dur,camera=camera(role,view,dur),actors=a,props=physical)
+  score=dict(version=1,clock='shot',baked=True,duration=dur,camera=camera(role,dur),actors=a,props=physical)
   dump(root/file,score);g['clip']=file;out[name]=g;clips[role]=score
  return out,clips
 def create(root=ROOT,src=None):
