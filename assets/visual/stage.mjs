@@ -231,14 +231,37 @@ function footing(path,p){
  return {pos,yaw,feet,travel:s,pelvis:.019*Math.sin((s/stride)*4*PI-.7)};
 }
 function still(x,y,yaw){return {pos:B(x,y,0),yaw,travel:0,pelvis:0};}
+// Two office turns at an existing stop, not a new walk or a root path.
+// The next stance owns its old exact marks. Bring each foot to it while
+// the opposite foot bears weight, with the original shot clock untouched.
+function plantedTurn(from,to,t,start,finish,feet){
+ const turn=H(t,start,finish),ag=from.yaw+Math.atan2(Math.sin(to.yaw-from.yaw),Math.cos(to.yaw-from.yaw))*turn;
+ const mark=(m,k)=>m.feet?.[k]||m.pos.clone().add(V(k==='l'?.139:-.139,.075,k==='l'?-.035:.035).applyAxisAngle(V(0,1,0),m.yaw));
+ const steps={};
+ for(const [k,lo,hi,lift] of feet){
+  const u=clamp((t-lo)/(hi-lo)),stride=u*u*(3-2*u);
+  const a=mark(from,k).lerp(mark(to,k),stride);a.y+=lift*Math.sin(Math.PI*u)**1.5;steps[k]=a;
+ }
+ return {pos:from.pos,yaw:ag,feet:steps,pelvis:mix(from.pelvis,to.pelvis,turn),
+  turnArm:mix(Math.sin(from.travel/.93*2*PI),Math.sin(to.travel/.93*2*PI),turn)};
+}
 function motion(role,set,setup,t,st,variant){
  if(set==='office'){
   if(setup==='exit'){
    if(role==='denis')return footing(paths.exitD,H(t,2.2,8.0));
-   if(role==='vera'){if(t<4.2)return footing(paths.exitV,H(t,.25,3.7));return footing(paths.passV,H(t,6.80,10.15));}
+   if(role==='vera'){
+    if(t<3.70)return footing(paths.exitV,H(t,.25,3.7));
+    if(t<4.76)return plantedTurn(footing(paths.exitV,1),footing(paths.passV,0),t,3.70,4.76,
+     [['r',3.71,4.04,.029],['l',4.08,4.70,.052]]);
+    return footing(paths.passV,H(t,6.80,10.15));
+   }
   }
   if(role==='denis'){
-    if(st<5.4&&setup==='printer')return footing(paths.entryD,H(st,.4,4.9));
+    if(setup==='printer'){
+     if(st<4.90)return footing(paths.entryD,H(st,.4,4.9));
+     if(st<5.84)return plantedTurn(footing(paths.entryD,1),still(-1.69,1.11,.12),st,4.90,5.84,
+      [['l',4.93,5.30,.036],['r',5.35,5.77,.048]]);
+    }
     return still(-1.69,1.11,.12);
   }
   if(role==='vera')return still(.30,2.35,-.63);
@@ -367,7 +390,7 @@ function perform(a,m,ctx,t,st,setup,variant){
   const baseline=frame(b['foot_'+s]);solve(b['thigh_'+s],b['calf_'+s],b['foot_'+s],to,local(sign*.16,.53,.45));
   b['foot_'+s].quaternion.copy(frame(b['foot_'+s].parent).invert().multiply(baseline));b['foot_'+s].updateWorldMatrix(true,true);
  }
- const gait=m.travel?Math.sin(m.travel/.93*2*PI):0;
+ const gait=m.turnArm??(m.travel?Math.sin(m.travel/.93*2*PI):0);
  for(let i=0;i<2;i++){
   const s=legNames[i],sign=i===0?1:-1;
   let target=local(sign*(role==='anton'?.245:.232),height*.465+.009*Math.sin(clock*.73+ph+i),.075+sign*.095*gait);
