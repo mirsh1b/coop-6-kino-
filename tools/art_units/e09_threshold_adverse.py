@@ -75,6 +75,29 @@ def performance(prior, inside, outcome):
         [(2.48, 9, 14, 0), (4.09, 16, 5, -2), (6.55, 14, -2, 2), (8.4, 5 if loss else 12, 6, 1), (10, 10, 1, 0)],
         [(1.8, 6, 0, 0), (3.8, 9, 1, 1), (6.0, 10, 2, 2), (8.2, 12, -3, 1), (10, 9, 0, 0)],
         [(2.3, -.057), (4.5, -.09), (7.9, -.11), (10, -.102)])
+    if not loss:
+        # The same two palms share one measured point on both cameras. After
+        # the seated person's fingers settle, the witness stays with them.
+        contact = [(0,3.04,-2.10,1.12),(2.8,3.043,-2.09,1.11),
+                   (4.38,3.043,-2.105,1.104),(5.4,3.071,-2.127,1.031),
+                   (6.65,3.087,-2.128,.994),(7.81,3.087,-2.116,1.019),(10,3.084,-2.116,1.016)]
+        for role,which,direction in ((inside,"r",-1),("older","l",1)):
+            pose = a[role]
+            initial = old[role].get("hands",{}).get(which)
+            initial_value = initial["keys"][-1][1:] if initial else (3.04,-2.10,1.12,0)
+            rows = [[0,*initial_value]]
+            grips = [[0,initial["grip"][-1][1] if initial else 0]]
+            for i in range(1,81):
+                t=i/8
+                w=f([(0,initial_value[-1]),(.65,0),(3.8,0),(5.95,1),(10,1)],t)[0]
+                x,y,z=f(contact,t)
+                x+=direction*.022
+                if t<.65:
+                    x,y,z=initial_value[:3]
+                rows.append([t,round(x,6),round(y,6),round(z,6),round(w,6)])
+                grips.append([t,round(.33*w,6)])
+            hand(pose,which,rows,grips)
+            pose["hands"][which]["pad"]="palm_locked"
     return a
 
 

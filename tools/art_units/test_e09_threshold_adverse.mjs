@@ -72,7 +72,7 @@ for(const inside of side){
   const point=new T.Vector3(),near=new T.Vector3();
   const camera=new T.PerspectiveCamera(54,16/9,.05,110),ww={scenery,actors,n:{}}, ray=new T.Raycaster();
   const holder=side[1-side.indexOf(inside)],light=scenery.getObjectByName('p09_exit_lamp');
-  const stats={frames:0,propertyChecks:0,cameraGapMin:Infinity,minDistance:Infinity,focusClear:[0,0],focusTried:[0,0],handContactMax:0,skinPoints:0,nearSkinMin:Infinity,blocked:{}};
+  const stats={frames:0,propertyChecks:0,cameraGapMin:Infinity,minDistance:Infinity,focusClear:[0,0],focusTried:[0,0],handContactMax:0,skinPoints:0,nearSkinMin:Infinity,maxAssistGap:0,assistVisible:0,blocked:{}};
   const visible=(p,to)=>{
    const ndc=p.clone().project(camera),eye=world(camera),direction=p.clone().sub(eye);
    if(ndc.z>1||ndc.z< -1||Math.abs(ndc.x)>.92||Math.abs(ndc.y)>.9||direction.length()<=camera.near)return ['frame',false];
@@ -90,6 +90,12 @@ for(const inside of side){
    applyProps(ww,c,t,T,B);frameCamera(camera,c,t,T,B);scene.updateMatrixWorld(true); camera.updateMatrixWorld(true);
    const p=world(actors[holder].bones.hand_l).lerp(world(actors[holder].bones.middle_01_l),.68);
    if(t>=1.55)stats.handContactMax=Math.max(stats.handContactMax,p.distanceTo(light.localToWorld(B(0,.002,.105))));
+   if(kind==='wound'&&t>=6){
+    const a=world(actors[inside].bones.hand_r).lerp(world(actors[inside].bones.middle_01_r),.68);
+    const b=world(actors.older.bones.hand_l).lerp(world(actors.older.bones.middle_01_l),.68);
+    stats.maxAssistGap=Math.max(stats.maxAssistGap,a.distanceTo(b));
+    stats.assistVisible+=Number(visible(a.clone().lerp(b,.5))[1]);
+   }
    for(const [a,b] of [['denis','vera'],['denis','older'],['vera','older']]){
     const p0=world(actors[a].group),p1=world(actors[b].group);p0.y=p1.y=0;stats.minDistance=Math.min(stats.minDistance,p0.distanceTo(p1));
    }
@@ -116,6 +122,7 @@ for(const inside of side){
    assert(stats.handContactMax<.035,'lantern follows palm, never a floating light');
    assert(stats.cameraGapMin>.40&&stats.skinPoints>10000&&stats.nearSkinMin>.27,'lens must stay away from actual head skin');
    assert(stats.minDistance>.36,'actor roots do not overlap');
+   if(kind==='wound')assert(stats.maxAssistGap<.09&&stats.assistVisible>=21,'both views show the assistance contact');
    assert(stats.focusClear.every((n,i)=>n>=Math.ceil(stats.focusTried[i]*.66)),'inspect optical focus failure '+JSON.stringify(stats));
   }
   roles.push(raw);
