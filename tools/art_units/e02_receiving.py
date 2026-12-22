@@ -4,7 +4,7 @@ same vehicle, load, riders and wheel orientation in its own local coordinate fra
 """
 import math
 from pathlib import Path
-from e02_street_reels import ROOT, MODELS, load, rows, rig, tr, hand, write
+from e02_street_reels import direct_free_arms, ROOT, MODELS, load, rows, rig, tr, hand, write
 from e04_balance import bake, vector
 from e04_reels import at, window
 from merge_unit import write as merge_unit
@@ -249,6 +249,7 @@ def make(root=ROOT):
         unit['shots'][sid]={'set':'courtyard','setup':'measured','model':V+'set06.glb','dressing':{'model':V+'e02_s03_'+place+'_'+seat[0]+'.glb'},
                       'cast':[{'role':n,'model':V+MODELS[n]+'.glb'} for n in acts],'clip':file}
         reels[file]={'version':1,'baked':True,'clock':'shot','duration':t1-t0,'camera':optics[sid]['camera'],'actors':window(acts,t0,t1),'props':window(gear,t0,t1)}
+    for name,film in reels.items():direct_free_arms(name,film)
     return unit,reels
 
 

@@ -11,6 +11,7 @@ from e02_street_blocking import block_approach
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/art'))
 from reel_helpers import MODELS
+from e02_free_arm_settles import directing as direct_free_arms
 def load(path):return json.loads(Path(path).read_text())
 def write(path,x,pretty=False):
  p=Path(path);p.parent.mkdir(parents=True,exist_ok=True)
@@ -121,6 +122,7 @@ def make(root=ROOT):
   own={n:v for n,v in props.items() if not (role=='denis' and n in ('street_red_echo','street_prints'))}
   out[path]={'version':1,'baked':True,'clock':'shot','duration':19,'camera':lenses[sid]['camera'],'actors':window(actors,start,end),'props':window(own,start,end)}
   if start==0:block_approach(out[path])
+  direct_free_arms(path,out[path])
  # Continue the initial pose in the two existing clips; no new entry or overwrite
  # in the old art/catalog.json. The attachment point is present even when off-camera.
  for n in (1,2):

@@ -4,6 +4,7 @@ This compiler does not create story or invent movement for absent people.
 """
 import json,math,struct,argparse,collections
 from pathlib import Path
+from e02_free_arm_settles import directing as direct_free_arms
 from reel_helpers import ROOT,CAT,DIR,MODELS,save
 def armconst(n):return {'denis':1.80,'vera':1.70,'adulta':1.69,'adultb':1.58,'portera':1.77,'porterb':1.75,'porterc':1.86,'porterd':1.65,'portere':1.72,'timur':1.83,'asya':1.68}.get(n,1.74)
 def fold(a):return (a+180)%360-180
@@ -146,7 +147,8 @@ def compile(ep,model,logical):
    actors[who].setdefault('hands',{})[side.lower()]=hand
   for shot in sh['shots']:
    lens=camera(shot,var);assert lens and lens.get('camera'),(shot,var,'lens');name='c'+shot.replace('.','').replace('E','e').replace('S','s').replace('P','p')+(var.lower() if var else '')+'.json'
-   clip={'version':1,'baked':True,'clock':'shot','duration':slen,'camera':lens['camera'],'actors':actors,'props':props};p=DIR/name;p.write_text(json.dumps(clip,separators=(',',':'),allow_nan=False)+'\n');fp='assets/visual/clips/'+name
+   clip={'version':1,'baked':True,'clock':'shot','duration':slen,'camera':lens['camera'],'actors':actors,'props':props}
+   direct_free_arms(name,clip);p=DIR/name;p.write_text(json.dumps(clip,separators=(',',':'),allow_nan=False)+'\n');fp='assets/visual/clips/'+name
    cast=[dict(role=r,model='assets/visual/'+MODELS[r]+'.glb',lite='assets/visual/lod/'+MODELS[r]+'.glb') for r in actors];entry=dict(set=logical,setup='measured',model='assets/visual/'+model+'.glb',lite='assets/visual/lod/'+model+'.glb',cast=cast)
    if var:
     record=cat['shots'].setdefault(shot,{**entry,'variantOnly':True,'performances':{}});record.setdefault('performances',{})[var]={'clip':fp}
