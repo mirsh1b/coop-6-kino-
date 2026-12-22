@@ -25,9 +25,9 @@ async function clean(file){
  return (await new GLTFLoader().parseAsync(modelCache.get(file),'')).scene;
 }
 const B=(x,y,z)=>new T.Vector3(x,z,-y),w=o=>o.getWorldPosition(new T.Vector3());
-const nums=process.argv.slice(3).map(Number),stats=[];
+const nums=process.argv.slice(3).filter(a=>a!=='--wound').map(Number),stats=[];
 for(const n of nums) for(const inside of ['denis','vera']){
- const role=inside==='vera'?'denis':'vera',g=unit['E09.S06.P'+String(n).padStart(2,'0')],raw=J(g.lossLampReturn[inside]),cl=readClip(raw,curve);
+ const role=inside==='vera'?'denis':'vera',g=unit['E09.S06.P'+String(n).padStart(2,'0')],raw=J(g[process.argv.includes('--wound')?'woundLampReturn':'lossLampReturn'][inside]),cl=readClip(raw,curve);
  const scene=new T.Scene(),rm=await clean(g.model);attachDressing(rm,await clean(g.dressing.model));scene.add(rm);
  const a=actorFrom(await clean(g.cast.find(x=>x.role===role).model),role,new T.Texture());dressVisible(a,'elite');scene.add(a.group);
  const lamp=rm.getObjectByName('p09_exit_lamp'),dock=rm.getObjectByName('portable_lamp_dock'),wr={scenery:rm,n:{},actors:{[role]:a}},cam=new T.PerspectiveCamera(42,16/9,.06,110);
