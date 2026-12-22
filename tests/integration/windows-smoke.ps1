@@ -34,6 +34,16 @@ foreach ($pass in 0..1) {
     if (-not $live) { throw 'Embedded runtime/launcher failed to open the lobby' }
     $output = Join-Path $clean 'technical'
     $params = @('tests/integration/duo.py','--origin',$base,'--build',$Revision,'--mode','first','--native-diagnostics','--indices',"$pass","$pass",'--output',$output,'--load-timeout','170','--scene-timeout','170')
+    if ($mode -eq 'smoke-warp') {
+      # The physical Windows GUI test still has the same production clock, barriers and timeout.
+      # WARP is the built-in Microsoft CPU renderer, not player hardware or a game option.
+      $params += @('--width','960','--height','540')
+      $env:P52_QA_WINDOWS_WARP='1'
+      if ($pass -eq 0) {
+        & (Join-Path $game 'runtime/python.exe') -B tests/integration/extracted_routes.py $game $Revision
+        if ($LASTEXITCODE -ne 0) { throw 'Packaged runtime accelerated route failure' }
+      }
+    }
     if ($mode -eq 'smoke-viewport') {
       $params += @('--width','960','--height','540')
       Write-Output 'Diagnostic viewport 960x540; same production High mode, same clocks and real inputs. Not shipping-performance evidence.'
@@ -53,6 +63,7 @@ foreach ($pass in 0..1) {
       Write-Output ("pass={0} seatPair={1} phaseA={2} phaseB={3} runtimeErrors={4} outcome={5}" -f $pass,$r.twoIndependentSeats,$r.lastState.denis.phase,$r.lastState.vera.phase,$r.runtimeErrors.Count,$r.outcomeCode)
     }
     if ($r) {
+      if ($mode -eq 'smoke-warp') { Write-Output ("WARP requested; actual WebGL adapter: {0}" -f ($r.adapter | ConvertTo-Json -Compress)) }
       Write-Output ("independentStatic={0}" -f ($r.hostLiveness | ConvertTo-Json -Compress -Depth 4))
       foreach ($seat in @('denis','vera')) {
         $tail=$r.lastState.$seat

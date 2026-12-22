@@ -95,6 +95,8 @@ async def run(a):
   try:
    for seat in SEATS:
     args=['--disable-dev-shm-usage','--enable-unsafe-swiftshader','--disable-backgrounding-occluded-windows','--disable-renderer-backgrounding']
+    if os.name=='nt' and os.environ.get('P52_QA_WINDOWS_WARP')=='1':
+     args+=['--use-gl=angle','--use-angle=d3d11-warp','--ignore-gpu-blocklist']
     if getattr(a,'isolated_contexts',False) and browsers:b=browsers[0]
     else:
      b=await pw.chromium.launch(headless=True,executable_path=a.browser,args=args);browsers.append(b)
@@ -215,6 +217,10 @@ async def run(a):
      recordings[seat]=summary(await p.evaluate('window.__qaf.d'))
      raw=await p.evaluate("({health:window.p52PollHealth?.(),geometry:{...document.querySelector('#stage')?.dataset},windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)})")
      report.setdefault('engine',{})[seat]=engine_report(raw)
+     if os.name=='nt' and os.environ.get('P52_QA_WINDOWS_WARP')=='1':
+      # Known categories only, never export a browser fingerprint.
+      backend=await p.evaluate('''() => {const g=document.querySelector('#stage')?.getContext('webgl2');const e=g?.getExtension('WEBGL_debug_renderer_info');const s=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';return /Basic Render Driver|WARP/i.test(s)?'Microsoft WARP':/SwiftShader/i.test(s)?'SwiftShader':'other or unavailable'}''')
+      report.setdefault('adapter',{})[seat]=backend
      if not host_watch:report.setdefault('pollLiveness',{})[seat]=sanitized_poll_health(raw.get('health'))
     except Exception:pass
    if host_watch:

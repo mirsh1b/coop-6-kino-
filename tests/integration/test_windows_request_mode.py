@@ -13,6 +13,13 @@ class Dispatch(unittest.TestCase):
   self.assertEqual(mode('smoke-contexts-r9-11 | reduced duplicate renderer service'),'smoke-contexts')
   with self.assertRaises(ValueError):mode('smoke-contexts-r9-12')
   script=(D/'windows-smoke.ps1').read_text();self.assertIn("if ($mode -eq 'smoke-contexts')",script);self.assertEqual(script.count("'--isolated-contexts'"),1)
+ def test_named_warp_smoke_keeps_independent_processes_and_original_real_decision(self):
+  self.assertEqual(mode('smoke-warp-r10 | QA-only'), 'smoke-warp')
+  with self.assertRaises(ValueError):mode('smoke-warp-r11')
+  ps=(D/'windows-smoke.ps1').read_text()
+  self.assertIn('extracted_routes.py $game $Revision',ps)
+  self.assertIn('throw "Windows clean pair $pass failed"',ps)
+  self.assertIn("'--use-angle=d3d11-warp'",(D/'duo.py').read_text())
  def test_unknown_pair_marker_does_not_run_the_unrelated_harness(self):
   for f in ('','pair-diagnostic-v3','pair-diagnostic-v2oops','pair-diagnostic','pair-diagnostic-v03'):
    with self.assertRaises(ValueError):mode(f)
