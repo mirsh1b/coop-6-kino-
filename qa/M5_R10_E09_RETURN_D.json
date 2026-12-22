@@ -1,0 +1,158 @@
+{
+  "build": "71bd4212523d1197d4fd1c41c735bcd4f175de87",
+  "resolution": [
+    960,
+    540
+  ],
+  "actualRate": 1,
+  "targetedReview": {
+    "scene": "E09.S06",
+    "leftOnBoth": true,
+    "fullRun": false
+  },
+  "twoIndependentSeats": true,
+  "runtimeErrors": [],
+  "recipe": "d",
+  "film": {
+    "wallSeconds": 45.34,
+    "phaseWallSeconds": {
+      "playing": 34.42,
+      "hold": 10.92
+    },
+    "endedOnBoth": false,
+    "chapters": [
+      "E09"
+    ],
+    "cutIds": [
+      "E09.S06"
+    ],
+    "declaredFilmSeconds": 32.0,
+    "decisions": {},
+    "route": [],
+    "unseenRequestedKeys": [],
+    "artisticApproval": false,
+    "choiceSource": "scripted normal inputs, no added discussion time"
+  },
+  "artisticApproval": false,
+  "method": "Signal anchors are not editorial listening. Optical stamps are approximate; reviewer saw selection only.",
+  "seats": {
+    "denis": {
+      "captureChunks": 82,
+      "reportedMissingChunks": 0,
+      "maxFrameClaimMs": 32000,
+      "realGameMixSha256": "d81cae9feed698dba1899e60612282f74d82031f6fa2bd70c3477c7d4a3f1eb3",
+      "peak": [
+        0.63496,
+        0.63496
+      ],
+      "samplesAboveFullScale": [
+        0,
+        0
+      ],
+      "alignment": {
+        "matchedFrames": 50,
+        "p50AudioOffsetS": 0.088,
+        "videoClockSpanMs": 371,
+        "clockQuality": "inspect capture jitter",
+        "durationS": 71.84,
+        "file": "game-area-with-sound.mkv"
+      },
+      "voice": {
+        "E09.L141": {
+          "confirmedBySequence": true,
+          "strongAnchors": 15,
+          "availableAnchors": 15,
+          "maxCorr": 0.9995
+        },
+        "E09.L145": {
+          "confirmedBySequence": true,
+          "strongAnchors": 15,
+          "availableAnchors": 15,
+          "maxCorr": 0.9995
+        },
+        "E09.L155": {
+          "confirmedBySequence": false,
+          "strongAnchors": 2,
+          "availableAnchors": 14,
+          "maxCorr": 0.6626
+        }
+      },
+      "independentVisualReviewer": "M2",
+      "reviewedGameMs": [
+        142,
+        1185,
+        3248,
+        4405,
+        6479,
+        8411,
+        9761,
+        14250,
+        18116,
+        21483,
+        22849,
+        27166,
+        30966
+      ],
+      "visibleBlockers": "0–1 с крупно ноги; 8,4–18,1 с спина перекрывает кадр. Кисть видна к 27,166 с"
+    },
+    "vera": {
+      "captureChunks": 88,
+      "reportedMissingChunks": 0,
+      "maxFrameClaimMs": 0,
+      "realGameMixSha256": "221662c0eb0d97e4c9ba2ad2d5139193902ddb497f2616a6d189ee9df56304d1",
+      "peak": [
+        0.63798,
+        0.63798
+      ],
+      "samplesAboveFullScale": [
+        0,
+        0
+      ],
+      "alignment": {
+        "matchedFrames": 47,
+        "p50AudioOffsetS": 0.172,
+        "videoClockSpanMs": 274,
+        "clockQuality": "inspect capture jitter",
+        "durationS": 71.48,
+        "file": "game-area-with-sound.mkv"
+      },
+      "voice": {
+        "E09.L141": {
+          "confirmedBySequence": true,
+          "strongAnchors": 15,
+          "availableAnchors": 15,
+          "maxCorr": 0.9964
+        },
+        "E09.L145": {
+          "confirmedBySequence": true,
+          "strongAnchors": 15,
+          "availableAnchors": 15,
+          "maxCorr": 0.9994
+        },
+        "E09.L155": {
+          "confirmedBySequence": true,
+          "strongAnchors": 14,
+          "availableAnchors": 14,
+          "maxCorr": 0.9987
+        }
+      },
+      "independentVisualReviewer": "U",
+      "reviewedGameMs": [
+        85,
+        1069,
+        3382,
+        4082,
+        6446,
+        8998,
+        9746,
+        13921,
+        18198,
+        21432,
+        23132,
+        27115,
+        31032
+      ],
+      "visibleBlockers": "8,998 с наложение лиц; 9,746 с пустые окна; от 21,4 с лицо перекрыто пультом и сплошной фон"
+    }
+  }
+}
