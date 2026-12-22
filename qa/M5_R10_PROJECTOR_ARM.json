@@ -1,0 +1,22 @@
+{
+  "physicalSamples": 774,
+  "minForearmAxisToFaceCentreM": 0.33632,
+  "maxNormalisedBeamRadiusSquared": 0.4863,
+  "peakPalmHeightM": 1.66,
+  "maxJoinShiftM": 0.01532,
+  "baselineForearmInsideOwnFaceMm": 79.18,
+  "archivalVariants": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "twoProjectedSeats": 2,
+  "deformedShellValues": 114,
+  "candidatesAfter": [
+    [],
+    []
+  ],
+  "nextAttribution": "Later original, unaltered torso candidates at 20.25 s are not solved by this opening correction.",
+  "artisticApproval": false
+}
