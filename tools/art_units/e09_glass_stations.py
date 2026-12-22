@@ -9,6 +9,7 @@ from pathlib import Path
 
 from e02_street_reels import load, write
 from e04_balance import bake
+from e09_reverse_entry_camera import clear_entry_lens
 from merge_unit import write as merge
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -140,6 +141,8 @@ def reverse_bookends(root, catalog):
             k[1] += w*(.035 if viewing_role == 'denis' else -.032)
             k[3] += w*(-.026 if viewing_role == 'denis' else .032)
             k[7] += w*(.75 if viewing_role == 'denis' else .50)
+        if n == 4:
+            clip["camera"] = clear_entry_lens(clip["camera"])
         target = path(n)
         out[name(n)] = station(row, target, 'IV', 'denis' if n % 2 else None)
         write(root / target, clip)
