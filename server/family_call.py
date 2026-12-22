@@ -50,5 +50,9 @@ def choose(base,shot,world):
   if row['model']!=f'assets/visual/e10_family_{kin}.glb' or row['clip']!=f'assets/visual/clips/e10_family_{kin}_{n:02}.json' or row['cast']:raise StoryError('invalid family insert')
  else:
   tag=wanted.replace('/','_')
-  if row['model']!='assets/visual/e10_competition_hall.glb' or row['clip']!=f'assets/visual/clips/e10_call_{tag}_{n:02}.json' or row.get('dressing')!={'model':'assets/visual/e10_call_duty_neutral.glb'}:raise StoryError('invalid duty performance')
+  view='denis' if n in (1,5) else 'vera'
+  own_ward=wanted==f'room/remote/{view}/{view}'
+  expected_model='assets/visual/e10_call_ward_outpost.glb' if own_ward else 'assets/visual/e10_competition_hall.glb'
+  expected_dressing=None if own_ward else {'model':'assets/visual/e10_call_duty_neutral.glb'}
+  if row['model']!=expected_model or row['clip']!=f'assets/visual/clips/e10_call_{tag}_{n:02}.json' or row.get('dressing')!=expected_dressing:raise StoryError('invalid duty performance')
  return row
