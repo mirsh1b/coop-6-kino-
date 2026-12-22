@@ -4,6 +4,7 @@ Never place digits, recipient names, a call recording or a choice on a shared as
 from pathlib import Path
 from math import hypot,sin,cos,pi,radians
 import json,struct
+from e10_cap_side import reblock as reblock_cap
 from e02_street_reels import MODELS,rig,tr,write as dump,load
 from e04_balance import bake
 from e04_reels import at,window
@@ -214,7 +215,7 @@ def make(root=ROOT,base=None,use_outgoing=False):
   a=enact(prior);p=score(a,prior);c=lens(a,p,tag,prior)
   for no,b,e in [('01',0,13),('05',13,27)] if tag=='d' else [('02',0,13),('06',13,27)]:
    clip=V+'clips/ce10s03p'+no+'.json'
-   dump(root/clip,dict(version=1,clock='shot',baked=True,duration=e-b,camera=window(c,b,e),actors=window(a,b,e),props=window(p,b,e)))
+   dump(root/clip,reblock_cap(dict(version=1,clock='shot',baked=True,duration=e-b,camera=window(c,b,e),actors=window(a,b,e),props=window(p,b,e)),b))
    cast=[dict(role=r,model=V+MODELS[r]+'.glb',**({'when':{'eq':['state.'+r,'healthy']}} if r in ('denis','vera','asya','lida','marina','gleb') else {})) for r in a]
    grants['E10.S03.P'+no]=dict(set=(ref or {}).get('set','contest_hall'),setup='measured',model=(ref or {}).get('model',V+'e10_competition_hall.glb'),dressing={'model':detail},cast=cast,clip=clip)
  merge(root,'E10',dict(schema=1,shots=grants),grants,replace=True)
