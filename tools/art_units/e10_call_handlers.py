@@ -18,6 +18,17 @@ def body(old,keys,on,offset):
 def physical(pre,tag,caller,person):
  a,p,_=rv(pre,tag);a,p=clean(a,p,pre);active='major'if caller=='staff'else caller;side='l'if active=='vera'else'r';offset={'denis':0,'vera':1,'timur':-1,'asya':2,'lida':1,'major':-2}[person]
  for n in ('denis','vera','major'):a[n]=body(pre['actors'][n],TRACKS[n]if n==active else OBS[n],n==active,offset if n==active else 0)
+ if caller=='staff':
+  # Participants already shown on the duty-room margins keep their own marks,
+  # regardless of which seat they now control. Timur joins from the open aisle;
+  # never copy Vera's track onto him while she is still physically present.
+  t=rig([(0,3.10,4.24,102),(1.6,3.28,4.38,104),(3.3,3.43,4.54,104),
+         (6.4,3.49,4.59,97),(11.8,3.50,4.61,91),(30,3.50,4.62,91),
+         (36.3,3.49,4.62,94),(42.4,3.47,4.61,98),(D,3.44,4.58,101)],
+         [(0,2,6,0),(1.4,7,9,0),(5,5,-4,0),(12,4,0,0),(30,4,5,0),(D,5,7,0)],
+         [(0,3,0,0),(1.4,7,1,0),(5,4,0,0),(12,5,0,0),(D,4,0,0)])
+  bake(t,D);a['timur']=t
+
  tray=pre['props']['call_phone_receiver']['transform'][-1][1:];base=pre['props']['call_phone_base']['transform'][-1][1:];rec=[];hands=[];curves={f'call_cable_{i}':[]for i in range(16)}
  for t in T:
   x,y,yaw=at(a[active]['root'],t);px,py=spin(x,y,yaw,.170 if side=='l'else-.180,-.046);lift=weight([(0,0),(8.2,0),(9.3,.09),(10.5,.57),(12,.95),(12.45,1),(40.5,1),(42.1,.64),(43.2,.115),(43.7,0),(D,0)],t);ex,ey,ez=[u+(v-u)*lift for u,v in zip(tray[:3],(px,py,1.49+offset*.006))];rx=-3+13*lift;rz=6+(-58 if side=='l'else 59)*lift;rec.append([t,ex,ey,ez,rx,0,rz]);hx,hy=spin(ex,ey,rz,-.019,.025);hd=weight([(0,0),(7.63,0),(8.2,.46),(9.3,1),(43.2,1),(43.7,.78),(44.25,0),(D,0)],t);hands.append([t,hx,hy,ez-.004,hd]);cx,cy=spin(ex,ey,rz,.108,.004);ax,ay,az=base[0]+.12,base[1]+.045,base[2]+.025

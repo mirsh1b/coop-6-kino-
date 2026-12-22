@@ -41,9 +41,9 @@ def source_cast(a,caller,person):
   if other:
    real[sub]=deepcopy(a[caller if sub==person else other]);owner=caller if sub==person else other
   else:
-   # Both seat tracks can be occupied by an eligible successor; when both originally alive this is unused.
-   # The two original leads cannot both die. Place each successor by the still-open line instead of on an empty family seat.
-   real[sub]=deepcopy(a['vera']);owner=None
+   # In a staff-led line, preserve each relief actor's existing physical spot.
+   # Their stable model role is also used by the original decision/audio cue.
+   real[sub]=deepcopy(a[sub]);owner=None
   when=cond('actor.'+owner,sub)if owner else {'any':[cond('actor.denis',sub),cond('actor.vera',sub)]};rows.append({'role':sub,'model':V+MODELS[sub]+'.glb','when':{'all':[when,cond('state.'+sub,'healthy')]}})
   if sub in ('asya','lida'):
    bg='support_'+sub;real[bg]=deepcopy(a[sub]);rows.append({'role':bg,'model':V+MODELS[sub]+'.glb','when':{'all':[cond('state.'+sub,'healthy'),{'not':cond('actor.denis',sub)},{'not':cond('actor.vera',sub)}]}})
