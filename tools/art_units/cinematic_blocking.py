@@ -128,16 +128,16 @@ def short_crossing(actor,role,original):
     return start,finish,result,swings
 
 
-def local_step(actor,role,limit=7.1):
+def local_step(actor,role,limit=7.1,*,begin=None,short_aisle=True,latched_arms=False):
     """Individualize swing and release, preserving every physical stance mark."""
     p=ROLES[role];root=actor['root'];original=actor.get('feet')
     if not original or actor.get('elevation') or actor.get('tableau') or actor.get('freezeAt') is not None:
         return None
-    t0=root[0][0]
-    distance=sum(hypot(a[1]-b[1],a[2]-b[2]) for a,b in zip(root,root[1:]) if b[0]<=limit)
+    t0=root[0][0] if begin is None else begin
+    distance=sum(hypot(a[1]-b[1],a[2]-b[2]) for a,b in zip(root,root[1:]) if a[0]>=t0-.08 and b[0]<=limit+.25)
     if distance<.38:return None
-    crossing=short_crossing(actor,role,original)
-    swings=profile_swings(original,limit)
+    crossing=short_crossing(actor,role,original) if short_aisle else None
+    swings=[x for x in profile_swings(original,limit) if x[0]>=t0]
     if crossing:swings=[x for x in swings if x[1]<crossing[0] or x[0]>crossing[1]]
     if not swings and not crossing:return None
     adjusted=[]
@@ -169,6 +169,7 @@ def local_step(actor,role,limit=7.1):
             arr.extend(r)
             if now>=start:arr.append([start,*sample_linear(data,start)])
             if then<=end:arr.append([end,*sample_linear(data,end)])
+        if begin is not None:arr.append([t0,*sample_linear(data,t0)])
         arr.append([limit,*sample_linear(data,limit)])
         # Keep the authored first key even when the first landing was delayed.
         ends={r[0]:r for r in arr}
@@ -184,12 +185,13 @@ def local_step(actor,role,limit=7.1):
     for side in ['l','r']:
         if side in actor.get('hands',{}):continue
         rows=[]
-        for i in range(ceil((limit-t0)*20)+1):
-            t=min(limit,t0+i/20);active=next((x for x in adjusted if x[3]<=t<=x[4]),None)
+        rate=20 if begin is None else min(20,180/(limit-t0))
+        for i in range(ceil((limit-t0)*rate)+1):
+            t=min(limit,t0+i/rate);active=next((x for x in adjusted if x[3]<=t<=x[4]),None)
             phase=sin(pi*(t-active[3])/(active[4]-active[3])) if active else 0
             s=1 if side=='l'else-1;r=(-1 if active and active[2]==side else 1)*phase
             fade=ease(clamp((t-t0)/.34))*ease(clamp((limit-t)/.41))
-            rows.append([round(x,6)for x in (t,s*(.232+p.arm_x*.72*phase),-(.075+p.arm_y*r),p.height*.495+p.arm_z*phase,fade*phase*.85)])
+            rows.append([round(x,6)for x in (t,s*(.232+p.arm_x*.72*phase),-(.075+p.arm_y*r),p.height*.495+p.arm_z*phase,fade*(.96 if latched_arms else phase*.85))])
         assert len(rows)<=192
         actor.setdefault('hands',{})[side]={'space':'local','keys':rows}
     return adjusted

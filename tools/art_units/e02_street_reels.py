@@ -7,6 +7,7 @@ from pathlib import Path
 from copy import deepcopy
 from e04_balance import bake,vector
 from e04_reels import window,at
+from e02_street_blocking import block_approach
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools/art'))
 from reel_helpers import MODELS
@@ -119,6 +120,7 @@ def make(root=ROOT):
   chapter['shots'][sid]={'set':'courtyard','setup':'measured','model':visual+'set06.glb','dressing':{'model':visual+'e02_street_'+seat+'.glb'},'cast':cast,'clip':path}
   own={n:v for n,v in props.items() if not (role=='denis' and n in ('street_red_echo','street_prints'))}
   out[path]={'version':1,'baked':True,'clock':'shot','duration':19,'camera':lenses[sid]['camera'],'actors':window(actors,start,end),'props':window(own,start,end)}
+  if start==0:block_approach(out[path])
  # Continue the initial pose in the two existing clips; no new entry or overwrite
  # in the old art/catalog.json. The attachment point is present even when off-camera.
  for n in (1,2):
