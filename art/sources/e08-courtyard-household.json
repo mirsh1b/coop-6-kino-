@@ -1,0 +1,15 @@
+{
+  "source": "original project models and procedurally woven PBR textile maps; no external media",
+  "coordinateSystem": "Blender, metres",
+  "applies": "public E08 side galleries only; no role-specific documents",
+  "materials": "base color, tangent normal and packed roughness of two-warp linen, woven tea checks and folded utility cloth",
+  "model": "assets/visual/e08_night_court.glb",
+  "build": "tools/art_units/e08_inhabited_galleries.py",
+  "regression": "tools/art_units/test_e08_side_interiors.mjs",
+  "newNodes": [
+    "court_west_airer",
+    "court_east_linen",
+    "court_east_planted_sill"
+  ],
+  "limits": "static shared furniture behind authentic glazing; existing cast, performances, light grants, lamps and windows unchanged"
+}

@@ -204,6 +204,8 @@ def build_static(root=ROOT):
   mounted=Path(name)/'mounted.glb';fit(base,mounted);base.write_bytes(mounted.read_bytes())
  from e08_canopy_return import fit as mount_canopy_return
  mount_canopy_return(base,base)
+ from e08_inhabited_galleries import fit as furnish_side_galleries
+ furnish_side_galleries(base,base)
  for tag in 'dvx':
   path=Path(root)/V/('e08_court_reels_'+tag+'.glb');rolling(tag).emit(path);inject(path,True)
 if __name__=='__main__':build_static()
