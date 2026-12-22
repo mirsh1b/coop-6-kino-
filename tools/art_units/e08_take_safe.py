@@ -161,6 +161,9 @@ def lampkit(root):
  g['nodes'].append(dict(name='night_hand_lamp_emitter',translation=game((0,-.099,0)),rotation=[0,1,0,0],extensions={'KHR_lights_punctual':{'light':0}}))
  g['extensionsUsed']=['KHR_lights_punctual'];g['extensions']={'KHR_lights_punctual':{'lights':lights}}
  j=align(js(g),b' ');path.write_bytes(struct.pack('<III',0x46546c67,2,20+len(j)+len(b))+struct.pack('<II',len(j),0x4e4f534a)+j+b)
+ from e08_plaque_support import fit as mount_west_plaque
+ mount_west_plaque(path,path)
+
 def score(a,old,p0):
  times=sorted({j*.30 for j in range(451)}|{0,26,45,50,53,54,55,56,56.9,57.6,58.4,59.1,60,90,109,127,135})
  p={};page={};lamp={};chair={};wheels={q:{} for q in ('fl','fr','rl','rr')};handsN=[];handsC=[];handsA=[];handsW={s:[] for s in 'lr'}
