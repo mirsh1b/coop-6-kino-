@@ -11,7 +11,10 @@ class District(unittest.TestCase):
    root=Path(name);stock=root/'stock.glb';candidate=root/'extended.glb';far=root/'district.glb'
    surface().emit(stock);inject(stock,False)
    notes=build(stock,candidate,far)
-   assert candidate.read_bytes()==(ROOT/ASSET).read_bytes()
+   from e08_gate_mount import fit
+   final=root/"mounted.glb";mounted=fit(candidate,final)
+   assert final.read_bytes()==(ROOT/ASSET).read_bytes()
+   assert 200<mounted["triangles"]<600 and mounted["extraDraws"]==2
    assert verify(stock.read_bytes(),candidate.read_bytes())==notes
    assert 3000<notes['newPrimitiveTriangles']<5500
    g,_=info(far.read_bytes());assert not g.get('extensions') and len(g['nodes'])>=12
