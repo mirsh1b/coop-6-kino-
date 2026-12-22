@@ -7,6 +7,7 @@ from math import sin,cos,pi,radians,degrees,atan2,hypot
 from copy import deepcopy
 import argparse,json
 from e04_reels import at
+from e05_transfer_arm import support_card
 from e04_score import rows,hand
 from e04_balance import bake
 from e04_final_tracks import xform
@@ -124,6 +125,7 @@ def opening():
  lock(v,'l','transfer_card_blank',(-.072,.038,-.003),3.98,19)
  for side,dx,dy in [('l',-.12,.099),('r',-.134,-.072)]:lock(a,side,'transfer_board',(dx,dy,.009),8.2,17.02)
  for x in pe.values():bake(x,19)
+ support_card(v, 1)
  return pe,p
 def cameras():
  return [rows((0,2.57,.96,1.79,3.15,-.17,1.49,40),(1.25,2.54,.92,1.71,3.20,-.26,1.43,43),(3.56,2.48,.57,1.51,3.24,-.55,1.11,41),(5.81,2.46,.11,1.28,3.22,-.72,.979,40),(7.15,2.40,-.12,1.38,3.23,-.75,1.04,37),(8.56,2.39,-.08,1.46,3.29,-.50,1.11,35),(10.70,2.48,.00,1.55,3.44,-.003,1.19,35),(12.34,2.70,.20,1.62,3.68,.42,1.22,37),(14,3.10,.28,1.68,3.99,.60,1.22,43),(15.18,3.40,.33,1.63,4.22,.61,1.23,43),(16.47,3.49,.37,1.58,4.31,.616,1.154,43),(17.44,3.40,.52,1.70,4.11,.75,1.23,39),(19,2.99,.68,1.73,3.95,.62,1.37,37)),
