@@ -66,6 +66,10 @@ def shape(root=ROOT):
     meta+=b' '*(-len(meta)%4)
     head=pack('<III',0x46546c67,2,len(meta)+len(buf)+28)
     (root/ROOM).write_bytes(head+pack('<II',len(meta),0x4e4f534a)+meta+pack('<II',len(buf),0x004e4942)+buf)
+    # Keep the authored E01/E10 architecture identical without changing the
+    # pinned stock source or swapping any ending-specific props.
+    from office_enclosure import extend_return
+    extend_return(root/ROOM,root)
     return total
 
 
