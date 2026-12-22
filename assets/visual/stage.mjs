@@ -523,6 +523,7 @@ export async function createStage(canvas){
  const actorAsset=x=>asset(x.modelUrl,x.modelKey);
  if(!worlds.has(key)){
   const promise=Promise.all([asset(setURL,setKey),d.dressing?actorAsset(d.dressing):null,...d.cast.map(actorAsset)]).then(([sc,dress,...objs])=>{
+    if(closed)throw Error('Постановка закрыта.');
     const outside=!isInteriorSet(d.set);if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
     const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress);
     renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
