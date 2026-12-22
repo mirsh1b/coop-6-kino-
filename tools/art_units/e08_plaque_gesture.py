@@ -17,13 +17,15 @@ def fit(root=BASE):
   # problematic early close-up there is no phone: do not use a handset grip.
   if part=='1':
    for k in keys:
-    if k[0]==45:k[4]=.08
+    if k[0]==45:k[3:5]=[1.235,.55]
    for k in g:
     if k[0]==45:k[1]=0.
   else:
-   weights={45:.08,50:.12,55:.24,61:.14,69:.22,75:.24,81:.45}
+   weights={45:.55,50:.46,55:.44,61:.37,69:.32,75:.24,81:.45}
+   heights={45:1.235,50:1.262,55:1.247,61:1.181}
    for k in keys:
     if k[0] in weights:k[4]=weights[k[0]]
+    if k[0] in heights:k[3]=heights[k[0]]
    for k in g:
     if k[0]<65:k[1]=0.
     elif k[0] in (69,75,81):k[1]={69:.025,75:.035,81:.11}[k[0]]
