@@ -1,0 +1,812 @@
+{
+  "inspectedBuild": "021a214b46daeeb7cf867218e4f37284e993da90",
+  "scope": "Accelerated two real HTTP clients, independent court of outcomes, temporary saves. 17 official plus supplementary QA route books and opening overrides, in both editions. Not every combinatorial history, not visual, not audible, not Windows hardware.",
+  "mode": "injected monotonic cinema clock; decisions without a voluntary wait",
+  "completed": 86,
+  "officialCompleted": 34,
+  "runtimeSceneIds": 70,
+  "endingFamilies": 4,
+  "totals": {
+    "perspectives": 10234,
+    "decisions": 3446,
+    "resumeChecks": 1058,
+    "wireDropsAtReassignment": 20,
+    "shippingCheckpointReopens": 20,
+    "stagedCreditCardsChecked": 688,
+    "confirmedCleanNewCampaign": 86,
+    "missingProjectedLines": 0,
+    "missingOrMalformedAudioPrefixes": 0
+  },
+  "officialTotals": {
+    "perspectives": 4046,
+    "decisions": 1364,
+    "resumeChecks": 420,
+    "wireDropsAtReassignment": 8,
+    "shippingCheckpointReopens": 8,
+    "stagedCreditCardsChecked": 272,
+    "confirmedCleanNewCampaign": 34,
+    "missingProjectedLines": 0,
+    "missingOrMalformedAudioPrefixes": 0
+  },
+  "cinemaMilliseconds": {
+    "standard": 2400000,
+    "archive": 2700000
+  },
+  "rows": [
+    {
+      "recipe": "a",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "a",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "c",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "c",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "d",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "d",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "h1",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "h1",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "h2",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "h2",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "h3",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "h3",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k1a",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k1a",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k1b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k1b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k2a",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 41,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k2a",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 41,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k2b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 41,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k2b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 41,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k3a",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k3a",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k3b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k3b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k4a",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k4a",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k4b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k4b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k5a",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k5a",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k5b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "k5b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "m2e09wd",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "m2e09wd",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "m2e09wv",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "m2e09wv",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "opening-b",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "opening-b",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "opening-c",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "opening-c",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "opening-d",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "opening-d",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "ownkv",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "ownkv",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r2b2",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r2b2",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prf",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prf",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prhd",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prhd",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prhh",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prhh",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prhv",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prhv",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prp",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prp",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prx",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r7prx",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8calld1",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8calld1",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8calld2",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8calld2",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8calld3",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8calld3",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callrd",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callrd",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callrr",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callrr",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callrv",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callrv",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callstaff",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callstaff",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callv3",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "r8callv3",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "returnva",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "returnva",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "returnvt",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "returnvt",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "s6res",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "s6res",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "w701",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 13,
+      "decisions": 41,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "w701",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 13,
+      "decisions": 41,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "w702",
+      "edition": "archive",
+      "visited": 62,
+      "twoSeatEntrances": 124,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    },
+    {
+      "recipe": "w702",
+      "edition": "standard",
+      "visited": 57,
+      "twoSeatEntrances": 114,
+      "resumeChecks": 12,
+      "decisions": 40,
+      "confirmedTerminalRestart": true
+    }
+  ],
+  "artisticAcceptance": 0
+}
