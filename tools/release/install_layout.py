@@ -7,7 +7,7 @@ GAME_FILES = frozenset({
     'server/seat_projection.py',
     'client/index.html', 'client/app.mjs', 'client/ui.css', 'client/icon.svg',
     'assets/visual/stage.mjs', 'assets/visual/vendor/three.mjs',
-    'assets/visual/stage_space.mjs', 'assets/visual/stage_lighting.mjs',
+    'assets/visual/stage_space.mjs', 'assets/visual/stage_lighting.mjs', 'assets/visual/stage_paths.mjs',
     'story/campaign.json', 'story/cast.json', 'story/ranks.json',
     'audio/catalog.json', 'audio/foley.json', 'art/catalog.json',
 })
