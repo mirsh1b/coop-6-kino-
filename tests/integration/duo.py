@@ -45,7 +45,7 @@ async def run(a):
   from native_liveness import HostHeartbeat,ResponseLag
   host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
- receipt_runs={};receipt_journals={}
+ receipt_runs={};receipt_journals={};request_handlers=[]
  if a.capture:
   # Offline QA metadata only. Never retain the URL or any grant/token.
   import sys
@@ -128,7 +128,9 @@ async def run(a):
      loader=spec_from_file_location('p52_review_stream',ROOT/'tools/qa/reviewer_stream.py');mod=module_from_spec(loader);loader.loader.exec_module(mod)
      review_tasks.append(asyncio.create_task(mod.follow(a.output,seat,review_closed)))
     p=await c.new_page();pages.append(p)
-    p.on('request',lambda r,s=seat:outgoing(r,s));p.on('response',lambda r,s=seat:task(observe(r,s)))
+    on_request=lambda r,s=seat:outgoing(r,s)
+    p.on('request',on_request);request_handlers.append((p,on_request))
+    p.on('response',lambda r,s=seat:task(observe(r,s)))
     p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
     await p.goto(origin,wait_until='domcontentloaded')
     if not checkpoint:
@@ -214,6 +216,8 @@ async def run(a):
     except Exception:pass
    if host_watch:
     host_watch.__exit__(None,None,None);report['hostLiveness']=host_watch.result();report['callbackLag']={k:v.result() for k,v in reaction_lag.items()}
+   # Close observations before sealing journals; the second context can still poll while the first closes.
+   for page,callback in request_handlers:page.remove_listener('request',callback)
    if tasks:await asyncio.gather(*list(tasks),return_exceptions=True)
    for seat,ledger in receipt_runs.items():
     receipt_journals[seat].close()

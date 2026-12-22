@@ -6,7 +6,7 @@ from server.campaign import Campaign
 from server.media import MediaAccess
 from story.tests.test_e07_receipt_review import route
 class Glass(unittest.TestCase):
- def test_a_and_private_radio_unchanged(self):
+ def test_a_current_camera_and_private_radio_unchanged(self):
   c=Campaign.from_disk(ROOT);s='E09.S04';w,t=route(c,s);self.assertEqual(t,2358000)
   for who,indices,code in [('denis',(1,5,15),'Q018'),('vera',(2,6,16),'Q019')]:
    med=MediaAccess(ROOT/'assets');med.begin(who,(s,who));p=c.project(s,who,w,{},lambda p:med.issue(who,p),lambda p:med.cache_key(who,p))
@@ -14,7 +14,8 @@ class Glass(unittest.TestCase):
    qs=[x for x in p['cues']if x['atMs']==23800];self.assertEqual([(x['id'].rsplit('.',1)[1],x['bus'])for x in qs],[(code,'radio')])
    for x,n,var in zip(p['shots'],indices,('ID','A','ID')):
     self.assertEqual(x['id'],f'E09.S04.P{n:02}');self.assertEqual(x['variant'],var);v=x['visual']
-    for url,name in [(v['clipUrl'],f'e09_glass_p{n:02}.json'),(v['dressing']['modelUrl'],f'e09_glass_relief_{who[0]}.glb')]:
+    clip_name='e09_glass_open_d.json' if n==1 else f'e09_glass_p{n:02}.json'
+    for url,name in [(v['clipUrl'],clip_name),(v['dressing']['modelUrl'],f'e09_glass_relief_{who[0]}.glb')]:
      ticket=url.rsplit('/',1)[1];self.assertEqual(med.resolve(who,ticket).name,name);self.assertIsNone(med.resolve('vera'if who=='denis'else 'denis',ticket))
  def test_source_pose_and_issued_portrait(self):
   idx=json.loads((ROOT/'art/units/E09.json').read_bytes())['shots']

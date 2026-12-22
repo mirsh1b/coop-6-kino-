@@ -12,6 +12,13 @@ class Inventory(unittest.TestCase):
   s={'id':'E07.S01.P30','kind':'stage','visibility':'both','variant':'A'};u={'model':'assets/room.glb','cast':[{'model':'assets/person.glb'}],'clip':'assets/real.json','variantOnly':True,'performances':{'A':{}}};files={'assets/room.glb','assets/person.glb','assets/real.json'}
   def count(variant,paths):return scan({'E07.S01':{'shots':[{**s,'variant':variant}]}},{s['id']:u},paths)['totals']['highStageGrants']
   self.assertEqual(count('A',files),1);self.assertEqual(count('B',files),0);self.assertEqual(count('A',files-{'assets/real.json'}),0)
+ def test_only_measured_explicitly_empty_cast_with_clip_matches_retail_ticket(self):
+  shot={'id':'E10.PR.HHA','kind':'stage','visibility':'both'}
+  scenes={'E10.S07':{'shots':[shot]}}; files={'assets/set.glb','assets/clip.json'}
+  base={'model':'assets/set.glb','cast':[],'setup':'measured','clip':'assets/clip.json'}
+  def count(asset,paths=files):return scan(scenes,{shot['id']:asset},paths)['totals']['highStageGrants']
+  self.assertEqual(count(base),1);self.assertEqual(count({**base,'setup':'return-printer'}),0)
+  self.assertEqual(count(base,files-{'assets/clip.json'}),0);self.assertEqual(count({**base,'cast':None}),0)
  def test_dangling_dressing_does_not_count_or_imply_screening(self):
   s={'id':'E02.S01.P01','kind':'stage','visibility':'both'};u={'model':'assets/s.glb','cast':[{'model':'assets/a.glb'}],'dressing':{'model':'assets/d.glb'}};result=scan({'E02.S01':{'shots':[s]}},{s['id']:u},{'assets/s.glb','assets/a.glb'});self.assertEqual(result['totals']['highStageGrants'],0);self.assertEqual(result['newSignedReviews'],0)
 if __name__=='__main__':unittest.main()
