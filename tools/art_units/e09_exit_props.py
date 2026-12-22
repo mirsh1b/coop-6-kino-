@@ -45,7 +45,7 @@ def bridge(base,extra,out):
   for p in m['primitives']:
    p['material']+=offset['materials'];p['indices']+=offset['accessors'];p['attributes']={k:x+offset['accessors'] for k,x in p['attributes'].items()}
  ext='KHR_lights_punctual';lights=a.setdefault('extensions',{}).setdefault(ext,{}).setdefault('lights',[]);i=len(lights)
- lights.append({'type':'point','name':'small warm civil lantern','color':[1.,.86,.64],'range':1.68,'intensity':2.8})
+ lights.append({'type':'spot','spot':{'innerConeAngle':.46,'outerConeAngle':.93},'name':'small warm civil lantern','color':[1.,.86,.64],'range':1.68,'intensity':2.8})
  if ext not in a.setdefault('extensionsUsed',[]):a['extensionsUsed'].append(ext)
  for n in b['nodes']:
   n['mesh']+=offset['meshes']

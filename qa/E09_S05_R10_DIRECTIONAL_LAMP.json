@@ -1,0 +1,19 @@
+{
+  "comparison": "Matched 960x540 native buffers on corrected optics and actual workshop depth; 12 before + 12 after, both seats and layouts. The single warm point source was emitting backwards through its solid case; the existing lens now has a forward cone. No actor, map/material, camera, beam position, intensity or global light changed.",
+  "scene": "E09.S05",
+  "nativeReview": "Faces and cloth no longer wash out white across the nearby performer. At 2.4 s, the luminous lamp glow is still visible without precluding the face. Does not fix the separately confirmed error at the chair.",
+  "sampledGlare": "95th percentile luma across projected nearby head ellipse at 2.4 s (not an exact skin segmentation): P02/Vera 223.52 -> 170.48; P03/Denis 207.50 -> 167.77 on 0–255 sRGB weighted luma.",
+  "unchangedGeometryBinary": [
+    [
+      "d",
+      687928,
+      "074477dddbcff4d0ebcdeb02d274814ec2a4b746dedf8183d41be93106302f1c"
+    ],
+    [
+      "v",
+      698284,
+      "a4ed799b971ad1a0b2fc4021e833c3471f61fd6dff70002da745cf8bba2ae553"
+    ]
+  ],
+  "acceptance": false
+}
