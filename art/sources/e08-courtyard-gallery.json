@@ -1,0 +1,17 @@
+{
+  "purpose": "Offline E08 courtyard PBR surface rebuild, original geometry",
+  "uses": [
+    "art/sources/e02-street-asphalt.json",
+    "art/sources/office-surfaces.json"
+  ],
+  "license": "CC0-1.0",
+  "sourceModel": "assets/visual/e02_s03_street_d.glb",
+  "packedJPEG_SHA256": {
+    "asphalt_02_damp_albedo": "de14524caeb955290460a17b29aa59fd7c54695635bc0eb8a5badc139ea6ca6d",
+    "asphalt_02_aggregate_normal": "55fdcbbc4ae98ce8c5578ae6f495028a0df7521aeac93f904c56c0ecf6e86afd",
+    "asphalt_02_damp_roughness": "e27ab9f95e8633e7164c11761888f4ba2cc9552e1b48e1c0e87df3edfe55ede2",
+    "yard_painted_plaster_wall-normal": "7f54c1c0ff137baf3232d518be502ad35756d0587f631d2e5217cd883d83c829",
+    "yard_plaster-albedo": "52035a1a25d0bde16c88d4d9c0cb56cff930d561ad204536bd167932de4ad563",
+    "yard_painted_plaster_wall-rough": "0fa7ac5b80b2ea5d3713f22924dd87e5bf18916e1a9e08adab9302e8d795d10b"
+  }
+}

@@ -51,16 +51,23 @@ def surface():
   Q('night_white_track','paint',(x,y,.009),(x+.455,y+.004,.009),(x+.442,y+.067,.009),(x-.012,y+.064,.009))
  n='night_shell'
  # Wide matte surfaces with separate deep recesses and actual door jambs, not an image pasted on flat wall.
- B(n,'stucco',(-7.23,1.69,1.8),(.18,8.35,3.6));B(n,'brick',(7.23,1.84,1.44),(.18,8.22,2.88))
+ # Retain site perimeter, but cut real windows through the former solid
+ # near elevations, where the programme's two worn cameras actually pan.
+ from e08_gallery import materials,section,door
+ materials(m)
+ section(m,(0,1,-1,0),-2.485,5.865,7.14,3.60,(1.93,4.96,1.05,2.39),'stucco',.18)
+ section(m,(0,1,1,0),-2.270,5.950,7.14,2.88,(2.27,5.29,1.10,2.38),'brick',.18)
  for lo,hi in [(-7.3,-3.88),(-2.39,2.53),(4.03,7.3)]:
-  B(n,'stucco',((lo+hi)/2,5.947,1.27),(hi-lo,.27,2.54))
-  B(n,'footwall',((lo+hi)/2,5.777,.43),(hi-lo,.15,.86))
+  if lo==-2.39:
+   B(n,'stucco',((lo+hi)/2,5.947,1.27),(hi-lo,.27,2.54))
+   B(n,'footwall',((lo+hi)/2,5.777,.43),(hi-lo,.15,.86))
+  else:
+   section(m,(1,0,0,1),lo,hi,5.812,2.54,(lo+.27,hi-.37,1.04,2.23),'stucco',.27)
  B(n,'stucco',(0,5.95,3.95),(14.6,.27,2.82))
  for z in [2.54,4.63,5.26]:B(n,'trim',(0,5.777,z),(14.6,.19,.082))
  for k,(dx,dy) in DOORS.items():
   side='night_entry_'+k
-  B(side,'steel',(dx,6.47,1.08),(1.54,.085,2.37))
-  B(side,'glass',(dx,6.413,1.69),(1.23,.015,.63))
+  door(m,dx)
   for x in [-.76,.76]:
    B(side,'trim',(dx+x,5.78,1.25),(.13,.41,2.50))
    B(side,'brick',(dx+x,6.10,1.125),(.12,.67,2.25))
@@ -182,10 +189,19 @@ def inject(path,windows):
  g['extensionsUsed']=['KHR_lights_punctual'];g['extensions']={'KHR_lights_punctual':{'lights':lights}}
  j=align(js(g),b' ');path.write_bytes(struct.pack('<III',0x46546c67,2,20+len(j)+len(tail))+struct.pack('<II',len(j),0x4e4f534a)+j+tail)
 
+ # The two glass gates and open galleries are only in the static real courtyard.
+ if not windows:
+  from e08_gallery import pack
+  pack(path)
+
 def build_static(root=ROOT):
  base=Path(root)/V/'e08_night_court.glb';surface().emit(base);inject(base,False)
  from e08_courtyard_backing import build as finish_outer_district
  finish_outer_district(base,base)
+ from e08_gate_mount import fit
+ from tempfile import TemporaryDirectory
+ with TemporaryDirectory(prefix='p52-e08-mount-') as name:
+  mounted=Path(name)/'mounted.glb';fit(base,mounted);base.write_bytes(mounted.read_bytes())
  for tag in 'dvx':
   path=Path(root)/V/('e08_court_reels_'+tag+'.glb');rolling(tag).emit(path);inject(path,True)
 if __name__=='__main__':build_static()

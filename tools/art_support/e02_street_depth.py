@@ -300,5 +300,7 @@ def append_depth(path,source):
 
 
 if __name__=='__main__':
+    from e02_transit_finish import finish
     for seat in ('d','v'):
-        append_depth(ROOT/f'assets/visual/e02_s03_street_{seat}.glb',Path(os.environ['PATROL_ASPHALT_SOURCE']))
+        path=ROOT/f'assets/visual/e02_s03_street_{seat}.glb'
+        append_depth(path,Path(os.environ['PATROL_ASPHALT_SOURCE']));finish(path)

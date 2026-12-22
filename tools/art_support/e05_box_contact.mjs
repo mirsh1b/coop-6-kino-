@@ -78,7 +78,7 @@ for(const sid of ['E05.S06.P01','E05.S06.P02']){
  const body=sc.getObjectByName('return_box'),lid=sc.getObjectByName('box_lid');
  const tableMesh=[];sc.getObjectByName('table').traverse(o=>{if(o.isMesh)tableMesh.push(o);});
  sc.updateMatrixWorld(true);for(const mesh of tableMesh)tableRange.union(new T.Box3().setFromObject(mesh,true));
- const summary={samples:0,insideHandMm:{l:0,r:0},handWorstAt:{},deskWorstAt:null,insideSleeveMm:{l:0,r:0},closestStartMm:{},heldGapMm:{l:0,r:0},deskIntersectionMm:0,carryFootErrorMm:0,footAfterCarryMm:0,peakLiftMm:0,startLiftMm:null,landingLiftMm:null,releaseGapMm:{},boxFramedSamples:0};
+ const summary={samples:0,insideHandMm:{l:0,r:0},handWorstAt:{},deskWorstAt:null,insideSleeveMm:{l:0,r:0},closestStartMm:{},heldGapMm:{l:0,r:0},deskIntersectionMm:0,carryFootErrorMm:0,footAfterCarryMm:0,peakLiftMm:0,startLiftMm:null,landingLiftMm:null,releaseGapMm:{},boxFramedSamples:0,minVisibleHandPct:{l:100,r:100},gripSightSamples:0,carryLimits:null};
  for(const t of [...new Set([0,.16,.55,1.095,1.16,1.42,2.60,3.12,3.72,4.1,...Array.from({length:494},(_,i)=>i/120)])].sort((a,b)=>a-b)){
   const m=block(clip,'hall_lev',t,stage.footing,stage.still);stage.perform(rig,m,{},t,t,spec.setup,null);
   // Match renderer matrix update: SkinnedMesh bindMatrixInverse must be current.
@@ -97,7 +97,17 @@ for(const sid of ['E05.S06.P01','E05.S06.P02']){
   if(t===0)summary.startLiftMm=lift;
   if(t===1.16)summary.landingLiftMm=lift;
   assert.ok(lift>=-1,'carton beneath table surface');
-  const near={l:Infinity,r:Infinity};
+  const near={l:Infinity,r:Infinity},exposed={l:0,r:0},probe=sid.endsWith('P01')&&t<=1.42;
+  const ray=new T.Ray(),hit=new T.Vector3(),screenPoint=new T.Vector3();
+  if(probe){
+   summary.gripSightSamples++;
+   const limits=summary.carryLimits||={lowestCarton:1,widestCarton:0,highestCrownProxy:-1};
+   const ext=boxRange.clone().union(lidRange);
+   for(const x of [ext.min.x,ext.max.x])for(const y of [ext.min.y,ext.max.y])for(const z of [ext.min.z,ext.max.z]){
+    const p=screenPoint.set(x,y,z).project(camera);limits.lowestCarton=Math.min(limits.lowestCarton,p.y);limits.widestCarton=Math.max(limits.widestCarton,Math.abs(p.x));
+   }
+   const crown=rig.bones.head.getWorldPosition(screenPoint);crown.y+=.22;limits.highestCrownProxy=Math.max(limits.highestCrownProxy,crown.project(camera).y);
+  }
   for(const {mesh,side} of meshes){if(!mesh.visible)continue;mesh.skeleton.update();
    for(const s of ['l','r'])for(const kind of ['hand','sleeve'])for(const i of side[s][kind]){
     mesh.getVertexPosition(i,q).applyMatrix4(mesh.matrixWorld);
@@ -106,12 +116,22 @@ for(const sid of ['E05.S06.P01','E05.S06.P02']){
     if(mm(depth)>summary[key][s]){summary[key][s]=mm(depth);if(kind==='hand')summary.handWorstAt[s]=t;}
     if(kind==='hand'){
      near[s]=Math.min(near[s],-depth);
+     if(probe){
+      screenPoint.copy(q).project(camera);
+      if(Math.abs(screenPoint.x)<=1&&Math.abs(screenPoint.y)<=1&&Math.abs(screenPoint.z)<=1){
+       ray.origin.copy(camera.position);ray.direction.copy(q).sub(ray.origin).normalize();
+       const distance=q.distanceTo(ray.origin);
+       // Conservative: the sealed box and lid are opaque, including their near surfaces.
+       if(![boxRange,lidRange].some(ext=>ray.intersectBox(ext,hit)&&hit.distanceTo(ray.origin)<distance-.0015))exposed[s]++;
+      }
+     }
      const tableDepth=mm(-Math.max(tableRange.min.x-q.x,q.x-tableRange.max.x,tableRange.min.z-q.z,q.z-tableRange.max.z,(tableRange.max.y-.066)-q.y,q.y-tableRange.max.y));
      if(tableDepth>summary.deskIntersectionMm){summary.deskIntersectionMm=tableDepth;summary.deskWorstAt=t;}
     }
    }
   }
   for(const s of ['l','r']){
+   if(probe)summary.minVisibleHandPct[s]=Math.min(summary.minVisibleHandPct[s],Math.round(1000*exposed[s]/eligible(s))/10);
    if(t===0)summary.closestStartMm[s]=mm(near[s]);
    if(t<=1.42)summary.heldGapMm[s]=Math.max(summary.heldGapMm[s],mm(near[s]));
    if(t===2.60)summary.releaseGapMm[s]=mm(near[s]);
@@ -129,6 +149,10 @@ for(const [id,q] of Object.entries(report.views)){
  assert.ok(Math.abs(q.startLiftMm)<=1&&q.peakLiftMm>=75&&q.peakLiftMm<=100&&Math.abs(q.landingLiftMm)<=1,id+' pickup/land misses the desk');
  assert.ok(q.deskIntersectionMm<=2,id+' hand enters desktop');
  assert.ok(q.carryFootErrorMm<=10,id+' feet leave planted targets during the pickup');
+ if(id.endsWith('P01')){
+  assert.ok(q.carryLimits.lowestCarton>-.95 && q.carryLimits.widestCarton<.95 && q.carryLimits.highestCrownProxy<.95,id+' crop clips the landing or the crown proxy');
+  assert.ok(q.gripSightSamples>=165 && Object.values(q.minVisibleHandPct).every(x=>x>=23),id+' carton hides a whole hand during the pickup');
+ }
  if(id.endsWith('P01'))assert.ok(q.boxFramedSamples>.9*q.samples,id+' move leaves the opening lens');
 }
 

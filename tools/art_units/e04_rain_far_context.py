@@ -62,6 +62,9 @@ def make():
         m.quad(ground,'damp',(x-w,y-d,-.014),(x+w-.21,y-d*.75,-.014),(x+w,y+d,-.014),(x-w+.36,y+d*.64,-.014))
 
     def block(node,x,y,w,d,h,finish,k):
+        if k in (0,2,5):
+            from e04_rain_bays import block_with_reveals
+            return block_with_reveals(m,node,x,y,w,d,h,finish,k)
         B(node,finish,(x,y,h/2),(w,d,h));B(node,'joint',(x,y,.39),(w+.11,d+.12,.78))
         B(node,'tar',(x,y,h+.12),(w+.26,d+.25,.25));B(node,'metal',(x+w*.21,y+d*.16,h+.51),(w*.24,d*.26,.78))
         floors=max(2,int(h/2.57));columns=max(2,int(w/2.66));sides=max(2,int(d/2.78));depth=y-d/2-.011
@@ -97,6 +100,8 @@ def make():
         m.tube(o,'metal',(x,y,4.54),(x,y-.71,4.67),.038,8)
         B(o,'glass',(x,y-.74,4.64),(.32,.43,.102))
         B(o,'curb',(x,y,.14),(.21,.21,.28))
+    from e04_rain_bays import add
+    add(m)
     return m
 
 
@@ -116,5 +121,7 @@ if __name__=='__main__':
     import argparse
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--root',type=Path,default=ROOT)
     g=p.add_mutually_exclusive_group();g.add_argument('--mount',action='store_true');g.add_argument('--mount-only',action='store_true');a=p.parse_args()
-    if not a.mount_only:make().emit(a.root/ASSET)
+    if not a.mount_only:
+        from e04_rain_bays import pack
+        make().emit(a.root/ASSET);pack(a.root/ASSET,a.root)
     if a.mount or a.mount_only:mount_rows(a.root)

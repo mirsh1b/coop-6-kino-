@@ -1,0 +1,11 @@
+{
+  "scope": "E04.S01 / six original shots only",
+  "file": "assets/visual/e04_s01_rain_context.glb",
+  "geometry": "Original dimensioned storefront, gallery, fenestrated background blocks, receiver and rain drainage by Patrol 52 contributors; no third-party building scan.",
+  "surface_reuse": [
+    {"source_manifest": "art/sources/e02-street-asphalt.json", "use": "Pinned Poly Haven CC0 asphalt: previously distributed albedo, OpenGL normal and packed damp roughness; the same 3 m scale on the near road. Lower normal strength for water."},
+    {"source_manifest": "art/SOURCES.md", "use": "Already distributed CC0 painted plaster wall colour, OpenGL normal and roughness from set01, derived tiles carried in the existing E02 dressing."}
+  ],
+  "new_textile": "Original deterministic periodic twill colour, woven height-derived normal and roughness. No external image.",
+  "build": "python3 -B tools/art_units/e04_rain_far_context.py --root ."
+}

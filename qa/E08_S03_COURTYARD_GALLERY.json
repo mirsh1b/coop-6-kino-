@@ -1,0 +1,168 @@
+{
+  "scene": "E08.S03",
+  "base": "29b990f9d5fa78d54384af6ce38c09f9f8f1ca34",
+  "scope": "Public continuous courtyard shared by 22 shot IDs. No new stories, grants, people, archival clues, active prop states, or gameplay camera tracks. Not an acceptance record.",
+  "asset": "assets/visual/e08_night_court.glb",
+  "priorSha256": "05c6aaef859edcc422e41ab7d39f34fcfa76d0e8ea50891e7830b99e030cdc7f",
+  "resultSha256": "b2ef91e1c4482f79c4135da3249a52290197df5399a449c3c38d50592b5f7fb9",
+  "beforeBytes": 1166548,
+  "afterBytes": 2583884,
+  "courtTrianglesBeforeAfter": [
+    10614,
+    21430
+  ],
+  "originalMeshGroupVertexIndexNormalsUvIdentical": {
+    "count": 23,
+    "outOf": 27,
+    "except": [
+      "night_ground (asphalt UV scale only)",
+      "night_shell",
+      "night_entry_west",
+      "night_entry_east"
+    ]
+  },
+  "existingPointLightDefinitionsUnchanged": true,
+  "meshedDepthBaseline": {
+    "sideWallsAndNorthOuterBays": "unbroken solid slabs",
+    "entranceDoor": "solid full steel panel behind opaque decorative plate"
+  },
+  "retest": {
+    "glassAndRear": [
+      {
+        "glassM": 1.125,
+        "opaqueM": 3.73,
+        "surface": "court_gallery_room"
+      },
+      {
+        "glassM": 1.125,
+        "opaqueM": 3.757,
+        "surface": "court_gallery_room"
+      },
+      {
+        "glassM": 1.243,
+        "opaqueM": 3.658,
+        "surface": "court_gallery_room"
+      },
+      {
+        "glassM": 1.243,
+        "opaqueM": 3.685,
+        "surface": "court_gallery_room"
+      },
+      {
+        "glassM": 0.271,
+        "opaqueM": 2.597,
+        "surface": "court_entry_corridor"
+      },
+      {
+        "glassM": 0.271,
+        "opaqueM": 2.667,
+        "surface": "court_entry_corridor"
+      }
+    ],
+    "verifiedPbr": 6,
+    "consumerShotIds": 22,
+    "distinctPerformanceClips": 70,
+    "authoredCameraKeys": 9195,
+    "validInnerLandmarks": 9188,
+    "newlyBlocked": 0
+  },
+  "materialMapSources": "art/sources/e08-courtyard-gallery.json",
+  "staticEvidence": "Native High at 800x450, linux Chromium software WebGL. Separate host-issued, role-scoped exact-time replay, not an accelerated A/V run. Controls proof only for the specified cameras/times.",
+  "matchingNativeFrames": [
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "sceneMs": 280,
+      "beforePngSha256": "dea74a5c05175f9b005d0e1ef6754c2467df1d8f69fcc33498ae77061255e927",
+      "afterPngSha256": "b03b6f0caf89f545a2f4ce47479325dbef7b87b46ccfa44cb8b5b9ea7bde7271"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "sceneMs": 12300,
+      "beforePngSha256": "7216f9d5199392d9b2f9c3e7ee94ef5a92b293cdfe2f2974f2d61e63e8fd8d0c",
+      "afterPngSha256": "079dda564c7efb85d7aa45eb8bdf318a43f0799f69d1a558458d9d2a11e4a7de"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "sceneMs": 24600,
+      "beforePngSha256": "22b97c1e0ba4477a1a64ceae0338ce32d1fb216e031f6454b4e749d45558f389",
+      "afterPngSha256": "96e87ef701d03638cb515577423293029d1f59f92df7adf400ed2ff58cfdf071"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "sceneMs": 37600,
+      "beforePngSha256": "a12f6dbcd757a6d7293210effb058420cfb8d39d15f5676f75d5f8cee249560c",
+      "afterPngSha256": "ab9db8deaec3577f901dfde7c684a7b6ad5ac61e0af0bda3bb9c1ce76636d92b"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "sceneMs": 280,
+      "beforePngSha256": "acc4106f30b0b5ba3299982d2a3ad94f248be4f4cda135401cae6b591ce25d81",
+      "afterPngSha256": "5e7e1df6dcd7504eadf8887ecc163c5d59a8dba46187cf6f515285907e261b6b"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "sceneMs": 12300,
+      "beforePngSha256": "0740789f24fcbedb840198d93cad2bfe919ce7b465d9a66ea9ff50dff8ef10f0",
+      "afterPngSha256": "e27b5a075522d43a8b1f2fb3ac919d36a574f7d28b666489e97b938ae32b309a"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "sceneMs": 24600,
+      "beforePngSha256": "f536e8aa54388e7e6b56ab686ac73b79d669e19ced67b1e49efa12c11d7ffa2c",
+      "afterPngSha256": "45b9b97dd2cc8d18574cc8ca33cbf3d9aa7a241c005d1102e74dbe8daa39a5a0"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "sceneMs": 37600,
+      "beforePngSha256": "db8abe272e01fa264411aabc6a6dd6f0c55e2ad9908d1421df070eba7351fe15",
+      "afterPngSha256": "cb3a4240396ff73dacb955eab60ecd0f2d2f32cdf0b7fabb145d0eadf6dc47f0"
+    },
+    {
+      "scene": "E08.S02",
+      "role": "vera",
+      "sceneMs": 15100,
+      "beforePngSha256": "7a6125bec3cf9bd46ff6e07b8b0e4f4e30ae532bee4e8413495eb2735f5de5f2",
+      "afterPngSha256": "0f2102ead874eecbf56f08c958b95a36923958eca3601dff001003785dd17adc"
+    },
+    {
+      "scene": "E08.S04",
+      "role": "denis",
+      "sceneMs": 12100,
+      "beforePngSha256": "23607b85ed4458565c4b2c83aa16240a28581e0ac6e4c71671f86cd659de78aa",
+      "afterPngSha256": "887ccd41a573ac32ecad985131c981762edc42853c1c362fa0a2da53a6555adc"
+    }
+  ],
+  "controls": [
+    "E08.S02 Vera at 15.100, paper and near/far actor visible.",
+    "E08.S04 Denis at 12.100, figure and sign visible; following native sign control crop [430,197,470,220) is pixel-identical."
+  ],
+  "regression": "Production route/grant/art tests: 20/20 integration + 4/4 geometry/GLB checks, including deterministic rebuild. Adjacent canopy: 201 poses x 2, 2010/2010 unobstructed probes. S03 sign: 91 posed views, no cropping across face/sign, 90/90 clear rays.",
+  "stillOpen": "Not a release or Windows/Radmin full-campaign check; a selected passage does not accept all scene branches or audio.",
+  "existingPosedRegressions": {
+    "s02Canopy": [
+      201,
+      201
+    ],
+    "s03FaceSignPoses": 91,
+    "s03SafeMiddlePoses": 362,
+    "s03InjuryMiddlePoses": 364,
+    "s03SettleMiddlePoses": 724,
+    "s04SafeEndPoses": 362,
+    "safeMiddlePaperCenter": {
+      "clear": 26,
+      "total": 26,
+      "clearSurfaceProbes": 98,
+      "totalSurfaceProbes": 130
+    },
+    "injuryMiddlePaperMaxGapM": 0.0025,
+    "formalAVAcceptance": false
+  }
+}

@@ -19,7 +19,7 @@ class Serve(BaseHTTPRequestHandler):
   if p=='/': b=b'<!doctype html><meta charset=utf-8><style>body{margin:0}canvas{display:block;width:960px;height:540px}</style><canvas width=960 height=540></canvas>';kind='text/html'
   elif p in assets:b=(root/p.lstrip('/')).read_bytes()
   else:
-   part=p.split('/');valid=part[:2] in (['','before'],['','after']);rel='/'.join(part[2:]);engine={'stage.mjs','look.mjs','motion.mjs','portrait_atlas.mjs','skin_frusta.mjs','vendor/three.mjs','vendor/gltf.mjs','vendor/geometry.mjs','vendor/skeleton.mjs'}
+   part=p.split('/');valid=part[:2] in (['','before'],['','after']);rel='/'.join(part[2:]);engine={'stage.mjs','look.mjs','motion.mjs','portrait_atlas.mjs','skin_frusta.mjs','reading_box_surface.mjs','vendor/three.mjs','vendor/gltf.mjs','vendor/geometry.mjs','vendor/skeleton.mjs'}
    if not valid or rel not in engine:self.send_error(404);return
    src=(a.before if part[1]=='before' else a.after)/rel
    if not src.is_file():src=root/'assets/visual'/rel

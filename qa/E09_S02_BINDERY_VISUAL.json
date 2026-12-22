@@ -1,0 +1,148 @@
+{
+  "source": "29b990f9d5fa78d54384af6ce38c09f9f8f1ca34",
+  "frameMethod": "actual Chromium High/software, authorized role ticket, fixed identical 960x540 game-renderer timeline samples; no player HUD, score or sound signoff",
+  "rays": "opaque static scenery, 19 by 11 samples each at 68 legal lens poses in the 12 shot IDs, y direction < -0.01 as below horizon; not a full motion viewed claim",
+  "before": {
+    "scene": "E09.S02",
+    "rays": 14212,
+    "under": 10820,
+    "underMiss": 849,
+    "overMiss": 1106,
+    "authoredWorkstation": 0,
+    "perimeter": 0,
+    "poses": 68
+  },
+  "after": {
+    "scene": "E09.S02",
+    "rays": 14212,
+    "under": 10820,
+    "underMiss": 0,
+    "overMiss": 87,
+    "authoredWorkstation": 1086,
+    "perimeter": 1063,
+    "poses": 68
+  },
+  "roleProof": "{'projections': {'E09.S02D': 32, 'E09.S02V': 2}, 'plans': 12, 'histories': 17, 'newPublicEnvironment': 102, 'unmodifiedRemoteOrOther': 0}",
+  "comparisons": [
+    {
+      "role": "vera",
+      "tMs": 4500,
+      "changedOver8": 233352,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 202642,
+      "largestIdenticalColourAfter": 17482,
+      "before": "5f94e8c0afbb21a4278255436d5b98593ac15beb25f9d169b682c6c31f998e70",
+      "after": "c84b4057b45d1f6e2c9969876a7e342cfc2241343f47d9b9b3b658e9ae081f3b"
+    },
+    {
+      "role": "vera",
+      "tMs": 6900,
+      "changedOver8": 205761,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 164660,
+      "largestIdenticalColourAfter": 34388,
+      "before": "9be76b8b7597e9f2ed6592ebb5d8f8f25e1d287afd7f92b3ad3c4e9cbb4089e6",
+      "after": "8e226de3cc3206f4885991a19e68d6a1769f0b19b22966f40638209d3dd8babb"
+    },
+    {
+      "role": "vera",
+      "tMs": 8250,
+      "changedOver8": 176371,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 165376,
+      "largestIdenticalColourAfter": 36112,
+      "before": "f62ed7a0a5f16aa3c0ae7658c754340f5c6c7396cd1440b8a2bbe9de6539ff05",
+      "after": "f26db72fc8a8c76f97fa584fa53dce25d9af0a03ee41cc608da85ed583d9af86"
+    },
+    {
+      "role": "vera",
+      "tMs": 9000,
+      "changedOver8": 241677,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 197673,
+      "largestIdenticalColourAfter": 8366,
+      "before": "6fff5046439b2b549e3269129bb3b3328f70b36fc74ec1bdc73c37a43186e446",
+      "after": "34b6ea5c6ae9f19e34106e35fce7c7842185d5805c388c369068b4d9ea2ac5ab"
+    },
+    {
+      "role": "vera",
+      "tMs": 9750,
+      "changedOver8": 256591,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 218499,
+      "largestIdenticalColourAfter": 19326,
+      "before": "878d4c1dcdcd63ed38c6c626cdd4dbbad8847ce468a4169144808dda4890e548",
+      "after": "7e603dfcf202c174269b7f5bd6345ad0e3a072fab8f0c821a6f9463753600fcf"
+    },
+    {
+      "role": "vera",
+      "tMs": 10500,
+      "changedOver8": 256571,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 227128,
+      "largestIdenticalColourAfter": 26174,
+      "before": "aac0ed6968faad127821ab4db7d1f4df3bfabfa625f1016a023207a29d618457",
+      "after": "03a0d10eb0f46654755c26b0f50b20ce3f28700174147e0dfd08fce9a13ac19a"
+    },
+    {
+      "role": "denis",
+      "tMs": 5250,
+      "changedOver8": 168740,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 154912,
+      "largestIdenticalColourAfter": 9454,
+      "before": "f4f9d2221df233ba48cd2766088f908e2c359c0aac0845b0d6fc227f76e3b8f8",
+      "after": "5c7fe9f22327b0717e2d3a7d32bc49c62d2d367a4a472c7a25f388c74333676a"
+    },
+    {
+      "role": "denis",
+      "tMs": 7500,
+      "changedOver8": 24479,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 16862,
+      "largestIdenticalColourAfter": 16858,
+      "before": "1036c31af9fd573b413e5ddd232ad13c5e5d4f23a4e76dc999f60050a37f1878",
+      "after": "96945e60f2027d3c1eb1927178440b0e860afe661f2d0d064a34bd1557d46b8e"
+    },
+    {
+      "role": "denis",
+      "tMs": 12000,
+      "changedOver8": 64324,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 12946,
+      "largestIdenticalColourAfter": 11476,
+      "before": "9b755f420c7db1de313a2a1eac40884458e8958c8177f613a4b91f1e9ab88439",
+      "after": "c51e6a7508d88a035fa132f19850ecb9d3e0bdb6f997bc131c4d6783a019e90a"
+    },
+    {
+      "role": "denis",
+      "tMs": 12375,
+      "changedOver8": 82062,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 11535,
+      "largestIdenticalColourAfter": 11502,
+      "before": "4ff1b7245afea0c5dcd5cc4c56188ac9d134bd91aed3433c719c2cda6e1b0563",
+      "after": "c45c5ca150b01211ed1d7b7a1b280e141661563d317f749b324741ee55c118d3"
+    },
+    {
+      "role": "denis",
+      "tMs": 12750,
+      "changedOver8": 137293,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 38255,
+      "largestIdenticalColourAfter": 9656,
+      "before": "83cce71cf026a4cc12906f1423fcea14e2c737f4715b9a3c35466fcd816598bb",
+      "after": "a9131c54468e066d701f6685104a2ccd040e2f394a0d0f33021dd5edab62c8e2"
+    },
+    {
+      "role": "denis",
+      "tMs": 13125,
+      "changedOver8": 119960,
+      "pixelCount": 518400,
+      "largestIdenticalColourBefore": 38517,
+      "largestIdenticalColourAfter": 14981,
+      "before": "09b98c5c8c676ff51e214e7861038f9b9b4c01b720d191932e5e3a95576064dd",
+      "after": "d778f056325c597c3fe5adf1b34369fd507c3db8f8efba4aebc03619be3125af"
+    }
+  ]
+}

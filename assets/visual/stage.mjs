@@ -1,8 +1,13 @@
+import {configureReadingBox} from './reading_box_surface.mjs';
+import {syncSubmittedPose} from './pose_palette.mjs';
+import {instanceE02PublicFacade} from './e02_public_facade.mjs';
 import {bindCrowdFrusta} from './skin_frusta.mjs';
+import {attachRainShop} from './rain_shop.mjs';
 import {archiveSurface} from "./portrait_atlas.mjs";
 // Patrol 52: the same metre-space actors and clocks feed both lenses. Blender assets
 // are granted per shot by the host. This module has no campaign graph or private text.
 import * as T from './vendor/three.mjs';
+import {makeServicePassage} from './e01_passage.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
@@ -25,6 +30,8 @@ export function attachDressing(scenery,source){
  const extra=source.clone(true),existing=new Set();scenery.traverse(n=>{if(n!==scenery&&n.name)existing.add(n.name);});
  extra.traverse(n=>{if(n!==extra&&n.name&&existing.has(n.name))throw Error('Повторяется узел постановочной декорации.');});
  extra.name='shot_dressing';scenery.add(extra);
+ instanceE02PublicFacade(scenery,extra); // P52-E02: finite already-granted exterior shell.
+ attachRainShop(scenery,extra);
 }
 const V=(x=0,y=0,z=0)=>new T.Vector3(x,y,z),B=(x=0,y=0,z=0)=>V(x,z,-y);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
@@ -176,7 +183,7 @@ function solve(a,k,e,target,pole){
 }
 function actorFrom(source,role,shadowTexture){
  const group=new T.Group();group.name='performer-'+role;const mesh=skinClone(source);group.add(mesh);
- const bones={},rests={},shape=[],optics=[],mounted=[],uniforms={},carrier=[],tips={},skinGroups=new Map();
+ const bones={},rests={},shape=[],optics=[],mounted=[],uniforms={},carrier=[],tips={},skinGroups=new Map(),palettes=new Set();
  mesh.traverse(o=>{if(o.isMesh){const sel=/^Kit_(trainee|patrol|elite)_/.exec(o.name);if(sel)(uniforms[sel[1]]??=[]).push(o);else if(/^(Carrier_|Webbing_)/.test(o.name))carrier.push(o);}
  if(o.isBone){bones[o.name]=o;rests[o.name]=o.quaternion.clone();}if(role==='vera'&&o.isMesh&&/^Radio_/.test(o.name))mounted.push(o);if(o.isSkinnedMesh){
   // SkeletonUtils duplicates a complete 53-matrix texture for EVERY hat/button/coat.
@@ -184,6 +191,7 @@ function actorFrom(source,role,shadowTexture){
   // palette among the primitives of that exact cloned performer, never across actors.
   const key=o.skeleton.bones.map(b=>b.uuid).join(':'),prior=skinGroups.get(key);
   if(prior&&prior.boneInverses.every((m,i)=>m.equals(o.skeleton.boneInverses[i])))o.skeleton=prior;else skinGroups.set(key,o.skeleton);
+  palettes.add(o.skeleton);
  }if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false;if(o.morphTargetDictionary?.jawOpen!==undefined)shape.push(o);if(o.morphTargetDictionary?.lookLeft!==undefined)optics.push(o);}});
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
@@ -201,7 +209,7 @@ function actorFrom(source,role,shadowTexture){
  if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.028,.092,.057),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
  const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(0,.068,-.018);radio.add(antenna);
  const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
- return {role,group,mesh,bones,rests,shape,optics,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips};
+ return {role,group,mesh,bones,rests,shape,optics,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips,palettes:[...palettes]};
 }
 function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=tier==='everyday'?tier:Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
  for(const [k,meshes] of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===name;
@@ -279,7 +287,7 @@ function exitA(role,t){
 function motion(role,set,setup,t,st,variant){
  if(set==='office'){
   if(setup==='exit'){
-   if(variant==='A'){const authored=exitA(role,t);if(authored)return authored;}
+   if(variant==='A'||variant==='B'){const authored=exitA(role,t);if(authored)return authored;}
    if(role==='denis')return footing(paths.exitD,H(t,2.2,8.0));
    if(role==='vera'){
     if(t<3.70)return footing(paths.exitV,H(t,.25,3.7));
@@ -486,7 +494,7 @@ function perform(a,m,ctx,t,st,setup,variant){
 }
 function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return';}});
+ const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='e04_shop_glazing'&&o.parent?.name!=='e04_shop_glazing'&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return'&&o.name!=='court_glazing'&&o.parent?.name!=='court_glazing';}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
@@ -545,6 +553,9 @@ function paperAndProps(w,d,t,st){
   o.door.o.quaternion.copy(o.door.q);o.door.o.rotateY(d.setup==='exit'?aDoorSwing(t):0);
   if(active&&!w.aFitting)w.aFitting=makeExitAFitting(o.door.o,w.scenery);
   w.aFitting?.show(active);
+  const passage=d.set==='office'&&d.setup==='exit'&&d.shotId==='E01.S01.P05'&&d.variant==='B';
+  if(passage&&!w.serviceB)w.serviceB=makeServicePassage(T,w.scenery,o.door.o);
+  w.serviceB?.show(passage);
  }
  if(o.rail){o.rail.o.quaternion.copy(o.rail.q);}
  if(o.pool_cover){o.pool_cover.o.traverse(m=>{const map=m.morphTargetDictionary;if(map?.lift!==undefined){const held=['B','D'].includes(d.variant),amount=held?H(t,2.40,8.05):H(t,.6,3.95);m.morphTargetInfluences[map.lift]=amount*(held?.83:.28);m.morphTargetInfluences[map.loose]=(held?H(t,8.2,12.7):H(t,5,8))*(['D','C'].includes(d.variant)?.59:.15);}});}
@@ -638,11 +649,12 @@ export async function createStage(canvas){
  const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
  if(!ctx.finalFrame&&previousClip===d&&stamp>=lastPose&&stamp-lastPose<step-.7&&wall-previousWall<250)return false;
  previousClip=d;lastPose=stamp;previousWall=wall;
- const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);}
+ const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);syncSubmittedPose(a);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  for(const it of w.portraitSurfaces.values())if(it.atlas&&it.atlas.refresh(ms))it.frame.map.needsUpdate=true;
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {contextLost:()=>!closed&&gl.isContextLost(),canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
+ if(w.readingBox||d.set==='reading_hall')configureReadingBox(w,d.shotId);
  for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}
  // Shared geometry retains dark display material when a different shot/seat has
  // no authorisation. Only the selected screen is cloned; cached photo assets do
@@ -656,5 +668,5 @@ export async function createStage(canvas){
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.aFitting?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.scene.traverse(o=>{if(o.userData.rainOwnedGeometry)o.geometry.dispose();});w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }

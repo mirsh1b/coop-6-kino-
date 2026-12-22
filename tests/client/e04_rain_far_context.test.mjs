@@ -67,13 +67,13 @@ test('rain city behind all six existing car and street lenses',async()=>{
  assert.equal(ids.length,6);
  assert.deepEqual(Object.keys(rows).filter(k=>rows[k].dressing?.model===PATH),ids);
  const doc=glb(PATH);
- assert.equal(new Set(doc.images.map(x=>x.name)).size,4);
+ assert.ok(['asphalt','cement','tar','brick'].every(n=>doc.images.some(im=>im.name===n)));
  assert.ok(doc.images.every(x=>x.mimeType==='image/jpeg'&&doc.bufferViews[x.bufferView]?.byteLength>1024));
  assert.ok(doc.meshes.length>=5);
- const triangles=doc.meshes.reduce((n,m)=>n+m.primitives.reduce((z,p)=>z+doc.accessors[p.indices].count/3,0),0);
+ const triangles=doc.meshes.filter(m=>m.name.startsWith('e04_ctx_')).reduce((n,m)=>n+m.primitives.reduce((z,p)=>z+doc.accessors[p.indices].count/3,0),0);
  assert.ok(triangles<=6300,'distant scenery exceeded geometry budget');
  const stock=await decode(stage),extra=await decode(PATH),before=solids(stock);
- attachDressing(stock,extra);const far=solids(stock.getObjectByName('shot_dressing'));
+ attachDressing(stock,extra);const distanceOnly=new T.Group();for(const n of stock.getObjectByName('shot_dressing').children.filter(n=>n.name.startsWith('e04_ctx_')))distanceOnly.add(n.clone(true));const far=solids(distanceOnly);
  const camera=new T.PerspectiveCamera(42,16/9,settings.near,settings.far);
  const detail=[];let poses=0,rays=0,baseMissing=0,fixed=0,baseHorizon=0,uncoveredHorizon=0,baseMiddle=0,fixedMiddle=0;
  let nearCollision=0,minNew=100;

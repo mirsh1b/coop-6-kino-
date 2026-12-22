@@ -1,0 +1,145 @@
+{
+  "scope": "E05.S06, distinct permitted P01/P02 openings; sampled High motion, not full A/V approval.",
+  "base": "29b990f9d5fa78d54384af6ce38c09f9f8f1ca34",
+  "afterSourceSha256": {
+    "assets/visual/stage.mjs": "bb394e731b6b316105c13c2e4bdcddd7629465b4d0689b15e7f35eb2d69be179",
+    "assets/visual/reading_box_surface.mjs": "32f35d7bd654a37f6e84c71a6acf9a6b2f4db0606af03d164ff049cbe7715058",
+    "assets/visual/clips/e05_h06_01.json": "8045b8a4bd500fe0e0c524231dc66aeea1a9ffc495b2e6c83edeca85e0dfad53",
+    "assets/visual/clips/e05_h06_02.json": "de166e515becfe5c45c1028e65b694f41bf533d0928fc579570f30aa6101fe9b"
+  },
+  "roles": {
+    "denis": "Moving opening lens keeps both hands in silhouette and the full carton in frame through lift and recovery. No change to physical performance or later camera keys from 5.6 seconds.",
+    "vera": "Independent authored camera and actions unchanged; no requirement to see the other role’s action. Both existing lenses receive the local material treatment."
+  },
+  "sourceMeasured": {
+    "tool": "node tools/art_support/e05_box_contact.mjs .",
+    "perRoleSampleCount": 500,
+    "openingHz": 120,
+    "heldSamples": 175,
+    "denisMinimumHandSkinNotBoxOccludedPercentBefore": {
+      "l": 0,
+      "r": 100
+    },
+    "denisMinimumHandSkinNotBoxOccludedPercentAfter": {
+      "l": 30.6,
+      "r": 42.8
+    },
+    "denisNdcCarryLimits": {
+      "lowestCarton": -0.9223208075893927,
+      "widestCarton": 0.38807439830405566,
+      "highestCrownProxy": 0.90354298663552
+    },
+    "holdsSameBothRoles": {
+      "insideHandMm": {
+        "l": 0,
+        "r": 0
+      },
+      "insideSleeveMm": {
+        "l": 0,
+        "r": 0
+      },
+      "maxHandGapMm": {
+        "l": 5.78,
+        "r": 4.03
+      },
+      "liftMm": 89,
+      "landingLiftMm": 0
+    },
+    "closestCameraToNearbySkinnedTriangleMFirst6sAt20Hz": 0.1672468,
+    "visibilityMetricLimit": "Ray versus opaque bounding shell and lens bounds. Not proof against intervening actors or artistic approval."
+  },
+  "rendered": {
+    "method": "Chromium 131 WebGL2 High, role-scoped checkpoint reached by valid campaign transitions. Each fixed film time calls the real Three stage; equal resolution, seat, time and render settings before/after. P01 viewpoint itself intentionally changed. Not a normal-speed native-client run; audio not requested in these frame comparisons.",
+    "resolution": [
+      704,
+      396
+    ],
+    "captureSeatHashes": {
+      "denis": {
+        "before": {
+          "0": "3d0a3d946cb87e89f5318e3c2e60b3c546d3d782823764fc0ab987e37791610c",
+          "160": "3a89f229dda8f24786f4efbd6ed715d0d0f2a7ec0d22cb5f33152232309c4f5c",
+          "310": "0517fcd7c6164ba3c0dfddfd7956ae80ff62d4b45708a2fd7b703dfb402efbb7",
+          "400": "10ab370dd48bb3c095aa9ad32ee11bc701d8e0fc388ea3d6e0f74d9707d8b792",
+          "550": "f8f9212a2755403944aa4129a2357eba888e4fef480242dbd1a6cdeabaed83bb",
+          "770": "c1591c86de5c23bc450e3652f632ab1407d8552ed23abb7e12146c9378088c42",
+          "900": "2c1892aa63965239151c3431b349a084454ad24b0dcd3590d68246b88a4405a2",
+          "1095": "6f6d4528450798fd9293e4efd72dc9d4c15d2c10133517958c9decffca07e990",
+          "1160": "b608d7e9888c832f8f436d21d5c91df330eae078ae0640f96be84f3ceea8715f",
+          "1420": "c4b4a35af89aa3710a52f1934358ae44c3396ba18cd25ba7a97e67f4e66987cc",
+          "1620": "f639987cb2dc4a430e1a369b969fc8af24d861f677281de75e126e15b8501f66",
+          "2000": "3adcc6f130874301635901cd14a3c7daa3c8b3c4db8cfb4dd60571a1b2497ac1",
+          "2350": "fe2d4691ddf2e9c64ca75c7af4c888559a1e73624f5e62a65a255e93fac1adba",
+          "2600": "bc0351086668b9e47e001e545217cdc4e10e82314fb8888e025877d2bd619483",
+          "3200": "156ca68ffe99d69d6f7161a22f1e83cdb51cf391a8a327522a469e224b863e1f",
+          "4100": "7955e160e847cb6c214839beae907394b878781f059cc4d7da84c8346470086e",
+          "5000": "4baeb53dc61f29d0950df8f8fd1c2e2d3d727960a66ee510b87f979bbfc774b1"
+        },
+        "after": {
+          "0": "cbe92b5576526a9d20aa7413a6def3cc2ef82a1f84531d5c6572771ba6bfc4ee",
+          "160": "c3e8868dbd9ce73f593ad7a3426779e1f26645aa521375be648140fbc664a04e",
+          "310": "56130996de1bbe101324c6d62ce8407dc89c06b3dac343d6c2f7231322eafff8",
+          "400": "02845df904e7d7c85e8ce8510a64e6b660095d8078a00002718aeb9c2d7dba0c",
+          "550": "54950e09149920ef98100afb614325c9fa559c481ce9e9f5e55f273a2129ec1f",
+          "770": "067fb4b304be8ea10307b2806f496cb1cb608cd02669edf0c2bc1fe686a75c5a",
+          "900": "50d118161bffe14863144448b4b260a4c8297561eb9606056768d046ce63e422",
+          "1095": "57125f9ce9dd884a5edfd9ed641874d4d4fb22cd4b3f7cf30fc34883bae210ea",
+          "1160": "757c228a052e4952a157dcb6e2c192e7e91fa0027023b98b60e003f6acf0783a",
+          "1420": "481d4f91ad4b9b9fb8fb266155a9386de4c35150818e1e407f4be6d1eceed376",
+          "1620": "eb685095010efc261d8ecdd5891a22b3cda343ef44d3b7463cb0bfacd0d048c7",
+          "2000": "dde80e0e104ab77b99c9f9180143e1fd65c3879bcc1afeff68af6b767d2b1f27",
+          "2350": "5ac2fe24932c8973c0477d5d1f0c9b1057b71204a9bdb25e1c63bd53fb16318f",
+          "2600": "8b295af7756710e176616e3fcfc163273230f672c243893331b495560f6c4848",
+          "3200": "74e2dbb301b1b8b98713c59be8eae4e2efee7418c4dae69c05542ba9a5fe7472",
+          "4100": "216a003ecc3e61f7817b53f95d7c2c94894f4b0db3d534af760ad3f02476cba3",
+          "5000": "f72231b8382e88a09bf2b5017b55faec74aabfb13685765acab7b5d3107315b7"
+        }
+      },
+      "vera": {
+        "before": {
+          "0": "c5e7e52c8ea6e128c95ce68447d422b5093f6d2782d8d69f14f8fbd90aaa92d3",
+          "160": "b4dd57742006f94f1b7cb81319a93088affab556bc48b97c7c16bb04a8f98c3d",
+          "310": "0debfefeb929a7dbe719d9eaf6017fcffb550d8686ccfc973f115a94ff658775",
+          "400": "05147172205e1a3ec1d97987562df10b69dd031f4490ffe3fd6ea30032aa0658",
+          "550": "a30b3bbc2657976c62872b5f16c7db87b84fa01fe9e63b7bb7959875061cec91",
+          "770": "abe955c80d80204f91e05bde7369a57c786474db92c4d0bdc21a3bbf3ae410c8",
+          "900": "91407f5e9b87d1f3a06e0858bc0f53011dae07db49dc025192082988ee63708e",
+          "1095": "da9eb813b1978e285c7e8023be0970bcf6d509bdc60ee1ce1ed1e2103a4ae03b",
+          "1160": "a3f2ab5f61b1cdfcbf635dfe30eaaa8d5ca473d06728436a118bd8824c464ac3",
+          "1420": "f71cc41eb7162e1706df3b54e0b494d416a4ec2b1fafd69793d5b4d183895c07",
+          "1620": "7c9941d3375d6e4ad7a98fd929e445a18e57a5c71efca830a7ccd3b652701f83",
+          "2000": "1a3cb4ec8681b3b6e2bd0b5dd477a3a047626420c67d470c533db8a6ec1dd8eb",
+          "2350": "5745bdc767af53c71231bc6ab754e814d1491ae05a5dad5a58a7703642ffe4da",
+          "2600": "b3d9fffa8eefe293ec8ddbdce3381c1952f94c9e77cd6894cf816ece61f6436a",
+          "3200": "b5eac267f4d64555697b7485f27c7f1659fa4fae805d453a02fb67b298c0fd01",
+          "4100": "6fbb967a23466eaed26c03f9b6eb9cfab143a9a76724c8f749e288e3632f70cd",
+          "5000": "a4b1867f2031099f74b0478c293b72084d955b3955d4816eb2908df3f79767b7"
+        },
+        "after": {
+          "0": "013a3338b2bb5a3a4f21091b9acb4edcf6694039dabfc9d22949ad74578e336b",
+          "160": "34875d80aa9a01bbda593cf31bf0216369237bd67f4dba4b8a816e55ad04bfae",
+          "310": "5aad33eb4a1d529f58aa775982bd50fafe2c6d52aec46de4a1b43a7a597ce178",
+          "400": "b5b5024051853705d112a3f7c8b8688d81bc1aa014ba557c02fc364ef6a89c3d",
+          "550": "41eb0c70e45baf97d81de94e582c60cbc3fb6f39f7f6f5e3873476cab0c5aee0",
+          "770": "02cfe8fbae0336edc68a340d094e3a659f6ff7248ed53844e07c11fb9b05ba5d",
+          "900": "474769c8351d7667649add1697912be817ba98f33f408656c77a1e0c159acac2",
+          "1095": "953c19e5be4c09e72f54ae7ae3e0098e7136cca3d08752ea1e4282a1f7f50296",
+          "1160": "9e1e1b97e5910562324827ce5a1007d4b67b3e25dc47f3af99cd48fb206259d3",
+          "1420": "62251645da34e76058faeb90ad71e915f69422132f227c4c7145d7db2edbf259",
+          "1620": "db16377a4aba72bf476003ac243039a2775250b76a66b2aedcfd3c435dc67f9d",
+          "2000": "10c5f24ee5efdfc3bc28eb32c1639fa90479215545336a043e3a483b1a620d1c",
+          "2350": "1dfd8a9fd506979ebdea52862cac9610aa84d89ae386e1b196a62244a77327be",
+          "2600": "7ca667218601007ba6cbcb979c15ca9b0ade25beb916685bb046b78773919a28",
+          "3200": "58de3b8ea2e7dfa1ff1df59288616b945e55f91166cb5871fedcc1357520fc8f",
+          "4100": "3649b404e39f9b09a0ece0bf6062c2bb59c1750441ebd1f811198ee86e143851",
+          "5000": "b39c64d3567fab99a23fea203a2af19bab7a34c9a77662338421ace5b98d5c3e"
+        }
+      }
+    },
+    "appliesTo": "Before = pinned main; after = intermediate 32 mm shot, published surface treatment. Only the final wider lens was NOT captured (unseen experimental facade and stock changes were reverted): repeat viewer crashed before returning its sequence; not evidence of final visual success or a diagnosed game failure."
+  },
+  "open": [
+    "Full-length dual-client motion and sound, Windows/Radmin and artistic assessment remain separate.",
+    "Do not close global hair/likeness QA from these frames."
+  ]
+}

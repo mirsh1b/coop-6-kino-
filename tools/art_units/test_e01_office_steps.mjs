@@ -28,10 +28,10 @@ const frame=(v,setup,seat,variant,t)=>{
  return q;
 };
 // A now releases the working latch and yields to the right jamb before its planted turn.
-const markers=[['printer','denis',5.40,4.90,5.84,['base']],['exit','vera',4.20,3.70,4.76,['B','C','D']],['exit','vera',5.49,4.71,6.28,['A']]];
+const markers=[['printer','denis',5.40,4.90,5.84,['base']],['exit','vera',4.20,3.70,4.76,['C','D']],['exit','vera',5.49,4.71,6.28,['A','B']]];
 const results=[];
 for(const [setup,role,marker,lo,hi,variants] of markers)for(const seat of ['denis','vera'])for(const variant of variants){
- const sameHistoricMarks=prior && !(setup==='exit'&&variant==='A');
+ const sameHistoricMarks=prior && !(setup==='exit'&&['A','B'].includes(variant));
  let maxFeet=0,maxHands=0,maxYaw=0,maxPlantSlip=0,oriOnScreen=0,rootMotion=0,pivotFoot=0;
  let oldAt=null,afterAt=null,last=null;
  const take=(v,t)=>{
@@ -75,7 +75,7 @@ if(P)for(const set of ['office','square','location'])for(const setup of ['printe
  for(const role of ['denis','vera','anton','worker','major','lida','asya','nina','adulta','adultb','timur','archivist'])
  for(const variant of ['A','B','C','D','base'])for(let i=0;i<=100;i++){
   const t=i*.15;
-  if(set==='office'&&setup==='exit'&&variant==='A'&&['denis','vera'].includes(role))continue; // separately covered by the A latch/clearance test
+  if(set==='office'&&setup==='exit'&&['A','B'].includes(variant)&&['denis','vera'].includes(role))continue; // separately covered by the A latch/clearance test
   if(set==='office'&&((setup==='printer'&&role==='denis'&&t>=4.90&&t<5.84)||(setup==='exit'&&role==='vera'&&t>=3.70&&t<4.76)))continue;
   const a=H.motion(role,set,setup,t,t,variant),b=P.motion(role,set,setup,t,t,variant);
   assert.deepEqual(JSON.parse(JSON.stringify(a)),JSON.parse(JSON.stringify(b)),'all other motion setups byte-identical');
