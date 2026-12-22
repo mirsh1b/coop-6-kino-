@@ -1,0 +1,206 @@
+{
+  "platform": "Linux, software Mesa, one Chromium process, isolated role profiles; 768x432 High, real-time x1",
+  "actualRun": {
+    "build": "684bac2a6e015a6fc2df720ccb3d07a86f8054e9",
+    "wallSec": 338.97,
+    "declaredSecInVisitedScenes": 240.0,
+    "visited": [
+      "E01.S01",
+      "E01.S02A",
+      "E01.S03",
+      "E01.S04",
+      "E01.S05",
+      "E01.S06"
+    ],
+    "completedChoices": 4,
+    "finished": false,
+    "final": {
+      "denis": {
+        "sceneRev": 8,
+        "phase": "loading",
+        "paused": true,
+        "pauseReasons": [
+          "loading",
+          "media"
+        ],
+        "elapsedMs": 0
+      },
+      "vera": {
+        "sceneRev": 8,
+        "phase": "loading",
+        "paused": true,
+        "pauseReasons": [
+          "loading",
+          "media"
+        ],
+        "elapsedMs": 0
+      }
+    },
+    "jsErrors": [],
+    "contextLossAndRestoration": [
+      {
+        "role": "vera",
+        "event": "webglcontextlost",
+        "observedEpochMs": 1797911825963
+      },
+      {
+        "role": "denis",
+        "event": "webglcontextlost",
+        "observedEpochMs": 1797911825989
+      },
+      {
+        "role": "vera",
+        "event": "webglcontextrestored",
+        "observedEpochMs": 1797911826988
+      },
+      {
+        "role": "denis",
+        "event": "webglcontextrestored",
+        "observedEpochMs": 1797911827001
+      }
+    ],
+    "gpuProcessGenerationChanges": 1,
+    "observedPeakGpuRssKiB": 2204892,
+    "finalSampleGpuRssKiB": 185752,
+    "rootCauseOfGpuRestart": "not established",
+    "bothRoleAudioLostChunks": [
+      0,
+      0
+    ],
+    "roleMedia": {
+      "denis": [
+        {
+          "kind": "game mix",
+          "bytes": 2956096,
+          "sha256": "731c2951e7877683ec2686544f5a7da0d686a117b305e59300113ca382315e9b"
+        },
+        {
+          "kind": "actual game viewport",
+          "bytes": 23526300,
+          "sha256": "648771f2182141d0b643a84eddf362239f4ef3cf8baf4eedc73a50323bcad7e1"
+        }
+      ],
+      "vera": [
+        {
+          "kind": "game mix",
+          "bytes": 2954874,
+          "sha256": "6babd6e77dde07bfcb77d686ecf48ecb3c2d5c40436f762c6ca737a05fad0b0b"
+        },
+        {
+          "kind": "actual game viewport",
+          "bytes": 23246700,
+          "sha256": "5e6b543321348e408e4dba231da9496ca050a35575b551a99cf4cf4d64e97fd0"
+        }
+      ]
+    }
+  },
+  "controlledNativeRecovery": {
+    "build": "8cb3306b2b5eb4b41c7dc29301372c68abd429b2",
+    "physicalSetup": "actual normal lobby and High first cut; standard loss injected on one canvas only; not a natural whole-route pass",
+    "pre": {
+      "denis": {
+        "sceneRev": 2,
+        "phase": "playing",
+        "paused": false,
+        "pauseReasons": [],
+        "elapsedMs": 4026
+      },
+      "vera": {
+        "sceneRev": 2,
+        "phase": "playing",
+        "paused": false,
+        "pauseReasons": [],
+        "elapsedMs": 4025
+      }
+    },
+    "held": {
+      "denis": {
+        "sceneRev": 2,
+        "phase": "playing",
+        "paused": true,
+        "pauseReasons": [
+          "media"
+        ],
+        "elapsedMs": 5837
+      },
+      "vera": {
+        "sceneRev": 2,
+        "phase": "playing",
+        "paused": true,
+        "pauseReasons": [
+          "media"
+        ],
+        "elapsedMs": 5837
+      }
+    },
+    "lastWitnessedAtLossMs": 2591,
+    "lastWitnessedAfterRestoreMs": 2591,
+    "reopenedByUserAction": true,
+    "resumed": {
+      "denis": {
+        "sceneRev": 2,
+        "phase": "playing",
+        "paused": false,
+        "pauseReasons": [],
+        "elapsedMs": 7494
+      },
+      "vera": {
+        "sceneRev": 2,
+        "phase": "playing",
+        "paused": false,
+        "pauseReasons": [],
+        "elapsedMs": 7445
+      }
+    },
+    "nextChoice": {
+      "denis": {
+        "sceneRev": 2,
+        "phase": "choice",
+        "paused": false,
+        "pauseReasons": [],
+        "elapsedMs": 24000
+      },
+      "vera": {
+        "sceneRev": 2,
+        "phase": "choice",
+        "paused": false,
+        "pauseReasons": [],
+        "elapsedMs": 24000
+      }
+    },
+    "beforeReopenLostAudioChunks": 0,
+    "runtimeErrors": [],
+    "roleMedia": {
+      "denis": [
+        {
+          "kind": "game mix",
+          "bytes": 88566,
+          "sha256": "ac692f2c368ce0936b259f401ea0629eb0f6ff1517f1fd7f5095fe3a1bf92f86"
+        },
+        {
+          "kind": "game mix",
+          "bytes": 267117,
+          "sha256": "a6982024210a246cc2e6cf936e990cd9ceb3e2b82203b77b032429e5f7f3907f"
+        },
+        {
+          "kind": "actual game viewport",
+          "bytes": 2619742,
+          "sha256": "e593f4fabdbb29528b966eb040561896a4362880b81c6d74f4e55181c4593907"
+        }
+      ],
+      "vera": [
+        {
+          "kind": "game mix",
+          "bytes": 289190,
+          "sha256": "b3b170cb9086f69abb2df9555c71818006b687f036c55643c846192b9f79e348"
+        },
+        {
+          "kind": "actual game viewport",
+          "bytes": 2123773,
+          "sha256": "1f0889946e5df456c673e8bd7ad83a82d76ea59653d80e9415fb0b9c55166bb2"
+        }
+      ]
+    }
+  },
+  "acceptance": "not all-scene A/V review; no physical Windows/Radmin; no final archive"
+}
