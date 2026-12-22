@@ -20,8 +20,15 @@ def pose(t):
 def spot(t,x,y,z):
  px,py,pz,tilt=pose(t);q=radians(tilt);a,b=x*C-y*S,x*S+y*C
  return [px+a,py+b*cos(q)-z*sin(q),pz+b*sin(q)+z*cos(q)]
-def layer():
- m=model();painted(m,'ma_print',[('ФОРМА   052  /  ПОПРАВКА',38),('Исправление внесено.',50),('Исходник сохранён.',50)],palette=('f3e8c9','3b4e4c'),size=(720,224))
+PAPER={
+ 'A': ('Исправление внесено.','Исходник сохранён.'),
+ 'B': ('Конкурсная строка не заполнена.','Встреча семей состоялась.'),
+ 'C': ('Отчёт принят.','Обращения остаются в работе.'),
+ 'D': ('Два стола принимают заявления.','Проверка продолжается.'),
+}
+def layer(ending='A'):
+ m=model();a,b=PAPER[ending]
+ painted(m,'ma_print',[('ФОРМА   052  /  ПОПРАВКА',38),(a,50),(b,50)],palette=('f3e8c9','3b4e4c'),size=(960 if ending!='A' else 720,224))
  # Printed ink layer only; original paper thickness, paper corner and reverse stay the physical set01 mesh.
  def v(x,y):return (x*C-y*S,x*S+y*C,.00165)
  m.quad('final_form_ink','ma_print',v(-.102,-.101),v(.102,-.101),v(.102,-.040),v(-.102,-.040),[(0,1),(1,1),(1,0),(0,0)])
@@ -43,15 +50,29 @@ def actors():
   side='l' if de else 'r';hand(a,side,keys,grips);a['hands'][side]['pad']='palm_locked';bake(a,20)
   for side,tab in a['feet'].items():a['feet'][side]=bounded_linear(tab)
  return {'denis':d,'vera':v}
+def register(root, rows):
+ # PR.* is intentionally not an ordinary E10.Sxx.Pxx key. Preserve the chapter
+ # slot validator and every unrelated entry in the shared catalog.
+ f=root/'art/catalog.json';book=json.loads(f.read_bytes())
+ for key,shot in rows.items():
+  old=book['shots'].get(key)
+  if old is not None and old!=shot:raise ValueError('conflicting printer shot '+key)
+  book['shots'][key]=shot
+ f.write_text(json.dumps(book,ensure_ascii=False,separators=(',',':'))+'\n')
+
+def ending_ink(root, ending):
+ path=V+'e10_return_printer_ink'+('' if ending=='A' else '_'+ending.lower())+'.glb'
+ layer(ending).emit(root/path)
+ return path
+
 def create(root=ROOT):
- root=Path(root);mod=V+'e10_return_printer_ink.glb';layer().emit(root/mod);sheet=[];ink=[]
+ root=Path(root);sheet=[];ink=[]
  for t in TIMES:
   x,y,z,tilt=pose(t);sheet.append([t,x-P[0],y-P[1],z-P[2],tilt,0,0]);ink.append([t,x,y,z,tilt,0,0])
  props={'sheet':{**tr(*sheet),'visible':[[0,1],[20,1]]},'final_form_ink':tr(*ink)};clip=V+'clips/e10_final_printer_ma.json'
  write(root/clip,dict(version=1,clock='shot',baked=True,duration=20,camera=[[0,*LOCK],[20,*LOCK]],actors=actors(),props=props))
- shot=dict(set='office',setup='return-printer',model=V+'set01.glb',dressing={'model':mod},cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in ['denis','vera']],clip=clip)
- # PR.* is intentionally not an ordinary E10.Sxx.Pxx key. Preserve the existing chapter-slot validator and add only this one canonical catalogue item.
- f=root/'art/catalog.json';book=json.loads(f.read_bytes());old=book['shots'].get('E10.PR.MA')
- if old is not None and old!=shot:raise ValueError('conflicting printer shot')
- book['shots']['E10.PR.MA']=shot;f.write_text(json.dumps(book,ensure_ascii=False,separators=(',',':'))+'\n')
+ shot=dict(set='office',setup='return-printer',model=V+'set01.glb',cast=[dict(role=r,model=V+MODELS[r]+'.glb') for r in ['denis','vera']],clip=clip)
+ # Per-ending ink is private to the authored resolved view. The authored M
+ # poses are the same in A–D, so there is only one physical animation.
+ register(root,{'E10.PR.M'+e:{**shot,'dressing':{'model':ending_ink(root,e)}} for e in PAPER})
 if __name__=='__main__':create()
