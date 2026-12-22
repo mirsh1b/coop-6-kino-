@@ -16,7 +16,7 @@ class SplitSessionRuntime(unittest.TestCase):
             for source in (ROOT/'server').glob('*.py'):
                 (root/'server'/source.name).write_bytes(source.read_bytes())
             _exact_runtime(root)
-            for name in ('playback_clock.py', 'seat_projection.py'):
+            for name in ('playback_clock.py', 'seat_projection.py', 'catalog_files.py'):
                 with self.subTest(name=name):
                     component = root/'server'/name
                     original = component.read_bytes()

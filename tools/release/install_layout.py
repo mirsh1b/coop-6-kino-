@@ -3,6 +3,7 @@ import re
 
 GAME_FILES = frozenset({
     'START.bat', 'server/main.py', 'server/campaign.py', 'server/game.py',
+    'server/catalog_files.py',
     'server/playback_clock.py',
     'server/seat_projection.py',
     'client/index.html', 'client/app.mjs', 'client/ui.css', 'client/icon.svg',

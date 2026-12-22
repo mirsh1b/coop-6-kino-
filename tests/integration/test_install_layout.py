@@ -27,7 +27,7 @@ class InstallationPolicy(unittest.TestCase):
                 game_layout(names()-{name}, CAMPAIGN)
 
     def test_missing_game_component_or_referenced_episode(self):
-        for name in ['audio/catalog.json','story/episodes/E01.json','server/playback_clock.py','server/seat_projection.py','client/app.mjs','client/ui.css']:
+        for name in ['audio/catalog.json','story/episodes/E01.json','server/playback_clock.py','server/seat_projection.py','server/catalog_files.py','client/app.mjs','client/ui.css']:
             with self.subTest(name=name),self.assertRaises(ValueError):
                 game_layout(names()-{name},CAMPAIGN)
     def test_missing_embedded_runtime_dependency_or_notice(self):
