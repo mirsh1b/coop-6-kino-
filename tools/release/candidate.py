@@ -87,6 +87,16 @@ def published_visual_media(art,episodes):
             if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
             from tools.release.family_media import call_media
             for path in call_media(shot_id,v):add(path)
+        if v.get('stationaryPlatform') is True:
+            # The normal catalogue deliberately keeps these three role-scoped
+            # alternatives implicit. Collect the very same fixed paths as the
+            # host, without broadening the authorised shot IDs or static lane.
+            if str(ROOT) not in sys.path:sys.path.insert(0,str(ROOT))
+            from server.e06_shoreline import shoreline_cut
+            stationary=shoreline_cut(v,shot_id,{'flags':{'brace.checked':False}})
+            if stationary is not v:
+                add(stationary['clip'])
+                add(stationary['dressing']['model'])
         if 'dressing' in v:
             d=v['dressing']
             if (not (v.get('model') or v.get('modelUrl')) or not isinstance(d,dict) or set(d)!={'model'}
