@@ -100,6 +100,48 @@ class Transport(unittest.TestCase):
         self.assertEqual(d.call("/api/state")[1]["scene"]["id"],"TEST.END")
         self.assertEqual(d.call("/api/state")[1]["scene"]["id"],v.call("/api/state")[1]["scene"]["id"])
 
+    def test_slow_authorized_resource_does_not_hold_the_game_lock(self):
+        d, v = self.start()
+        url = d.call("/api/state")[1]["scene"]["cues"][0]["url"]
+        expected = b"OggS-private-audio-fixture"
+        media = (self.root / "assets/audio/test.ogg").resolve()
+        entered, finish = threading.Event(), threading.Event()
+        native_resolve = Path.resolve
+
+        def resolve(path, *args, **kwargs):
+            if path == media and not entered.is_set():
+                entered.set()
+                if not finish.wait(5):
+                    raise AssertionError("media metadata was not released")
+            return native_resolve(path, *args, **kwargs)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool, patch.object(Path, "resolve", resolve):
+            buffered = pool.submit(d.call, url, raw=True)
+            try:
+                self.assertTrue(entered.wait(2), "resource did not reach actual file resolution")
+                self.assertEqual(pool.submit(v.call, "/", raw=True).result(1)[0], 200)
+                self.assertEqual(pool.submit(v.call, "/api/state").result(1)[0], 200)
+                self.assertEqual(v.call(url, raw=True)[0], 404)
+                self.assertFalse(buffered.done())
+                for _ in range(3):
+                    self.now += 1000
+                    self.assertEqual(d.call("/api/state")[0], 200)
+                    self.assertEqual(v.call("/api/state")[0], 200)
+                for client in (d, v):
+                    client.post("/api/action", type="choice", rev=self.rev, key="TEST.C01", option="a")
+                self.assertEqual(d.call("/api/state")[1]["scene"]["id"], "TEST.END")
+                self.assertEqual(d.call(url, raw=True)[0], 404)
+                self.assertFalse(buffered.done())
+            finally:
+                finish.set()
+            status, received, headers = buffered.result(2)
+            self.assertEqual((status, received, headers["Cache-Control"]), (200, expected, "no-store, private"))
+        primary = SaveStore._valid(self.root / "data/session.json")
+        self.assertEqual(primary, SaveStore._valid(self.root / "data/session.mirror.json"))
+        ledger = primary["state"]["world"]["history"]
+        self.assertEqual(list(ledger), ["TEST.C01"])
+        self.assertEqual(ledger["TEST.C01"]["answers"], {"denis": "a", "vera": "a"})
+
     def test_scoped_tail_then_same_profile_reconnect_preserves_first_choice(self):
         # Actual LANServer routes, cookies, production opening and mirrored saves;
         # timing and compositor inputs are FIXTURES, not evidence of a rendered cut.

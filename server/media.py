@@ -47,16 +47,23 @@ class MediaAccess:
         name = path.removeprefix("/").removeprefix("assets/")
         return hmac.new(self.key_salt, (seat + "\x00" + name).encode(), hashlib.sha256).hexdigest()[:32]
 
-    def resolve(self, seat: str, token: str) -> Path | None:
+    def authorized_relative(self, seat: str, token: str) -> str | None:
+        """Read only the current seat's grant. Call under the game lock."""
         if seat not in self.by_seat or not re.fullmatch(r"[a-zA-Z0-9_-]{32}", token):
             return None
-        rel = self.by_seat[seat][2].get(token)
+        return self.by_seat[seat][2].get(token)
+
+    def resolve_authorized(self, rel: str | None) -> Path | None:
+        """Perform disk work for an already authorized path."""
         if rel is None:
             return None
         path = (self.root / rel).resolve()
         if not path.is_relative_to(self.root) or not path.is_file():
             return None
         return path
+
+    def resolve(self, seat: str, token: str) -> Path | None:
+        return self.resolve_authorized(self.authorized_relative(seat, token))
 
 
 def single_range(header: str | None, size: int) -> tuple[int, int, bool] | None:

@@ -652,4 +652,8 @@ class Game:
     def media_path(self, token, ticket):
         with self.lock:
             role = self.require(token)
-            return self.media.resolve(role, ticket)
+            rel = self.media.authorized_relative(role, ticket)
+        # Disk metadata can wait independently of both players' state/choices.
+        # A request made after scope revocation cannot obtain the path, while a
+        # response already admitted before the cut may finish as before.
+        return self.media.resolve_authorized(rel)
