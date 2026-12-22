@@ -74,3 +74,43 @@ class StagedTitles(unittest.TestCase):
         self.assertNotIn("statistics",self.card("denis"))
         self.row["chapter"]="E10";self.sh["frame"]="phone"
         self.assertNotIn("statistics",self.card("vera"))
+
+
+class CorrectionCredit(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        from pathlib import Path
+        import json
+        story = Path(__file__).resolve().parents[2] / 'story'
+        manifest = json.loads((story/'campaign.json').read_bytes())
+        scenes = {sid:scene for ep in manifest['episodes']
+                  for sid,scene in json.loads((story/ep).read_bytes())['scenes'].items()}
+        cls.campaign = Campaign(dict(manifest, scenes=scenes))
+
+    def account(self, answers):
+        w = initial_world()
+        self.assertEqual(self.campaign.transition('E04.S02', w, answers), 'E04.S03')
+        w['history']['E04.C02'] = {'scene':'E04.S02', 'answers':dict(answers), 'actors':dict(w['actors'])}
+        return w
+
+    def test_only_the_player_who_heard_the_correction_earns_it(self):
+        import copy
+        for d, v, earned in [('D1','V1','both'), ('D1','V2','denis'), ('D2','V1','vera'), ('D2','V2','none')]:
+            with self.subTest(d=d, v=v):
+                w = self.account({'denis':d,'vera':v}); saved = copy.deepcopy(w)
+                self.assertIs(w['flags']['timur.heard'], earned != 'none')
+                for seat in ('denis','vera'):
+                    shot = next(s for s in self.campaign.scenes['E10.S08']['shots']
+                                if s['visibility'] == seat and s['insert']['page'] == 'merit')
+                    st = self.campaign._insert(shot['insert'],shot,'E10',seat,w)['statistics']
+                    self.assertEqual(st['commendations']['humane'], earned)
+                    own = personal_statistics(w,seat)
+                    self.assertEqual(own['self'].get('humane',0), int(earned == seat))
+                    self.assertEqual(own['both'].get('humane',0), int(earned == 'both'))
+                self.assertEqual(w, saved)  # Reading verified history does not rewrite it.
+
+    def test_incomplete_or_unrecognized_saved_ballot_does_not_assign_a_winner(self):
+        for ballot in ({}, {'denis':'D1'}, {'denis':'D1','vera':'other'}):
+            w = self.account({'denis':'D1','vera':'V2'})
+            w['history']['E04.C02']['answers'] = ballot
+            self.assertEqual(personal_statistics(w,'vera')['commendations']['humane'],'both')

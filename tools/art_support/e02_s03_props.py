@@ -112,6 +112,10 @@ def make(seat,place):
   bpy.context.scene.cursor.location=piv[k];bpy.ops.object.origin_set(type='ORIGIN_CURSOR',center='MEDIAN')
  dest=ROOT/('assets/visual/e02_s03_'+place+'_'+seat+'.glb')
  bpy.ops.export_scene.gltf(filepath=str(dest),export_format='GLB',export_animations=False,export_cameras=False,export_lights=False,export_yup=True,export_extras=False)
+ if place=='street':
+  sys.path.insert(0,str(ROOT/'tools/art_support'))
+  from e02_street_surround import append_street
+  append_street(dest,ROOT/'assets/visual/e02_s01_city_context.glb')
  print(place,seat,dest.stat().st_size)
 if '--v-square-only' in sys.argv:make('v','square')
 else:

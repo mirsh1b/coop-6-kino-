@@ -161,6 +161,17 @@ def personal_statistics(world, seat):
             continue
         mark = ev.get("subject", eid) if kind in ("rescue", "loss") else eid
         owner = ev.get("seat")
+        # K4 is one shared scene consequence, not necessarily two humane acts.
+        # Keep the immutable event/save intact; attribute only an unambiguous
+        # recorded vote. Unknown/partial older ballots retain their old result.
+        if eid == "E04.K4" and kind == "humane" and owner == "both" and ev.get("subject") == "timur":
+            record = world.get("history", {}).get("E04.C02", {})
+            if record.get("scene") == "E04.S02":
+                ballot = record.get("answers")
+                if ballot == {"denis":"D1", "vera":"V2"}:
+                    owner = "denis"
+                elif ballot == {"denis":"D2", "vera":"V1"}:
+                    owner = "vera"
         if kind in ("rescue", "loss"):
             add("total", kind, mark)
         if owner == seat:

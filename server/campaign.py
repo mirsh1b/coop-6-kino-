@@ -6,6 +6,7 @@ import math
 import re
 from pathlib import Path
 from server.e06_shoreline import shoreline_cut
+from server.e08_wrap_exit import wrap_exit
 
 from .receipt_desk import field_desk
 from .rules import ROLES, StoryError, apply_effects, credit_style, key, matches, personal_statistics
@@ -498,6 +499,7 @@ class Campaign:
             visual = field_desk(visual, raw, world)
             visual = self._closing_archive_desk(visual, raw["id"], world)
             visual = shoreline_cut(visual, raw["id"], world)
+            visual = wrap_exit(visual, raw["id"], world)
             visual = self._print_post(visual, raw["id"], world)
             visual = self._family_call_stage(visual, raw, world)
             if raw.get("sourceTakeId") and not shot.get("sourceTakeId"):

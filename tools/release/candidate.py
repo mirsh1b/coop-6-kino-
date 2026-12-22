@@ -99,6 +99,12 @@ def published_visual_media(art,episodes):
             if stationary is not v:
                 add(stationary['clip'])
                 add(stationary['dressing']['model'])
+        if shot_id in ('E08.S06.P07','E08.S06.P08'):
+            from server.e08_wrap_exit import wrap_exit
+            for patient in ('denis','vera'):
+                alt=wrap_exit(v,shot_id,{'flags':{'med.late':patient}})
+                if alt is not v:
+                    add(alt['clip']);add(alt['dressing']['model'])
         if 'dressing' in v:
             d=v['dressing']
             if (not (v.get('model') or v.get('modelUrl')) or not isinstance(d,dict) or set(d)!={'model'}

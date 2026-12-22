@@ -24,8 +24,12 @@ class SplitPosts(unittest.TestCase):
     path=access.resolve(role,token);self.assertIsNone(access.resolve(other,token))
     if variant=='R3':self.assertEqual(path.name,f'e06_quay_p{num:02}_r3.json');continue
     self.assertEqual(path.name,f'e06_split_p{num:02}.json');clip=json.loads(path.read_bytes());self.assertNotIn(other,clip['actors'])
-    ass=role==injured;expected=('e06_return_room_'+role[0]+'.glb' if ass else 'e06_shelter.glb')
-    self.assertEqual(access.resolve(role,a['modelUrl'].rsplit('/',1)[1]).name,expected)
+    # The field view uses the mounted service district (E06.S05.P04/P05);
+    # the partner's private return room and its model ticket remain separate.
+    ass=role==injured;expected=('e06_return_room_'+role[0]+'.glb' if ass else 'e06_shelter_district.glb')
+    model_ticket=a['modelUrl'].rsplit('/',1)[1]
+    self.assertEqual(access.resolve(role,model_ticket).name,expected)
+    self.assertIsNone(access.resolve(other,model_ticket))
     self.assertEqual(access.resolve(role,a['dressing']['modelUrl'].rsplit('/',1)[1]).name,
                      'e06_return_'+(role[0] if ass else 'field')+'.glb')
     self.assertEqual(clip['duration'],19)

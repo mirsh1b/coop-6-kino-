@@ -22,7 +22,7 @@ class Threshold(unittest.TestCase):
     dto=c.project(s,role,state,{},ticket,lambda p:md.cache_key(role,p));rows=dto['shots'];self.assertEqual([(i['atMs'],i['durationMs'])for i in rows],[(0,20000),(20000,10000)])
     self.assertEqual([x['id']for x in rows],[f'{s}.P{n:02}',f'{s}.P{tail:02}'])
     a,b=[i['visual']for i in rows];self.assertEqual(set(o['role']for o in a['cast']),{'denis','vera','adulta','adultb'});other='vera' if role=='denis'else'denis'
-    for field,want in [(a['clipUrl'],f'e08_threshold_p{n:02}.json' if person else f'e08_canopy_s06p{n:02}.json'),(a['dressing']['modelUrl'],f'e08_threshold_r{(first+1)//2}.glb' if person else 'e08_canopy_exit.glb'),(b['clipUrl'],f'e08_canopy_s06p{tail:02}.json')]:
+    for field,want in [(a['clipUrl'],f'e08_threshold_p{n:02}.json' if person else f'e08_canopy_s06p{n:02}.json'),(a['dressing']['modelUrl'],f'e08_threshold_r{(first+1)//2}.glb' if person else 'e08_canopy_exit.glb'),(b['clipUrl'],f'e08_exit_wrap_r{(first+1)//2}p{tail:02}.json' if person else f'e08_canopy_s06p{tail:02}.json'),(b['dressing']['modelUrl'],f'e08_threshold_r{(first+1)//2}.glb' if person else 'e08_canopy_exit.glb')]:
      key=field.rsplit('/',1)[1];self.assertEqual(md.resolve(role,key).name,want);self.assertIsNone(md.resolve(other,key))
     self.assertEqual(len([p for p in paths if '/clips/e08_threshold_' in p]),int(bool(person)));self.assertFalse(any('/lod/'in p for p in paths))
  def test_exact_common_camera_skeletal_and_property_entry_exit(self):

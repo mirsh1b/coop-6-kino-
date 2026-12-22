@@ -8,9 +8,9 @@ test('local authenticated sources only; amplitude follows silence',()=>{assert.e
 test('camera cuts and polls do not restart an utterance, pause resumes at correct in-clip offset',async()=>{
  let count=0;const context=fake();const m=new SceneMixer({context,base:root,fetcher:async()=>{count++;return {ok:true,arrayBuffer:async()=>new ArrayBuffer(4)}}});
  await m.unlock();const cues=[{id:'a',atMs:1000,url:'/m/abc',bus:'radio',durationMs:1000,speaker:'r'}];await m.prepare(1,cues);
- m.update(980,true);m.update(1050,true);m.update(1200,true);assert.equal(context.starts.length,1);assert.equal(context.starts[0][0],3.02);assert.ok(m.expression(1250).mouth>.2);
+ m.update(980,true);m.update(1050,true);m.update(1200,true);assert.equal(context.starts.length,1);assert.equal(context.starts[0][0],3.02);context.currentTime=3.27;assert.ok(m.expression(1250).mouth>.2);
  m.update(1450,false);m.update(1450,false);m.update(1450,true);assert.equal(context.starts.length,2);assert.equal(context.starts.at(-1)[1],.45);assert.equal(count,1);
- m.update(1900,true);m.update(2100,true);assert.deepEqual(m.expression(2100),{speaker:null,mouth:0});
+ m.update(1900,true);context.currentTime+=.65;m.update(2100,true);assert.deepEqual(m.expression(2100),{speaker:null,mouth:0});
 });
 test('a missing cue prevents loaded acknowledgement instead of substituting silence',async()=>{
  const m=new SceneMixer({context:fake(),base:root,fetcher:async()=>({ok:false})});await m.unlock();await assert.rejects(m.prepare(2,[{url:'/absent.ogg'}]),/звуковую/);
@@ -49,3 +49,21 @@ test('changing signed URLs in contiguous take projections retains the exact allo
 });
 
 test('arming schedules from sample zero before a cold opening; withdrawing the offer cannot mark future samples as heard',async()=>{const ctx=fake(),m=new SceneMixer({context:ctx,base:root,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(4)})});await m.unlock();await m.prepare(12,[{id:'early',atMs:350,durationMs:1000,bus:'radio',url:'/m/abc'}]);m.update(0,true,1,{leadMs:1500});assert.deepEqual(ctx.starts.at(-1),[4.85,0,1]);ctx.currentTime=4.2;m.stop();assert.equal(m.heard.size,0);m.update(0,true,1,{leadMs:1300});assert.ok(Math.abs(ctx.starts.at(-1)[0]-5.85)<1e-8);m.update(180,true);assert.equal(ctx.starts.length,2);});
+
+test('opening speech drives the jaw from the actual source: a silent rewound prefix never mouths twice',async()=>{
+ const {readFileSync}=await import('node:fs');
+ const json=p=>JSON.parse(readFileSync(new URL('../../'+p,import.meta.url),'utf8'));
+ const scene=json('story/episodes/E01.json').scenes['E01.S01'];
+ const row=scene.cues.find(c=>c.lineId==='E01.L004');assert.equal(row.visibility,'both');
+ const asset=json('audio/catalog.json')[row.lineId],cue={...row,...asset,url:'/media/allowed'};
+ const ctx=fake();ctx.decodeAudioData=async()=>({...buf,duration:asset.durationMs/1000});
+ const m=new SceneMixer({context:ctx,base:root,fetcher:async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(8)})});
+ await m.unlock();await m.prepare(1,[cue]);const zero=cue.atMs,quiet={speaker:null,mouth:0};
+ m.update(zero,true);ctx.currentTime+=1.36;assert.ok(m.expression(zero+1360).mouth>.99);
+ m.stop();m.update(zero+240,true,1,{untilMs:zero+1600});
+ const node=m.nodes.get(`${cue.id}@${zero}`);assert.ok(Math.abs(node.when-ctx.currentTime-1.12)<1e-8);
+ assert.deepEqual(m.expression(zero+240),quiet,'real audio source has not restarted; lips stay quiet');
+ ctx.currentTime=node.when;const on=m.expression(zero+240);assert.equal(on.speaker,asset.speaker);
+ assert.ok(on.mouth>.99,'sample the audible 1360ms vowel, not the rewound film clock');
+ ctx.currentTime=node.when+.245;assert.deepEqual(m.expression(zero+400),quiet,'bounded recovery ended even if the compositor has not seen onended');
+});

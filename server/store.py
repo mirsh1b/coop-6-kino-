@@ -96,6 +96,14 @@ class SaveStore:
                 raise SaveError("Обе текущие копии отсутствуют, но сохранилась копия главы. "
                                 "Для новой игры укажите другую пустую папку сохранений.")
             return None
+        if len(candidates) == 2:
+            a, b = candidates
+            # A normal commit can leave an older mirror. Different valid states
+            # *at the same generation* have no ordering: do not discard a vote
+            # merely because its file was called the mirror after a manual copy.
+            if a["generation"] == b["generation"] and _bytes(a["state"]) != _bytes(b["state"]):
+                raise SaveError("Копии сохранения одной версии содержат разный прогресс. "
+                                "Обе оставлены без изменений. Восстановите согласованную пару из резервной папки.")
         best = max(candidates, key=lambda x: x["generation"])
         self.generation = best["generation"]
         return best["state"]

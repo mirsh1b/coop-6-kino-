@@ -142,13 +142,20 @@ export class SceneMixer {
     }
     if(this.ducked!==talk){this.ducked=talk;this.applyGain('ambience',talk?.035:.22);}
   }
-  expression(t) {
-    // Driven by the current utterance's recorded amplitude, not a talk loop.
-    for(const c of this.cues){if(c.bus==='ambience'||!hasSpeechAt(c,t-c.atMs))continue;
-      if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=(t-c.atMs)*c.envelopeHz/1000,k=Math.floor(ix),f=ix-k;
-        return {speaker:c.speaker||null,mouth:clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1)};}
-      const f=this.cache.get(c.url);if(!f)continue;const ix=(t-c.atMs)/f.stepMs,k=Math.floor(ix);
-      return {speaker:c.speaker||null,mouth:(f.bins[k]||0)*(1-ix+k)+(f.bins[k+1]||0)*(ix-k)};
+  expression() {
+    // The picture can rewind behind already-heard speech, and a pending
+    // suffix is silent until its Web Audio start time. Drive the jaw from the
+    // same authorized source/offset/horizon as the mixer, not the film clock.
+    const now=this.context?.currentTime;
+    if(this.ready&&this.context?.state==='running')for(const c of this.cues){
+      if(!c.speaker||c.bus==='ambience')continue;
+      const n=this.nodes.get(keyOf(c));if(!n?.source||now<n.when)continue;
+      const offset=n.offset+(now-n.when)*n.speed;
+      if(offset>=n.limit||!hasSpeechAt(c,offset*1000))continue;
+      if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=offset*c.envelopeHz,k=Math.floor(ix),f=ix-k;
+        return {speaker:c.speaker,mouth:clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1)};}
+      const file=this.cache.get(c.url);if(!file)continue;const ix=offset*1000/file.stepMs,k=Math.floor(ix),f=ix-k;
+      return {speaker:c.speaker,mouth:(file.bins[k]||0)*(1-f)+(file.bins[k+1]||0)*f};
     } return {speaker:null,mouth:0};
   }
 }

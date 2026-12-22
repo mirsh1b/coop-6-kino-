@@ -35,6 +35,12 @@ def metric(w,role,decision_owners):
     for ident,row in w.events.items():
         kind=row["kind"];seat=row.get("seat")
         if kind not in KINDS:continue
+        if (ident,kind,seat,row.get("subject"))==("E04.K4","humane","both","timur"):
+            # Count who actually supported the correction, independently from
+            # the runtime sum; the authored consequence fired if either did.
+            votes=w.choices.get("E04.C02",{})
+            supporters=[r for r,opt in (("denis","D1"),("vera","V1")) if votes.get(r)==opt]
+            if len(supporters)==1:seat=supporters[0]
         label=row.get("subject",ident) if kind in {"rescue","loss"} else ident
         if kind in {"rescue","loss"}:put("total",kind,label)
         if seat==role:put("self",kind,label)
