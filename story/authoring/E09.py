@@ -128,6 +128,7 @@ def build():
     b.say(s,32.6,113,'asya','Со мной уже человек, я отхожу от проседающего края. Держите со мной связь до самой двери.','both','radio',when=F('asya.relieved'))
     b.say(s,32.6,114,'asya','У меня ещё нет смены. Мы у проседающего края. Если уйдёте дальше, с моей стороны никого больше не будет.','both','radio',when=off(F('asya.relieved')))
     b.say(s,43,115,'lida','Порог на камере ниже воды. Можно остаться с людьми либо ждать тех, кто действительно дошёл. Готовый список не заменит рук.','both','radio')
+    b.fx(s,17.45,54) # common service gate meets its padded end stop (78 degrees) in either station.
     rows={}
     for i,seat in enumerate(ROLES):
         base=120+i*10;IN=F('inside',seat);OUT=F('outside',seat)

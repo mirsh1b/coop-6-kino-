@@ -393,5 +393,13 @@
     "loop": false,
     "sha256": "2899dcb5f628dea61d9870eb38a0b1374df6b90b61f917dd4ee35f3a6b3b5b93",
     "url": "/assets/audio/2899dcb5f628dea6.ogg"
+  },
+  "FX.54": {
+    "bus": "ambience",
+    "description": "padded-service-gate-at-open-stop",
+    "durationMs": 285,
+    "loop": false,
+    "sha256": "1db5a51b186735fbd42f94aa2633178c15e02a7c92d560301dd16b0d6493f94d",
+    "url": "/assets/audio/1db5a51b186735fb.ogg"
   }
 }
