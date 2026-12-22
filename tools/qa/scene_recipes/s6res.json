@@ -1,0 +1,90 @@
+{
+  "E01.C01": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E01.C02": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E01.C03": {
+    "denis": "D1",
+    "vera": "OK"
+  },
+  "E01.C04": {
+    "denis": "D2",
+    "vera": "V2"
+  },
+  "E02.C01": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E02.C02": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E02.C03": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E02.C04": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E03.C01": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E03.C02": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E03.C03": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E03.C04": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E04.C01": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E04.C02": {
+    "denis": "D2",
+    "vera": "V2"
+  },
+  "E04.C03": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E04.C04": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E05.C01": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E05.C02": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E05.C03": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E05.C04": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E06.C01": {
+    "denis": "D1",
+    "vera": "V1"
+  },
+  "E06.C02": {
+    "denis": "D2",
+    "vera": "V2"
+  }
+}

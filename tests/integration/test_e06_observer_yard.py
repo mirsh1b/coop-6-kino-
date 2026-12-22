@@ -64,10 +64,10 @@ class ObserverYard(unittest.TestCase):
         self.assertEqual(cache["projections"], len(recipes) * 4)
         self.assertTrue(all(cache[n] for n in ORIGINALS.values()))
 
-    def test_portable_selects_new_stage_without_removing_shared_original(self):
+    def test_portable_selects_both_shared_stage_forms(self):
         episodes = [json.loads(p.read_bytes()) for p in (ROOT / "story/episodes").glob("E*.json")]
         files, _ = published_visual_media({"shots": self.campaign.visual}, episodes)
-        required = {"assets/visual/e06_shelter.glb", "assets/visual/" + MODEL,
+        required = {"assets/visual/e06_shelter_district.glb", "assets/visual/" + MODEL,
                     "assets/visual/e06_wait_observer.glb", "assets/visual/clips/e06_wait_observer.json"}
         self.assertTrue(required <= files)
 
