@@ -11,5 +11,15 @@
     "court_east_linen",
     "court_east_planted_sill"
   ],
-  "limits": "static shared furniture behind authentic glazing; existing cast, performances, light grants, lamps and windows unchanged"
+  "limits": "static shared furniture behind authentic glazing; existing cast, performances, light grants, lamps and windows unchanged",
+  "farLayer": {
+    "build": "tools/art_units/e08_gallery_workrooms.py",
+    "regression": "tools/art_units/test_e08_gallery_workrooms.mjs",
+    "material": "original tactile color/normal/rough-metal atlas",
+    "geometry": [
+      "west working laundry equipment with real round doors, service plumbing and supplies",
+      "east maintenance rack with tins, a can, linen boxes and grounded folded steps"
+    ],
+    "newDraws": 2
+  }
 }
