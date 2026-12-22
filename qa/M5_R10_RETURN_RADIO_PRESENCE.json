@@ -1,0 +1,28 @@
+{
+  "perLine": {
+    "E09.L141": {
+      "oldLUFS": -22.0,
+      "newLUFS": -20.5,
+      "quietSpeechMedianGainDb": 2.391,
+      "measuredWindowCount": 30,
+      "peakLocalLagSamples24k": 0,
+      "correlationP05": 0.99092,
+      "drySamples": 198120,
+      "newSamples": 198120,
+      "durationMs": 8255
+    },
+    "E09.L145": {
+      "oldLUFS": -20.3,
+      "newLUFS": -19.5,
+      "quietSpeechMedianGainDb": 1.439,
+      "measuredWindowCount": 32,
+      "peakLocalLagSamples24k": 0,
+      "correlationP05": 0.98604,
+      "drySamples": 194165,
+      "newSamples": 194165,
+      "durationMs": 8090
+    }
+  },
+  "bothSeatsBothEditionsFetched": true,
+  "artisticHearing": false
+}
