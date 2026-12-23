@@ -1,0 +1,39 @@
+{
+  "oldBuild": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "newBuild": "acf93d5256932e42ac93fe21b14cf3b431afa561",
+  "selfOwnedFixture": "old application created legal loading checkpoint; new process was given only original unmodified copy",
+  "roles": 2,
+  "results": [
+    [
+      "standard",
+      "primary",
+      "verified two original roles with three matching private shots"
+    ],
+    [
+      "standard",
+      "mirror",
+      "verified two original roles with three matching private shots"
+    ],
+    [
+      "standard",
+      "chapter (automatic rewind refused; restored exact bytes explicitly)",
+      "verified two original roles with three matching private shots"
+    ],
+    [
+      "extended",
+      "primary",
+      "verified two original roles with three matching private shots"
+    ],
+    [
+      "extended",
+      "mirror",
+      "verified two original roles with three matching private shots"
+    ],
+    [
+      "extended",
+      "chapter (automatic rewind refused; restored exact bytes explicitly)",
+      "verified two original roles with three matching private shots"
+    ]
+  ],
+  "artisticApproval": false
+}
