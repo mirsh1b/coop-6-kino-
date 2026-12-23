@@ -1,0 +1,265 @@
+{
+  "build": "74dba2281f964bf526ee8869e881e6ec0d8e0877",
+  "scene": "E07.S03",
+  "route": "a",
+  "edition": "standard",
+  "actualRate": 1,
+  "twoIndependentSeats": true,
+  "softwareHighResolution": [
+    960,
+    540
+  ],
+  "browser": "151.0.7922.34",
+  "runtimeErrors": [],
+  "wallSeconds": 70.49,
+  "phaseWallSeconds": {
+    "playing": 53.26,
+    "hold": 16.79,
+    "choice": 0.43
+  },
+  "sceneMs": 53000,
+  "bothReachedNextScene": true,
+  "ownChoices": {
+    "E07.C03": {
+      "denis": "D1",
+      "vera": "V1"
+    }
+  },
+  "roles": {
+    "denis": {
+      "maxSceneMs": 53000,
+      "chunks": 130,
+      "lostChunks": 0,
+      "originalGameBusSha256": "7c7719b80771c9485e4610bef9f8d4ede06101ba01a2ba2730188084eb978335",
+      "maxTruePeakPerChannel": [
+        0.67693,
+        0.67693
+      ],
+      "samplesOverFullScalePerChannel": [
+        0,
+        0
+      ],
+      "speech": {
+        "E07.L017": {
+          "confirmedBySequence": true,
+          "strong": 10,
+          "available": 10,
+          "bestCorr": 0.9983
+        },
+        "E07.L022": {
+          "confirmedBySequence": true,
+          "strong": 21,
+          "available": 21,
+          "bestCorr": 0.9979
+        },
+        "E07.L024": {
+          "confirmedBySequence": true,
+          "strong": 19,
+          "available": 19,
+          "bestCorr": 0.9995
+        },
+        "E07.L025": {
+          "confirmedBySequence": true,
+          "strong": 16,
+          "available": 16,
+          "bestCorr": 0.9845
+        },
+        "E07.L027": {
+          "confirmedBySequence": true,
+          "strong": 15,
+          "available": 15,
+          "bestCorr": 0.9975
+        }
+      },
+      "foundAnchors": 81,
+      "ofAnchors": 81,
+      "pickedPresentationSamples": [
+        {
+          "gameMs": 2101,
+          "viewportPtsS": 20.36,
+          "outsideAckWallIntervalMs": 4
+        },
+        {
+          "gameMs": 7290,
+          "viewportPtsS": 34.52,
+          "outsideAckWallIntervalMs": 153
+        },
+        {
+          "gameMs": 10999,
+          "viewportPtsS": 40.8,
+          "outsideAckWallIntervalMs": 197
+        },
+        {
+          "gameMs": 12985,
+          "viewportPtsS": 44.36,
+          "outsideAckWallIntervalMs": 0
+        },
+        {
+          "gameMs": 14181,
+          "viewportPtsS": 46.24,
+          "outsideAckWallIntervalMs": 50
+        },
+        {
+          "gameMs": 15144,
+          "viewportPtsS": 46.68,
+          "outsideAckWallIntervalMs": 126
+        },
+        {
+          "gameMs": 16334,
+          "viewportPtsS": 48.48,
+          "outsideAckWallIntervalMs": 44
+        },
+        {
+          "gameMs": 18831,
+          "viewportPtsS": 50.08,
+          "outsideAckWallIntervalMs": 13
+        },
+        {
+          "gameMs": 22134,
+          "viewportPtsS": 53.72,
+          "outsideAckWallIntervalMs": 65
+        },
+        {
+          "gameMs": 28129,
+          "viewportPtsS": 59.88,
+          "outsideAckWallIntervalMs": 81
+        },
+        {
+          "gameMs": 37781,
+          "viewportPtsS": 72.24,
+          "outsideAckWallIntervalMs": 16
+        },
+        {
+          "gameMs": 46914,
+          "viewportPtsS": 82.88,
+          "outsideAckWallIntervalMs": 210
+        },
+        {
+          "gameMs": 52613,
+          "viewportPtsS": 87.28,
+          "outsideAckWallIntervalMs": 202
+        }
+      ]
+    },
+    "vera": {
+      "maxSceneMs": 53000,
+      "chunks": 128,
+      "lostChunks": 0,
+      "originalGameBusSha256": "59a90e8a1bca7eaeeb5643b3faefe4d24f36e4864ac12525e602939b9176d7fe",
+      "maxTruePeakPerChannel": [
+        0.6608,
+        0.6608
+      ],
+      "samplesOverFullScalePerChannel": [
+        0,
+        0
+      ],
+      "speech": {
+        "E07.L017": {
+          "confirmedBySequence": true,
+          "strong": 10,
+          "available": 10,
+          "bestCorr": 0.9987
+        },
+        "E07.L022": {
+          "confirmedBySequence": true,
+          "strong": 21,
+          "available": 21,
+          "bestCorr": 0.9966
+        },
+        "E07.L024": {
+          "confirmedBySequence": true,
+          "strong": 19,
+          "available": 19,
+          "bestCorr": 0.9891
+        },
+        "E07.L025": {
+          "confirmedBySequence": true,
+          "strong": 16,
+          "available": 16,
+          "bestCorr": 0.9991
+        },
+        "E07.L027": {
+          "confirmedBySequence": true,
+          "strong": 14,
+          "available": 15,
+          "bestCorr": 0.9901
+        }
+      },
+      "foundAnchors": 80,
+      "ofAnchors": 81,
+      "pickedPresentationSamples": [
+        {
+          "gameMs": 1961,
+          "viewportPtsS": 26.64,
+          "outsideAckWallIntervalMs": 2
+        },
+        {
+          "gameMs": 7049,
+          "viewportPtsS": 32.24,
+          "outsideAckWallIntervalMs": 10
+        },
+        {
+          "gameMs": 11091,
+          "viewportPtsS": 38.76,
+          "outsideAckWallIntervalMs": 80
+        },
+        {
+          "gameMs": 13057,
+          "viewportPtsS": 40.68,
+          "outsideAckWallIntervalMs": 80
+        },
+        {
+          "gameMs": 14324,
+          "viewportPtsS": 42.44,
+          "outsideAckWallIntervalMs": 0
+        },
+        {
+          "gameMs": 14993,
+          "viewportPtsS": 45.92,
+          "outsideAckWallIntervalMs": 0
+        },
+        {
+          "gameMs": 16626,
+          "viewportPtsS": 48.04,
+          "outsideAckWallIntervalMs": 217
+        },
+        {
+          "gameMs": 18860,
+          "viewportPtsS": 50.68,
+          "outsideAckWallIntervalMs": 140
+        },
+        {
+          "gameMs": 22194,
+          "viewportPtsS": 53.64,
+          "outsideAckWallIntervalMs": 110
+        },
+        {
+          "gameMs": 28019,
+          "viewportPtsS": 59.88,
+          "outsideAckWallIntervalMs": 58
+        },
+        {
+          "gameMs": 37764,
+          "viewportPtsS": 71.84,
+          "outsideAckWallIntervalMs": 93
+        },
+        {
+          "gameMs": 47031,
+          "viewportPtsS": 82.92,
+          "outsideAckWallIntervalMs": 50
+        },
+        {
+          "gameMs": 52664,
+          "viewportPtsS": 87.48,
+          "outsideAckWallIntervalMs": 189
+        }
+      ]
+    }
+  },
+  "visualReview": {
+    "denis": "M5: in the real running viewport at 12.985, 14.181, 15.144 s the carrier, face, hands and box are readable. 16.334 s crops the upper head but preserves the case and working hand. At 18.831 and 22.134 s, outside the addressed interval, an edge of the foreground uniform partly obstructs the frame. Fixed source only; whole scene not accepted.",
+    "vera": "M2 independently opened only Vera. At 13.057/14.324 s the central blue figure is framed, carrier outside; at 14.993 s the first carrier enters left with the light case; 16.626 s shows two separate cases and the approaching people. Rail crosses below the first case, not through heads and not a full obstruction. Individual fingertips unverified."
+  },
+  "limitations": "Separate game-only Opus mixes, exact hashed original cue snippets and native recorded viewports. Correlation is not human listening/diction or tightly witnessed PTS. Discrete editorial frame review; 16.79s of host synchronization holds, not uninterrupted playback. Not a complete route or release acceptance."
+}
