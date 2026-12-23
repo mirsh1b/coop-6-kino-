@@ -8,7 +8,7 @@ import {readClip,sample,frameCamera,applyProps,block} from '../../assets/visual/
 const root=new URL('../../',import.meta.url),visual=new URL('assets/visual/',root);
 const read=p=>fs.readFileSync(new URL(p,root)),json=p=>JSON.parse(read(p));
 const src=read('assets/visual/stage.mjs').toString().replace(/(['"])\.\//g,'$1'+visual.href)
- +'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible,cameraFor,paperAndProps,sheetFrame};';
+ +'\nexport {curve,footing,still,actorFrom,perform,B,dressVisible,cameraFor,paperAndProps,sheetFrame,refineReturnSheet,syncSubmittedPose};';
 const stage=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 const book=json('art/catalog.json').shots,specIds=['MA','DC','VD','MA','HHA','HDA','HVA','FA','XA','PA'];
 const specs=specIds.map((id,i)=>i===3?{...book['E10.PR.MA'],model:book['E01.S01.P01'].model}:book['E10.PR.'+id]),raw=specs.map(s=>json(s.clip));
@@ -40,7 +40,13 @@ async function bench(i){
    stage.perform(a,block(c[i],role,t,stage.footing,stage.still),{},t,t,s.setup,specIds[i]);a.group.updateMatrixWorld(true);
    if(rays)a.mesh.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});
   }
-  stage.paperAndProps(w,s,t,t);applyProps(w,c[i],t,T,stage.B);scene.updateMatrixWorld(true);
+  stage.paperAndProps(w,s,t,t);applyProps(w,c[i],t,T,stage.B);
+  // Optical assertions must use the final submitted skin, not the superseded
+  // pre-pinch palm solver. Keep non-visual socket metrics explicitly separate.
+  if(rays){const grip=c[i].props.get('sheet')?.edgePinch;
+   if(grip){for(const p of grip)stage.refineReturnSheet(actors[p.actor],w.n.sheet.o,p.hand,p.x,t);
+    for(const a of Object.values(actors)){stage.syncSubmittedPose(a);a.mesh.traverse(o=>{if(o.isSkinnedMesh){o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});}}}
+  scene.updateMatrixWorld(true);
   frameCamera(camera,c[i],t,T,stage.B);camera.updateMatrixWorld(true);
  }
  const visible=h=>{for(let obj=h.object;obj;obj=obj.parent)if(!obj.visible)return false;return true;};

@@ -1,0 +1,88 @@
+{
+  "scene": "E02.S03",
+  "base": "b53e5bf98fe27966166c9a64bbc2455542c09c59",
+  "purpose": "Scope limited to V017 optical size and public reception portico. Independent checkpoint required before stage acceptance; no dialogue, cut length, root motion or ownership changed.",
+  "nearProbe": "13 travel instants x 9 actual near-frustum raycasts across deformed characters and physical scenery, threshold 190 mm. 960x540 values are projected sizes from the exact authored GLB and lens, NOT screenshots. 9 target rays at each late read; foreground metal buckle is part of the readable object.",
+  "previous": {
+    "speedMps": 0.33015671418944137,
+    "angularSpeedDegS": 24.73429896225448,
+    "near": [],
+    "seen": [
+      {
+        "t": 15.8,
+        "visible": 9,
+        "fullWidthNativePx": 29,
+        "fullHeightNativePx": 8
+      },
+      {
+        "t": 16.9,
+        "visible": 9,
+        "fullWidthNativePx": 29,
+        "fullHeightNativePx": 8
+      },
+      {
+        "t": 18,
+        "visible": 9,
+        "fullWidthNativePx": 30,
+        "fullHeightNativePx": 8
+      },
+      {
+        "t": 18.9,
+        "visible": 9,
+        "fullWidthNativePx": 30,
+        "fullHeightNativePx": 8
+      },
+      {
+        "t": 19,
+        "visible": 9,
+        "fullWidthNativePx": 30,
+        "fullHeightNativePx": 8
+      }
+    ]
+  },
+  "revised": {
+    "speedMps": 1.448929264835814,
+    "angularSpeedDegS": 32.718218452390836,
+    "near": [],
+    "seen": [
+      {
+        "t": 15.8,
+        "visible": 9,
+        "fullWidthNativePx": 101,
+        "fullHeightNativePx": 38
+      },
+      {
+        "t": 16.9,
+        "visible": 9,
+        "fullWidthNativePx": 107,
+        "fullHeightNativePx": 42
+      },
+      {
+        "t": 18,
+        "visible": 9,
+        "fullWidthNativePx": 121,
+        "fullHeightNativePx": 50
+      },
+      {
+        "t": 18.9,
+        "visible": 9,
+        "fullWidthNativePx": 128,
+        "fullHeightNativePx": 55
+      },
+      {
+        "t": 19,
+        "visible": 9,
+        "fullWidthNativePx": 128,
+        "fullHeightNativePx": 55
+      }
+    ]
+  },
+  "portico": {
+    "doors": 2,
+    "geometricPrivacyRayChecks": 320,
+    "raysThroughOpaqueRearLight": 0,
+    "glassAndDoors": "Dark neutral glazing behind physical corrugations and embedded wire, no view into either room; original animated hinges and widths. The neutral skin does not carry a private panel.",
+    "textures": "Public in-repository scanned plaster/asphalt; original enamel; no external runtime dependencies."
+  },
+  "accepted": false
+}

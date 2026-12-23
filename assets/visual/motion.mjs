@@ -57,7 +57,10 @@ export function block(c,role,t,footing,still){const a=c.actors.get(role);if(!a)r
 }
 export function applyProps(w,c,t,T,B){for(const [id,p] of c.props){
  let entry=w.n[id];if(!entry){let o=w.scenery.getObjectByName(id);if(!o)throw Error('В декорации нет обязательного подвижного узла.');entry=w.n[id]={o,p:o.position.clone(),q:o.quaternion.clone(),s:o.scale.clone()};}
- const o=entry.o;if(p.transform){const [x,y,z,rx,ry,rz,k]=sample(p.transform,t);o.position.copy(entry.p).add(B(x,y,z));o.quaternion.setFromEuler(new T.Euler(rads(rx),rads(rz),-rads(ry),'YZX')).multiply(entry.q);if(k!==1)o.scale.copy(entry.s||new T.Vector3(1,1,1)).multiplyScalar(k);else if(entry.s)o.scale.copy(entry.s);}
+ const o=entry.o;
+ // A scene-local powered feed follows the approved sheet track until its drive stops.
+ if(o.userData?.returnFeeder&&p.transform)o.userData.returnFeeder(sample(p.transform,Math.min(t,4.35)));
+ if(p.transform){const [x,y,z,rx,ry,rz,k]=sample(p.transform,t);o.position.copy(entry.p).add(B(x,y,z));o.quaternion.setFromEuler(new T.Euler(rads(rx),rads(rz),-rads(ry),'YZX')).multiply(entry.q);if(k!==1)o.scale.copy(entry.s||new T.Vector3(1,1,1)).multiplyScalar(k);else if(entry.s)o.scale.copy(entry.s);}
  // Grip weights describe this film time, not an incremental chase per rendered frame.
  // A track with no moving base starts at its authored mount, even on pause or seek.
  if(!p.transform&&(p.held||p.holdChain)){o.position.copy(entry.p);o.quaternion.copy(entry.q);}

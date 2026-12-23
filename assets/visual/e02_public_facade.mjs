@@ -4,7 +4,33 @@
 // seat's URLs or dressing. No effect on sets without the explicit locator.
 const marker='city_e02_s03_east_house_locator';
 const parts=['ext_courtyard_rear_0','ext_courtyard_rear_1'];
+// Two PUBLIC opaque door leaves on the receiving-square cut only. Keep the
+// existing authored hinge, animation and visibility. Do not copy meshes from
+// another seat or make an opening into a room which used to be obscured.
+export function bindReceivingEntrance(scenery,extra) {
+ if(!extra.getObjectByName('e02_receiving_architecture'))return false;
+ const required=new Set(['lower','glass','trim','steel','darkmetal']);
+ const pairs=['left','right'].map(side=>{
+   const hinge=scenery.getObjectByName(side+'entry');
+   const dressed=extra.getObjectByName('e02_receiving_'+side+'_leaf');
+   if(!hinge?.isGroup||!dressed||hinge===dressed||!dressed.isGroup)throw Error('Неполная входная группа двора.');
+   // Exactly the five neutral, solid parts of the old door; never hide a
+   // dynamic label, role surface or neighbouring object.
+   const old=hinge.children.slice(),seen=new Set(old.map(o=>o.material?.name));
+   if(old.length!==5||seen.size!==5||[...required].some(k=>!seen.has(k))||
+      old.some(o=>!o.isMesh||o.isSkinnedMesh||o.children.length))throw Error('Изменилась геометрия входной двери.');
+   return {hinge,dressed,old};
+ });
+ for(const {hinge,dressed,old} of pairs){
+  for(const q of old)q.visible=false;
+  // Dressed geometry has the same metre-space hinge origin as the original.
+  // Three.add reparents the fresh local clone, not the shared cached asset.
+  hinge.add(dressed);
+ }
+ return true;
+}
 export function instanceE02PublicFacade(scenery,extra){
+ if(bindReceivingEntrance(scenery,extra))return true;
  const anchor=extra.getObjectByName(marker);if(!anchor)return false;
  if(anchor.children.length)throw Error('Повторная сборка корпуса двора.');
  const shells=parts.map(name=>scenery.getObjectByName(name));

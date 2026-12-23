@@ -1,0 +1,206 @@
+{
+  "scope": "Targeted ordinary High paired runtime; local Linux/Mesa. Not full campaign, not all histories, no perceptual audio acceptance, no Windows or physical VPN observation. ASR is unguided lexical overlap only; audio cue fields [confirmedBySequence, strongAnchors, availableAnchors].",
+  "runs": [
+    {
+      "scene": "E02.S03",
+      "recipe": "a",
+      "sha": "d6f69a7c030b3834b6b04ef79fadda6e99a29762",
+      "high": [
+        1280,
+        720
+      ],
+      "rate": 1,
+      "separateClients": true,
+      "leftOnBoth": true,
+      "seconds": 48.0,
+      "wall": 64.52,
+      "phase": {
+        "playing": 50.76,
+        "hold": 13.16,
+        "choice": 0.6
+      },
+      "seats": {
+        "denis": {
+          "recordingSha256": "1c71cedae3e93e506fbba90846a50e977fa0439f42dd1c5cfb36656375a42cfc",
+          "gameMixSha256": "024bde77f134ceedbb8639d3bd0c8a5feda0767db84bf8736f58a391ccc91505",
+          "peak": [
+            0.72124,
+            0.72124
+          ],
+          "samplesOverFullScale": [
+            0,
+            0
+          ],
+          "cues": {
+            "E02.L018": [
+              true,
+              9,
+              10
+            ],
+            "E02.L020": [
+              true,
+              9,
+              9
+            ],
+            "E02.L022": [
+              true,
+              14,
+              14
+            ],
+            "E02.L024": [
+              true,
+              18,
+              18
+            ],
+            "E02.L025": [
+              true,
+              18,
+              18
+            ],
+            "E02.L026": [
+              true,
+              16,
+              16
+            ]
+          },
+          "asr": {
+            "E02.L018": 0.762,
+            "E02.L020": 0.941,
+            "E02.L022": 0.8,
+            "E02.L024": 0.905,
+            "E02.L025": 0.757,
+            "E02.L026": 0.929
+          }
+        },
+        "vera": {
+          "recordingSha256": "acd122702d308c79b1343d60c2e68770d452ea285a3f5b18049809009ada65c4",
+          "gameMixSha256": "2e98285f2fbd9f2622f6d6cd12b21dd0b83a14cb69982b214e08707639e744fa",
+          "peak": [
+            0.7381,
+            0.7381
+          ],
+          "samplesOverFullScale": [
+            0,
+            0
+          ],
+          "cues": {
+            "E02.L018": [
+              true,
+              10,
+              10
+            ],
+            "E02.L020": [
+              true,
+              9,
+              9
+            ],
+            "E02.L022": [
+              true,
+              14,
+              14
+            ],
+            "E02.L024": [
+              true,
+              18,
+              18
+            ],
+            "E02.L025": [
+              true,
+              18,
+              18
+            ],
+            "E02.L026": [
+              true,
+              15,
+              16
+            ]
+          },
+          "asr": {
+            "E02.L018": 0.818,
+            "E02.L020": 0.875,
+            "E02.L022": 0.88,
+            "E02.L024": 0.905,
+            "E02.L025": 0.757,
+            "E02.L026": 0.966
+          }
+        }
+      }
+    },
+    {
+      "scene": "E10.S07",
+      "recipe": "b",
+      "sha": "58a412531eba5e80864fce73668621fa7fd8e79f",
+      "high": [
+        960,
+        540
+      ],
+      "rate": 1,
+      "separateClients": true,
+      "leftOnBoth": true,
+      "seconds": 20.0,
+      "wall": 22.54,
+      "phase": {
+        "playing": 22.25,
+        "hold": 0.3
+      },
+      "seats": {
+        "denis": {
+          "recordingSha256": "a675f41d514288777723307e38aacf85e195ba718b6636a19418a3f90c6ad282",
+          "gameMixSha256": "91d6b08fd47d46aa40e386dff6ea3dbd6e9a7b6cb1c7f733badc35b1da74d6d2",
+          "peak": [
+            0.59884,
+            0.59884
+          ],
+          "samplesOverFullScale": [
+            0,
+            0
+          ],
+          "cues": {
+            "E10.L176": [
+              true,
+              3,
+              3
+            ],
+            "E10.L179": [
+              false,
+              2,
+              2
+            ]
+          },
+          "asr": {
+            "E10.L176": 0.5,
+            "E10.L179": 1.0
+          }
+        },
+        "vera": {
+          "recordingSha256": "0cc94328b9dec24e23ae59f6bc124cf87d470f694e8382828d65df8568222b8a",
+          "gameMixSha256": "6973faa813e18baeb0853b96f3d8dfdbb672e177d419b171125cfa2177406ad0",
+          "peak": [
+            0.6133,
+            0.6133
+          ],
+          "samplesOverFullScale": [
+            0,
+            0
+          ],
+          "cues": {
+            "E10.L176": [
+              true,
+              3,
+              3
+            ],
+            "E10.L179": [
+              false,
+              2,
+              2
+            ]
+          },
+          "asr": {
+            "E10.L176": 0.5,
+            "E10.L179": 1.0
+          }
+        }
+      }
+    }
+  ]
+}

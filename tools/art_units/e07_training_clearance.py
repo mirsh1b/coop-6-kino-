@@ -32,3 +32,38 @@ def protect(raw):
    out.append([round(v,6)for v in (t,x,y,z,q)])
   h['keys']=out
  return raw
+
+
+def clear_folder(raw):
+ """Raise Vera's free hand on the approach and touch the upper sheet rather
+ than crossing the edge from underneath. Envelope in Z/metres, measured
+ against the actual deformed skin, not merely the palm IK locator. The other
+ three hands, all fingers, audio/camera and shot timing stay.
+ """
+ if raw['duration']!=11:return raw
+ from bisect import bisect_right
+ h=raw['actors']['vera']['hands']['r'];keys=h['keys']
+ lift=[(7.25,0),(7.63,0),(7.82,.010),(7.98,.0395),(8.105,.043),
+       (8.18,.0375),(8.29,.0255),(8.36,.0222),(8.47,.0232),(8.57,.0262),
+       (8.72,.0293),(8.84,.0291),(8.96,.0307),(9.08,.0309),(9.20,.0323),
+       (9.31,.0310),(9.45,.0303),(9.65,.0299),(9.91,.0293),
+       (10.16,.0287),(10.42,.0281),(10.70,.0277),(11,.0277)]
+ # Monotone cubic Hermite derivatives make the whole movement C1 (including
+ # the release from the unmodified track); no one-frame lift at the table.
+ tt=[p[0] for p in lift];zz=[p[1] for p in lift];slopes=[(b-a)/(q-p) for p,q,a,b in zip(tt,tt[1:],zz,zz[1:])]
+ deriv=[0]+[0 if a*b<=0 else 2*a*b/(a+b) for a,b in zip(slopes,slopes[1:])]+[0]
+ def height(t):
+  if t<=tt[0]:return 0.
+  ix=max(0,min(len(tt)-2,bisect_right(tt,t)-1));dt=tt[ix+1]-tt[ix];u=(t-tt[ix])/dt
+  return ((2*u**3-3*u*u+1)*zz[ix]+(u**3-2*u*u+u)*dt*deriv[ix]+
+          (-2*u**3+3*u*u)*zz[ix+1]+(u**3-u*u)*dt*deriv[ix+1])
+ times=sorted({*[p[0] for p in keys],*tt,*[round(7.36+j*.04,3) for j in range(92)]})
+ out=[]
+ for t in times:
+  x,y,z,q=srow(keys,t)
+  # A 45mm longitudinal and 35mm transverse correction prevents the
+  # wrist and forearm crossing their IK singularity on the approach.
+  u=ease((t-7.25)/.66)
+  out.append([round(v,6) for v in (t,x+.045*u,y-.035*u,z+height(t),q)])
+ h['keys']=out
+ return raw

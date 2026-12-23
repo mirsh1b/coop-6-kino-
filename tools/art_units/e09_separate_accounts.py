@@ -75,6 +75,8 @@ def glassfile(p):
    if m['name']=='topglass' and p.name in ('e09_accounts_d.glb','e09_accounts_v.glb'):
     m['name']='clear_glass'
  g['buffers'][0]['byteLength']=len(b);q=align(js(g),b' ');p.write_bytes(struct.pack('<III',0x46546c67,2,28+len(q)+len(b))+struct.pack('<II',len(q),0x4e4f534a)+q+struct.pack('<II',len(b),0x004e4942)+b)
+ from e09_bindery_finish import station_file
+ station_file(p)
 def records(root):
  font='/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf';bold=font.replace('.ttf','-Bold.ttf')
  labels={'sender':('Поступило лично','Источник на связи'),'desk':('Через посредника','Получено извещение'),'held':('Оставлено на месте','Сверка ожидается'),'original':('Оригинал','Две раздельные отметки'),'fragment':('Фрагмент','Одна отметка в копии'),'kept':('Свой экземпляр','Проверка у стекла')}

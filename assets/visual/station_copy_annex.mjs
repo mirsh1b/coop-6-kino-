@@ -69,7 +69,186 @@ export function attachStationCopyAnnex(scenery,extra){
  b('steel',-.28,7.53,2.910,1.06,.22,.07);b('lamp',-.28,7.52,2.865,.98,.18,.018);
  const lamp=new T.PointLight(0xffe6c6,7.0,2.55,2);lamp.name='annex-worklamp';lamp.position.copy(V(-.54,7.24,2.65));group.add(lamp);
  for(const [id,matrices]of batches){const [key,shape]=id.split('/'),o=new T.InstancedMesh(shape==='box'?box:cyl,mats[key],matrices.length);o.name='annex_'+key+'_'+shape;matrices.forEach((v,i)=>o.setMatrixAt(i,v));o.computeBoundingSphere();o.receiveShadow=true;o.castShadow=false;group.add(o);}
- group.userData.release=()=>{for(const child of group.children)if(child.isInstancedMesh)child.dispose();box.dispose();cyl.dispose();for(const m of Object.values(mats))m.dispose();wood.dispose();fibre.dispose();};
+ const releaseWorkshop=returnWorkshopDetails(scenery,wood,fibre);
+ group.userData.release=()=>{releaseWorkshop();for(const child of group.children)if(child.isInstancedMesh)child.dispose();box.dispose();cyl.dispose();for(const m of Object.values(mats))m.dispose();wood.dispose();fibre.dispose();};
  return true;
 }
 export function releaseStationCopyAnnex(scenery){scenery?.getObjectByName(G)?.userData.release?.();}
+
+// E10.S07 only. Cut the veneer triangles, not a black decal or depth mask.
+// Splitting the original indexed surface preserves its bevel, normals and UVs.
+// The four rectangular pieces are disjoint, so no coincident interior faces.
+function apertureInDoor(original,left,right,low,high){
+ const geometry=new T.BufferGeometry(),pos=original.getAttribute('position'),norm=original.getAttribute('normal'),uv=original.getAttribute('uv'),ix=original.getIndex();
+ const output=[[],[],[]],vertex=i=>[pos.getX(i),pos.getY(i),pos.getZ(i),norm.getX(i),norm.getY(i),norm.getZ(i),uv.getX(i),uv.getY(i)];
+ const clip=(poly,axis,k,sign)=>{
+  const out=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length],fa=(a[axis]-k)*sign,fb=(b[axis]-k)*sign;
+   if(fa>=0)out.push(a);if((fa<0&&fb>0)||(fa>0&&fb<0)){const t=fa/(fa-fb);out.push(a.map((x,j)=>x+(b[j]-x)*t));}}
+  return out;
+ };
+ const emit=poly=>{for(let j=2;j<poly.length;j++)for(const p of [poly[0],poly[j-1],poly[j]]){output[0].push(...p.slice(0,3));output[1].push(...p.slice(3,6));output[2].push(...p.slice(6));}};
+ for(let i=0;i<(ix?.count??pos.count);i+=3){const a=[0,1,2].map(j=>vertex(ix?ix.getX(i+j):i+j));
+  emit(clip(a,0,left,-1));emit(clip(a,0,right,1));
+  const mid=clip(clip(a,0,left,1),0,right,-1);emit(clip(mid,1,low,-1));emit(clip(mid,1,high,1));}
+ for(const [i,n] of ['position','normal','uv'].entries())geometry.setAttribute(n,new T.Float32BufferAttribute(output[i],i===2?2:3));
+ geometry.computeBoundingBox();geometry.computeBoundingSphere();return geometry;
+}
+
+function returnWorkshopDetails(scenery,wood,fibre){
+ const doorway=scenery.getObjectByName('door'),sheet=scenery.getObjectByName('sheet');
+ const doorWood=doorway?.children.find(n=>n.material?.name==='veneer'),window=doorway?.children.find(n=>n.material?.name==='glass');
+ if(!doorWood||!window||!sheet)return ()=>{};
+ const group=new T.Group();group.name='return_workshop_detail';scenery.add(group);
+ const palette={
+  inside:[0xd6cbb0,.83],rail:[0x687775,.47,.23],seal:[0x353c3a,.82],
+  blue:[0x596f75,.74],fibre:[0xc7ab85,.9,0,fibre],zinc:[0x88938b,.41,.42],
+  shelf:[0xab8b66,.76,0,wood],shell:[0x929e9b,.60,.035],joint:[0x747c78,.74],
+  rubber:[0x373d40,.93],graphite:[0x545e5d,.67],bezel:[0x414f51,.48,.12],
+  screen:[0x88aa9a,.31,.05],signal:[0x6bbfa0,.39],amber:[0xbf914f,.62],
+  paper:[0xe2dfd1,.94],card:[0xbfb5a4,.8],lamp:[0xffefd3,.45]};
+ const mats=Object.fromEntries(Object.entries(palette).map(([k,[color,roughness,metalness=0,map=null]])=>[k,new T.MeshStandardMaterial({name:'return_detail_'+k,color,roughness,metalness,map})]));
+ mats.lamp.emissive.setHex(0xffdfaa);mats.lamp.emissiveIntensity=1.1;mats.signal.emissive.setHex(0x397455);mats.signal.emissiveIntensity=.20;
+ const glass=new T.MeshStandardMaterial({name:'return_clear_borrowed_light',color:0xb6d2d1,metalness:.08,roughness:.2,transparent:true,opacity:.105,depthWrite:false,side:T.FrontSide});
+ const stockWood=doorWood.geometry,stockGlass=window.material;
+ const aperture=apertureInDoor(stockWood,-.975,-.245,1.256,1.845);doorWood.geometry=aperture;window.material=glass;
+ const geometries=[],batches=new Map(),tmp=new T.Object3D(),box=new T.BoxGeometry(),cyl=new T.CylinderGeometry(1,1,1,20);geometries.push(box,cyl);
+ const add=(parent,key,material,geo,pos,scale,quaternion=null)=>{
+   if(!batches.has(parent))batches.set(parent,new Map());const rows=batches.get(parent),id=key+'/'+material;
+   if(!rows.has(id))rows.set(id,{geo,material,matrices:[]});tmp.position.copy(pos);tmp.quaternion.identity();if(quaternion)tmp.quaternion.copy(quaternion);
+   tmp.scale.copy(scale);tmp.updateMatrix();rows.get(id).matrices.push(tmp.matrix.clone());
+ };
+ const b=(g,k,x,y,z,dx,dy,dz)=>add(g,'box',k,box,V(x,y,z),new T.Vector3(dx,dz,dy));
+ const rod=(g,k,x,y,z,X,Y,Z,r)=>{const a=V(x,y,z),v=V(X,Y,Z).sub(a);add(g,'rod',k,cyl,a.clone().addScaledVector(v,.5),new T.Vector3(r,v.length(),r),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),v.normalize()));};
+ // Return through existing door glass into the immediately adjacent staff bay.
+ // First surface previously hit the veneer 24mm behind its own opaque pane.
+ // Its original steel ribs and door lock stay mounted on the existing hinge.
+ const frame=new T.Group();frame.name='return_door_reveal';doorway.add(frame);
+ for(const x of [-.983,-.237])b(frame,'rail',x,0,1.5505,.021,.074,.610);
+ for(const z of [1.246,1.855])b(frame,'rail',-.61,0,z,.767,.074,.022);
+ // World coordinates, fixed to the pre-existing x=3.685m inside wall.
+ // Three depths: glass/reveal; mail cart near the return jamb; a wall of
+ // service compartments with real open bays and hand-folded kraft packets.
+ const corridor=new T.Group();corridor.name='return_dispatch_recess';group.add(corridor);
+ const cb=(...a)=>b(corridor,...a),cr=(...a)=>rod(corridor,...a);
+ cb('inside',3.667,5.205,1.70,.022,2.38,1.65);
+ cb('blue',3.647,5.20,1.13,.020,2.35,.27);cb('rail',3.633,5.20,1.27,.032,2.37,.029);
+ cb('seal',3.625,5.19,1.67,.054,1.47,.69);
+ cb('shelf',3.603,5.19,1.67,.036,1.43,.662);
+ for(const z of [1.343,1.548,1.752,1.969]){cb('shelf',3.455,5.19,z,.333,1.49,.031);cb('rail',3.284,5.19,z-.003,.014,1.492,.025);}
+ for(const y of [4.446,4.933,5.432,5.938])cb('blue',3.445,y,1.653,.365,.023,.654);
+ for(const [y,z,w,h] of [[4.67,1.36,.32,.073],[5.16,1.36,.29,.12],[5.70,1.36,.30,.064],[4.70,1.56,.26,.082],[5.69,1.56,.27,.11],[5.18,1.773,.31,.082]]){
+   cb('fibre',3.435,y,z+h/2,.253,w,h);cb('card',3.433,y,z+h+.006,.267,w+.017,.013);
+   cb('paper',3.301,y-w*.14,z+h*.50,.003,w*.34,h*.36);}
+ // A backed staff light, restrained to the bay; real source does not wash out the office.
+ cb('rail',3.610,5.215,2.143,.127,1.02,.051);
+ cb('lamp',3.548,5.215,2.123,.042,.977,.018);
+ const glow=new T.PointLight(0xffdfab,1.85,1.75,2);glow.name='return-sort-light';glow.position.copy(V(3.21,5.11,1.94));corridor.add(glow);
+ cr('zinc',3.612,4.276,1.01,3.612,4.276,2.15,.011);cr('zinc',3.612,4.276,2.15,3.612,4.625,2.15,.011);
+ // Low tray supports the film's actual sheet and does not move it. Side cheeks
+ // lift the silhouette clear of the old folded housing, with a lowered return
+ // through the centre so the fixed lens never loses the travelling paper.
+ const machine=new T.Group();machine.name='return_desktop_feed';machine.position.copy(V(-1.85,.34,0));machine.rotation.y=138*Math.PI/180;group.add(machine);
+ const mb=(...a)=>b(machine,...a),mr=(...a)=>rod(machine,...a);
+ // A single, low cast hood, with a genuine return throat punched under its
+ // leading lip. The front metal feed plate is separate from the far servicing
+ // drawer. The latter is not another fictitious paper exit.
+ // A left-hand clearance scallop leaves space to lift or set down adjacent
+ // desk items; the higher right-hand chamber contains the control board.
+ const relief=u=>{const t=Math.max(0,Math.min(1,(-u-.043)/.046));return .044*t*t*(3-2*t);};
+ const profile=(name,k,l,r,outline,bevel=.0012)=>{
+  const shape=new T.Shape();shape.moveTo(...outline[0]);
+  for(const entry of outline.slice(1)){if(entry.length===2)shape.lineTo(...entry);else shape.quadraticCurveTo(...entry);}
+  shape.closePath();const geom=new T.ExtrudeGeometry(shape,{depth:r-l,steps:name==='return_moulded_top'?24:1,bevelEnabled:bevel>0,bevelSize:bevel,bevelThickness:bevel,bevelSegments:2,curveSegments:5});
+  geom.applyMatrix4(new T.Matrix4().set(0,0,1,l,0,1,0,0,-1,0,0,0,0,0,0,1));geometries.push(geom);
+  if(name==='return_moulded_top'||name==='return_feed_side_L'){const a=geom.getAttribute('position');
+   for(let i=0;i<a.count;i++){const y=a.getY(i),f=Math.min(1,Math.max(0,(y-.853)/.059));a.setY(i,y-relief(a.getX(i))*f);}
+   a.needsUpdate=true;geom.computeVertexNormals();geom.computeBoundingSphere();}
+  const piece=new T.Mesh(geom,mats[k]);piece.name=name;piece.castShadow=piece.receiveShadow=true;machine.add(piece);return piece;
+ };
+ function polymer(){
+  let seed=4121;const n=128,a=new Uint8Array(n*n*4);
+  for(let i=0;i<n*n;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;const lum=177+(seed>>>28)*4;
+   a.set([lum,lum,lum,255],i*4);}
+  const tx=new T.DataTexture(a,n,n);tx.wrapS=tx.wrapT=T.RepeatWrapping;tx.minFilter=T.LinearMipmapLinearFilter;tx.magFilter=T.LinearFilter;
+  tx.generateMipmaps=true;tx.repeat.set(4,4);tx.needsUpdate=true;return tx;
+ }
+ const plastic=polymer();mats.shell.color.setHex(0x697975);mats.shell.roughness=.82;mats.shell.roughnessMap=plastic;
+ mats.shell.bumpMap=plastic;mats.shell.bumpScale=.00018;mats.graphite.roughness=.87;
+ const side=[[-.184,.857],[.186,.857],[.215,.856,.217,.872],[.217,.905],[.217,.913,.203,.917],[-.098,.940],[-.148,.943,-.164,.932],[-.184,.914]];
+ profile('return_feed_side_L','graphite',-.290,-.258,side);
+ profile('return_feed_side_R','graphite',.258,.290,side);
+ const hood=[[-.083,.9409],[-.083,.9422],[-.080,.9431,-.068,.9430],[-.048,.9424],
+   [.145,.9240],[.191,.919,.201,.912],[.208,.908],[.208,.887],[.195,.886],[.185,.896],[-.021,.929],[-.031,.9410]];
+ profile('return_moulded_top','shell',-.254,.254,hood,.00055);
+ // The inner dark reveal and brushed aluminium output lip wrap an actually
+ // empty paper-height opening. The sheet passes through it, not over a decal.
+ mb('seal',.0875,-.060,.9412,.259,.041,.0015);
+ mb('zinc',.085,-.080,.94135,.254,.005,.0013);
+ mb('graphite',.0785,-.125,.9255,.241,.125,.005);
+ for(const u of [-.218,.218]){mb('graphite',u,-.084,.935-relief(u),.016,.082,.016);mb('seal',u,-.122,.935-relief(u),.010,.009,.017);}
+ // Continuous fine parting line around the enclosure and a service cassette
+ // with its own inset handle on the operator-facing edge near the camera.
+ mb('seal',0,.211,.879,.512,.006,.029);mb('joint',0,.215,.879,.500,.008,.024);
+ mb('seal',0,.219,.880,.151,.006,.009);mb('zinc',0,.220,.873,.158,.008,.004);
+ for(const u of [-.230,.230])mr('joint',u,.219,.879,u,.223,.879,.0029);
+ for(const u of [-.270,.270])mb('seal',u,.020,.884,.032,.327,.002);
+ // Back edge controls sit flush on the inclined panel rather than floats.
+ const surface=v=>.9424-(v+.048)*.095;
+ const fit=(key,x,v,w,d,h,lift=0)=>{
+  const q=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),-.0947);
+  add(machine,'panel',key,box,V(x,v,surface(v)-relief(x)+h/2+lift),new T.Vector3(w,h,d),q);
+ };
+ fit('bezel',.173,.011,.113,.113,.0030);fit('screen',.173,.002,.088,.071,.0014,.0032);
+ for(const [v,w]of [[-.014,.052],[.001,.040],[.017,.030]])fit('graphite',.164,v,w,.002,.0010,.0048);
+ for(const u of [.139,.164,.190])mr('rubber',u,.055,surface(.055),u,.055,surface(.055)+.0035,.0063);
+ mr('signal',.201,.082,surface(.082),.201,.082,surface(.082)+.0023,.0033);
+ // Fine raised grip and staggered vent ends catch the broad light while the
+ // top stays dull. A few dark submillimetre mould seams imply separate parts.
+ fit('joint',-.151,.131,.133,.012,.0017);fit('joint',.054,.131,.189,.012,.0017);
+ for(const u of [-.184,-.159,-.134,-.109,-.084,-.059,-.034,-.009])fit('joint',u,.094,.009,.040,.0014);
+ for(const u of [-.133,.133]){
+  mb('shell',u,-.268,.938,.014,.194,.013);mb('graphite',u,-.208,.947,.011,.039,.010);
+  mr('zinc',u,-.341,.933,u,-.318,.941,.0024);
+ }
+ // Low metal axle and textured rubber collars stay below the paper. A pale
+ // mould seam gives the actual motion a physical witness, including on seek.
+ const drum=new T.Group();drum.name='return_feeder_surface';drum.position.copy(V(0,-.213,.9251));machine.add(drum);
+ rod(drum,'zinc',-.169,0,0,.169,0,0,.0045);
+ for(const u of [-.077,.077]){rod(drum,'rubber',u-.020,0,0,u+.020,0,0,.012);
+  for(const off of [-.012,-.003,.009])rod(drum,'graphite',u+off,0,0,u+off+.0012,0,0,.0121);
+  rod(drum,'joint',u-.020,0,.0117,u+.020,0,.0117,.00045);}
+ for(const u of [-.155,.155]){mb('graphite',u,-.213,.912,.023,.036,.03);mr('zinc',u-.012,-.213,.925,u+.012,-.213,.925,.009);}
+ // The secondary work surface lacked a readable task light. A hinged,
+ // weighted desk lamp stands on the verified oak, with a cord ending in a
+ // flush grommet. All bearings, shade and cable use real metre geometry.
+ const lampGroup=new T.Group();lampGroup.name='return_task_lamp';group.add(lampGroup);
+ const lbase=V(-.158,.315,.8103),pivot=V(-.125,.355,1.077),topMount=V(-.200,.322,1.287),neck=V(-.259,.292,1.278),axis=new T.Vector3(-.25,-.938,.236).normalize(),lip=neck.clone().addScaledVector(axis,.110);
+ function lathe(parent,key,profile,pos,up=new T.Vector3(0,1,0),name='turned_hardware'){
+  const geom=new T.LatheGeometry(profile.map(([r,y])=>new T.Vector2(r,y)),40);geometries.push(geom);
+  const piece=new T.Mesh(geom,mats[key]);piece.name=name;piece.position.copy(pos);piece.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),up);piece.castShadow=piece.receiveShadow=true;parent.add(piece);return piece;}
+ const vecRod=(key,a,b,r)=>{const axis=b.clone().sub(a);add(lampGroup,'rod',key,cyl,a.clone().addScaledVector(axis,.5),new T.Vector3(r,axis.length(),r),new T.Quaternion().setFromUnitVectors(new T.Vector3(0,1,0),axis.normalize()));};
+ lathe(lampGroup,'rubber',[[.001,0],[.087,0],[.089,.003],[.088,.009],[.002,.010]],lbase);
+ lathe(lampGroup,'blue',[[.001,.008],[.088,.008],[.090,.012],[.086,.017],[.075,.023],[.042,.026],[.014,.028],[.001,.028]],lbase);
+ const basePin=V(-.131,.335,.840);
+ lathe(lampGroup,'zinc',[[0,0],[.026,0],[.024,.013],[.016,.016],[.001,.016]],basePin);
+ vecRod('blue',basePin,pivot,.009);vecRod('zinc',basePin.clone().add(new T.Vector3(.014,.009,0)),pivot.clone().add(new T.Vector3(.014,0,0)),.0033);
+ vecRod('blue',pivot,topMount,.0078);vecRod('rail',pivot.clone().add(new T.Vector3(-.016,0,0)),topMount.clone().add(new T.Vector3(-.016,0,0)),.003);
+ for(const q of [pivot,topMount]){vecRod('graphite',q.clone().add(new T.Vector3(0,0,-.013)),q.clone().add(new T.Vector3(0,0,.013)),.014);vecRod('zinc',q.clone().add(new T.Vector3(0,0,.012)),q.clone().add(new T.Vector3(0,0,.015)),.009);}
+ vecRod('blue',topMount,neck,.011);vecRod('seal',neck,lip,.013);
+ // Real curved shade, return lip and enamel lining around a diffused bulb.
+ const up=axis.clone().negate();
+ lathe(lampGroup,'blue',[[.077,0],[.080,.003],[.079,.007],[.072,.022],[.059,.048],[.042,.073],[.026,.092],[.024,.107],[.008,.111]],lip,up,'return_enamel_shade');
+ lathe(lampGroup,'paper',[[.023,.095],[.038,.073],[.055,.046],[.070,.020],[.077,.003],[.077,0]],lip,up,'return_lamp_liner');
+ lathe(lampGroup,'lamp',[[.001,0],[.017,.003],[.022,.008],[.022,.018],[.016,.025],[.008,.039],[.001,.04]],lip.clone().addScaledVector(up,.025),up,'return_lamp_bulb');
+ const deskGlow=new T.SpotLight(0xffe6bf,1.45,.95,.88,.62,2);deskGlow.name='return-writing-pool';deskGlow.position.copy(lip);deskGlow.target.position.copy(lip).addScaledVector(axis,.50);lampGroup.add(deskGlow,deskGlow.target);
+ const grommet=V(-.108,.515,.8104);lathe(lampGroup,'rubber',[[.002,0],[.017,0],[.017,.002],[.010,.0035],[.002,.003]],grommet);
+ const cord=new T.CatmullRomCurve3([V(-.110,.369,.824),V(-.092,.394,.8134),V(-.083,.424,.8134),V(-.093,.470,.8134),V(-.106,.497,.8134),V(-.108,.515,.814)]),cg=new T.TubeGeometry(cord,24,.0020,7,false);geometries.push(cg);const wire=new T.Mesh(cg,mats.seal);wire.name='return_lamp_cord';lampGroup.add(wire);
+ for(const [parent,rows]of batches)for(const [id,{geo,material,matrices}]of rows){const o=new T.InstancedMesh(geo,mats[material],matrices.length);o.name='return_finish_'+id.replace('/','_');matrices.forEach((v,i)=>o.setMatrixAt(i,v));o.computeBoundingSphere();o.castShadow=o.receiveShadow=true;parent.add(o);}
+ const angle=138*Math.PI/180;
+ // Stored on this cloned shot's own sheet only; fired by its normal pose path.
+ // No incremental motor/independent clock: reversing and a fresh seek match.
+ sheet.userData.returnFeeder=(xyz)=>{drum.rotation.x=(Math.sin(angle)*xyz[0]-Math.cos(angle)*xyz[1])/.012;};
+ return ()=>{delete sheet.userData.returnFeeder;doorWood.geometry=stockWood;window.material=stockGlass;aperture.dispose();glass.dispose();plastic.dispose();
+  for(const parent of [group,frame]){parent.traverse(o=>{if(o.isInstancedMesh)o.dispose();});parent.removeFromParent();}
+  for(const g of geometries)g.dispose();for(const m of Object.values(mats))m.dispose();};
+}

@@ -154,6 +154,8 @@ def stock():
  for i,y in enumerate((-4.40,-1.40,2.97)):
   B(n,'iron',(6.51,y,.004),(1.04,.163,.009))
   for q in range(9):B(n,'rail',(6.05+q*.113,y,.010),(.024,.14,.006))
+ from e09_bindery_finish import stock as finish_stock
+ finish_stock(w)
  return w
 
 def build(root,activate=False):
@@ -167,6 +169,8 @@ def build(root,activate=False):
  cement=next(x for x in g['materials'] if x['name']=='p52_old_cement')['pbrMetallicRoughness']
  apron=next(x for x in g['materials'] if x['name']==PREFIX+'slab')['pbrMetallicRoughness']
  apron['baseColorTexture']=dict(cement['baseColorTexture']);apron['baseColorFactor']=[.93,.94,.89,1]
+ from e09_bindery_finish import finish
+ bb=finish(g,bb,root)
  q=align(js(g),b' ');p.write_bytes(struct.pack('<III',0x46546c67,2,28+len(q)+len(bb))+struct.pack('<II',len(q),0x4e4f534a)+q+struct.pack('<II',len(bb),0x004e4942)+bb)
  if activate:
   p=root/'art/units/E09.json';d=json.loads(p.read_bytes())

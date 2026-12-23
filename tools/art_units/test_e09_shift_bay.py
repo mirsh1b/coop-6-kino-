@@ -13,14 +13,26 @@ class WorkBay(unittest.TestCase):
  def test_original_shell_preserved(self):
   old,base=glb(SHELL);new,payload=glb(OUT)
   self.assertTrue(payload.startswith(base));self.assertEqual(new['nodes'][:len(old['nodes'])],old['nodes'])
-  self.assertEqual(new['meshes'][:len(old['meshes'])],old['meshes']);self.assertEqual(new['materials'][:len(old['materials'])],old['materials'])
+  for a,b in zip(old['meshes'],new['meshes']):
+   if a['name']!='p52_return_perimeter':self.assertEqual(a,b);continue
+   self.assertEqual(len(a['primitives']),len(b['primitives']))
+   for p,q in zip(a['primitives'],b['primitives']):
+    if old['materials'][p['material']]['name'] in ('p52_kraft','p52_wrap'):
+     # Triangles of the intersecting shelf stock alone are removed; the
+     # original camera-visible rear crates and every vertex/normal/UV stay.
+     self.assertEqual({**q,'indices':p['indices']},p);self.assertLess(new['accessors'][q['indices']]['count'],old['accessors'][p['indices']]['count'])
+    else:self.assertEqual(p,q)
+  for a,b in zip(old['materials'],new['materials']):
+   if a['name'] not in ('tile','oak','p52_veneer'):self.assertEqual(a,b);continue
+   self.assertEqual(b['name'],a['name']);self.assertIn('normalTexture',b)
+   for key in ('baseColorTexture','metallicRoughnessTexture'):self.assertIn(key,b['pbrMetallicRoughness'])
   self.assertEqual(new['images'][:len(old['images'])],old['images'])
   self.assertEqual({q['name'].removeprefix(PREFIX)for q in new['nodes'][len(old['nodes']):]},
-    {'roller_frame','drying_trolleys','rollstand','clerestory','booth_roof','floor_utilities'})
-  tri=sum(new['accessors'][p['indices']]['count']//3 for m in new['meshes'][len(old['meshes']):]for p in m['primitives'])
-  self.assertGreater(tri,4500);self.assertLess(tri,9000);self.assertLess(len(payload)-len(base),650000)
+    {'roller_frame','drying_trolleys','rollstand','clerestory','booth_roof','floor_utilities','shelf_stock'})
+  tri=sum(new['accessors'][p['indices']]['count']//3 for m in new['meshes'][len(old['meshes']):] if m['name']!=PREFIX+'shelf_stock' for p in m['primitives'])
+  self.assertGreater(tri,4500);self.assertLess(tri,9000);self.assertLess(len(payload)-len(base),2050000)
   self.assertFalse(any(q.get('uri')for q in new.get('images',[])+new['buffers']))
-  self.assertEqual(len(new['images'])-len(old['images']),1)
+  self.assertEqual({q['name'] for q in new['images'][len(old['images']):]}, {'bay_enamel','bindery_wearing_aggregate','bindery_wearing_gloss','bindery_wearing_relief','bindery_oak-albedo','bindery_wood_table-normal','bindery_wood_table-rough'})
  def test_tools_rest_on_the_physical_floor(self):
   g,_=glb(OUT);mesh=next(m for m in g['meshes'] if m['name']==PREFIX+'floor_utilities')
   apron=next(p for p in mesh['primitives'] if g['materials'][p['material']]['name']==PREFIX+'slab')
@@ -32,14 +44,15 @@ class WorkBay(unittest.TestCase):
  def test_twelve_local_dressings_are_untouched(self):
   a=json.loads((ROOT/'art/units/E09.json').read_bytes())['shots']
   self.assertEqual({id for id,v in a.items()if v['model']==OUT},ID)
-  self.assertEqual({id for id,v in a.items()if v['model']==SHELL},{f'E09.S06.P{i:02}'for i in range(1,21)})
+  self.assertEqual({id for id,v in a.items()if v['model']==SHELL},
+                   {f'E09.S06.P{i:02}'for i in range(1,21)} | {f'E09.S05.P{i:02}'for i in range(1,11)})
   for k in ID:
    self.assertIn(a[k]['dressing']['model'],('assets/visual/e09_accounts_d.glb','assets/visual/e09_accounts_v.glb'))
   tags={json.loads((ROOT/a[k]['clip']).read_text())['duration'] for k in ID}
   self.assertEqual(tags,{15,17})
  def test_clear_of_every_root_and_lens(self):
   g,_=glb(OUT);catalog=json.loads((ROOT/'art/units/E09.json').read_bytes())['shots']
-  close=[bounds(g,PREFIX+n) for n in ('drying_trolleys','roller_frame','rollstand')]
+  close=[bounds(g,PREFIX+n) for n in ('drying_trolleys','roller_frame','rollstand','shelf_stock')]
   def margin(p):
    x,y=p;return min(math.hypot(max(lo-x,0,x-hi), max(vlo+y,0,-y-vhi))
                     for ((lo,hi),_,(vlo,vhi)) in close)
