@@ -60,4 +60,11 @@ def build(root=ROOT):
     fresh.append([t,*xyz])
    a['feet'][side]=fresh
   write(q,c)
+  if n==1:
+   # The open-lens generator derives this camera-only cut from its canonical
+   # source. Both lens options must share the same corrected walking seam.
+   src=root/'assets/visual/clips/e09_glass_p01.json';canonical=json.loads(src.read_bytes())
+   canonical['actors']['adulta']['root']=a['root']
+   canonical['actors']['adulta']['feet']=a['feet']
+   write(src,canonical)
 if __name__=='__main__':build()

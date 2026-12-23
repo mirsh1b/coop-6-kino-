@@ -1,0 +1,313 @@
+{
+  "scope": "Technical release-layout, campaign-protocol and targeted normal-rate checks only. The original complete audiovisual approval and physical Windows/Radmin test have not been performed. No archive.",
+  "gameplayBase": "aa9d4dfa3f6679ec14f52698abd04ee4f5cf2495",
+  "transport": {
+    "standard": {
+      "pairedNodes": 57,
+      "visualBaseScenes": 56,
+      "authorizedStageGLBPrefixes": 1120,
+      "authorizedStageJSONPrefixes": 316,
+      "foreignStageDenials": 1436,
+      "sealedRoleAnswers": 80,
+      "wallSeconds": 10.1,
+      "decisions": 40,
+      "resumeChecks": 15,
+      "verifiedPayoffReopens": 3,
+      "stagedCreditCardsChecked": 8,
+      "earnedCitationsChecked": 2,
+      "authorizedAudioPrefixesAndForeignDenials": 537,
+      "missingOrMalformedAudioPrefixes": 0,
+      "confirmedCleanNewCampaign": true,
+      "acceptedScenes": 0,
+      "virtualCinemaMs": 2400000,
+      "error": null
+    },
+    "extended": {
+      "pairedNodes": 62,
+      "visualBaseScenes": 61,
+      "authorizedStageGLBPrefixes": 1186,
+      "authorizedStageJSONPrefixes": 356,
+      "foreignStageDenials": 1542,
+      "sealedRoleAnswers": 80,
+      "wallSeconds": 10.23,
+      "decisions": 40,
+      "resumeChecks": 15,
+      "verifiedPayoffReopens": 3,
+      "stagedCreditCardsChecked": 8,
+      "earnedCitationsChecked": 2,
+      "authorizedAudioPrefixesAndForeignDenials": 583,
+      "missingOrMalformedAudioPrefixes": 0,
+      "confirmedCleanNewCampaign": true,
+      "acceptedScenes": 0,
+      "virtualCinemaMs": 2700000,
+      "error": null
+    }
+  },
+  "legacySavedRadio": {
+    "build": "aa9d4dfa3f6679ec14f52698abd04ee4f5cf2495",
+    "test": "synthetic ordinary SaveStore pre-radio-edit/current cut, reopened by shipping HTTP host on both editions; no render/listening",
+    "restoredSaves": 12,
+    "verifiedRoleViews": 24
+  },
+  "pairedSceneEvidence": [
+    {
+      "scene": "E07.S01",
+      "sha": "6ad95544e8d0c7f3b749973e07ccbdb60b7e1154",
+      "actualRate": 1,
+      "high": [
+        960,
+        540
+      ],
+      "leftOnBoth": true,
+      "wallSeconds": 91.97,
+      "declaredSeconds": 42.0,
+      "twoIndependentSeats": true,
+      "runtimeErrors": [],
+      "roleEvidence": {
+        "denis": {
+          "lastAckMs": 42000,
+          "sceneDrawCount": 60,
+          "frameIntervalsMs": {
+            "samples": 101,
+            "medianMs": 816.6,
+            "p95Ms": 1849.8,
+            "over100ms": 61,
+            "maxMs": 10399.6
+          },
+          "audioChunks": 127,
+          "lostAudioChunks": 0,
+          "capturedAudioSha256": "3c6e0f69dc466f84fa198566ab9f275a9c4f61080e226dd4a273c24346f7313a",
+          "capturedScreenSha256": "a6b3c4b7cfdca6ecc8d9d4cecdcbc9048051f3916a51f4b6c7d05b0f7360ada6",
+          "detectedCueSequences": 5
+        },
+        "vera": {
+          "lastAckMs": 42000,
+          "sceneDrawCount": 70,
+          "frameIntervalsMs": {
+            "samples": 183,
+            "medianMs": 16.8,
+            "p95Ms": 1683.2,
+            "over100ms": 69,
+            "maxMs": 10182.9
+          },
+          "audioChunks": 125,
+          "lostAudioChunks": 0,
+          "capturedAudioSha256": "6bb1696d92b072bb5baabfd38ac5edad28df9756a38b8a1d7770e5a9e822100b",
+          "capturedScreenSha256": "b2ba38409a2cfef8fdce834732f003e5026947289519657da2acc74ad1724ee7",
+          "detectedCueSequences": 5
+        }
+      }
+    },
+    {
+      "scene": "E06.S02",
+      "sha": "910d3efb8bbaf2ec34a626f705429fdb80b0f13e",
+      "actualRate": 1,
+      "high": [
+        960,
+        540
+      ],
+      "leftOnBoth": true,
+      "wallSeconds": 81.7,
+      "declaredSeconds": 56.0,
+      "twoIndependentSeats": true,
+      "runtimeErrors": [],
+      "roleEvidence": {
+        "denis": {
+          "lastAckMs": 56000,
+          "sceneDrawCount": 110,
+          "frameIntervalsMs": {
+            "samples": 295,
+            "medianMs": 16.7,
+            "p95Ms": 916.8,
+            "over100ms": 111,
+            "maxMs": 2316.6
+          },
+          "audioChunks": 158,
+          "lostAudioChunks": 0,
+          "capturedAudioSha256": "e922eda3799c11d99c1a578c54496a6b7441d21a3251bb54e7b723b2d99cfed2",
+          "capturedScreenSha256": "61eb65a969553361fb093f2712f59d57fdc3cc40cef1fc77537c06fe5d8db38d",
+          "detectedCueSequences": 7
+        },
+        "vera": {
+          "lastAckMs": 56000,
+          "sceneDrawCount": 110,
+          "frameIntervalsMs": {
+            "samples": 189,
+            "medianMs": 483.4,
+            "p95Ms": 1099.9,
+            "over100ms": 116,
+            "maxMs": 2166.6
+          },
+          "audioChunks": 159,
+          "lostAudioChunks": 0,
+          "capturedAudioSha256": "a792274b6e85d9ea9e839cbc3af27a4402eef0b2bf01c2e2472c18003cab88bf",
+          "capturedScreenSha256": "4f6d07f8f31b1b709de35a0760bd91715437e877abad8c3bc86140427dc29578",
+          "detectedCueSequences": 7
+        }
+      }
+    },
+    {
+      "scene": "E02.S03",
+      "sha": "aa9d4dfa3f6679ec14f52698abd04ee4f5cf2495",
+      "actualRate": 1,
+      "high": [
+        1280,
+        720
+      ],
+      "leftOnBoth": true,
+      "wallSeconds": 64.97,
+      "declaredSeconds": 48.0,
+      "twoIndependentSeats": true,
+      "runtimeErrors": [],
+      "roleEvidence": {
+        "denis": {
+          "lastAckMs": 48000,
+          "audioChunks": 130,
+          "lostAudioChunks": 0,
+          "frameIntervalsMs": {
+            "samples": 436,
+            "medianMs": 16.7,
+            "p95Ms": 1016.6,
+            "over100ms": 62,
+            "maxMs": 2199.8
+          }
+        },
+        "vera": {
+          "lastAckMs": 48000,
+          "audioChunks": 120,
+          "lostAudioChunks": 0,
+          "frameIntervalsMs": {
+            "samples": 87,
+            "medianMs": 716.7,
+            "p95Ms": 1716.6,
+            "over100ms": 64,
+            "maxMs": 3133.2
+          }
+        }
+      },
+      "artisticApproval": false
+    },
+    {
+      "scene": "E09.S02D",
+      "sha": "aa9d4dfa3f6679ec14f52698abd04ee4f5cf2495",
+      "actualRate": 1,
+      "high": [
+        960,
+        540
+      ],
+      "leftOnBoth": true,
+      "wallSeconds": 63.32,
+      "declaredSeconds": 47.0,
+      "twoIndependentSeats": true,
+      "runtimeErrors": [],
+      "roleEvidence": {
+        "denis": {
+          "lastAckMs": 47000,
+          "audioChunks": 123,
+          "lostAudioChunks": 0,
+          "frameIntervalsMs": {
+            "samples": 163,
+            "medianMs": 366.8,
+            "p95Ms": 966.6,
+            "over100ms": 96,
+            "maxMs": 2249.9
+          },
+          "recordingSha256": "1442750ba9ac41b1abb25c9520bb31c055bf37da12d0fc6a5db81a4739923d2c"
+        },
+        "vera": {
+          "lastAckMs": 47000,
+          "audioChunks": 122,
+          "lostAudioChunks": 0,
+          "frameIntervalsMs": {
+            "samples": 233,
+            "medianMs": 33.3,
+            "p95Ms": 783.2,
+            "over100ms": 105,
+            "maxMs": 3933.2
+          },
+          "recordingSha256": "f4aeb66f91c16a6dca0fd5066d66267550d0ca90b811ff23c208e3e4ee7779ee"
+        }
+      },
+      "artisticApproval": false
+    },
+    {
+      "scene": "E06.S02",
+      "sha": "3e1cf4a4360151da46ab02ebb886c4e657ba7e5b",
+      "rate": 1,
+      "high": [
+        960,
+        540
+      ],
+      "bothLeft": true,
+      "wall": 86.47,
+      "fullAudioVisualApproval": false,
+      "roleEvidence": {
+        "denis": {
+          "ackMs": 56000,
+          "audioChunks": 166,
+          "lostAudioChunks": 0,
+          "videoSha256": "5ff66721398b4f85abe511cb83b9617ea1fd5ba0d546b0c36898b90065a398b1",
+          "gameMixSha256": "171e2187b4e46ff21d1f7994b8e4cea019de8f093e9c46f82261f82670715825"
+        },
+        "vera": {
+          "ackMs": 56000,
+          "audioChunks": 159,
+          "lostAudioChunks": 0,
+          "videoSha256": "7e2f452dde933d304190fe4e6f0de1fb4f48a3d09115aa5eb5f2004f33881b5f",
+          "gameMixSha256": "f5422057635eed01ec9e71976e89b8f9f92bbe50cf465e956ee2207d3f3ae512"
+        }
+      },
+      "note": "Corrected framing after returned trial 910d3ef. Later 09e1231 only restores the entry through <1.8s; a separate two-client entry slice is distinct from this full recording."
+    }
+  ],
+  "portableRun": {
+    "scope": "real HTTP against release-selected loose Linux copy. role/content checks are 64-byte range requests; full disk manifest hashes were checked separately. No scene rendered/no audio listened to/no ZIP/no Windows/Radmin.",
+    "revision": "aa9d4dfa3f6679ec14f52698abd04ee4f5cf2495",
+    "joinedBaseline": "b1f6f0b",
+    "sceneRecipePairs": 32,
+    "seatProjections": 64,
+    "goodMediaResponses": 1366,
+    "distinctChangedRoleAssets": 60,
+    "distinctChangedByScene": {
+      "E02.S03": 11,
+      "E06.S02": 12,
+      "E07.S01": 5,
+      "E09.S02D": 9,
+      "E09.S02V": 9,
+      "E09.S03": 12,
+      "E10.S07": 1,
+      "E06.S03": 5,
+      "E07.S02": 0
+    },
+    "changedPublicModulesServedWithExactSha256": {
+      "/assets/visual/e02_public_facade.mjs": 200,
+      "/assets/visual/look.mjs": 200,
+      "/assets/visual/motion.mjs": 200,
+      "/assets/visual/stage.mjs": 200,
+      "/assets/visual/stage_props.mjs": 200,
+      "/assets/visual/station_copy_annex.mjs": 200,
+      "/core/net.mjs": 200
+    }
+  },
+  "clientSuiteSequence": {
+    "initialCombinedSnapshotTests": 380,
+    "initialPass": 374,
+    "initialFail": 6,
+    "releaseGate": "Full suite not green; targeted reruns are scoped.",
+    "specificRetests": {
+      "E02_S03_to_S04_and_later": "23927e5 fixes the introduced 23-36 mm jump of six carried feet through the seam. Original unmodified hall test passes.",
+      "E09_S04_eyeline": "3a3281b fixes reproducibility of the canonical source; same original P01 skin/ray test passes.",
+      "E06_S02_entry": "09e1231 restores actual previous camera and cast start. Original transfer tests 4/4."
+    }
+  },
+  "artAcceptance": {
+    "canonicallyAccepted": 0,
+    "canonicalScenes": 61,
+    "namedLocationAcceptanceInventory": false,
+    "targetedSites": 5,
+    "sitesWithOneCompleteTechnicalTwoClientPath": 5,
+    "windowsRadminTestThisSprint": false,
+    "normalSpeedFullCampaignThisSprint": false,
+    "archiveGenerated": false
+  }
+}
