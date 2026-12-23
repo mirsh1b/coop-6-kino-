@@ -1,0 +1,148 @@
+{
+  "scene": "E04.S05",
+  "recipe": "a",
+  "source": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "change": "M2-U25-01",
+  "method": "Native createStage/draw via independent standard D/V HTTP grants, PNG from 768x432 game canvas on ANGLE Mesa llvmpipe. Three staged snapshots per role per build; no accelerated-frame or audio assertion.",
+  "before": [
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P01",
+      "offset": 0,
+      "role": "denis",
+      "ms": 4250,
+      "size": 386670,
+      "sha256": "8505e8ee890d9277f1a262e03900651f536dbf3df03fe257760d7d8635672bc7"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P01",
+      "offset": 0,
+      "role": "denis",
+      "ms": 9990,
+      "size": 386242,
+      "sha256": "f8dbd084200a21a01e153291e080fd8d5d1479490b102a37095db6967a95f874"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P01",
+      "offset": 0,
+      "role": "denis",
+      "ms": 11000,
+      "size": 372383,
+      "sha256": "5700896666b20f062059d2e501d56d9a5e350196f6c1a803017d99665fc03671"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P02",
+      "offset": 0,
+      "role": "vera",
+      "ms": 4250,
+      "size": 389899,
+      "sha256": "8d696d59efffb4feba9d1062c5e94f4c7794b1f15f315dcb99a9e99b5f6c9240"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P02",
+      "offset": 0,
+      "role": "vera",
+      "ms": 9990,
+      "size": 414242,
+      "sha256": "3b8f1de2335087f7a12182a131d43d78ca1e8faad0149bb059f3a70d2dc0e526"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P02",
+      "offset": 0,
+      "role": "vera",
+      "ms": 11000,
+      "size": 392656,
+      "sha256": "e0833e2b328c917caf70456c7cf46c26383fec8cf2cd4eb6a23d2adcbebf24fd"
+    }
+  ],
+  "after": [
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P01",
+      "offset": 0,
+      "role": "denis",
+      "ms": 4250,
+      "size": 387345,
+      "sha256": "c387d10381f4eebe91a803be7c55d338d0647596127d6affcdcd307b5d609aa0"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P01",
+      "offset": 0,
+      "role": "denis",
+      "ms": 9990,
+      "size": 386242,
+      "sha256": "f8dbd084200a21a01e153291e080fd8d5d1479490b102a37095db6967a95f874"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P01",
+      "offset": 0,
+      "role": "denis",
+      "ms": 11000,
+      "size": 372383,
+      "sha256": "5700896666b20f062059d2e501d56d9a5e350196f6c1a803017d99665fc03671"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P02",
+      "offset": 0,
+      "role": "vera",
+      "ms": 4250,
+      "size": 389913,
+      "sha256": "46cf5dc09b5eacfdec1fc49c88e2b3d2c7cfc9c3dc572379938b0499f2632d50"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P02",
+      "offset": 0,
+      "role": "vera",
+      "ms": 9990,
+      "size": 407855,
+      "sha256": "ab86be9585f7a68d1ed13e0a8256e8a3a356596d77a1c08c65550ecfe8db4479"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E04.S05.P02",
+      "offset": 0,
+      "role": "vera",
+      "ms": 11000,
+      "size": 390529,
+      "sha256": "47c04e0a6c0ebd1a52d8d9358211305b1efd5d7656230bb9b8c9c3c5c10d072e"
+    }
+  ],
+  "saveCompatibility": [
+    {
+      "edition": "standard50",
+      "nativeResumeBothSeats": true,
+      "unchangedFiles": [
+        "chapters/E04.json",
+        "session.json",
+        "session.mirror.json"
+      ],
+      "sourceProjectionsMatchCandidateBoth": true,
+      "worldMatched": true
+    },
+    {
+      "edition": "legacy",
+      "nativeResumeBothSeats": true,
+      "unchangedFiles": [
+        "chapters/E04.json",
+        "session.json",
+        "session.mirror.json"
+      ],
+      "sourceProjectionsMatchCandidateBoth": true,
+      "worldMatched": true
+    }
+  ],
+  "independent": {
+    "U-VERA": "9990 ms: in A fingers and a detached patch of digit appear out of the shirt on camera-left; in B the shirt appears alone in their place. Hands, other article and face crop in the centre are substantially alike; these are not accepted as a side effect.",
+    "M1-DENIS": "At 4250 ms watch-wearing hand and lower driver face are visible; the other hand cannot be read. At 9990 and 11000 the working sleeve, other article and hands dominate. A/B byte-identical at both later samples; those two samples alone do not show the repaired right hand or establish whether it is obscured or out of view."
+  },
+  "limits": "Not continuous two-client viewing and no sound or artistic acceptance. At 4250 ms the old pose remains visually problematic; fixing only the later free-hand pose does not accept the earlier release."
+}
