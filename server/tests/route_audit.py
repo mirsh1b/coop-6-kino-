@@ -74,6 +74,45 @@ def nickname_key(w,seat,stats):
     return ranked[0] if top and len(ranked)==1 else "balanced"
 
 
+def training_sheet(rows, observed, sounds, edit):
+    """Conform the approved two-piece radio score independently of the runtime editor.
+
+    Start with eligible source cues only. Work back from the two on-wire
+    pieces to the original recording: no extra voice, gap, overlap or replay.
+    Keep the raw archive and all other source cues on their authored times.
+    """
+    assert edit["preset"] == "training-room-radio-v1"
+    by_id={row["id"]:row for row in observed}
+    assert len(by_id)==len(observed), "duplicate training cue id"
+    sheet=[]
+    for raw in rows:
+        ident=raw["id"];line=raw.get("lineId")
+        if line=="E07.L001":
+            sheet.append({**raw, "atMs":edit["responseAtMs"]})
+        elif line=="E07.L002" and sounds[line].get("url"):
+            left,right=by_id.get(ident,{}),by_id.get(ident+".return",{})
+            src=sounds[line];cut=edit["splitMs"]
+            assert (left.get("sampleOffsetMs",0),left.get("durationMs"),
+                    right.get("sampleOffsetMs"),right.get("durationMs"))==(
+                    0,cut,cut,src["durationMs"]-cut), "training source discontinuity"
+            assert left.get("lineId")==right.get("lineId")==line
+            assert left.get("url") and left["url"]==right.get("url"), "not the same granted recording"
+            assert left.get("bus")==right.get("bus")==src["bus"]=="radio"
+            assert left.get("envelope",[])+right.get("envelope",[])==src["envelope"], "training envelope loss"
+            segments=list(left["segments"])
+            for part in right["segments"]:
+                segments.append({**part,"atMs":part["atMs"]+cut,"endMs":part["endMs"]+cut})
+            assert segments==[{k:v[k] for k in ("atMs","endMs","text")} for v in src["segments"]]
+            assert left["text"]+" "+right["text"]==src["text"]
+            sheet.extend(({**raw,"atMs":edit["dispatchAtMs"]},
+                          {**raw,"id":ident+".return","atMs":edit["returnAtMs"]}))
+        else:
+            sheet.append(raw)
+    sheet.sort(key=lambda c:c["atMs"])
+    assert [(x["id"],x["atMs"]) for x in sheet]==[(x["id"],x["atMs"]) for x in observed], "training timing or scope"
+    return sheet
+
+
 class Audit:
     def __init__(self,story,route,*,extended_cut=False):
         self.by_scene={};self.decision_actors={}
@@ -106,6 +145,9 @@ class Audit:
             if world.status.get(who)=="dead" and not raw.get("archive"):
                 self.dead_filtered.add((sid,role,raw["id"])); continue
             exp_cues.append(raw)
+        if (sid=="E07.S01" and world.flag.get("edit.trainingRadioV1") is True
+                and expected.get("soundEdit",{}).get("preset")=="training-room-radio-v1"):
+            exp_cues=training_sheet(exp_cues,dto["cues"],camp.audio,expected["soundEdit"])
         assert [x["id"] for x in exp_cues]==[x["id"] for x in dto["cues"]],(sid,role,"cue projection")
         for raw,got in zip(exp_cues,dto["cues"]):
             if raw.get("ownerCharacter"): self.character_private.add((sid,role,raw["id"]))

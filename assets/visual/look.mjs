@@ -116,3 +116,64 @@ export function lightReturnRoom(scene,env){
 }
 // Reflection probes should approximate the physical volume, not the filename.
 export function isInteriorSet(key){return ['office','rain_cabin','night_duty','reading_hall','contest_hall','e07_training','e07_garage','inquiry'].includes(key);}
+
+// E07's live classroom has a long, close over-shoulder view. Unlike the
+// adjoining jacket, its real patrol yoke shipped as a single colour with
+// neither cloth grain nor a collar-to-sleeve seam. This edit is bound only
+// to the actual performers in that room. No archive or shared GLB changes.
+export function fitTrainingYokes(actors){
+ const pieces=[];
+ for(const role of ['denis','vera']){
+  const a=actors[role];if(!a)continue;
+  const yoke=a.mesh.getObjectByName('Kit_patrol_Coach_yoke'),jacket=a.mesh.getObjectByName('Kit_patrol_Jacket');
+  if(!yoke?.isSkinnedMesh||!jacket?.isSkinnedMesh||!jacket.material.map||!jacket.material.normalMap)continue;
+  const original=yoke.geometry,originalMat=yoke.material;
+  const geometry=original.clone(),p=geometry.getAttribute('position'),n=geometry.getAttribute('normal');
+  geometry.computeBoundingBox();const b=geometry.boundingBox,X=Math.max(-b.min.x,b.max.x),Y=b.min.y,R=b.max.y-Y;
+  const smooth=(x,l,h)=>{const u=Math.max(0,Math.min(1,(x-l)/(h-l)));return u*u*(3-2*u);};
+  function height(x,y,z){
+   const u=Math.abs(x)/X,v=(y-Y)/R;
+   const mask=smooth(u,.30,.57)*(1-smooth(u,.945,1.005))*smooth(v,.045,.24)*(1-smooth(v,.916,1.0));
+   // Long narrow cap folds disperse from the armhole, changing direction
+   // across front/back rather than applying a sine wave to the whole body.
+   const k=(y-Y)-R*(.40+.25*(u-.5))+.17*z+.007*Math.sign(x);
+   const roll=(center,width,amplitude)=>amplitude*Math.exp(-(((k-center)/width)**2));
+   return mask*(roll(0,.012,.00220)+roll(.044+.06*z,.014,.00163)+roll(.082-.05*z,.012,.00094));
+  }
+  const pos=new T.Vector3(),normal=new T.Vector3(),grad=new T.Vector3(),e=.00035;
+  for(let i=0;i<p.count;i++){
+   pos.fromBufferAttribute(p,i);normal.fromBufferAttribute(n,i).normalize();
+   const{x,y,z}=pos,dist=height(x,y,z);
+   // Outward only: do not tuck the shoulder inside the jacket or change
+   // any rig weight, joint, cuff, hand contact or character dimensions.
+   if(dist>1e-8){
+    grad.set((height(x+e,y,z)-height(x-e,y,z))/(2*e),(height(x,y+e,z)-height(x,y-e,z))/(2*e),(height(x,y,z+e)-height(x,y,z-e))/(2*e));
+    grad.addScaledVector(normal,-grad.dot(normal));pos.addScaledVector(normal,dist);normal.sub(grad).normalize();
+    p.setXYZ(i,pos.x,pos.y,pos.z);n.setXYZ(i,normal.x,normal.y,normal.z);
+   }
+  }
+  geometry.computeBoundingBox();geometry.computeBoundingSphere();
+  const mat=originalMat.clone();mat.name='Classroom patrol shoulder serge';mat.map=jacket.material.map;mat.normalMap=jacket.material.normalMap;
+  mat.roughnessMap=jacket.material.roughnessMap||null;mat.normalScale.set(.66,.66);
+  mat.color.setRGB(1.37,1.31,1.24);mat.roughness=.94;mat.metalness=0;mat.envMapIntensity=.38;
+  // Two rows of restrained topstitch, anchored to the rest cloth. Coverage
+  // is filtered by screen derivatives to avoid flicker in the wider camera.
+  mat.customProgramCacheKey=()=>'p52-e07-local-yoke-v1';
+  mat.onBeforeCompile=shader=>{
+   shader.uniforms.p52YokeSize={value:new T.Vector3(X,Y,R)};
+   shader.vertexShader='varying vec3 vP52Yoke;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n vP52Yoke=position;');
+   shader.fragmentShader='varying vec3 vP52Yoke;uniform vec3 p52YokeSize;\n'+shader.fragmentShader;
+   shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>',`#include <color_fragment>
+      float yU=abs(vP52Yoke.x)/p52YokeSize.x;
+      float yEdge=vP52Yoke.y-p52YokeSize.y-p52YokeSize.z*(.32+.41*yU)+.20*vP52Yoke.z;
+      float yMask=smoothstep(.22,.44,yU)*(1.-smoothstep(.93,1.,yU));
+      float fw=max(.00020,fwidth(yEdge)),ru=1.-smoothstep(.0008,.0023+fw,abs(yEdge));
+      float twin=min(abs(yEdge-.0033),abs(yEdge+.0033));
+      float stitch=(1.-smoothstep(.00035,.00068+fw,twin))*(.36+.64*smoothstep(-.4,.4,sin(vP52Yoke.x*1440.+vP52Yoke.z*370.)));
+      diffuseColor.rgb*=1.-.26*ru*yMask;diffuseColor.rgb+=vec3(.029,.031,.030)*stitch*yMask;
+   `);
+  };
+  yoke.geometry=geometry;yoke.material=mat;pieces.push({yoke,geometry,mat,original,originalMat});
+ }
+ return pieces.length?{pieces:pieces.length,dispose(){for(const q of pieces){q.yoke.geometry=q.original;q.yoke.material=q.originalMat;q.geometry.dispose();q.mat.dispose();}pieces.length=0;}}:null;
+}

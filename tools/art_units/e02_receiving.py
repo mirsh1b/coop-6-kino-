@@ -260,7 +260,7 @@ def make(root=ROOT):
         if seat=='denis':excluded.add('sq_display')
         gear={n:v for n,v in gear.items() if n not in excluded}
         file=V+'clips/ce02s03p%02d.json'%i
-        unit['shots'][sid]={'set':'courtyard','setup':'measured','model':V+'set06.glb','dressing':{'model':V+'e02_s03_'+place+'_'+seat[0]+'.glb'},
+        unit['shots'][sid]={'set':'courtyard','setup':'measured','model':V+'e02_s03_neutral_yard.glb','dressing':{'model':V+'e02_s03_'+place+'_'+seat[0]+'.glb'},
                       'cast':[{'role':n,'model':V+MODELS[n]+'.glb'} for n in acts],'clip':file}
         reels[file]={'version':1,'baked':True,'clock':'shot','duration':t1-t0,'camera':optics[sid]['camera'],'actors':window(acts,t0,t1),'props':window(gear,t0,t1)}
     for name,film in reels.items():

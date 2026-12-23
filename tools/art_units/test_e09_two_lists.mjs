@@ -54,6 +54,9 @@ for(const [a,b] of (iv?[['03','07'],['04','08'],['07','11'],['08','12']]:[['01',
  for(const r of Object.keys(last.actors))if(delta(last.actors[r].root.at(-1),first.actors[r].root[0])>1e-5)throw Error('actor discontinuity');
 }
 if(iv){
+ // The rerouted spectator must be uncovered in every designated speaking
+ // beat, not merely one lucky instant between people on the other station.
+ if(passed.radioListener!==3)throw Error('reversed spectator obscured: '+passed.radioListener+'/3');
  // S02V reverses station assignments, not bodies. Compare the exact reference
  // exit and the new cut, and also the real previous IV cut when it exists.
  for(const [prev,current,normal] of [['05','03','06'],['06','04','05']]){

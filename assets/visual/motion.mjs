@@ -19,6 +19,10 @@ export function readClip(raw,makeCurve){
   if(a.freezeAt!==undefined&&(!Number.isFinite(a.freezeAt)||a.freezeAt<0||a.freezeAt>raw.duration))throw Error('Неверная остановка позы.');
   validate(a.root,4,id);const seg=[];for(let i=0;i<a.root.length-1;i++){const A=a.root[i],B=a.root[i+1];seg.push(Math.hypot(B[1]-A[1],B[2]-A[2])>.025?makeCurve([[A[1],A[2]],[B[1],B[2]]]):null);}
   for(const name of ['spine','neck'])if(a[name])validate(a[name],4,name);
+  if(a.shoulderLead){const h=a.shoulderLead;
+   if(!['l','r'].includes(h.focus)||a.hands?.[h.focus]?.space!=='world')throw Error('Для плеча нет собственной мировой цели.');
+   for(const side of ['l','r']){const k=validate(h[side],3,'подвод плеча');
+    if(k.some(([t,mm,up])=>t<0||t>raw.duration||Math.abs(mm)>35||Math.abs(up)>12))throw Error('Недопустимый сдвиг плеча.');}}
   if(a.elbows){for(const [side,v] of Object.entries(a.elbows)){if(!['r','l'].includes(side))throw Error('Неизвестный локоть.');validate(v,4,'опора локтя');}}
   if(a.feet){for(const [side,v] of Object.entries(a.feet)){if(!['r','l'].includes(side))throw Error('Неизвестная стопа.');validate(v,4,'опорная стопа');}}if(a.drop)validate(a.drop,2,'опора');if(a.elevation)validate(a.elevation,2,'высота ступени');if(a.visible)validate(a.visible,2,'видимость роли');for(const h of Object.values(a.hands||{})){if(!['local','world'].includes(h.space))throw Error('Система кисти.');validate(h.keys,5,'кисть');if(h.grip)validate(h.grip,2,'пальцы');
    // An authored local finger shape on a specific contact, not a global pose.
@@ -51,6 +55,7 @@ export function block(c,role,t,footing,still){const a=c.actors.get(role);if(!a)r
  const get=(k,z)=>a[k]?sample(a[k],t):z;m.elevation=get('elevation',[0])[0];m.visible=get('visible',[1])[0]>.5;m.drop=get('drop',[0])[0];m.spine=get('spine',[0,0,0]).map(rads);m.neck=get('neck',[0,0,0]).map(rads);
  if(phase!==null)m.heldPhase=phase;if(a.tableau)m.tableau=sample(a.tableau,t);
  m.hands={};for(const [id,h] of Object.entries(a.hands||{})){m.hands[id]={space:h.space,pad:h.palmLockFrom!==undefined&&t>=h.palmLockFrom?'palm_locked':h.pad||null,values:sample(h.keys,t),grip:h.grip?sample(h.grip,t)[0]:0};if(h.digitPose)m.hands[id].digitPose={joints:h.digitPose.joints,weight:sample(h.digitPose.weight,t)[0]};}
+ if(a.shoulderLead){const h=a.shoulderLead;m.shoulderLead={focus:h.focus,l:sample(h.l,t),r:sample(h.r,t)};}
  if(a.elbows){m.elbows={};for(const [side,table] of Object.entries(a.elbows)){const [x,y,z]=sample(table,t);m.elbows[side]=m.pos.clone().set(x,z,-y);}}
  if(a.feet){m.feet={};for(const [side,table] of Object.entries(a.feet)){const [x,y,z]=sample(table,t);const f=m.pos.clone();f.set(x,z,-y);m.feet[side]=f;}m.fixedFeet=true;if(c.clock==='take')m.pelvis=0;}
  return m;

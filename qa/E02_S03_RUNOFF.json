@@ -1,0 +1,8 @@
+{
+  "scene": "E02.S03", "base": "d6f69a7c030b3834b6b04ef79fadda6e99a29762",
+  "change": "Fit the existing Vera-only highlight to an identical, neutral, street-local runoff receiver on both seats. No shot, clock, dialogue, choice or actor motion changed.",
+  "oldRay": "At the centre, nearest rendered surface was dry yard_aggregate at -7mm, with the brightest optical strokes up to +31mm; not city_shallow_water.",
+  "surface": {"bedHeightMm": -5.5, "distanceMmFromBedToAll782VertexSamples": [0.28, 1.78], "privateCueTimeWindowSeconds": [1, 4.32], "visibleOnOtherSeat": false},
+  "regression": "python tools/art_support/test_e02_apron_runoff.py; python -m unittest discover -s tools/art_support -p 'test_e02_street_*.py'",
+  "notes": "The technical tests don't grant cinematic acceptance. The source clip keeps its original visibility rise/fall around the fully visible interval.", "accepted": false
+}

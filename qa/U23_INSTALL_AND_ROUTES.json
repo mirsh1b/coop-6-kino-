@@ -1,0 +1,101 @@
+{
+  "scope": "Technical QA only; accelerated transport, unarchived portable layout on Linux. No Windows, physical Radmin, complete A/V approval, archive or release.",
+  "acceleratedRecipeA": {
+    "standard": {
+      "build": "a016565322fbc78dbed0759c9c723a12f361a070",
+      "qaObserverCommit": "b0cf1e8b55143cb479a74aed5bf929af473e05df",
+      "edition": "standard",
+      "pairedNodes": 57,
+      "perspectives": 114,
+      "decisions": 40,
+      "sealedRoleAnswers": 80,
+      "terminalCreditSheets": 2,
+      "endedRoles": [
+        "denis",
+        "vera"
+      ],
+      "authorizedAudioPrefixesAndForeignDenials": 537,
+      "missingOrMalformedAudioPrefixes": 0,
+      "wallSeconds": 14.18,
+      "error": null
+    },
+    "extended": {
+      "build": "a016565322fbc78dbed0759c9c723a12f361a070",
+      "qaObserverCommit": "b0cf1e8b55143cb479a74aed5bf929af473e05df",
+      "edition": "extended",
+      "pairedNodes": 62,
+      "perspectives": 124,
+      "decisions": 40,
+      "sealedRoleAnswers": 80,
+      "terminalCreditSheets": 2,
+      "endedRoles": [
+        "denis",
+        "vera"
+      ],
+      "authorizedAudioPrefixesAndForeignDenials": 583,
+      "missingOrMalformedAudioPrefixes": 0,
+      "wallSeconds": 9.64,
+      "error": null
+    }
+  },
+  "otherEndings": {
+    "build": "259c56fce69b755413fcb6b6f2aad71e2df5dcdc",
+    "qaObserverCommit": "b0cf1e8b55143cb479a74aed5bf929af473e05df",
+    "editions": "standard only",
+    "completedEndings": [
+      "B",
+      "C",
+      "D"
+    ],
+    "nodesUnion": 59,
+    "uniqueAssetsByType": {
+      "cardUrl": 1,
+      "modelUrl": 190,
+      "clipUrl": 310,
+      "photoUrl": 15
+    },
+    "servedBytes": 289155829,
+    "decodedUniqueTextures": 316,
+    "uniqueRetailParsedMotionFiles": 310,
+    "totalSeatVisualGrantChecks": 4395,
+    "errorCount": 0
+  },
+  "portable": {
+    "revision": "259c56fce69b755413fcb6b6f2aad71e2df5dcdc",
+    "mode": "loose equivalent game payload; NO ZIP and NO Windows embedded interpreter",
+    "platform": "Linux",
+    "systemPython": "3.12.16",
+    "hasEmbeddedWindowsExe": false,
+    "actualWindowsRadmin": false,
+    "actualBrowserMediaPlayback": false,
+    "fullPlaythrough": false,
+    "sourceFilesOutsidePackage": false,
+    "status": "PASS",
+    "wallSeconds": 26.33,
+    "clock": "unchanged host clock for opening ballot; protocol-v1 fallback (no visual or audio acknowledgements claimed)"
+  },
+  "portableKeyResults": {
+    "fileChecksums": 1805,
+    "lobbyModules": 44,
+    "privateMediaGrantCounts": [
+      10,
+      9
+    ],
+    "restarts": 2,
+    "partialBallotPreserved": true,
+    "secondRoleAdvancedExactlyOnce": true,
+    "verifiedMainAndMirror": true
+  },
+  "windowsRuntimeDependency": {
+    "name": "Official CPython embeddable 3.14.11 x64",
+    "bytes": 12663205,
+    "sha256": "52b9775fe08eb7344068fb2ea161482cd78fdccbbe921603271cd60aaaec5964",
+    "membersChecked": [
+      "python.exe",
+      "LICENSE.txt",
+      "python314.zip",
+      "python314._pth"
+    ],
+    "executedOnWindows": false
+  }
+}

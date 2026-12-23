@@ -57,7 +57,8 @@ def common_cast():
  for role,delta,strength in [('denis',-.045,{6.6:.6,8.2:1,11.38:.5}),('vera',.135,{6.6:.12,7.7:1,9.5:1,11.38:.53})]:
   for key in cast[role]['root']:
    step=delta*strength.get(key[0],0);key[1]=round(key[1]+.90*step,5);key[2]=round(key[2]-.44*step,5)
- return cast
+ from e10_return_shoulder_keys import apply
+ return apply(cast)
 
 def register(root, rows):
  # PR.* is intentionally not an ordinary E10.Sxx.Pxx key. Preserve the chapter

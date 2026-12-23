@@ -28,3 +28,14 @@ speech, at global 28.095 s. Legacy saves lacking the radio-edit flag are
 a different compatibility case and are not included in the 72 legal prefixes.
 Screen and audio checks require both actual private clients. Matching checksums,
 zero JS errors, isolated renderer frames and this matrix are not A/V approval.
+
+Late garage (P17/P18): patched surfaces remain the existing authorised local
+room. The flat base slab was coplanar with the paving; it now sits 8 mm
+below all 50 measured tiles/points. The two cameras see concrete, plaster
+and painted surfaces in 55–115 and 83–139 of 216 grid cells, respectively,
+across nine samples per role (scenery only; actors can occlude). Two
+separate roughness/normal families prevent sealed concrete and wall plaster
+from reading as one material. Source of plaster: existing, attributed CC0
+asset in `art/sources/office-surfaces.json`; concrete authored locally.
+`node tools/art_units/test_e07_garage_surfaces.mjs .` is a bounded physical
+test, not a paired renderer or visual acceptance.

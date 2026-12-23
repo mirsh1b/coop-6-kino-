@@ -1,0 +1,8 @@
+{
+  "scope": "Public civic transfer apron, both private camera dressings reuse the same location asset. No outside fetch at runtime.",
+  "newOriginalGeometry": ["parked bus rear equipment and light housings", "drain castings", "bolted folding trolley deck, fittings and hinges"],
+  "maps": [
+    {"usage": "3 m scanned aggregate tile, tangent normals and locally conditioned surface roughness", "alreadyDistributedSource": "e02-street-asphalt.json", "asset": "https://polyhaven.com/a/asphalt_02", "license": "CC0-1.0"},
+    {"usage": "trolley board fibre, independently cut and UV-aligned from the existing oak material", "alreadyDistributedSource": "office-surfaces.json", "asset": "https://polyhaven.com/a/wood_table", "license": "CC0-1.0"}
+  ]
+}

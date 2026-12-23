@@ -68,3 +68,15 @@ export function stagePropMotion({printFeed, blueFrame, sheetFrame}) {
  }
 };
 }
+
+// A neutral location carries one folded-deck kit. Private role dressings keep
+// the existing wheel/handle animation. Do not mount anything on another prop
+// or alter the cached source: setupWorld passed us the cloned set instance.
+export function bindCivicCartKit(scenery){
+ const kit=scenery?.getObjectByName('s6_cart_joinery_unmounted');if(!kit)return false;
+ const cart=scenery.getObjectByName('shelter_folded_platform');if(!cart){kit.visible=false;return false;}
+ if(kit.parent===cart)return true;
+ const boards=cart.children.find(o=>o.isMesh&&o.material?.name==='oak');
+ if(!boards){kit.visible=false;return false;}
+ boards.visible=false;cart.add(kit);kit.scale.setScalar(1);kit.visible=true;return true;
+}

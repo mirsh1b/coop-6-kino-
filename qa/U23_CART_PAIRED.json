@@ -1,0 +1,75 @@
+{
+  "scope": "56s targeted actual two-client run, not full campaign or approval; Linux Mesa only. Ear and lip sync not approved.",
+  "scene": "E06.S02",
+  "sha": "a011be9fe89f5f3ae9f9bed459a575b2953f6d1b",
+  "high": [
+    960,
+    540
+  ],
+  "rate": 1,
+  "twoSeats": true,
+  "bothLeft": true,
+  "wall": 82.07,
+  "phase": {
+    "playing": 56.34,
+    "hold": 19.25,
+    "choice": 6.47
+  },
+  "js": [],
+  "audio": {
+    "denis": {
+      "sourceScreenSha256": "6456a8baa1fb45e0517c007bc6430ea687cf742eeb747d55cd46af68145e82be",
+      "gameMixSha256": "3b6d57f8edd7bba40cfc6e7a004fc1ebba39f8c1c661b8908fad3773b7d9630a",
+      "peak": [
+        0.67862,
+        0.67862
+      ],
+      "samplesOverFullScale": [
+        0,
+        0
+      ],
+      "cueSequence": {
+        "E06.L006": true,
+        "E06.L007": false,
+        "E06.L008": true,
+        "E06.L009": false,
+        "E06.L010": true,
+        "E06.L011": false,
+        "E06.L012": true,
+        "E06.L013": false,
+        "E06.L014": true,
+        "E06.L015": true,
+        "E06.L016": true
+      }
+    },
+    "vera": {
+      "sourceScreenSha256": "6b7b3a2e023edd4ebee146e27136e0e5feb82f1173dd0678615b3fd7b4446950",
+      "gameMixSha256": "2e734184d2616110f093763ef6a3334be8e0e69153e32ca2ce51a427e27c199e",
+      "peak": [
+        0.6885,
+        0.6885
+      ],
+      "samplesOverFullScale": [
+        0,
+        0
+      ],
+      "cueSequence": {
+        "E06.L006": true,
+        "E06.L007": false,
+        "E06.L008": true,
+        "E06.L009": false,
+        "E06.L010": true,
+        "E06.L011": false,
+        "E06.L012": true,
+        "E06.L013": false,
+        "E06.L014": true,
+        "E06.L015": true,
+        "E06.L016": true
+      }
+    }
+  },
+  "blocked": [
+    "At 16.405s on Vera the lens enters the actor face. Broad turquoise surface late in both angles, visual cause under investigation.",
+    "Capture jitter; insufficient software FPS for smoothness judgment."
+  ]
+}

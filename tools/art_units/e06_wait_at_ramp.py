@@ -47,7 +47,10 @@ def compile_one(root,source_root,tag,source,grant,landmarks,outdir):
  ant=a['anton'];who=landmarks['anton'];hlp=landmarks['porterb']
  # Left shoulder, palm on the side toward the helper, far edge held continuously by porter B, no released prop affecting gameplay.
  rp=ant.get('hands',{}).get('r',{}).get('keys',[[0,0,0,0,0]])[0];rail=[cx+.43,cy-.37,.839]
- if rp[-1]<.90 or math.dist(rp[1:4],rail)>.051:raise ValueError('Anton right palm must start on the published handle')
+ from e06_cart_grip import SIDE,FINGERS
+ target=[rail[0],rail[1],rail[2]+.016];h=ant.get('hands',{}).get('r',{})
+ if h.get('digitPose',{}).get('joints')==FINGERS:target=[a+b for a,b in zip(target,SIDE)]
+ if rp[-1]<.90 or math.dist(rp[1:4],target)>.051:raise ValueError('Anton right palm must start on the published handle')
  left=who['shoulder_l'];right=who['shoulder_r'];dx=left[0]-right[0];dy=left[1]-right[1];r=math.hypot(dx,dy);lateral=[dx/r,dy/r,0]
  def off(anchor,side,front,z):return add(anchor,[lateral[0]*side+lateral[1]*front,lateral[1]*side-lateral[0]*front,z])
  shoulder=off(left,.033,.025,.045)

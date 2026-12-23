@@ -29,7 +29,8 @@ class WaitAtRamp(TestCase):
  def test_skeleton_meets_loaded_mesh(self):
   for _,e,g,ck in self.rows.values():
    for q in ck:
-    self.assertLess(q['heldPalmHandleTop'],.015)
+    # The palm offset is anatomical; test_e06_cart_contact checks the actual rubber and skin.
+    self.assertLess(q['heldPalmTarget'],.015)
     if 1.75<=q['t']<=7.25:self.assertLess(q['freePalmWeb'],.018)
     if q['t']>=.5:self.assertLess(q['helperPalmHem'],.018)
  def test_two_camera_focus_and_public_plate(self):

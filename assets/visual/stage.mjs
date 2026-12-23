@@ -9,14 +9,14 @@ import {archiveSurface} from "./portrait_atlas.mjs";
 // Patrol 52: the same metre-space actors and clocks feed both lenses. Blender assets
 // are granted per shot by the host. This module has no campaign graph or private text.
 import * as T from './vendor/three.mjs';
-import {makeExitAFitting,stagePropMotion} from './stage_props.mjs';
+import {makeExitAFitting,stagePropMotion,bindCivicCartKit} from './stage_props.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
 import {V,B,clamp,H,mix,PI,world,frame} from './stage_space.mjs';
 import {sceneLights} from './stage_lighting.mjs';
 import {curve,footing,still,aDoorSwing,motion} from './stage_paths.mjs';
-import {lightProbe,finishMaterial,finishCoverMaterial,isInteriorSet} from './look.mjs';
+import {lightProbe,finishMaterial,finishCoverMaterial,isInteriorSet,fitTrainingYokes} from './look.mjs';
 // Production shot dressing is explicit; a world is not reusable across different authorised dressing.
 // Shared geometry caches still use the server's role-local stable keys.
 const modelCacheKey=x=>x?.modelKey||x?.modelUrl;
@@ -275,6 +275,16 @@ function perform(a,m,ctx,t,st,setup,variant){
  }
  const upper=(role==='anton'&&['A','B','D'].includes(variant));if(upper)b.spine_02.rotateX(.17*H(t,.2,2.4));
  mesh.updateWorldMatrix(true,true);
+ // The two hands in a supported lift do not originate from fixed shoulder
+ // pivots. A shot may author a small sternoclavicular rotation before arm IK.
+ // Rotate about the existing joint (preserving bone length), toward the
+ // actor's own authorised hand target; never chase a previous rendered pose.
+ if(m.shoulderLead){const h=m.shoulderLead,goal=B(...m.hands[h.focus].values.slice(0,3));
+  for(const side of ['l','r']){const [forward,up]=h[side];if(forward===0&&up===0)continue;
+   const clav=b['clavicle_'+side],upper=b['upperarm_'+side],pivot=world(clav),end=world(upper);
+   const v=goal.clone().sub(end);v.y=0;if(v.lengthSq()<1e-8)continue;
+   const target=end.sub(pivot).addScaledVector(v.normalize(),forward*.001);target.y+=up*.001;
+   aim(clav,upper,target);}}
  const local=(x,y,z)=>group.localToWorld(V(x,y,z));
  const usePaper=role==='denis'&&['record','partner','radio','printer'].includes(setup);const recordFrame=usePaper?sheetFrame(st):null;
  const useRadio=a.worn!=='everyday'&&role==='vera'&&['record','partner','radio','printer'].includes(setup);
@@ -367,11 +377,12 @@ function perform(a,m,ctx,t,st,setup,variant){
 }
 function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null,surround=null){
  const scene=new T.Scene(),ext=d.set!=='office';
- const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);attachDressing(scenery,surround,'public_surround');scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='e04_shop_glazing'&&o.parent?.name!=='e04_shop_glazing'&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return'&&o.name!=='court_glazing'&&o.parent?.name!=='court_glazing';}});
+ const lightRig=sceneLights(scene,ext,environment,d.set);const scenery=setSource.clone(true);attachDressing(scenery,dressing);attachDressing(scenery,surround,'public_surround');bindCivicCartKit(scenery);scenery.traverse(o=>{if(o.isMesh){const opaque=o.name!=='e07_projector_haze'&&o.parent?.name!=='e07_projector_haze';o.receiveShadow=opaque;o.castShadow=opaque&&o.name!=='e04_shop_glazing'&&o.parent?.name!=='e04_shop_glazing'&&o.name!=='glazing_return'&&o.parent?.name!=='glazing_return'&&o.name!=='court_glazing'&&o.parent?.name!=='court_glazing';}});
  scene.add(scenery);
  const defaults=[];const conditional=new Set(['actform','chalk','ribbon_tip','waterdrop','oldboard','flask_label','gate_tie']);
  scenery.traverse(o=>{if(conditional.has(o.name)||o.userData?.stageGrantOnly===true)o.visible=false;if(o.name&&!o.name.startsWith('set_')&&(o.isMesh||o.isGroup))defaults.push([o,o.position.clone(),o.quaternion.clone(),o.scale.clone(),o.visible,o.morphTargetInfluences?.slice()]);});
  const actors={};for(const [role,source] of sources){actors[role]=actorFrom(source,role,shadowTex);dressVisible(actors[role],d.cast?.find(c=>c.role===role)?.uniformTier);scene.add(actors[role].group);}
+ const trainingYokes=d.set==='e07_training'?fitTrainingYokes(actors):null;
  bindThresholdCushion(scenery,actors.adultb,d.shotId);
  // Three updates the entire world matrix tree before onBeforeRender, then
  // checks this bounded skin independently in the colour and shadow passes.
@@ -380,7 +391,7 @@ function setupWorld(setSource,sources,d,shadowTex,environment,dressing=null,surr
  const paper=new T.Mesh(new T.PlaneGeometry(.215,.284),new T.MeshStandardMaterial({color:0xece7c9,roughness:.89,side:T.FrontSide}));
  const reverse=new T.Mesh(paper.geometry,new T.MeshStandardMaterial({color:0xe9e1c4,roughness:.89,side:T.BackSide}));paper.add(reverse);
  paper.visible=false;paper.castShadow=true;scene.add(paper);
- return {scene,scenery,actors,n,paper,d,defaults,lightRig,portraitSurfaces:new Map()};
+ return {scene,scenery,actors,n,paper,d,defaults,lightRig,trainingYokes,portraitSurfaces:new Map()};
 }
 const paperAndProps=stagePropMotion({printFeed,blueFrame,sheetFrame});
 function cameraFor(cam,w,d,t,st){
@@ -486,5 +497,5 @@ export async function createStage(canvas){
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{releaseStationCopyAnnex(w.scenery);w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.scene.traverse(o=>{if(o.userData.rainOwnedGeometry)o.geometry.dispose();});w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{releaseStationCopyAnnex(w.scenery);w.trainingYokes?.dispose();w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.scene.traverse(o=>{if(o.userData.rainOwnedGeometry)o.geometry.dispose();});w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
 }

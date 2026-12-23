@@ -1,0 +1,24 @@
+{
+  "scene": "E02.S03",
+  "base": "ee53380e73235650aebd75ab36678698db9f21f8",
+  "defect": "Late close framing made both unrelated old instrument readouts legible. The previous base mesh baked the numerals into the vehicle.",
+  "change": "Only E02.S03 uses the scoped neutral vehicle. Both old readouts, their two disconnected boxes and their separate face are gone; their raw position arrays are missing. The authentic chassis is unchanged, including all 108 original metal-frame triangles. All other scene grants and all camera/motion tracks are unchanged.",
+  "measurements": {
+    "removedVertices": 1020,
+    "removedBuffers": 11,
+    "otherGeometryAndTextures": "byte-identical including unchanged chassis indices and mapped surface attributes",
+    "isolatedSeatRouteProjections": 8,
+    "individualShotGrants": 24,
+    "wrongFullYardGrants": 0,
+    "compressedNeutralAssetBytes_gzip9": 1518661,
+    "trimmedExclusiveBuffers": 4,
+    "removedBreakdown": {
+      "digitFaces": 372,
+      "housings": 432,
+      "darkFaceplate": 216
+    }
+  },
+  "tests": "python tools/art_support/test_e02_neutral_transit.py; node --test tests/client/e02_receiving*.test.mjs",
+  "scope": "Code and asset evidence; independently repeat the runtime and inspect the new close shot before approval.",
+  "accepted": false
+}

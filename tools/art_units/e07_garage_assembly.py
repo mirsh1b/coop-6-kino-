@@ -1,4 +1,6 @@
-"""Blender: put the actual neutral car into the E07 garage and separate physically correct wheel hubs."""
+"""Blender: put the neutral car in E07 and separate the physical wheel hubs.
+Then run python tools/art_units/e07_garage_surfaces.py for the final room.
+"""
 from pathlib import Path
 import math,bpy,bmesh
 from mathutils import Vector
