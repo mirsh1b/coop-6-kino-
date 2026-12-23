@@ -309,5 +309,35 @@
     "windowsRadminTestThisSprint": false,
     "normalSpeedFullCampaignThisSprint": false,
     "archiveGenerated": false
+  },
+  "publishedGameRevision": "2b1d8dcd7098daa204a00db0447fb9b1c9d66860",
+  "postFreezeSixGroups": {
+    "assertions": 15,
+    "pass": 12,
+    "fail": 3,
+    "repeatOfEntire380TestSuite": false,
+    "remaining": [
+      "e06_observer_yard: historical geometry/mesh expectation does not match revised transferable support",
+      "e06_service_quarter: historical environment stream identity assertion differs from revised surfaces",
+      "e06_relief_mark: old palm-centre measurement 0.10472m vs test tolerance; independent actual digit/skin test passes but conflict remains open"
+    ],
+    "scope": "Do not infer that all original 380 were rerun, or call any remaining red a resolved false positive."
+  },
+  "e06FinalEntry": {
+    "build": "09e12316ad0f6b56c0646ef7b447362f3f814c8d",
+    "normalHigh": [
+      960,
+      540
+    ],
+    "lastFrameMs": {
+      "denis": 21145,
+      "vera": 20744
+    },
+    "runtimeErrors": [],
+    "scope": "Independent opening recheck after exact E06.S01 boundary restore; source keys after 1.8 s identical to the separate 56.0s film recorded at 3e1cf4a."
+  },
+  "remainingObservedExamples": {
+    "E09.S02D": "Vera near 11.5s aim lifts into empty background. Four contiguous 8Hz sampled picture windows show a uniform central frame; source lens rays miss the room. Not an accepted scene.",
+    "E01.S03.P03": "Required role-specific monitor portrait has no currently confirmed redistributable approved source. Do not silently substitute another guest or send to the other seat."
   }
 }
