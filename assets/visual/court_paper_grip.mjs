@@ -2,6 +2,16 @@
 // The clamp runs only on its specifically authored, lawful take. No camera or story state is read.
 import * as T from './vendor/three.mjs';
 export function refineCourtPage(actors,leaf,t,{H,world,frame,basis,solve,turnTip}){
+ // After the giver withdraws, the holder settles the original page toward the
+ // lower chest. Rotate about the held edge, not the page centre or the camera.
+ const settle=H(t,57.88,59.72)*(1-H(t,69.0,76.0));
+ if(settle>0){
+  const grip=new T.Vector3(.033,0,.081).applyQuaternion(leaf.quaternion);
+  const tilt=new T.Quaternion().setFromEuler(new T.Euler(-0.38*settle,0.45*settle,0.0*settle,'XYZ'));
+  leaf.position.add(grip).sub(grip.clone().applyQuaternion(tilt));
+  leaf.position.addScaledVector(new T.Vector3(0.0,-0.035,0.0),settle);
+  leaf.quaternion.premultiply(tilt);leaf.updateMatrixWorld(true);
+ }
  const giver=H(t,45.10,48.3)*(1-H(t,58.45,59.42)),receiver=H(t,52.85,54.24)*(1-H(t,87.4,90));
  for(const [role,side,w] of [['nina','l',giver],['adultb','r',receiver]]){
   if(w<=0)continue;const a=actors[role],b=a.bones,su='_'+side;

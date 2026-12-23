@@ -1,0 +1,45 @@
+{
+  "scene": "E08.S03",
+  "base": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "recipe": "ownkv; same lawful object in Nsafe_Tpre and Nwound_Tpre",
+  "scope": "Independent correction after the giver withdraws, one existing page rotates about the occupied short edge while the receiving wrist settles. No actor, camera, cut, asset grant, schema or audio changes; no rejected two-height implementation copied. Changes begin at take 57.88s (scene +12.88s), reach full strength at take 59.72s and decay to zero on 69–76s.",
+  "before": "At take 60–65s, 26 samples Nsafe, receiving elbow 155–195 mm ABOVE its shoulder; projected head/forearm gap goes as low as 15 pixels (960x540).",
+  "afterMeasured": [
+    {
+      "branch": "Nsafe_Tpre",
+      "samples": 101,
+      "highestElbowRatioMm": -4.85,
+      "leastHeadToForearmPxAt960": 87.18
+    },
+    {
+      "branch": "Nwound_Tpre",
+      "samples": 101,
+      "highestElbowRatioMm": -4.85,
+      "leastHeadToForearmPxAt960": 87.71
+    }
+  ],
+  "unalteredFullSkinRegression": [
+    {
+      "branch": "Nsafe_Tpre",
+      "poses": 281,
+      "heldHandSamples": 307,
+      "fullSurfaceWrongIntersections": 0,
+      "maxGapMm": 0.23,
+      "deepestPadCompressionMm": 2.03,
+      "maxWristFlexDeg": 42.6,
+      "minProjectedTransferAreaPx2": 4215
+    },
+    {
+      "branch": "Nwound_Tpre",
+      "poses": 281,
+      "heldHandSamples": 307,
+      "fullSurfaceWrongIntersections": 0,
+      "maxGapMm": 0.23,
+      "deepestPadCompressionMm": 2.03,
+      "maxWristFlexDeg": 42.6,
+      "minProjectedTransferAreaPx2": 4215
+    }
+  ],
+  "additionalCoverage": "Compared both safe-branch versions every 250ms from take 51 to 90 (plus 57.9s); no newly crossed non-distal bone, hand or fabric, and no wrist bend over 46 degrees during 65–76s. Existing strict 50ms check passed both branches.",
+  "open": "At take 56–58s this narrow after-release change does not fix the high elbow/near-face crossing. Whole-scene both-client playback and intelligibility unaccepted. Native repeat tracked separately; no hardware claim."
+}
