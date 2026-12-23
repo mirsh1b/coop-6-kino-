@@ -1,0 +1,178 @@
+{
+  "scene": "E08.S03",
+  "route": "ownkv",
+  "code": "d5b05f7462463c71f6b065cfbbd14747681adde0",
+  "nominalRate": 1,
+  "physicalDevices": false,
+  "twoIndependentBrowsers": true,
+  "frameSize": [
+    1280,
+    720
+  ],
+  "leftOnBoth": true,
+  "runtimeErrors": [],
+  "wallSeconds": 46.99,
+  "phaseWallSeconds": {
+    "playing": 46.13,
+    "choice": 0.72,
+    "hold": 0.14
+  },
+  "authoredSeconds": 45.0,
+  "seats": {
+    "denis": {
+      "maxReceiptPlayedMs": 45000,
+      "submittedStageFrames": "60",
+      "renderer": "software",
+      "renderBuffer": "1280x720",
+      "audioChunks": 98,
+      "lostChunks": 0,
+      "nativeMixBytes": 737683,
+      "mixSha256": "bb7c8da86e9d9ba5310f86b13e43fbc2aceb747181c2b6589eac91065da0f8ba",
+      "sourceVideoSha256": "4582466b48481d44d11a56beebfc66a9c9eec18cfb5797ffae0e28c5d8c476de",
+      "ownConfirmedAudioCues": 7,
+      "ownProjectedAudioCues": 7,
+      "audioEvidence": "Independent waveform matching, not human hearing or speech clarity.",
+      "cadence": {
+        "samples": 60,
+        "medianMs": 750.0,
+        "p95Ms": 983.3,
+        "over100ms": 59,
+        "maxMs": 1816.5
+      },
+      "actualVideoSamples": [
+        {
+          "receiptSceneMs": 2561,
+          "receiptAgeMs": 807,
+          "actualSourcePts": 29.24,
+          "sourceFrame": 731
+        },
+        {
+          "receiptSceneMs": 7792,
+          "receiptAgeMs": 636,
+          "actualSourcePts": 32.92,
+          "sourceFrame": 823
+        },
+        {
+          "receiptSceneMs": 12975,
+          "receiptAgeMs": 492,
+          "actualSourcePts": 39.32,
+          "sourceFrame": 983
+        },
+        {
+          "receiptSceneMs": 15341,
+          "receiptAgeMs": 794,
+          "actualSourcePts": 41.72,
+          "sourceFrame": 1043
+        },
+        {
+          "receiptSceneMs": 24038,
+          "receiptAgeMs": 583,
+          "actualSourcePts": 49.76,
+          "sourceFrame": 1244
+        },
+        {
+          "receiptSceneMs": 36091,
+          "receiptAgeMs": 391,
+          "actualSourcePts": 61.8,
+          "sourceFrame": 1545
+        },
+        {
+          "receiptSceneMs": 43241,
+          "receiptAgeMs": 626,
+          "actualSourcePts": 69.72,
+          "sourceFrame": 1743
+        }
+      ],
+      "receiptUncertainty": "Refers to host-observed preceding display acknowledgement, not subframe synchronization."
+    },
+    "vera": {
+      "maxReceiptPlayedMs": 45000,
+      "submittedStageFrames": "50",
+      "renderer": "software",
+      "renderBuffer": "1280x720",
+      "audioChunks": 97,
+      "lostChunks": 0,
+      "nativeMixBytes": 747805,
+      "mixSha256": "158dd6c043facac3d599f7b3f9f067c7985477c8496eef25ad4512d591cda492",
+      "sourceVideoSha256": "29955c07bfbe3f8a98cebd19a0deac71967515a0737ff375494c7fc50be0713f",
+      "ownConfirmedAudioCues": 7,
+      "ownProjectedAudioCues": 7,
+      "audioEvidence": "Independent waveform matching, not human hearing or speech clarity.",
+      "cadence": {
+        "samples": 55,
+        "medianMs": 833.3,
+        "p95Ms": 1099.9,
+        "over100ms": 53,
+        "maxMs": 1833.3
+      },
+      "actualVideoSamples": [
+        {
+          "receiptSceneMs": 2674,
+          "receiptAgeMs": 393,
+          "actualSourcePts": 28.88,
+          "sourceFrame": 722
+        },
+        {
+          "receiptSceneMs": 8050,
+          "receiptAgeMs": 545,
+          "actualSourcePts": 34.04,
+          "sourceFrame": 851
+        },
+        {
+          "receiptSceneMs": 11532,
+          "receiptAgeMs": 771,
+          "actualSourcePts": 37.72,
+          "sourceFrame": 943
+        },
+        {
+          "receiptSceneMs": 12416,
+          "receiptAgeMs": 740,
+          "actualSourcePts": 38.72,
+          "sourceFrame": 968
+        },
+        {
+          "receiptSceneMs": 13214,
+          "receiptAgeMs": 930,
+          "actualSourcePts": 39.64,
+          "sourceFrame": 991
+        },
+        {
+          "receiptSceneMs": 13214,
+          "receiptAgeMs": 930,
+          "actualSourcePts": 39.64,
+          "sourceFrame": 991
+        },
+        {
+          "receiptSceneMs": 15108,
+          "receiptAgeMs": 882,
+          "actualSourcePts": 41.44,
+          "sourceFrame": 1036
+        },
+        {
+          "receiptSceneMs": 17098,
+          "receiptAgeMs": 724,
+          "actualSourcePts": 43.12,
+          "sourceFrame": 1078
+        },
+        {
+          "receiptSceneMs": 30969,
+          "receiptAgeMs": 742,
+          "actualSourcePts": 56.84,
+          "sourceFrame": 1421
+        },
+        {
+          "receiptSceneMs": 43289,
+          "receiptAgeMs": 792,
+          "actualSourcePts": 69.24,
+          "sourceFrame": 1731
+        }
+      ],
+      "receiptUncertainty": "Refers to host-observed preceding display acknowledgement, not subframe synchronization."
+    }
+  },
+  "boundary": "A genuine pair of software-GPU clients reaching the end is not a hardware performance, human listening or whole-film artistic signoff. The early elbow defect remains open; rejected early code is absent.",
+  "visualReviews": {
+    "denis": "M2: foreground male and panel, with second performer and window receding behind them. At late close views, hands are not consistently visible. Do not infer the other camera’s paper action.",
+    "veraIndependentU": "In the actual source frame at PTS 38.72 the upper elbow remains high and its shoulder end is obscured by the foreground performer. This early acquisition is not visually accepted. At PTS 43.12 the page and hand are visible at chest level; the forearm drops below the face and extends toward the side. The actual shoulder joint remains hidden by the other person. This is not a continuous listening/animation signoff."
+  }
+}
