@@ -1,0 +1,92 @@
+{
+  "scene": "E04.S05",
+  "source": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "labels": [
+    "P01 Denis",
+    "P02 Vera"
+  ],
+  "recipe": "a",
+  "scope": "Only the free right hand after its authored towel release at 4030 ms. Both performers, head/torso/legs, the left-hand paper action, props, shot timing, cameras and save/role rules are unchanged. The two shots still share actor/prop tracks and retain separate optics.",
+  "scopeHashes": {
+    "denis": {
+      "unmodifiedContentsDigest": "a524bce5f438485b76b6a4be93898da8bfd0fb66406be5b8c36b73f7edfe5f3f",
+      "cut": "01",
+      "startThrough4030Unchanged": true
+    },
+    "vera": {
+      "unmodifiedContentsDigest": "92380b4f1f4f86286bb8b7bc81b7eab00331477bc939ba83d0300c07889b0a18",
+      "cut": "02",
+      "startThrough4030Unchanged": true
+    }
+  },
+  "sourceVerification": "Exact current role grant and deformed mesh: at P02 9990 ms normalized viewport (0.11,0.89), first surface was Denis right little finger, followed by his own shirt then another surface of that finger. No old branch or whole scene was restored.",
+  "sourceProbe": {
+    "rayAt9990": [
+      {
+        "owner": "denis",
+        "mesh": "actor01_face",
+        "bone": "pinky_02_r",
+        "mm": 693
+      },
+      {
+        "owner": "denis",
+        "mesh": "Kit_trainee_Shirt",
+        "bone": "spine_03",
+        "mm": 703
+      },
+      {
+        "owner": "denis",
+        "mesh": "actor01_face",
+        "bone": "pinky_01_r",
+        "mm": 710
+      },
+      {
+        "owner": "denis",
+        "mesh": "actor01_male_casualsuit01",
+        "bone": "spine_03",
+        "mm": 717
+      }
+    ],
+    "poses": 89,
+    "settled": 70,
+    "minMm": 145.58662197316775,
+    "maxMm": 220.18369326394816,
+    "inside": 0,
+    "within8mm": 0
+  },
+  "candidateProbe": {
+    "rayAt9990": [
+      {
+        "owner": "denis",
+        "mesh": "Kit_trainee_Shirt",
+        "bone": "spine_03",
+        "mm": 703
+      },
+      {
+        "owner": "denis",
+        "mesh": "actor01_male_casualsuit01",
+        "bone": "spine_03",
+        "mm": 717
+      },
+      {
+        "mesh": "e04_cab_folder_3",
+        "mm": 794
+      },
+      {
+        "mesh": "e04_cab_folder_3",
+        "mm": 797
+      }
+    ],
+    "poses": 89,
+    "settled": 70,
+    "minMm": 1.4370144009947516,
+    "maxMm": 5.590168845179155,
+    "inside": 0,
+    "within8mm": 70
+  },
+  "checks": [
+    "test_e04_free_rest.mjs: camera ray and hand/leg skin checks on real assets plus identical physical cuts in both authorized lenses.",
+    "e04_final_cabin_check.py: all four existing generation, release, attribution and left-hand paper/holder checks pass."
+  ],
+  "limits": "This source/candidate measurement is not a two-client A/V viewing. 1.44–5.59 mm is the minimum vertex-to-trouser vertical clearance at each late sampled time, not an anatomical claim or a guarantee about every other hand."
+}
