@@ -1,0 +1,33 @@
+{
+  "base": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "scope": "Authoring helpers only; no stage, camera, media, gameplay or packaged content changed.",
+  "files": {
+    "e07_training_room.py": {
+      "beforeLines": 508,
+      "afterLines": 400
+    },
+    "e07_training_materials.py": 114
+  },
+  "identicalFunctionSyntax": 19,
+  "movedWithoutChanges": [
+    "brick",
+    "encoded",
+    "rgb8",
+    "setup",
+    "source_map"
+  ],
+  "authoringAPI": "Existing names are re-exported, including imports used by e07_garage_surfaces.",
+  "generatedModel": {
+    "bytes": 4215404,
+    "sha256": "5bef77ad60c279d8b9e550a8d9e09c197837dc91ddd50712befeb80885a878c5",
+    "nodes": 34,
+    "materials": 41,
+    "images": 24
+  },
+  "shippedEqualsBaselineEqualsRefactor": true,
+  "nativeRigRegression": [
+    "E07.S01.P15",
+    "E07.S01.P16"
+  ],
+  "actualScreenReview": false
+}
