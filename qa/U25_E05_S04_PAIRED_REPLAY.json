@@ -1,0 +1,169 @@
+{
+  "build": "ca6eca78e328e1e6ee19f1b24de6156a6c5884df",
+  "resolution": [
+    1280,
+    720
+  ],
+  "actualRate": 1,
+  "twoIndependentSeats": true,
+  "harnessTopology": {
+    "sharedBrowserProcess": false,
+    "separateStorageAndRoles": true,
+    "physicalDevices": false
+  },
+  "schema": 1,
+  "scene": "E05.S04",
+  "recipe": "a, standard",
+  "bothLeftNaturally": true,
+  "filmSeconds": 52.0,
+  "wallSeconds": 69.9,
+  "phaseWallSeconds": {
+    "playing": 54.37,
+    "hold": 15.21,
+    "choice": 0.32
+  },
+  "runtimeErrors": 0,
+  "roles": {
+    "denis": {
+      "viewport": "1280x720",
+      "software": "software",
+      "medianSampledFps": 1.15,
+      "nativeOpus": "audio/webm;codecs=opus",
+      "lostPackets": 0,
+      "recordedSeconds": 86.31,
+      "peakDbfs": -0.77,
+      "clippedDownmixSamples": 0,
+      "authorizedCueSequences": 5,
+      "ownProjectedCues": 5,
+      "artisticListening": false,
+      "independentScopedObserver": "M2 separately inspected only D: at 38–39 s visible elbows and a small hand fragment, majority of both working hands obscured by torso, later another figure or heads conceal the contact. No claim beyond samples.",
+      "actualVideoPoints": [
+        {
+          "requestedMs": 1375.0,
+          "priorReceiptMs": 1213,
+          "receiptAgeMs": 836,
+          "sourcePts": 22.72
+        },
+        {
+          "requestedMs": 2200.0,
+          "priorReceiptMs": 2030,
+          "receiptAgeMs": 460,
+          "sourcePts": 23.92
+        },
+        {
+          "requestedMs": 3125.0,
+          "priorReceiptMs": 2983,
+          "receiptAgeMs": 958,
+          "sourcePts": 24.72
+        },
+        {
+          "requestedMs": 38125.0,
+          "priorReceiptMs": 38438,
+          "receiptAgeMs": 330,
+          "sourcePts": 73.72
+        },
+        {
+          "requestedMs": 39250.0,
+          "priorReceiptMs": 39038,
+          "receiptAgeMs": 741,
+          "sourcePts": 74.84
+        },
+        {
+          "requestedMs": 40625.0,
+          "priorReceiptMs": 40604,
+          "receiptAgeMs": 704,
+          "sourcePts": 76.24
+        },
+        {
+          "requestedMs": 47250.0,
+          "priorReceiptMs": 47392,
+          "receiptAgeMs": 1141,
+          "sourcePts": 84.44
+        },
+        {
+          "requestedMs": 48000.0,
+          "priorReceiptMs": 48488,
+          "receiptAgeMs": 158,
+          "sourcePts": 85.64
+        },
+        {
+          "requestedMs": 49000.0,
+          "priorReceiptMs": 48488,
+          "receiptAgeMs": 158,
+          "sourcePts": 85.64
+        }
+      ]
+    },
+    "vera": {
+      "viewport": "1280x720",
+      "software": "software",
+      "medianSampledFps": 1.1,
+      "nativeOpus": "audio/webm;codecs=opus",
+      "lostPackets": 0,
+      "recordedSeconds": 90.2,
+      "peakDbfs": -0.96,
+      "clippedDownmixSamples": 0,
+      "authorizedCueSequences": 5,
+      "ownProjectedCues": 5,
+      "artisticListening": false,
+      "independentScopedObserver": "M3 separately inspected only V: at source PTS 74.04 and 75.04 one hand beside upright, second obscured; at 76.84 body and lower edge obscure action. At PTS 83.64–84.44 heads conceal hands; actual hand-to-prop contact cannot be confirmed.",
+      "actualVideoPoints": [
+        {
+          "requestedMs": 1375.0,
+          "priorReceiptMs": 1217,
+          "receiptAgeMs": 54,
+          "sourcePts": 23.04
+        },
+        {
+          "requestedMs": 2200.0,
+          "priorReceiptMs": 2675,
+          "receiptAgeMs": 352,
+          "sourcePts": 25.4
+        },
+        {
+          "requestedMs": 3125.0,
+          "priorReceiptMs": 2675,
+          "receiptAgeMs": 352,
+          "sourcePts": 25.4
+        },
+        {
+          "requestedMs": 38125.0,
+          "priorReceiptMs": 37605,
+          "receiptAgeMs": 562,
+          "sourcePts": 74.04
+        },
+        {
+          "requestedMs": 39250.0,
+          "priorReceiptMs": 39355,
+          "receiptAgeMs": 535,
+          "sourcePts": 75.04
+        },
+        {
+          "requestedMs": 40625.0,
+          "priorReceiptMs": 40905,
+          "receiptAgeMs": 730,
+          "sourcePts": 76.84
+        },
+        {
+          "requestedMs": 47250.0,
+          "priorReceiptMs": 47538,
+          "receiptAgeMs": 777,
+          "sourcePts": 83.64
+        },
+        {
+          "requestedMs": 48000.0,
+          "priorReceiptMs": 47538,
+          "receiptAgeMs": 777,
+          "sourcePts": 83.64
+        },
+        {
+          "requestedMs": 49000.0,
+          "priorReceiptMs": 48571,
+          "receiptAgeMs": 917,
+          "sourcePts": 84.44
+        }
+      ]
+    }
+  },
+  "artisticApproval": false
+}
