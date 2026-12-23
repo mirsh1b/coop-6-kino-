@@ -1,0 +1,223 @@
+{
+  "source": "b1f6f0bba5a55884589fc66dce7d24ae277a1137",
+  "scene": "E02.S03",
+  "scope": "Moving vehicle / seat continuity and close material dressing. Technical and optical correction only; not full cinematic acceptance.",
+  "evidence": {
+    "baseNativeFrames": {
+      "denis": "P03: previously the cushion, steel pan and supporting legs were absent after the scene clock crossed 19 seconds.",
+      "vera": "P04: second lens, fixed 960x540 native High reference. Public payload only."
+    },
+    "before": {
+      "riders": 3,
+      "squareSeats": 0,
+      "worstGarmentToOldFlatCushionM": -0.08219,
+      "worstSoleToDeckObservedM": -0.03553
+    },
+    "runtime": "The ordinary readied seat projection and production High stage; fixed draws are not a two-client A/V sign-off.",
+    "regression": "node tools/art_units/test_e02_vehicle_contacts.mjs .",
+    "seamsMs": [
+      18900,
+      19100,
+      20313,
+      32000,
+      32100
+    ],
+    "cartChange": "same roof pivot, same truck and seat frames in street and square; original paths and lower mounting surface unchanged",
+    "feet": "Original incoming first pose, hand contacts, root XY and anchors preserved; sole correction eased over .45 seconds during the existing sitting action. No change to eventual scene time.",
+    "post": [
+      {
+        "shot": "ce02s03p01.json",
+        "riders": {
+          "portera": {
+            "seat": 0,
+            "min": -0.01058,
+            "max": 0.00574,
+            "embedded": 0,
+            "shoeMin": 0.00041,
+            "shoeMax": 0.0006,
+            "samples": 23
+          },
+          "porterc": {
+            "seat": 2,
+            "min": -0.01601,
+            "max": 0.00932,
+            "embedded": 0,
+            "shoeMin": -7e-05,
+            "shoeMax": 0.00056,
+            "samples": 23
+          },
+          "porterd": {
+            "seat": 1,
+            "min": -0.00864,
+            "max": 0.00423,
+            "embedded": 0,
+            "shoeMin": 0.00012,
+            "shoeMax": 0.00086,
+            "samples": 23
+          }
+        }
+      },
+      {
+        "shot": "ce02s03p02.json",
+        "riders": {
+          "portera": {
+            "seat": 0,
+            "min": -0.01058,
+            "max": 0.00574,
+            "embedded": 0,
+            "shoeMin": 0.00041,
+            "shoeMax": 0.0006,
+            "samples": 23
+          },
+          "porterc": {
+            "seat": 2,
+            "min": -0.01601,
+            "max": 0.00932,
+            "embedded": 0,
+            "shoeMin": -7e-05,
+            "shoeMax": 0.00056,
+            "samples": 23
+          },
+          "porterd": {
+            "seat": 1,
+            "min": -0.00864,
+            "max": 0.00423,
+            "embedded": 0,
+            "shoeMin": 0.00012,
+            "shoeMax": 0.00086,
+            "samples": 23
+          }
+        }
+      },
+      {
+        "shot": "ce02s03p03.json",
+        "riders": {
+          "portera": {
+            "seat": 0,
+            "min": -0.00399,
+            "max": -0.00232,
+            "embedded": 0,
+            "shoeMin": 0.00046,
+            "shoeMax": 0.00051,
+            "samples": 17
+          },
+          "porterc": {
+            "seat": 2,
+            "min": -0.0028,
+            "max": -7e-05,
+            "embedded": 0,
+            "shoeMin": 0.00037,
+            "shoeMax": 0.00053,
+            "samples": 17
+          },
+          "porterd": {
+            "seat": 1,
+            "min": -0.00347,
+            "max": -0.00216,
+            "embedded": 0,
+            "shoeMin": 0.00021,
+            "shoeMax": 0.00079,
+            "samples": 17
+          }
+        }
+      },
+      {
+        "shot": "ce02s03p04.json",
+        "riders": {
+          "portera": {
+            "seat": 0,
+            "min": -0.00399,
+            "max": -0.00232,
+            "embedded": 0,
+            "shoeMin": 0.00046,
+            "shoeMax": 0.00051,
+            "samples": 17
+          },
+          "porterc": {
+            "seat": 2,
+            "min": -0.0028,
+            "max": -7e-05,
+            "embedded": 0,
+            "shoeMin": 0.00037,
+            "shoeMax": 0.00053,
+            "samples": 17
+          },
+          "porterd": {
+            "seat": 1,
+            "min": -0.00347,
+            "max": -0.00216,
+            "embedded": 0,
+            "shoeMin": 0.00021,
+            "shoeMax": 0.00079,
+            "samples": 17
+          }
+        }
+      },
+      {
+        "shot": "ce02s03p05.json",
+        "riders": {
+          "portera": {
+            "seat": 0,
+            "min": -0.00399,
+            "max": -0.00232,
+            "embedded": 0,
+            "shoeMin": 0.00046,
+            "shoeMax": 0.00051,
+            "samples": 20
+          },
+          "porterc": {
+            "seat": 2,
+            "min": -0.0028,
+            "max": -7e-05,
+            "embedded": 0,
+            "shoeMin": 0.00037,
+            "shoeMax": 0.00053,
+            "samples": 20
+          },
+          "porterd": {
+            "seat": 1,
+            "min": -0.00347,
+            "max": -0.00216,
+            "embedded": 0,
+            "shoeMin": 0.00021,
+            "shoeMax": 0.00079,
+            "samples": 20
+          }
+        }
+      },
+      {
+        "shot": "ce02s03p06.json",
+        "riders": {
+          "portera": {
+            "seat": 0,
+            "min": -0.00399,
+            "max": -0.00232,
+            "embedded": 0,
+            "shoeMin": 0.00046,
+            "shoeMax": 0.00051,
+            "samples": 20
+          },
+          "porterc": {
+            "seat": 2,
+            "min": -0.0028,
+            "max": -7e-05,
+            "embedded": 0,
+            "shoeMin": 0.00037,
+            "shoeMax": 0.00053,
+            "samples": 20
+          },
+          "porterd": {
+            "seat": 1,
+            "min": -0.00347,
+            "max": -0.00216,
+            "embedded": 0,
+            "shoeMin": 0.00021,
+            "shoeMax": 0.00079,
+            "samples": 20
+          }
+        }
+      }
+    ]
+  },
+  "accepted": false
+}

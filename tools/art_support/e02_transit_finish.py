@@ -8,7 +8,7 @@ import struct
 from e02_street_crowns import crowns,leaf_atlas
 from e02_street_depth import Model,align,js,unpack,ROOT,mapbytes
 
-def seat_geometry():
+def seat_geometry(with_crowns=True):
     w=Model()
     for k,color,rough,metal in [('coach_cushion','59685e',.86,0),('coach_piping','404c45',.68,.04),('shop_wood','8f7860',.83,0),('shop_steel','7e827e',.41,.63),('shop_shadow','3e4745',.84,0)]:w.mat(k,color,rough,metal)
     # The moving roof's authored translation exactly tracks the open vehicle.
@@ -19,7 +19,12 @@ def seat_geometry():
     # the opposite side. Centres and heights are from the deformed cloth, not
     # from the skeleton pivot. Planted feet may hang naturally below the board.
     seats=[(.203,.494,-1.013,.355,.401),(-.193,.505,-.967,.377,.409),(.157,-.487,-.948,.408,.411)]
-    for x,y,top,width,depth in seats:
+    # Seat lips face -X; an initially flat pan clipped the front thigh of
+    # the shorter rider by 76mm. Shape each seat to the actual clothed body.
+    fit=[(-.015,.010,.15),(-.025,-.040,.15),(.015,.017,.19)]
+    for (x,y,top,width,depth),(shift,raise_by,slope) in zip(seats,fit):
+        begin={k:len(v.p) for k,v in w.mesh[nseat].items()}
+        y+=shift
         # Rounded upper corners, upholstery piping and a wood/steel pan.
         for z,dx,dy,dz,mat in [(top-.051,width-.012,depth-.012,.048,'shop_wood'),(top-.030,width,depth,.041,'coach_piping'),(top-.012,width-.014,depth-.010,.024,'coach_cushion')]:
             bevel=.030;pol=[(-dx/2+bevel,-dy/2),(dx/2-bevel,-dy/2),(dx/2,-dy/2+bevel),(dx/2,dy/2-bevel),(dx/2-bevel,dy/2),(-dx/2+bevel,dy/2),(-dx/2,dy/2-bevel),(-dx/2,-dy/2+bevel)]
@@ -34,7 +39,23 @@ def seat_geometry():
                 w.box(nseat,'shop_shadow',(xx,yy,floor+.004),(.049,.053,.008))
             w.tube(nseat,'shop_steel',(xx,y-depth/2+.065,top-.068),(xx,y+depth/2-.065,top-.068),.012,8)
 
-    return crowns(w)
+        # Transform only this passenger support. Lip angle is 8.5/10.8 degrees.
+        # Floor mounts stay level; the leg tops reach the inclined seat pan.
+        for mat,surf in w.mesh[nseat].items():
+            for i in range(begin.get(mat,0),len(surf.p)):
+                px,pz,py=surf.p[i];blend=max(0,min(1,(pz-floor-.020)/(.22)))
+                surf.p[i]=(px,pz+(raise_by+slope*(px-x))*blend,py)
+            # Each polygon was emitted with private vertices and flat normals.
+            import math
+            for j in range(0,len(surf.i),3):
+                ia,ib,ic=surf.i[j:j+3]
+                if ia<begin.get(mat,0):continue
+                a,b,c=(surf.p[k] for k in (ia,ib,ic))
+                u=[b[k]-a[k] for k in range(3)];v=[c[k]-a[k] for k in range(3)]
+                n=(u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0])
+                size=math.sqrt(sum(q*q for q in n));normal=tuple(q/size for q in n)
+                for k in (ia,ib,ic):surf.n[k]=normal
+    return crowns(w) if with_crowns else w
 
 def finish(path):
     assert path.name in ('e02_s03_street_d.glb','e02_s03_street_v.glb')

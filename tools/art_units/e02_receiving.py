@@ -225,6 +225,20 @@ def square(prior_actors,prior):
     return actors,props
 
 
+def align_rider_soles(clip,opening):
+    """Shoe mesh toes, not ankle markers, must land on the moving wood deck."""
+    for role,offsets in {'portera':(.034,.028),'porterc':(.035,.036),'porterd':(.027,.023)}.items():
+        a=clip['actors'][role]
+        for side,extra in zip(('l','r'),offsets):
+            rows_=a['feet'][side]
+            if abs(rows_[-1][3]-(.803+extra))<1e-5:continue
+            if abs(rows_[-1][3]-.803)>1e-5:raise ValueError('re-measure changed shoe root')
+            for q in rows_:
+                # Match original last frame of previous scene, then unload the
+                # forefoot gently as the passenger sits. All XY marks stay fixed.
+                t=min(1.,q[0]/.45) if opening else 1.
+                q[3]=round(q[3]+extra*(t*t*(3-2*t)),6)
+
 def make(root=ROOT):
     root=Path(root);incoming=load(root/(V+'clips/ce02s02p06.json'))
     street_actors,street_props=street(incoming)
@@ -249,7 +263,9 @@ def make(root=ROOT):
         unit['shots'][sid]={'set':'courtyard','setup':'measured','model':V+'set06.glb','dressing':{'model':V+'e02_s03_'+place+'_'+seat[0]+'.glb'},
                       'cast':[{'role':n,'model':V+MODELS[n]+'.glb'} for n in acts],'clip':file}
         reels[file]={'version':1,'baked':True,'clock':'shot','duration':t1-t0,'camera':optics[sid]['camera'],'actors':window(acts,t0,t1),'props':window(gear,t0,t1)}
-    for name,film in reels.items():direct_free_arms(name,film)
+    for name,film in reels.items():
+        direct_free_arms(name,film)
+        align_rider_soles(film,name.endswith(('p01.json','p02.json')))
     return unit,reels
 
 
