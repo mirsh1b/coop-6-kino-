@@ -1,0 +1,162 @@
+{
+  "scope": "No narrative text, screenshots or tokens. Actual local High against listed local source revisions, plus independently frozen combined source 9abd16d7d61640fe1a09090d16fa79e73ca8552d. 55 Node, 27 Python integration and 121 handset samples passed.",
+  "rows": [
+    {
+      "scene": "E02.S01",
+      "role": "denis",
+      "tested": "ece4586",
+      "receiptHash": "2add7af00379e76186f3b0823e58f47e910093ada5cc210149fd432b90c76319",
+      "imageSHA256": {
+        "22080": "0409977d4495e4c380559ac737efdf4529f95433205a4af1b525135b43010dd2",
+        "38000": "cc3b111cbffd401877f1bf9e56143f4271f310944ba4b701e69f986e0e1ef83c",
+        "43500": "dc2fdf7b3952fa08dc482efeb4b88982cd3706037818f4f6be5458259a25646e",
+        "41400": "2ca126f93585efdd3b1d4df26e016949b1cd6da13aec4f000b7f6c08937280a3",
+        "39800": "d61102d0931254704cb079dd57ac01a9038c6c483bee3da80b716392635a4b2e",
+        "45000": "3258c7990087075fa14be0b48679b42b4777f64ddd825a0a3d18a0cf64357494"
+      }
+    },
+    {
+      "scene": "E02.S01",
+      "role": "vera",
+      "tested": "ece4586",
+      "receiptHash": "98d3286f6d6f7b7a2548b132af9ec764031675c2b8639bd17dd60f164b13cce5",
+      "imageSHA256": {
+        "22080": "733e3a237b4c33ff352cea4bd6f5088721d95d5c7ecd9f7a5b52a31287e9c5f9",
+        "38000": "3834125b5d58e87ed077a41ee9fecf1c474b9a5f2ef601b8d8381bed438ebc71",
+        "43500": "0ac991bd4cec0749192dc4f7df87a76da8e1981a5311dcb86ad5fbf89ec157e8",
+        "41400": "6b12befb60fa5828c0ad6923ef987255970d27cd2197aa12ec4a3bb1aa6cb21f",
+        "39800": "013ac1c0bc4a52af3d8c77613a9d0dd5e5d37a9df4fd929622734b85f8a4c27d",
+        "45000": "2c593fb7fcfc45a985e8dd00806eba2f806ba6a695128ee5fc0126fc2864a898"
+      }
+    },
+    {
+      "scene": "E02.S05",
+      "role": "denis",
+      "tested": "ece4586",
+      "receiptHash": "c60d545f8c3adfdb929b4b0c78149c56e6d1bfc04a99de7aa6d55bc4f7f4ef60",
+      "imageSHA256": {
+        "12960": "990aab32c158233a50d6891b8677f9a4f1940a9a8b0d46af42a482b4df7a8687"
+      }
+    },
+    {
+      "scene": "E02.S05",
+      "role": "vera",
+      "tested": "ece4586",
+      "receiptHash": "92ad130f7f6d9ec0319a83061ad8e7483e981c5d5a9c2c8d4227316f3a8e86ae",
+      "imageSHA256": {
+        "10000": "6274d6ec341a7f74909cfc3cca06f25376a9415cd099bf32150adb3391dbfa47",
+        "18500": "84f635287ab9592a31dda66e1cf451a3c440cd42c149e27ff3d4bd1934bf80fb",
+        "5600": "cd1b116ca178d6b480c7e63104d2eae12864ef0147a7160b76f8860243d1741a",
+        "12960": "b00c9e8c6cef54afde0d9ec7d811e13ab362d836abe91027f2b40577090035b1",
+        "15600": "875bc7aa1c46cf3e6736c96359a97c56ad74ccd3520012f30ee8e779d5cbf0be"
+      }
+    },
+    {
+      "scene": "E03.S04",
+      "role": "denis",
+      "tested": "6a804fc",
+      "sceneTimesMs": [
+        22252,
+        25440,
+        26040,
+        27800,
+        30500,
+        31300,
+        34300
+      ],
+      "imageSHA256": [
+        "530bfee2ca6fda596f8f8de399ba16b16771ccc0ff8f6b60dcfecfb944fd758e",
+        "fa7752da711c4498ce7431735ea20b19c248a2647eb22964fdcce027d5dc9c20",
+        "adc2f83215e835114f51622a9d2a6f35f5870bd0d0cd78e90b6d7e8a28748ff6",
+        "b68b61f8d4e3e59acf21f245cc9293e67bb5e27441e85f5accae8a34a6fd19bc",
+        "e8ddfc4b9fac257145b1b6c8124a1255dff9c460b7d4ad6741720eae65dc8a4f",
+        "f3ff8e6b1b6f492169c623d68ce59f448e4b31a4f8f16518c2f567499e93bc80",
+        "405c2b8178b84a5d46b18ff7947830ebad3f6ac53c6703121e0958ebf1b01ceb"
+      ],
+      "audioPeak": 0.60567
+    },
+    {
+      "scene": "E04.S02",
+      "role": "denis",
+      "tested": "c43ed92",
+      "imageSHA256": {
+        "E04.S02-denis-10800": "201841b46baa4463365695cfba71002e14213e50437d271bf643965fcaec08c7",
+        "E04.S02-denis-1500": "1200eb32ec8b9355bdd074e8f9b752c20b8ce87ae57bdfd78336d84187f665fa",
+        "E04.S02-denis-15200": "ab3c80ab8527a3fcd256fe365e0ffff47b79a60f8b030a88ea5cac558efc3b49",
+        "E04.S02-denis-20400": "7521110bdb8fb6a2794c62b9ad83f335840f5cba23c4baa2b3bb71caceba0d3b",
+        "E04.S02-denis-25440": "f9b83450e97e9b2eda1be082ed74099df018a518533ab071c17eac16cc309133",
+        "E04.S02-denis-27900": "f0ed923067f37ce8d6b50736d11b151c5d136c7be509518712eef7741d326794",
+        "E04.S02-denis-32900": "fe53de81ed587a1de3e28384081c7112bfae2941cd6de320ff28a3b25d078b9b",
+        "E04.S02-denis-35500": "2a6b13a41d4f92f8d70a6809589b388877cfdbeb7316b861030cf0402f16d174",
+        "E04.S02-denis-3975": "24cab2481d5278ab9038aaf41535740643bb00597a4c21278db10bcb2d81ed14",
+        "E04.S02-denis-7900": "cc8a00d7fe2388591e67c396f191be294202997860baf0c112eef623606957ad"
+      }
+    },
+    {
+      "scene": "E04.S03",
+      "role": "denis",
+      "tested": "c43ed92",
+      "imageSHA256": {
+        "E04.S03-denis-16800": "1a391f1583af3a2c61c4cfb4e2d604b83f7fe9b1fd971575fac9d71e8f3d2d7d",
+        "E04.S03-denis-19880": "86cd5755afc36e8ef40695183cbc70fb34a82f4e396596524cbe4c09537383a7",
+        "E04.S03-denis-22920": "2ffcad2984d674a3144f0691d4bba324cffb269e07b476079edf71ee2e55efb3",
+        "E04.S03-denis-24960": "33f3de33d53cf97cc9d472be7b006318b1604d5615341cecfc32e7854f5b6045",
+        "E04.S03-denis-26800": "e88d6def12cdd7c9d5578906e2b127583fedbf31c34b36483caec884d4e689a0",
+        "E04.S03-denis-27900": "2809265f5265ed73bbee6c1de821ff6942f19381b525eddacd5c931ba60937e0",
+        "E04.S03-denis-31500": "61d64204900ac3b77741de74fa2f8d5891d41b6eddcb276b2ae5ce18bfad7d83",
+        "E04.S03-denis-35200": "c1bc37a00b3c0f873a229a4d2dc349b5cc17e180dd4601d7e326c8fea97e0f90"
+      }
+    },
+    {
+      "scene": "E03.S04",
+      "role": "vera",
+      "tested": "6a804fc",
+      "sceneTimesMs": [
+        22252,
+        25440,
+        26040,
+        27800,
+        30500,
+        31300,
+        34300
+      ],
+      "imageSHA256": [
+        "35b2dc8b636c607611bdb7356d0c9802026f3ae221a1164eafc17227539048ab",
+        "42f3d78996c1468fbf96bd3ace5c1ab33d0e92399114ba48a5cc41ff8c56e9d4",
+        "3bd4e49f47950481682deff305735ee7361ddda5b620ff9fab177e56d26b3fd6",
+        "65e205c2faba22d76137298321f029144d2d3d3158ab1903efec1fc4a3ed6f09",
+        "a0626abada4cf6ddf2217530aa0477f2fb53f6e25be2150743211490e69087d6",
+        "f94a2ec7821677cf33329663daf3a2b931e74624332ddf476b6141fdd7c611f9",
+        "91b389b8e232d15d4a2d3d33088ad30913d054cce8c02462077766c6405b147a"
+      ],
+      "audioPeak": 0.59411
+    },
+    {
+      "scene": "E04.S02",
+      "role": "vera",
+      "tested": "c43ed92",
+      "imageSHA256": {
+        "E04.S02-vera-20400": "610b5623d3b04818c84db9d0ae8a966c8e6222a665d59ad74b940a33668b1735",
+        "E04.S02-vera-25440": "4bb5b2869dcccce5904232d6603d5fde279740344e04bab8ed93bb9197cde0d1",
+        "E04.S02-vera-27900": "0a3a59a135cd6b6627ec7fe7bee5c7af9b1845387c8ee1c94f06de37e5aff2be",
+        "E04.S02-vera-32900": "f50d02baa1d67769f14826e478450dfcf3defd58ddbe669b63b67166736fd6af",
+        "E04.S02-vera-35500": "b76f0cbc1a15e35ccbdc3ca2c6a4a9c52a65552da71cc1c1f898245db9a72f25"
+      }
+    },
+    {
+      "scene": "E04.S03",
+      "role": "vera",
+      "tested": "c43ed92",
+      "imageSHA256": {
+        "E04.S03-vera-16800": "100e48fee153eaa29c35bf65b4dfb9649501d2fd23a7cce0738a4027f52f426b",
+        "E04.S03-vera-19880": "a0b26f4fb19996fadfb7a2ee7f691cc31465f03f2e3727d5cfac2f42758d3c2e",
+        "E04.S03-vera-22920": "2ed405a9316096907e1e6545a98d92f9bb4f185792f99363e3181bdc3a08c57e",
+        "E04.S03-vera-24960": "b13eefe21524ac583a82f8d41bd3d326aaa7aa1527e5167c8220e45d291062ff",
+        "E04.S03-vera-26800": "e2b2da25e9266d360756530e37d6ae09643d038dea570aafbb518a184ec80902",
+        "E04.S03-vera-27900": "f14e794b11eb896b0769c1285efe5715da74790a36d8cec91b5e914aea06f6fd",
+        "E04.S03-vera-31500": "70e5c4c000a1f45243bcd03ed5b0e0c2c0bb5173ece5ac32bec52fb740758b28",
+        "E04.S03-vera-35200": "088b979e4b3de38baee79762eb0a83263797aea3c4de45227c6d3a73b701147d"
+      }
+    }
+  ]
+}

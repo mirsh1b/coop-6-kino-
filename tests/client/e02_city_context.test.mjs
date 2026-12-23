@@ -4,7 +4,7 @@ import {T,B,read,readClip,frameCamera,curve,decode,glb} from './authoring/posed_
 import {attachDressing} from '../../assets/visual/stage.mjs';
 
 const PATH='assets/visual/e02_s01_city_context.glb';
-const stage='assets/visual/set06.glb';
+const stage='assets/visual/e02_s03_neutral_yard.glb';
 const rows=JSON.parse(read('art/catalog.json')).shots;
 const ids=Object.keys(rows).filter(x=>x.startsWith('E02.S01.'));
 const v=new T.Vector2(),tmp=new T.Vector3(),probe=new T.Raycaster();
@@ -65,7 +65,9 @@ function nearest(tree,cutoff=settings.far){
 // test uses the real production projection and otherwise unchanged GLB meshes.
 test('textured scenery at a distance behind all six original moving views',async()=>{
  assert.equal(ids.length,6);
- assert.deepEqual(Object.keys(rows).filter(k=>rows[k].dressing?.model===PATH),[...ids,'E02.S02.P01','E02.S02.P02']);
+ assert.deepEqual(Object.keys(rows).filter(k=>rows[k].dressing?.model===PATH),[...ids.filter(k=>!/P0[56]$/.test(k)),'E02.S02.P01','E02.S02.P02']);
+ assert.equal(rows['E02.S01.P05'].dressing.model,'assets/visual/e02_s01_intercom_elapsed.glb');
+ assert.equal(rows['E02.S01.P06'].dressing.model,'assets/visual/e02_s01_truck_clock.glb');
  const doc=glb(PATH);
  assert.equal(new Set(doc.images.map(x=>x.name)).size,4);
  assert.ok(doc.images.every(x=>x.mimeType==='image/jpeg'&&doc.bufferViews[x.bufferView]?.byteLength>1024));

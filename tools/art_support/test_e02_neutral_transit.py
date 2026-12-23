@@ -36,7 +36,8 @@ class NeutralTransit(unittest.TestCase):
    self.assertEqual(keep,[(p['material'],geom(new,nb,p)) for p in r['primitives']])
   self.assertEqual(stripped,1020)
  def test_both_seats_even_on_all_routes_receive_only_transit_yard(self):
-  c=Campaign.from_disk(ROOT);expected={f'E02.S03.P0{k}' for k in range(1,7)};self.assertEqual({k for k,v in c.visual.items() if v.get('model')==N},expected);self.assertTrue(all(c.visual[f'E02.S01.P0{k}']['model']==O for k in range(1,7)))
+  c=Campaign.from_disk(ROOT);expected={f'E02.S0{s}.P0{k}' for s in (1,2,3,4) for k in range(1,7)}|{f'E02.S04{v}.P0{k}' for v in ('K','R') for k in (1,2)}|{f'E02.S05.P0{k}' for k in (1,2,3,4)}
+  self.assertEqual({k for k,v in c.visual.items() if v.get('model')==N},expected);self.assertFalse(any(c.visual[k].get('model')==O or c.visual[k].get('lite') for k in expected))
   for recipe in ('a','b','c','d'):
    world,*_=_prefix(c,json.loads((ROOT/f'story/tests/routes/{recipe}.json').read_bytes()),'E02.S03',extended_cut=False)
    for seat,ids in [('denis',(1,3,5)),('vera',(2,4,6))]:

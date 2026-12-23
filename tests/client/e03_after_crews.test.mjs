@@ -34,3 +34,31 @@ test('original panel crossings, wheel release & lifted load obey two distinct fl
 });
 test('no private report mesh, downloaded ink or texture in the partner camera',()=>{for(const [i,s] of shots.entries()){const g=glb(s.dressing.model),ns=g.nodes.map(x=>x.name);assert.equal(ns.includes('marina_log'),!i);assert.equal(ns.includes('marina_ink'),!i);assert.equal((g.images||[]).some(x=>x.name==='actual_mark_sheet'),!i);assert.equal(clips[i].props.has('marina_pen'),!i);}assert.deepEqual(raw[0].actors,raw[1].actors);});
 test('posed actors do not mask the recorded mark or the box at its actual lift',async()=>{for(const i of [0,1]){const b=await bench(i);for(const t of i?[10.5,11.3]:[13.95,14.4]){b.pose(t);const n=i?'return_box':'marina_log',obj=b.base.getObjectByName(n),pt=obj.localToWorld(B(...(i?[-.194,.01,.015]:[.025,-.013,.028])));b.ray([pt.x,-pt.z,pt.y],n);}}});
+test('the near faces remain intact while both crews hold real stand-off grips',async()=>{
+ const b=await bench(0),v=new T.Vector3(),I=new T.Matrix4(),workers=[
+  ['adulta','r','west_panel',.49],['gleb','l','west_panel',-.49],
+  ['anton','l','east_panel',-.49],['adultb','r','east_panel',.49],
+ ];
+ for(const [who,side,panel,anchor] of workers){
+  const skin=[];b.actors[who].mesh.traverse(m=>{
+   if(!m.isSkinnedMesh||!m.visible)return;const attr=m.geometry.attributes,pts=[];
+   for(let i=0;i<attr.position.count;i++){
+    let top=-1,bone='';for(let j=0;j<4;j++){const w=attr.skinWeight.getComponent(i,j);
+     if(w>top){top=w;bone=m.skeleton.bones[attr.skinIndex.getComponent(i,j)]?.name||'';}}
+    if(/^(upperarm|lowerarm|hand|thumb_|index_|middle_|ring_|pinky_)/.test(bone))
+     pts.push([i,bone.endsWith('_'+side)&&!/^(upperarm|lowerarm)/.test(bone)]);
+   }
+   if(pts.length)skin.push([m,pts]);
+  });
+  const held=panel==='east_panel'?[0,2.4,5.44,6.04,7.8,9.6,13.2,17.1,20]:[0,2.4,5.44,6.04,7.8,8.35];
+  for(const t of held){b.pose(t);I.copy(b.base.getObjectByName(panel).matrixWorld).invert();let protruding=0,handleGap=Infinity;
+   for(const [m,pts] of skin)for(const [i,isGripHand] of pts){m.getVertexPosition(i,v).applyMatrix4(m.matrixWorld).applyMatrix4(I);
+    const x=v.x,y=-v.z,z=v.y;
+    if(Math.abs(x)<.585&&z>=-.27&&z<=.32&&y<-.0205)protruding++;
+    if(isGripHand){const end=Math.max(0,z-.12,-.20-z),ax=who==='gleb'?-.53:anchor;handleGap=Math.min(handleGap,Math.abs(Math.hypot(x-ax,y-.171,end)-.020));}
+   }
+   assert.equal(protruding,0,who+' visible through '+panel+' at '+t);
+   assert.ok(handleGap<.005,who+' misses grip by '+handleGap+'m at '+t);
+  }
+ }
+});

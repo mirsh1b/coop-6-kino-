@@ -120,7 +120,9 @@ def mount_rows(root):
     catalogue=root/'art/catalog.json';data=json.loads(catalogue.read_bytes())
     for key in SHOTS:
         row=data['shots'][key]
-        if row.get('model')!='assets/visual/set06.glb' or row.get('dressing') not in (None, {'model':ASSET}):
+        scoped={'E02.S01.P05':'e02_s01_intercom_elapsed','E02.S01.P06':'e02_s01_truck_clock'}.get(key)
+        if scoped and row.get('model')=='assets/visual/e02_s03_neutral_yard.glb' and row.get('dressing')=={'model':'assets/visual/'+scoped+'.glb'}:continue
+        if row.get('model') not in ('assets/visual/set06.glb','assets/visual/e02_s03_neutral_yard.glb') or row.get('dressing') not in (None, {'model':ASSET}):
             raise ValueError(f'not the assigned unmodified courtyard: {key}')
         row['dressing']={'model':ASSET}
     catalogue.write_text(json.dumps(data,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
