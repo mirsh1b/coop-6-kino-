@@ -46,6 +46,9 @@ def middle(src,tag):
   if t==0:camera.append(start);continue
   x,y,_=vector(root,t);u,v,h,f=at(aim,t);dist=max(.01,hypot(u-x,v-y));z=(1.552 if tag=='d' else 1.515)+.009*sin((t+18)*1.72)
   camera.append([t,x+.19*(u-x)/dist,y+.19*(v-y)/dist,z,u,v,h,f])
+ # The camera refit serializes to eight decimals. Share the authored cut
+ # precision with waiting() rather than independently rounding the next shot.
+ camera[-1]=[camera[-1][0],*[round(v,8) for v in camera[-1][1:]]]
  c['camera']=camera;return c
 def waiting(src,mid):
  c=deepcopy(src);a=c['actors'];p=c['props'];end=16;delta=lambda t:.61
