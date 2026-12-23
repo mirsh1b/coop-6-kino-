@@ -1,0 +1,305 @@
+{
+  "scene": "E08.S03",
+  "route": "ownkv; grants E08.T01.K and E08.T01.V; external observers were restricted to their one seat",
+  "source": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "publishedLateFix": "ee1ac0448ef5097db7a89bca76b1e9f5782fca49",
+  "candidateScope": "Compared source to a private combined presentation: the later phase is exactly M2-U25-E08-01, and a private earlier treatment has zero weight from take 59.72 (scene +14.72). The earlier treatment is REJECTED, NOT intended for main. Do not describe this as a replay of published early behavior.",
+  "method": "Actual two distinct native role grants, still samples from real WebGL stage/retail stage motions, 768x432 game canvas on ANGLE Mesa llvmpipe. These are not film frames observed during a continuous playthrough or an audio judgment.",
+  "sourceImages": [
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.K",
+      "offset": 45000,
+      "role": "denis",
+      "ms": 12900,
+      "size": 456434,
+      "sha256": "50f44d321a07d15c4eca38998ce1f7bc9ae63f5850c96a05efbb631ebb1e5508"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.K",
+      "offset": 45000,
+      "role": "denis",
+      "ms": 15100,
+      "size": 438033,
+      "sha256": "446c46a13c8162fc2a61cfaf12024549897bb8325cfdbd476fe8db3a08629bfd"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 12500,
+      "size": 573081,
+      "sha256": "f0f668373c77cefe6aae4373fceef59bcc56ed5f6b5fc5e72410fb4179e8cacf"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 12900,
+      "size": 573356,
+      "sha256": "b19aeb48bb0b53ac6459e1825bc4973bdc9db5e40b32973026a30467c1feec43"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 13400,
+      "size": 573706,
+      "sha256": "5b48ae18d8b2f25badae579ae1baa1e2da782087db93d8e1c0473068e16e77f0"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 14000,
+      "size": 574126,
+      "sha256": "a232a7af87b1437fbf134d64eaf8a119fbedcd59e434393811544013b9965835"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 15100,
+      "size": 563275,
+      "sha256": "8b96379420cf8e8f202db6c91d745c0031d8daba0f89a6d5d0fe5b3bb3073ee0"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 17400,
+      "size": 538865,
+      "sha256": "315b915b7d42d86549f52ecc3add07d94008d815f1b7b59276e26c178a023d80"
+    }
+  ],
+  "candidateImages": [
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.K",
+      "offset": 45000,
+      "role": "denis",
+      "ms": 12900,
+      "size": 456434,
+      "sha256": "50f44d321a07d15c4eca38998ce1f7bc9ae63f5850c96a05efbb631ebb1e5508"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.K",
+      "offset": 45000,
+      "role": "denis",
+      "ms": 15100,
+      "size": 438033,
+      "sha256": "446c46a13c8162fc2a61cfaf12024549897bb8325cfdbd476fe8db3a08629bfd"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 12500,
+      "size": 571772,
+      "sha256": "a4be9e02d757c2f0865b17ab24db0e034dcc7fb5383dc5483440bb99c4dd5ee3"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 12900,
+      "size": 570942,
+      "sha256": "dccf101aa7aeb3160deb43d487f4ccb5c7a55d69079362410eb4526848673298"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 13400,
+      "size": 571151,
+      "sha256": "c983d4772da9d3529f660d424b551d2a4e0ed3473e12fa180a37c2b8540be1aa"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 14000,
+      "size": 574073,
+      "sha256": "ee9bb8bc0e8a1f196e47ff8f039f1b1530d521106e0f951dd0ed20d7f418afc9"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 15100,
+      "size": 564756,
+      "sha256": "436604d97daacf5a0cc7cc375972c894ebb971bd85de02c0505ea047fe74ee2d"
+    },
+    {
+      "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+      "id": "E08.T01.V",
+      "offset": 45000,
+      "role": "vera",
+      "ms": 17400,
+      "size": 541630,
+      "sha256": "11c8407da2bc7e54ae2ddd67dcc2fc583af51f9ece03c4743340ae430aecdb04"
+    }
+  ],
+  "independentReview": {
+    "U-VERA": "Published-equivalent late pose at +17.4: receiving elbow/forearm lower, face and page visible; clear improvement from source. Early private +12.5/+12.9/+13.4: bright forearm appears as an isolated oval coming out of the shirt, plus an isolated skin patch at +13.4. At +14 the arm connection returns. Early correction discarded.",
+    "M1-DENIS": "At +12.9/+15.1 the same man near the panel, visible secondary person and window. The other role’s page or grasp cannot be assessed here. The exact A/C captures match for this role at both sampled times."
+  },
+  "candidateRejectionGeometry": {
+    "test": "Eight evenly spaced inner points each on shoulder→elbow and elbow→wrist, both-sided odd ray parity against each actual deformed torso-weighted garment (excludes the arms themselves).",
+    "safeBefore": [
+      {
+        "t": 56.3,
+        "inside": 3,
+        "worst": 50.52,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 57.5,
+        "inside": 3,
+        "worst": 53.01,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 57.9,
+        "inside": 3,
+        "worst": 46.29,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 58.4,
+        "inside": 3,
+        "worst": 33.04,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 58.75,
+        "inside": 2,
+        "worst": 16.46,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 59,
+        "inside": 1,
+        "worst": 6.74,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 60.1,
+        "inside": 0,
+        "worst": 0,
+        "detail": null
+      },
+      {
+        "t": 62.4,
+        "inside": 0,
+        "worst": 0,
+        "detail": null
+      }
+    ],
+    "rejectedEarly": [
+      {
+        "t": 56.3,
+        "inside": 11,
+        "worst": 75.94,
+        "detail": [
+          "upper",
+          7,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 57.5,
+        "inside": 9,
+        "worst": 56.02,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 57.9,
+        "inside": 8,
+        "worst": 52,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 58.4,
+        "inside": 7,
+        "worst": 45.48,
+        "detail": [
+          "upper",
+          2,
+          "actor15_female_casualsuit01"
+        ]
+      },
+      {
+        "t": 58.75,
+        "inside": 0,
+        "worst": 0,
+        "detail": null
+      },
+      {
+        "t": 59,
+        "inside": 0,
+        "worst": 0,
+        "detail": null
+      },
+      {
+        "t": 60.1,
+        "inside": 0,
+        "worst": 0,
+        "detail": null
+      },
+      {
+        "t": 62.4,
+        "inside": 0,
+        "worst": 0,
+        "detail": null
+      }
+    ],
+    "interpretation": "At take 56.3s the rejected early trial buries the upper arm out to its distal 7/9, with max within-shell estimate 75.94mm (11 inside centerline samples vs 3 on source); this is not just occultation by the other performer. Acquiring the paper while keeping a natural right upper arm remains a blocker. A separate outward trial did not meet unchanged original wrist/area tolerances either."
+  },
+  "scopeLimit": "True continuous A/V, hardware speed, and whole-film acceptance remain open. No early candidate runtime code is part of this QA patch."
+}
