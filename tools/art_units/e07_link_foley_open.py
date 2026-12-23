@@ -120,6 +120,14 @@ def camera(src,m,p,r):
    px,py,pz,*_=at(p['f7_portable_monitor']['transform'],t);u,v,h=px,py-.061,pz+.048
   elif r=='vera' and 2.95<t<5.6:
    px,py,pz,*_=at(p['f7_portable_monitor']['transform'],t);u,v,h=px,py-.02,pz+.087
+  # Shift from the removed monitor to the actual case as its carrier enters.
+  # The previous interpolated point coincided with the operator's chest at
+  # 14.31s. A physical subject, not a compensating roll/pitch clamp, keeps
+  # the carrier, support and both hands in the same continuous native shot.
+  if r=='denis' and 11.5<t<16.8:
+   mix=max(0,min(1,(t-11.5)/1.45));mix=mix*mix*(3-2*mix)
+   px,py,pz,*_=at(p['civic_crate_a']['transform'],t)
+   u+=(px-u)*mix;v+=(py-v)*mix;h+=(pz+.22-h)*mix
   if r=='denis' and 16.8<=t<=20.0:
    px,py,pz,*_=at(p['civic_crate_a']['transform'],t);u,v,h=px,py,pz+.22
   if r=='vera' and (17.85<=t<=19.65):

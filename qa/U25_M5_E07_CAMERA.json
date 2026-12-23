@@ -1,0 +1,97 @@
+{
+  "base": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "recipe": "a (standard)",
+  "shot": "E07.S03.P01",
+  "baseClipSha256": "eb79b4eac2e7b0c41ab2aa35663f8c1f3345e459b134ff254fb6cb4895ff3e2d",
+  "fixedClipSha256": "cf292888d5faf8cd6c8c9c8ca4b005d23d923452421176289638e1d4868553e1",
+  "native": {
+    "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+    "size": [
+      960,
+      540
+    ],
+    "method": "Production Stage WebGL2; actual role-granted projections; fixed-time draws, not playback, not listening. A and C capture the official physical camera under the same reachable state. Intermediate B was rejected because image scale failed visual review.",
+    "observed": "Denis 14.31/15.25/16.50: own clipped uniform in A; approaching carrier, both arms, box and working corridor visible in C. Vera 14.31 checked independently by projection/actual buffer comparison.",
+    "pairs": {
+      "denis-16500": {
+        "changedPixelsOver3of255": 518355,
+        "meanAbsChannelDelta": 62.8077,
+        "beforeSha256": "9d80222877cb769eafccbf8249344c1dd4715ad3515bc2e21320e413685bd51f",
+        "afterSha256": "b45974315e7fad72c61b019f16fee9d7f75941679ee42369560d5eda11d4456e"
+      },
+      "denis-13000": {
+        "changedPixelsOver3of255": 469352,
+        "meanAbsChannelDelta": 50.8051,
+        "beforeSha256": "fee622ebf063454fb65ee9be52110662abf8a7cd1a030f5c7bc9047216c2975a",
+        "afterSha256": "acfd5f5612ee0cb1b519a8d9caf0312c52157e1bf6757f9f91a62b8f2ea9bbe4"
+      },
+      "denis-14310": {
+        "changedPixelsOver3of255": 516615,
+        "meanAbsChannelDelta": 48.3799,
+        "beforeSha256": "df4514323165b44d2cb496ec1511f1d3c5afbf3e89629a55a400621dca744812",
+        "afterSha256": "dc1fcdf20c68473911739449e1d8a1ac09deace6840debbdf8a4c8200938db88"
+      },
+      "denis-15250": {
+        "changedPixelsOver3of255": 509747,
+        "meanAbsChannelDelta": 67.5164,
+        "beforeSha256": "f2806938e045bc8aaaac5a098c8d75c3854a2a46caf033c7a1051ef4c9dd6ab6",
+        "afterSha256": "0ea1e82530af77dc1bddec4a867f918b4abf9282d17dd030374f3ec7e38b77fa"
+      },
+      "denis-11000": {
+        "changedPixelsOver3of255": 1,
+        "meanAbsChannelDelta": 0.0,
+        "beforeSha256": "debf01d358810c7648fb416c7a2f633423cf79ed1df9745533764708e15d066b",
+        "afterSha256": "4873677b09afd0e7f3615c532421448e6d146546858f7b3f4f7f925ce46b5bdb"
+      },
+      "denis-18750": {
+        "changedPixelsOver3of255": 0,
+        "meanAbsChannelDelta": 0.0,
+        "beforeSha256": "e7e4562fcc8fb3478bd9f35c3d85c8c8cf2e1d8cadc3db9704f11e2e335812fb",
+        "afterSha256": "e7e4562fcc8fb3478bd9f35c3d85c8c8cf2e1d8cadc3db9704f11e2e335812fb"
+      },
+      "vera-14310": {
+        "changedPixelsOver3of255": 0,
+        "meanAbsChannelDelta": 0.0,
+        "beforeSha256": "952d01d259cda6d40a09efa613485ddf31e9cf3858f4f3c2a057c8eaa980090b",
+        "afterSha256": "b25f4f653dcea0f8bbf4b4cc928950c2f3d217e8bdd37d42651439bff5bd426e"
+      }
+    },
+    "independentReview": "U independently reviewed four actual Denis A/C frames: own blue uniform in A at 14.31; carrier face, hands and box visible in the C sequence. Not continuous listening or scene acceptance."
+  },
+  "camera": {
+    "changedKeys": 22,
+    "changedKeyRangeSeconds": [
+      11.75,
+      16.75
+    ],
+    "focalLengthCurveIdentical": true,
+    "allOtherTracksIdentical": true
+  },
+  "physicalSightlines": {
+    "times": [
+      13,
+      13.25,
+      13.5,
+      13.75,
+      14,
+      14.25,
+      14.31,
+      14.5,
+      14.75,
+      15,
+      15.25,
+      15.5,
+      15.75,
+      16,
+      16.25,
+      16.5,
+      16.75
+    ],
+    "marksPerTime": 3,
+    "inSafeVisibleRegionA": 0,
+    "unoccludedInSafeRegionC": 51,
+    "finalMinimumMarkToMarkPixelsAt960x540": ">40",
+    "occlusionIncludesOwnRigAndAllOtherCast": true
+  },
+  "tests": "3/3 tests in tools/art_units/test_e07_link_foley_open.mjs; physical grabs, cast spacing, inherited seams and both native role tracks. Scope is this camera issue only; no blanket acceptance or new package."
+}

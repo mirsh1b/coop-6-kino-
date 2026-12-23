@@ -44,7 +44,7 @@ async function world(i){
   if(!h)return '';let n=h.object;while(n&&!Object.entries(actors).find(([_,a])=>n===a.mesh))n=n.parent;
   return n?Object.keys(actors).find(r=>actors[r].mesh===n):h.object.name;
  }
- return {pose,actors,point,seen};
+ return {pose,actors,point,seen,camera};
 }
 test('Both R1 POVs, contact with the actual grip, supported cases and a real sightline to the action',async()=>{
  for(const [i,c] of clip.entries()){
@@ -66,6 +66,16 @@ test('Both R1 POVs, contact with the actual grip, supported cases and a real sig
   console.log('role '+i,JSON.stringify(stats),JSON.stringify(faults));
   assert.ok(Math.max(...Object.values(stats).map(x=>x.v))<.026,'actual palm on grip');assert.equal(faults.length,0,'occluders: '+faults.join(','));
  }
+});
+test('Denis keeps the real incoming case in view, not the inner side of his own uniform',async()=>{
+ const w=await world(0), bad=[], blocked=[];
+ for(const t of [13,13.25,13.5,13.75,14,14.25,14.31,14.5,14.75,15,15.25,15.5,15.75,16,16.25,16.5,16.75]){
+  w.pose(t,true);const key='civic_crate_a', errors=[-.13,0,.13].map(x=>w.seen(w.point(key,[x,0,.279]),[key]));
+  const a=w.point(key,[-.13,0,.279]).project(w.camera), b=w.point(key,[.13,0,.279]).project(w.camera);
+  assert.ok(Math.hypot((b.x-a.x)*480,(b.y-a.y)*270)>40,'not readable at 960×540 / '+t);
+  if(errors.some(Boolean))bad.push([t,errors]);if(errors.some(v=>v==='denis'))blocked.push(t);
+ }
+ assert.deepEqual(bad,[],'all three real material marks must be unobstructed');assert.deepEqual(blocked,[],'own uniform blocked real subject');
 });
 test('Cuts inherit the preceding eyes, footprints, car and exactly two cases; no interpenetrating cast routes',()=>{
  for(const [i,p] of raw.entries()){
