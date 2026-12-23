@@ -59,6 +59,7 @@ def create(root=ROOT,activate=False):
    cp=V+f'clips/e10_call_{stem}_{n:02}.json';write(root/cp,dict(version=1,clock='shot',baked=True,duration=e-b,camera=window(cam,b,e),actors=window(real,b,e),props=window(p,b,e)));gr[f'E10.S04.P{n:02}']={key:dict(set='contest_hall',setup='measured',model=V+'e10_competition_hall.glb',dressing={'model':dm},cast=cast,clip=cp)}
  # Solve the grip and cord against this caller’s actual published skeleton; do not touch any other take.
  subprocess.run(['node',str(Path(__file__).with_name('e10_duty_handset.mjs')),str(root.resolve()),'--bake','--rows-stdin'],input=json.dumps(gr),text=True,check=True)
+ subprocess.run(['node',str(Path(__file__).with_name('e10_duty_lenses.mjs')),str(root.resolve()),'--rows-stdin'],input=json.dumps(gr),text=True,check=True)
  if activate:install(root,gr)
  return gr
 if __name__=='__main__':
