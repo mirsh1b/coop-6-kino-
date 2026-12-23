@@ -122,6 +122,13 @@ def opening():
   old['keys']=sorted([q for q in old['keys'] if q[0]<t0 or q[0]>t1]+[point(t) for t in tt],key=lambda q:q[0])
  for side,dx in [('l',.192),('r',-.192)]:lock(d,side,'review_blue_case',(dx,0,.081),5.79,16.93)
  lock(v,'r','transfer_film',(-.118,0,.006),3.92,19)
+ # Approach from the performer's right, rather than threading the inactive
+ # hand through her jacket. At 3.92 the original film-pinned track takes over.
+ reach = v['hands']['r']['keys']
+ v['hands']['r']['keys'] = [reach[0],
+  [.48, 2.530, -.700, .995, .4725], [1.30, 2.700, -.760, .995, .75],
+  [2.12, 2.770, -.810, 1.015, .75], [2.85, 2.9265, -.818, 1.01, .92],
+  [3.30, 3.019, -.790, 1.024, .94], *[k for k in reach if k[0] >= 3.92]]
  lock(v,'l','transfer_card_blank',(-.072,.038,-.003),3.98,19)
  for side,dx,dy in [('l',-.12,.099),('r',-.134,-.072)]:lock(a,side,'transfer_board',(dx,dy,.009),8.2,17.02)
  for x in pe.values():bake(x,19)

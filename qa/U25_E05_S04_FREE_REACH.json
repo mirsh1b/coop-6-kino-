@@ -1,0 +1,51 @@
+{
+  "base": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "scope": "E05.S04 before 3.92 s only: a free right-hand approach, not the subsequent physically anchored film motion. Original full 19 s shot, two separately projected cameras and native dressed models. Numerical material-depth screen only.",
+  "stepSeconds": 0.04,
+  "old": {
+    "E05.S04.P01": {
+      "seat": "denis",
+      "freeReachPositiveDepths": 55,
+      "freeReachBeyond12mm": 54,
+      "freeReachPeakMm": 110.66,
+      "remainingObservedPositivesAfterContact": 66,
+      "remainingPeakAfterContactMm": 109.29
+    },
+    "E05.S04.P02": {
+      "seat": "vera",
+      "freeReachPositiveDepths": 55,
+      "freeReachBeyond12mm": 54,
+      "freeReachPeakMm": 110.66,
+      "remainingObservedPositivesAfterContact": 66,
+      "remainingPeakAfterContactMm": 109.29
+    }
+  },
+  "new": {
+    "E05.S04.P01": {
+      "seat": "denis",
+      "freeReachPositiveDepths": 0,
+      "freeReachBeyond12mm": 0,
+      "freeReachPeakMm": 0,
+      "remainingObservedPositivesAfterContact": 66,
+      "remainingPeakAfterContactMm": 109.29
+    },
+    "E05.S04.P02": {
+      "seat": "vera",
+      "freeReachPositiveDepths": 0,
+      "freeReachBeyond12mm": 0,
+      "freeReachPeakMm": 0,
+      "remainingObservedPositivesAfterContact": 66,
+      "remainingPeakAfterContactMm": 109.29
+    }
+  },
+  "secondary": {
+    "authoredContactsAndOptics": 1459,
+    "reverseCameraTargets": {
+      "card": 60,
+      "hand": 56,
+      "film": 21,
+      "title": 11
+    }
+  },
+  "captureOrArtisticApproval": false
+}
