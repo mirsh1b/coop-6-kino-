@@ -1,0 +1,79 @@
+{
+  "build": "d5b05f7462463c71f6b065cfbbd14747681adde0",
+  "scene": "E10.S04",
+  "recipe": "b",
+  "rate": 1,
+  "resolution": [
+    1280,
+    720
+  ],
+  "bothCompleted": true,
+  "separateBrowsersAndRoles": true,
+  "authoredSeconds": 44.5,
+  "wallSeconds": 49.63,
+  "phaseSeconds": {
+    "playing": 46.25,
+    "hold": 3.38
+  },
+  "runtimeErrors": 0,
+  "roles": {
+    "denis": {
+      "frames": {
+        "samples": 175,
+        "medianMs": 116.8,
+        "p95Ms": 966.5,
+        "over100ms": 149,
+        "maxMs": 2066.6
+      },
+      "opusChunks": 100,
+      "lostChunks": 0,
+      "capturedAudioError": null,
+      "projectedCues": 7,
+      "confirmedAudioSequences": 6,
+      "clippedDownmixSamples": 0,
+      "peakDbFS": -0.21,
+      "viewedMotion": {
+        "reviewer": "M3",
+        "nativeVideoPTSRange": [
+          35,
+          37.4
+        ],
+        "observed": "Reaching hand to lifted handset to keys; former inside-eye image not visible in this sampled moving sequence."
+      }
+    },
+    "vera": {
+      "frames": {
+        "samples": 204,
+        "medianMs": 116.6,
+        "p95Ms": 1216.7,
+        "over100ms": 112,
+        "maxMs": 3899.9
+      },
+      "opusChunks": 102,
+      "lostChunks": 0,
+      "capturedAudioError": null,
+      "projectedCues": 7,
+      "confirmedAudioSequences": 6,
+      "clippedDownmixSamples": 1,
+      "peakDbFS": 0.17,
+      "independentReview": {
+        "reviewer": "U",
+        "nativeVideoPTS": [
+          38.84,
+          66.12,
+          68.44
+        ],
+        "observed": "First PTS already shows the next cut (table); last two show the receiver beside the face, holding hand, partner and working room without the previous sleeve occlusion."
+      }
+    }
+  },
+  "crossRevisionSave": {
+    "from": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+    "standardAndExtendedReopened": true,
+    "nativeBothRoles": true,
+    "copiesPerEdition": 3,
+    "historicalChoicesPerEdition": 39,
+    "retainedAuthoredShotsPerEdition": 6
+  },
+  "limit": "One branch at normal speed. Sparse software frames and objective mix correspondence do not certify smoothness, hearing or exact sync."
+}
