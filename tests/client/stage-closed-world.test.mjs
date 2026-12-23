@@ -32,9 +32,12 @@ async function boot(h,t){
   saved.set(key,Object.getOwnPropertyDescriptor(globalThis,key));Object.defineProperty(globalThis,key,{value,writable:true,configurable:true});
  }
  t.after(()=>{for(const [key,prior] of saved)if(prior)Object.defineProperty(globalThis,key,prior);else delete globalThis[key];});
- const vendor=data(`export * from '${new URL('vendor/three.mjs',raw).href}';export const WebGLRenderer=globalThis.${moduleKey}.Renderer;`);
- const gltf=data(`export const GLTFLoader=globalThis.${moduleKey}.Loader;`);
- const look=data(`export * from '${new URL('look.mjs',raw).href}';export const lightProbe=globalThis.${moduleKey}.env;`);
+ const vendor=data(`export * from '${new URL('vendor/three.mjs',raw).href}';export const WebGLRenderer=globalThis.${moduleKey}.Renderer; // ${t.name}
+`);
+ const gltf=data(`export const GLTFLoader=globalThis.${moduleKey}.Loader; // ${t.name}
+`);
+ const look=data(`export * from '${new URL('look.mjs',raw).href}';export const lightProbe=globalThis.${moduleKey}.env; // ${t.name}
+`);
  const replacements={'vendor/three.mjs':vendor,'vendor/gltf.mjs':gltf,'look.mjs':look};
  const src=readFileSync(process.env.P52_TEST_STAGE_FILE||new URL('stage.mjs',raw),'utf8')
    .replace(/(['"])\.\/([^'"]+)\1/g,(all,quote,p)=>quote+(replacements[p]||new URL(p,raw).href)+quote);
@@ -57,4 +60,20 @@ test('closed Stage never allocates a world after its original deferred GLTF fini
  assert.match(closure?.message||'',/Постановка закрыта/);
  assert.equal(h.events.filter(x=>x[0]==='compile').length,1);
  newStage.dispose();await tick();assert.ok(h.events.some(x=>x[0]==='disposeProbe'&&x[1]===2));
+});
+
+test('retirement frees an uploaded world immediately and disposes a later decoded model exactly once',async t=>{
+ const h=hooks(),{createStage}=await boot(h,t),T=await import(new URL('vendor/three.mjs',raw).href);
+ function mesh(label){const g=new T.Group(),geo=new T.BoxGeometry(),mat=new T.MeshStandardMaterial();
+  geo.addEventListener('dispose',()=>h.events.push(['geometry',label]));mat.addEventListener('dispose',()=>h.events.push(['material',label]));
+  g.add(new T.Mesh(geo,mat));return g;}
+ const ready=defer(),late=defer();h.decodes.set('/mesh/ready',ready);h.decodes.set('/mesh/late',late);
+ const stage=await createStage(new h.Canvas()),a=stage.prepare(d('ready'));await tick();ready.resolve({scene:mesh('ready')});await a;
+ const blocked=stage.preload(d('late'));blocked.catch(()=>{});await tick();stage.dispose();stage.dispose();
+ const at=(name,id)=>h.events.findIndex(e=>e[0]===name&&e[1]===id);
+ assert.ok(at('geometry','ready')>=0&&at('geometry','ready')<at('dispose',1));assert.ok(at('disposeProbe',1)<at('dispose',1));
+ assert.equal(at('geometry','late'),-1);late.resolve({scene:mesh('late')});await assert.rejects(blocked,/Постановка закрыта/);
+ for(const type of ['geometry','material'])for(const label of ['ready','late'])
+  assert.equal(h.events.filter(e=>e[0]===type&&e[1]===label).length,1);
+ assert.equal(h.events.filter(e=>e[0]==='compile').length,1);assert.equal(h.events.filter(e=>e[0]==='dispose').length,1);
 });

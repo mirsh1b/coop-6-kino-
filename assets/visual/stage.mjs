@@ -1,4 +1,5 @@
-import {attachStationCopyAnnex,releaseStationCopyAnnex} from './station_copy_annex.mjs';
+import {attachStationCopyAnnex} from './station_copy_annex.mjs';
+import {stageRetirement} from './stage_retirement.mjs';
 import {configureReadingBox} from './reading_box_surface.mjs';
 import {refineCourtPage} from './court_paper_grip.mjs';
 import {syncSubmittedPose} from './pose_palette.mjs';
@@ -17,19 +18,8 @@ import {V,B,clamp,H,mix,PI,world,frame} from './stage_space.mjs';
 import {sceneLights} from './stage_lighting.mjs';
 import {curve,footing,still,aDoorSwing,motion} from './stage_paths.mjs';
 import {lightProbe,finishMaterial,finishCoverMaterial,isInteriorSet,fitTrainingYokes} from './look.mjs';
-// Production shot dressing is explicit; a world is not reusable across different authorised dressing.
-// Shared geometry caches still use the server's role-local stable keys.
-const modelCacheKey=x=>x?.modelKey||x?.modelUrl;
-// An authored object-only insert can have no on-screen performers. It must still
-// have its own geometry and measured camera; a missing ticket is never a stage.
-export function validateStageTicket(d){
- if(!d?.modelUrl||!Array.isArray(d.cast)||(!d.cast.length&&(d.setup!=='measured'||typeof d.clipUrl!=='string'||!d.clipUrl)))throw Error('Не опубликована геометрия для выбранного плана.');
-}
-export function worldKey(s){
- if(s.dressing!=null&&(!s.dressing||typeof s.dressing.modelUrl!=='string'||!s.dressing.modelUrl))throw Error('Для плана не опубликована дополнительная декорация.');
- if(s.surround!=null && (!s.dressing||!s.surround?.modelUrl))throw Error('Для улицы не опубликован дальний план.');
- return JSON.stringify([modelCacheKey(s),s.dressing?modelCacheKey(s.dressing):null,s.surround?modelCacheKey(s.surround):null,(s.cast||[]).map(x=>[x.role,modelCacheKey(x)])]);
-}
+import {worldKey,validateStageTicket} from './stage_ticket.mjs';
+export {worldKey,validateStageTicket};
 export function attachDressing(scenery,source,name='shot_dressing'){
  if(!source)return;
  const extra=source.clone(true),existing=new Set();scenery.traverse(n=>{if(n!==scenery&&n.name)existing.add(n.name);});
@@ -446,16 +436,18 @@ export async function createStage(canvas){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
  const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map(),clips=new Map(),environments=new Map();
+ const owned=stageRetirement(renderer,shadowTex,environments);
  let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null,frameCount=0;
  canvas.dataset.stageBackend=software?'software':'hardware';canvas.dataset.stageQuality='high';const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
  function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(1);renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
   const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
-  const g=await loader.parseAsync(data,'');
+  const g=await loader.parseAsync(data,'');owned.asset(g.scene);
+  if(closed)throw Error('Постановка закрыта.');
   function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return finishMaterial(m,true);}
   g.scene.traverse(n=>{if(n.isMesh){const convert=m=>{const out=material(m);return n.name==='pool_cover'||n.parent?.name==='pool_cover'?finishCoverMaterial(out):out;};n.material=Array.isArray(n.material)?n.material.map(convert):convert(n.material);}});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
   assets.set(k,promise);} return assets.get(k);}
- async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
+ async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{owned.card(t);if(closed)throw Error('Постановка закрыта.');t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
  async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
  async function load(d){if(closed)throw Error('Постановка закрыта.');validateStageTicket(d);
  const key=worldKey(d);
@@ -466,7 +458,7 @@ export async function createStage(canvas){
     if(closed)throw Error('Постановка закрыта.');
     const outside=!isInteriorSet(d.set);if(!environments.has(outside))environments.set(outside,lightProbe(renderer,outside));
     const w=setupWorld(sc,objs.map((obj,i)=>[d.cast[i].role,obj]),d,shadowTex,environments.get(outside)?.texture,dress,surround);
-    renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
+    owned.world(w);renderer.compile(w.scene,camera);return w;}).catch(e=>{worlds.delete(key);throw e;});
   worlds.set(key,promise);}
  const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl),p.atlas]))]);return [w,c,clip,portraits];}
  function draw(ms,ctx={}){if(!active||closed)return false;if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
@@ -499,21 +491,6 @@ export async function createStage(canvas){
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
  dispose(){
   if(closed)return;closed=true;serial++;active=null;
-  // Deallocate GPU objects BEFORE the renderer drops its Three.js resource
-  // tables/listeners. In-flight model loads may complete after a revoked grant.
-  const visited=new Set(),release=v=>{if(v?.dispose&&!visited.has(v)){visited.add(v);v.dispose();}};
-  const releaseMesh=o=>{release(o.geometry);release(o.skeleton);release(o.shadow);
-   for(const m of [].concat(o.material||[])){if(!m||visited.has(m))continue;for(const v of Object.values(m))if(v?.isTexture)release(v);release(m);}};
-  const jobs=[];
-  for(const p of worlds.values())jobs.push(p.then(w=>{
-   releaseStationCopyAnnex(w.scenery);w.trainingYokes?.dispose();release(w.scene.getObjectByName('office-window-transmission')?.map);
-   for(const it of w.portraitSurfaces.values())release(it.frame);
-   w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.scene.traverse(releaseMesh);
-  }));
-  for(const p of assets.values())jobs.push(p.then(o=>o.traverse(releaseMesh)));
-  for(const p of cards.values())jobs.push(p.then(release));
-  worlds.clear();assets.clear();cards.clear();clips.clear();
-  return Promise.allSettled(jobs).then(()=>{for(const env of environments.values())release(env);environments.clear();
-   release(shadowTex);renderer.dispose();visited.clear();});
+  worlds.clear();assets.clear();cards.clear();clips.clear();owned.close();
  }}
 }

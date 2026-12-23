@@ -149,7 +149,7 @@ class Handler(BaseHTTPRequestHandler):
             return root / "client" / "index.html"
         if url_path in ("/assets/visual/stage.mjs", "/assets/visual/rain_shop.mjs", "/assets/visual/motion.mjs", "/assets/visual/look.mjs", "/assets/visual/portrait_atlas.mjs", "/assets/visual/skin_frusta.mjs", "/assets/visual/pose_palette.mjs", "/assets/visual/e02_public_facade.mjs", "/assets/visual/e01_passage.mjs", "/assets/visual/reading_box_surface.mjs", "/assets/visual/station_copy_annex.mjs"):
             return root / "assets" / "visual" / url_path.rsplit("/", 1)[-1]
-        if url_path in ("/assets/visual/court_paper_grip.mjs", "/assets/visual/stage_space.mjs", "/assets/visual/stage_lighting.mjs", "/assets/visual/stage_paths.mjs", "/assets/visual/stage_props.mjs"):
+        if url_path in ("/assets/visual/court_paper_grip.mjs", "/assets/visual/stage_space.mjs", "/assets/visual/stage_lighting.mjs", "/assets/visual/stage_paths.mjs", "/assets/visual/stage_props.mjs", "/assets/visual/stage_ticket.mjs", "/assets/visual/stage_retirement.mjs"):
             return root / "assets" / "visual" / url_path.rsplit("/", 1)[-1]
         if url_path.startswith("/assets/visual/vendor/"):
             name = url_path.rsplit("/", 1)[-1]

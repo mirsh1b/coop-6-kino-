@@ -22,7 +22,7 @@ class InstallationPolicy(unittest.TestCase):
         installed_layout(names(),CAMPAIGN,lambda p:PTH)
         self.assertIn('licenses/sources/scene-modules.json',NOTICES.values())
     def test_absent_stage_submodule_invalidates_even_a_self_consistent_manifest(self):
-        for name in ("assets/visual/court_paper_grip.mjs", "assets/visual/stage_space.mjs", "assets/visual/stage_lighting.mjs", "assets/visual/stage_paths.mjs", "assets/visual/stage_props.mjs"):
+        for name in ("assets/visual/court_paper_grip.mjs", "assets/visual/stage_space.mjs", "assets/visual/stage_lighting.mjs", "assets/visual/stage_paths.mjs", "assets/visual/stage_props.mjs", "assets/visual/stage_ticket.mjs", "assets/visual/stage_retirement.mjs"):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 game_layout(names()-{name}, CAMPAIGN)
 
