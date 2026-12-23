@@ -1,0 +1,56 @@
+{
+  "build": "acf93d5256932e42ac93fe21b14cf3b431afa561",
+  "baselineOrdinaryPair": "ca6eca78e328e1e6ee19f1b24de6156a6c5884df",
+  "recipe": "a, standard",
+  "renderer": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+  "nativeHighBuffer": [
+    1280,
+    720
+  ],
+  "invocation": "Five explicit native WebGL draws via separate logged-in role contexts, live authorized /api/state and shipped createStage/prepare/draw. These frames are not another continuous playback, or listening.",
+  "samples": [
+    {
+      "role": "denis",
+      "permittedShot": "E05.S04.P05",
+      "shotMs": 3438,
+      "sceneMs": 38438,
+      "sha256": "48d3e6540ef971244eeaf7765d2df6cb53bda06c248301dae135c120d2b465d1"
+    },
+    {
+      "role": "denis",
+      "permittedShot": "E05.S04.P05",
+      "shotMs": 4038,
+      "sceneMs": 39038,
+      "sha256": "fb8d15e9b5c544fd698f7c10358de7df03a8c4fb57de5f3be0e8b5586a9ef879"
+    },
+    {
+      "role": "denis",
+      "permittedShot": "E05.S04.P05",
+      "shotMs": 5604,
+      "sceneMs": 40604,
+      "sha256": "a365180d2bf861675ef48bd1dec6d60a72030fbe581065137ed484d25145bff2"
+    },
+    {
+      "role": "denis",
+      "permittedShot": "E05.S04.P05",
+      "shotMs": 11600,
+      "sceneMs": 46600,
+      "sha256": "2d16806e497eaaa0379dfddd2094f0aafd23f8c167b550428e169c8270469fa7"
+    },
+    {
+      "role": "vera",
+      "permittedShot": "E05.S04.P06",
+      "shotMs": 4355,
+      "sceneMs": 39355,
+      "sha256": "e63f561f39467003efeda2ea2fd340438d299b0d50e7fd48a2f3118be508a29d"
+    }
+  ],
+  "independentDenis": {
+    "M2": "At 38.438 / 39.038 / 40.604, unlike the old framing, the active forearm, hand and narrow upright remain clearly visible. Fingers close near the upright and then open. One side stays a blank plane; the other hand and exact force/contact cannot be certified.",
+    "U": "At 40.604 the profile, working hand down to the cuff, rod and cord next to the palm are visible; no back fills the frame. Opposite hand partially hidden; no claim about grip strength."
+  },
+  "lateDenisControl": "At 46.600 the independently authorized card is still present, partly occluded by hand/torso; no camera keys changed after 8.10 s of the shot.",
+  "veraControl": "V received P06, not P05; one authentic control at 39.355 s, role-specific and unaltered in this camera patch. No additional closure of prior V issues.",
+  "artisticApproval": false,
+  "wholeSceneApproved": false
+}
