@@ -144,12 +144,23 @@ def resurface(root,g,raw):
     pr.append({'attributes':{'POSITION':acc(verts,'f','VEC3',3),'NORMAL':acc(nrm,'f','VEC3',3),'TEXCOORD_0':acc(uv,'f','VEC2',2),'TEXCOORD_1':acc(uv1,'f','VEC2',2),'COLOR_0':acc(col,'f','VEC3',3)},'indices':acc(idx,'H','SCALAR',1,True),'material':mat});return bytes(out)
 
 def create(root=ROOT):
-    root=Path(root);n=0
-    with TemporaryDirectory()as d:
-        tmp=Path(d)/'public.glb';public_geometry(root).emit(tmp);q,tail=unpack(tmp)
-    for name in SETS:
-        path=root/V/(name+'.glb');g,raw=unpack(path)
-        if any(z.get('name')==KIT for z in g['nodes']):continue
-        raw=append_primitive_part(g,raw,q,tail);raw=resurface(root,g,raw);g['buffers'][0]['byteLength']=len(raw);head=align(js(g),b' ');path.write_bytes(struct.pack('<5I',0x46546c67,2,len(head)+len(raw)+28,len(head),0x4e4f534a)+head+struct.pack('<2I',len(raw),0x004e4942)+raw);n+=1
-    return n
-if __name__=='__main__':print('updated public locations:',create())
+    # The historic tests deliberately require exact extension prefixes, not just
+    # scenes that happen to look equal. Build the public common surfaces FIRST.
+    # No private dressing, role texture or actor enters this donor or either layer.
+    from e06_observer_yard import yard,extend
+    from e06_service_quarter import district
+    root=Path(root);base=root/V/'e06_shelter.glb';g,raw=unpack(base);updated=0
+    with TemporaryDirectory() as td:
+        tmp=Path(td)/'public.glb'
+        if not any(z.get('name')==KIT for z in g['nodes']):
+            public_geometry(root).emit(tmp);q,tail=unpack(tmp)
+            raw=append_primitive_part(g,raw,q,tail);raw=resurface(root,g,raw)
+            g['buffers'][0]['byteLength']=len(raw);head=align(js(g),b' ')
+            base.write_bytes(struct.pack('<5I',0x46546c67,2,len(head)+len(raw)+28,len(head),0x4e4f534a)+head+struct.pack('<2I',len(raw),0x004e4942)+raw);updated+=1
+        stem=base.read_bytes()
+        for name,make in (('e06_s02_transfer_context',yard),('e06_shelter_district',district)):
+            make().emit(tmp);layer=extend(stem,tmp.read_bytes());target=root/V/(name+'.glb')
+            if target.read_bytes()!=layer:target.write_bytes(layer);updated+=1
+            stem=layer
+    return updated
+if __name__=='__main__':print('updated common donor/observer/district:',create())

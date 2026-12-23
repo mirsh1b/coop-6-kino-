@@ -1,0 +1,259 @@
+{
+  "base": "fdacb806bb3718d53cffb313319162d004d64c6f",
+  "scope": "E09.S02 targeted role-specific High samples and retimed pan. E06 tests are source/geometry only. Not a complete film or release gate.",
+  "E09": [
+    {
+      "tag": "after",
+      "sha": "fbbdafae94b79076045d5598e452481fac2f71f5",
+      "node": "E09.S02D",
+      "role": "vera",
+      "outside": true,
+      "id": "E09.S02D.P02",
+      "quality": "high",
+      "backend": "software",
+      "buffer": "800x450",
+      "motionPts": [
+        10500,
+        10544,
+        11373
+      ],
+      "errors": [],
+      "frames": [
+        {
+          "filmMs": 10850,
+          "file": "after-E09.S02D-vera-10850.png",
+          "centerChannelMaxStd": 43.343,
+          "sha256": "b53f00960ee703e935640de37cbe0e70d754609e8a7499c906c8a5dfb1d127eb"
+        },
+        {
+          "filmMs": 11460,
+          "file": "after-E09.S02D-vera-11460.png",
+          "centerChannelMaxStd": 45.411,
+          "sha256": "460e83be9a77a28c450055f9986ce0eb77551454a01cd9a8e04deb9473956645"
+        },
+        {
+          "filmMs": 11500,
+          "file": "after-E09.S02D-vera-11500.png",
+          "centerChannelMaxStd": 45.762,
+          "sha256": "45b24078dc5d002a5236713975292b3e141f0d8d39415a3bacfbca55f615cb5a"
+        },
+        {
+          "filmMs": 11585,
+          "file": "after-E09.S02D-vera-11585.png",
+          "centerChannelMaxStd": 47.323,
+          "sha256": "7fbdf4879f05f7b67f36a589eb8263879f68d3f59c1057ae947422f2be89bc85"
+        },
+        {
+          "filmMs": 12150,
+          "file": "after-E09.S02D-vera-12150.png",
+          "centerChannelMaxStd": 64.096,
+          "sha256": "985f577d2cd7a76dbf61255a9a85d5ca399f017ae77ae0f57e8e9a34f82dda9e"
+        }
+      ]
+    },
+    {
+      "tag": "after",
+      "sha": "fbbdafae94b79076045d5598e452481fac2f71f5",
+      "node": "E09.S02D",
+      "role": "denis",
+      "outside": false,
+      "id": "E09.S02D.P01",
+      "quality": "high",
+      "backend": "software",
+      "buffer": "800x450",
+      "motionPts": [
+        10500,
+        10565,
+        11154,
+        11579,
+        12089,
+        12525
+      ],
+      "errors": [],
+      "frames": [
+        {
+          "filmMs": 10850,
+          "file": "after-E09.S02D-denis-10850.png",
+          "centerChannelMaxStd": 29.004,
+          "sha256": "321760da3214445cf56bc8fe1ed73308316079d8429436332addcbe7c0ddd18a"
+        },
+        {
+          "filmMs": 11460,
+          "file": "after-E09.S02D-denis-11460.png",
+          "centerChannelMaxStd": 30.157,
+          "sha256": "1f33ce4d8c073f9bae3358cbc975ca5f3c73c1ac3b486a17a9684dda3224b0a5"
+        },
+        {
+          "filmMs": 11500,
+          "file": "after-E09.S02D-denis-11500.png",
+          "centerChannelMaxStd": 30.156,
+          "sha256": "ab17f71c4fa765d6adf76eed6c4f3b364c2335fe51a279cd43440ed7cb3f09d5"
+        },
+        {
+          "filmMs": 11585,
+          "file": "after-E09.S02D-denis-11585.png",
+          "centerChannelMaxStd": 30.039,
+          "sha256": "5df68c124669a5c639aa66e923cc28f59e0fb16cf1e631a29853ea2a8669b748"
+        },
+        {
+          "filmMs": 12150,
+          "file": "after-E09.S02D-denis-12150.png",
+          "centerChannelMaxStd": 31.465,
+          "sha256": "d935b36ea123678b15f3b896f95aff96f5e7810898c879d8302eb62a242b3893"
+        }
+      ]
+    },
+    {
+      "tag": "after",
+      "sha": "fbbdafae94b79076045d5598e452481fac2f71f5",
+      "node": "E09.S02V",
+      "role": "vera",
+      "outside": false,
+      "id": "E09.S02V.P02",
+      "quality": "high",
+      "backend": "software",
+      "buffer": "800x450",
+      "motionPts": [
+        10500,
+        10543,
+        11238,
+        11794,
+        12439
+      ],
+      "errors": [],
+      "frames": [
+        {
+          "filmMs": 10850,
+          "file": "after-E09.S02V-vera-10850.png",
+          "centerChannelMaxStd": 29.119,
+          "sha256": "abf85747641f3143b03f18592dc32155ea3ea55ea24756826b1b8dee8df8700f"
+        },
+        {
+          "filmMs": 11460,
+          "file": "after-E09.S02V-vera-11460.png",
+          "centerChannelMaxStd": 30.234,
+          "sha256": "3705735a31445cec3b5bf2e3da99be9db047534b77f6b53cbf16b31c0223187c"
+        },
+        {
+          "filmMs": 11500,
+          "file": "after-E09.S02V-vera-11500.png",
+          "centerChannelMaxStd": 30.238,
+          "sha256": "74fea03e2ed808248df378c929cfa7a9d70ffecda4941f00cf403c8759e92be1"
+        },
+        {
+          "filmMs": 11585,
+          "file": "after-E09.S02V-vera-11585.png",
+          "centerChannelMaxStd": 30.135,
+          "sha256": "cd0cede51294dbde1a0d88869745eee4e8ae20eacf079df3975c2a56ff35eea0"
+        },
+        {
+          "filmMs": 12150,
+          "file": "after-E09.S02V-vera-12150.png",
+          "centerChannelMaxStd": 31.519,
+          "sha256": "b153d68a6be4a2b79dad45fbd8fc524bf13b2492e66001d9f46b73fae01b8eed"
+        }
+      ]
+    },
+    {
+      "tag": "after",
+      "sha": "fbbdafae94b79076045d5598e452481fac2f71f5",
+      "node": "E09.S02V",
+      "role": "denis",
+      "outside": true,
+      "id": "E09.S02V.P01",
+      "quality": "high",
+      "backend": "software",
+      "buffer": "800x450",
+      "motionPts": [
+        10500,
+        10545,
+        11151,
+        11560,
+        12043,
+        12668
+      ],
+      "errors": [],
+      "frames": [
+        {
+          "filmMs": 10850,
+          "file": "after-E09.S02V-denis-10850.png",
+          "centerChannelMaxStd": 42.944,
+          "sha256": "c184877395ff485b747cadb516cfa1901e95a2e26e0ae9c52610e0a94f4d3b2d"
+        },
+        {
+          "filmMs": 11460,
+          "file": "after-E09.S02V-denis-11460.png",
+          "centerChannelMaxStd": 45.48,
+          "sha256": "67991d0a7cd41211424f725ebfc82acd11ae1bbb87f02387b7653600e31ffd5b"
+        },
+        {
+          "filmMs": 11500,
+          "file": "after-E09.S02V-denis-11500.png",
+          "centerChannelMaxStd": 45.751,
+          "sha256": "3edf9f5dfdbf2e092995d8d4f67df930e54dca0e0b7875390c23c2ce473565a9"
+        },
+        {
+          "filmMs": 11585,
+          "file": "after-E09.S02V-denis-11585.png",
+          "centerChannelMaxStd": 47.362,
+          "sha256": "b5076fae17c32591e5cb2bfb8c69b2e59abbde7cdd9d9e4e6672f39fb6076d61"
+        },
+        {
+          "filmMs": 12150,
+          "file": "after-E09.S02V-denis-12150.png",
+          "centerChannelMaxStd": 64.083,
+          "sha256": "bb96792c52e5a9a788a18908a0e35ba159685feeea750f596636f6257ddbd364"
+        }
+      ]
+    },
+    {
+      "tag": "before",
+      "sha": "fdacb806bb3718d53cffb313319162d004d64c6f",
+      "node": "E09.S02D",
+      "role": "vera",
+      "outside": true,
+      "id": "E09.S02D.P02",
+      "quality": "high",
+      "backend": "software",
+      "buffer": "800x450",
+      "motionPts": [],
+      "errors": [],
+      "frames": [
+        {
+          "filmMs": 11500,
+          "file": "before-E09.S02D-vera-11500.png",
+          "centerChannelMaxStd": 0.0,
+          "sha256": "618d69714ad7e66597f932ceb2739d85f9ea53f078921ed5e30b59ec5d2a8443"
+        }
+      ]
+    },
+    {
+      "tag": "before",
+      "sha": "fdacb806bb3718d53cffb313319162d004d64c6f",
+      "node": "E09.S02V",
+      "role": "denis",
+      "outside": true,
+      "id": "E09.S02V.P01",
+      "quality": "high",
+      "backend": "software",
+      "buffer": "800x450",
+      "motionPts": [],
+      "errors": [],
+      "frames": [
+        {
+          "filmMs": 11500,
+          "file": "before-E09.S02V-denis-11500.png",
+          "centerChannelMaxStd": 0.0,
+          "sha256": "618d69714ad7e66597f932ceb2739d85f9ea53f078921ed5e30b59ec5d2a8443"
+        }
+      ]
+    }
+  ],
+  "E06": {
+    "oldFailures": 3,
+    "unchangedStrictLayerTests": 2,
+    "gripMetric": "actual deformed surface; per-pose vertices and triangles, not a landmark inside the palm",
+    "testedSource": "4a8cfbe819d313fb6ff7f1d4950fd60ebdf41c5b",
+    "issuedWorldGeometry": "21+26 neutral nodes, equivalent material/mesh/image semantics after public-layer ordering"
+  }
+}

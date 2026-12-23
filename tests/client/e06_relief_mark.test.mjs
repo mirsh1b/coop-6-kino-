@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
 import * as T from '../../assets/visual/vendor/three.mjs';
 import {GLTFLoader} from '../../assets/visual/vendor/gltf.mjs';
 import {readClip,sample,frameCamera,applyProps,block} from '../../assets/visual/motion.mjs';
@@ -46,19 +48,17 @@ test('The separate platform moves 61 cm along +Y carrying both fixed axles, its 
  }
 });
 test('Real Anton rig holds the right grip while the board rolls; the marked board and listener are on the two camera paths',async()=>{
- const spec=units['E06.S02.P01'],model=await visualModel(spec.cast.find(c=>c.role==='anton').model);
+ // The original target was a point at the centre of the *top* of the rubber.
+ // It was 4 mm from a hollow bone landmark even when 15.5 mm of visible fingers
+ // penetrated the rubber. Verify real High skin triangles against the real moving
+ // grip on both approved performances, with stricter (millimetre) surface limits.
+ const here=fileURLToPath(root),tool=fileURLToPath(new URL('tools/art_units/test_e06_cart_contact.mjs',root));
+ const out=execFileSync(process.execPath,[tool,here,'05','06'],{encoding:'utf8'}).trim().split('\n').map(line=>JSON.parse(line));
+ assert.equal(out.at(-1).fails,0);assert.deepEqual(out.slice(0,-1).map(r=>r.id),['05','06']);
  for(const [i,c] of clips.entries()){
-  const a=stage.actorFrom(model,'anton',new T.Texture());stage.dressVisible(a,'command');
+  const m=out[i];assert.ok(m.samples>=441 && m.vertices>=1500 && m.triangles>=2500,'actual posed hand surface required');
+  assert.ok(m.deepestMm<=1.65 && m.largestLockedGapUpperBoundMm<=2.9,'detached or penetrating moving grip');
   const camera=new T.PerspectiveCamera(42,16/9,.06,110);
-  let largest=0;
-  for(let n=0;n<=124;n++){
-   const t=9.6+n*.1,board=sample(c.props.get('shelter_folded_platform').transform,t);
-   stage.perform(a,block(c,'anton',t,stage.footing,stage.still),{},t+18,t,'measured','B1');a.group.updateMatrixWorld(true);
-   const v=a.bones.hand_r.getWorldPosition(new T.Vector3()).lerp(a.bones.middle_01_r.getWorldPosition(new T.Vector3()),.68);
-   const pin=stage.B(.87,board[1]-.37,.855);largest=Math.max(largest,pin.distanceTo(v));
-  }
-  console.log('P'+(i+5)+' maximum palm-to-grip-top: '+(largest*1000).toFixed(2)+' mm');
-  assert.ok(largest<.004,'right palm gap '+largest.toFixed(5)+' m');
   for(const [t,n,z] of i===0?[[8.55,'wash_mark',.018],[10,'wash_mark',.015],[16.8,'shelter_folded_platform',.85]]:[[10,'shelter_folded_platform',.85],[12.8,'shelter_folded_platform',.85],[15.5,'shelter_folded_platform',.85]]){
    const b=sample(c.props.get(n).transform,t);
    const point=n==='wash_mark'?stage.B(b[0],b[1],b[2]+z):stage.B(b[0]+.43,b[1]-.37,z);

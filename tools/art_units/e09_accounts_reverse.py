@@ -88,6 +88,9 @@ def make(root=ROOT,part='all'):
         for p in model.get('portraits',[]):
             if viewer!='denis' or p['visibility']!='vera':raise ValueError('unexpected private record')
             p['visibility']=viewer
+        if n==1:
+            from e09_station_orbit import sweep
+            sweep(clip['camera'],actors[viewer]['root'])
         path=f'assets/visual/clips/e09_accounts_iv_{n:02}.json'
         dump(root/path,clip);model.update(clip=path,variantOnly=True,performances={'IV':{}})
         rows[f'E09.S02V.P{n:02}']=model

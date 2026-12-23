@@ -129,6 +129,9 @@ def lens(r,a,start,end,opening):
  for t in times:
   if t==0:out.append([0,*opening[1:]]);continue
   x,y,_=at(a[r]['root'],t);tx,ty,tz,l=at(lines,t);dist=max(.001,hypot(tx-x,ty-y));eye=.21;z=(1.54 if outer else 1.57)+.007*sin(t*1.83);out.append([t-start,x+eye*(tx-x)/dist,y+eye*(ty-y)/dist,z,tx,ty,tz,l])
+ if outer and start==0:
+  from e09_station_orbit import sweep
+  return sweep(out,a[r]['root'])
  return out
 def create(root=ROOT,select='all'):
  root=Path(root);gr={};records(root)
