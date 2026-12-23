@@ -1,0 +1,123 @@
+{
+  "base": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "scene": "E05.S04",
+  "route": "stock a, standard",
+  "scope": "Own hand / deformed torso section only, not a film acceptance or audibility test. Counts are positive material depths returned by the stock screen, with one maximum per hand per timestamp. Identical procedure, fixed 0.125 s interval, plus endpoints.",
+  "actualRoles": [
+    "denis",
+    "vera"
+  ],
+  "A": {
+    "E05.S04.P01": {
+      "seat": "denis",
+      "samples": 153,
+      "positiveOwnVeraHandTorso": 39,
+      ">12mm": 38,
+      "peakMm": 109.19
+    },
+    "E05.S04.P03": {
+      "seat": "denis",
+      "samples": 129,
+      "positiveOwnVeraHandTorso": 36,
+      ">12mm": 36,
+      "peakMm": 109.91
+    },
+    "E05.S04.P05": {
+      "seat": "denis",
+      "samples": 137,
+      "positiveOwnVeraHandTorso": 125,
+      ">12mm": 121,
+      "peakMm": 113.77
+    },
+    "E05.S04.P02": {
+      "seat": "vera",
+      "samples": 153,
+      "positiveOwnVeraHandTorso": 39,
+      ">12mm": 38,
+      "peakMm": 109.19
+    },
+    "E05.S04.P04": {
+      "seat": "vera",
+      "samples": 129,
+      "positiveOwnVeraHandTorso": 36,
+      ">12mm": 36,
+      "peakMm": 109.91
+    },
+    "E05.S04.P06": {
+      "seat": "vera",
+      "samples": 137,
+      "positiveOwnVeraHandTorso": 125,
+      ">12mm": 121,
+      "peakMm": 113.77
+    }
+  },
+  "B": {
+    "E05.S04.P01": {
+      "seat": "denis",
+      "samples": 153,
+      "positiveOwnVeraHandTorso": 39,
+      ">12mm": 38,
+      "peakMm": 109.19
+    },
+    "E05.S04.P03": {
+      "seat": "denis",
+      "samples": 129,
+      "positiveOwnVeraHandTorso": 22,
+      ">12mm": 22,
+      "peakMm": 105.6
+    },
+    "E05.S04.P05": {
+      "seat": "denis",
+      "samples": 137,
+      "positiveOwnVeraHandTorso": 0,
+      ">12mm": 0,
+      "peakMm": 0
+    },
+    "E05.S04.P02": {
+      "seat": "vera",
+      "samples": 153,
+      "positiveOwnVeraHandTorso": 39,
+      ">12mm": 38,
+      "peakMm": 109.19
+    },
+    "E05.S04.P04": {
+      "seat": "vera",
+      "samples": 129,
+      "positiveOwnVeraHandTorso": 22,
+      ">12mm": 22,
+      "peakMm": 105.6
+    },
+    "E05.S04.P06": {
+      "seat": "vera",
+      "samples": 137,
+      "positiveOwnVeraHandTorso": 0,
+      ">12mm": 0,
+      "peakMm": 0
+    }
+  },
+  "unchangedRuntime": {
+    "assets/visual/stage.mjs": "1498b4b3349b8959a2f11fd0be48ca4a852a2197cbc8bb3f7e16cb381e471ed9",
+    "assets/visual/motion.mjs": "b61c47bed04c2f6eb74151b5f93a82c5751eb6f673c733ed406322a8388e3826",
+    "assets/visual/actor02.glb": "e21eaf2aed16a96df2b228c3f81c3db7120d1bab151c14ecda0344a0b1bd460c",
+    "tools/qa/hand_pose_scan.mjs": "e3a91797f915148f12800926defb0b8c3186b70ef585292f1107de5ef2007e23"
+  },
+  "preserved": [
+    "all cameras, all other performers, all hand targets, all props, role grants, campaign and clocks",
+    "original final feet for both soles; transitions use lifted feet and no planted-foot slide"
+  ],
+  "stockAuthoringRegressions": {
+    "close": {
+      "poses": 158,
+      "tests": 3340,
+      "badCount": 0
+    },
+    "middle": {
+      "poses": 150,
+      "tests": 1403,
+      "badCount": 0
+    },
+    "wrists": {
+      "samples": 2504
+    }
+  }
+}

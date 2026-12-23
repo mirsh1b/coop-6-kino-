@@ -7,6 +7,7 @@ from pathlib import Path
 from copy import deepcopy
 from e05_s04_transfer_open import *
 from e04_balance import bake
+from e05_transfer_arm import give_sill_clearance
 from e05_review_station import review_station_model,WHEELS
 from e09_print_set import painted,top
 def supplies2(w):
@@ -99,6 +100,7 @@ def mid():
   pointlock(a[E],side,p['transfer_tray_extract'],(-sgn*.113,-.055,.021),10.50,15.92,initial,after,.54)
  # The archivist passes once at walking pace in the measured empty space between the cart and driven east sill.
  hands(a[A],'l',[(0,3.77,.18,.91,.08,.14),(1.91,3.83,.17,1.046,.48,.12),(3.33,3.90,.12,1.092,.61,.09),(5.61,3.89,.04,1.049,.52,.11),(7.06,3.89,-.87,1.014,.54,.11),(8.26,3.94,-1.42,.97,.24,.15),(10.92,3.68,-1.49,1.08,.54,.18),(12.45,3.71,-1.52,1.08,.46,.13),(16,3.77,-1.30,.98,.18,.12)])
+ give_sill_clearance(a[E], 2)
  for n,v in a.items():bake(v,16,{s:tuple(rr[-1][1:]) for s,rr in old[n]['feet'].items()})
  support_card(a[E], 2)
  return a,p
