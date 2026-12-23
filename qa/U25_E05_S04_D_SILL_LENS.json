@@ -1,0 +1,100 @@
+{
+  "base": "ca6eca78e328e1e6ee19f1b24de6156a6c5884df",
+  "scene": "E05.S04",
+  "role": "denis",
+  "shot": "P05",
+  "recipe": "a, standard",
+  "scope": "Native ray geometry and cameras. Before was independently witnessed in a real two-client 1280x720 recording; candidate is not a full moving film or accepted release. Partner shot P06 and role grants never changed.",
+  "countedWindow": "local 3.23..5.61: 8 Hz plus the nearest three original play receipts",
+  "before": {
+    "sampledTotal": 77,
+    "sampledWorkingPhase": 22,
+    "workingPalmClear": 0,
+    "cordTipClear": 0,
+    "headClear": 10,
+    "near360mmObstructions": 17,
+    "nearRays": 693,
+    "lateAuthorizedLabelClear": 5,
+    "lateLabelSamples": 5
+  },
+  "after": {
+    "sampledTotal": 77,
+    "sampledWorkingPhase": 22,
+    "workingPalmClear": 22,
+    "cordTipClear": 17,
+    "headClear": 22,
+    "near360mmObstructions": 0,
+    "nearRays": 693,
+    "lateAuthorizedLabelClear": 5,
+    "lateLabelSamples": 5
+  },
+  "unchangedFromLocalMs": 8100,
+  "cameraConstantPositionThroughMs": 5570,
+  "remainingActualWorkingSkin": [
+    [
+      3.25,
+      19,
+      [
+        "hand_l",
+        "thumb_01_l"
+      ]
+    ],
+    [
+      3.375,
+      20,
+      [
+        "hand_l",
+        "thumb_01_l"
+      ]
+    ],
+    [
+      3.75,
+      24,
+      [
+        "hand_l",
+        "thumb_01_l"
+      ]
+    ],
+    [
+      3.875,
+      22,
+      [
+        "hand_l",
+        "thumb_01_l"
+      ]
+    ],
+    [
+      4.375,
+      20,
+      [
+        "hand_l",
+        "thumb_01_l"
+      ]
+    ]
+  ],
+  "existingContactAndLensChecks": 3340,
+  "newNearRaysSelfTest": 144,
+  "samplesAtIdenticalUserVideoReceipts": [
+    {
+      "sceneMs": 38438,
+      "oldPalmObstacle": "actor02_male_casualsuit01",
+      "newPalmObstacle": null,
+      "oldCordObstacle": "actor02_male_casualsuit01",
+      "newCordObstacle": null
+    },
+    {
+      "sceneMs": 39038,
+      "oldPalmObstacle": "actor02_male_casualsuit01",
+      "newPalmObstacle": null,
+      "oldCordObstacle": "actor02_male_casualsuit01",
+      "newCordObstacle": null
+    },
+    {
+      "sceneMs": 40604,
+      "oldPalmObstacle": "actor02_male_casualsuit01",
+      "newPalmObstacle": null,
+      "oldCordObstacle": "actor02_male_casualsuit01",
+      "newCordObstacle": null
+    }
+  ]
+}
