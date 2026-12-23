@@ -1,0 +1,156 @@
+{
+  "testedCommit": "d5b05f7462463c71f6b065cfbbd14747681adde0",
+  "baseline": "652bad704e622c19e2c121cdbbfc00ec8a936de2",
+  "scope": "Residual changes only; no release was built. Technical tests are not full two-role audiovisual approval.",
+  "sourceTreeObjects": {
+    "assets": "35f2b623ed88f601e7e66416f32c57d0c39118d6",
+    "art": "e6d224b212c7e0140cf70f33648c9fb1eb5fe1e4",
+    "audio": "982dd965fcc66483a061a2a12eb6d542e8dc20f2",
+    "server": "f5a605f5a6ca8c83e09267a55a999fac190ce24c",
+    "client": "92152467637e482eb72b9674df8e9078bb992519",
+    "shared": "0f9b03e8a2055259a5adfbd9f9e2dba0e4299bbf",
+    "story": "64d471d92afc12c99a137a69e49811306ab03f39",
+    "tools": "e0bb27217651eabaf37ecfaac6d22dd9d26d339f",
+    "tests": "56b03fa81514a57dc17f6ca522bb41dbc61edf31"
+  },
+  "suites": {
+    "server": 127,
+    "story": 135,
+    "client": {
+      "tests": 386,
+      "pass": 386,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0
+    },
+    "sceneIntegration": {
+      "command": "python -B -m unittest discover -s tests/integration -p 'test_e*.py'",
+      "passed": 93
+    }
+  },
+  "routeMatrix": {
+    "acceptedScenes": 0,
+    "actualHttpPaths": 17,
+    "comparedPresentationPackets": 1938,
+    "differentSuccessors": 3,
+    "earlySingleAnswerPairsWithVerifiedLateEffects": 5,
+    "fullEndingCodes": 4,
+    "sourceFingerprints": [
+      "43ce3bf70039ee4e862cc47910622ececc8384763228ff3b5804d440b05842d2"
+    ],
+    "verifiedLatePayoffReopens": 22
+  },
+  "ownedSources": {
+    "commit": "d5b05f7462463c71f6b065cfbbd14747681adde0",
+    "limit": 500,
+    "sourceFiles": 1108,
+    "overLimit": []
+  },
+  "nativePersistentHigh": {
+    "source": "acf93d5256932e42ac93fe21b14cf3b431afa561",
+    "renderer": "One 800x450 persistent browser WebGL2 canvas, software Mesa, one role. Six distinct chapter entries at authored checkpoints, not a played campaign.",
+    "matchedU24PublishedDriverCounters": 36,
+    "rows": [
+      {
+        "id": "E01.S06",
+        "chapter": "E01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 720,
+          "Texture": 69,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 32,
+          "VertexArray": 265
+        },
+        "prepareSeconds": 18.27,
+        "heapMiB": 87,
+        "q": "high"
+      },
+      {
+        "id": "E02.S03",
+        "chapter": "E02",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1394,
+          "Texture": 121,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 48,
+          "VertexArray": 500
+        },
+        "prepareSeconds": 18.64,
+        "heapMiB": 87,
+        "q": "high"
+      },
+      {
+        "id": "E03.S01",
+        "chapter": "E03",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1003,
+          "Texture": 95,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 38,
+          "VertexArray": 271
+        },
+        "prepareSeconds": 5.94,
+        "heapMiB": 87,
+        "q": "high"
+      },
+      {
+        "id": "E04.S01",
+        "chapter": "E04",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 397,
+          "Texture": 47,
+          "Framebuffer": 1,
+          "Renderbuffer": 0,
+          "Program": 44,
+          "VertexArray": 89
+        },
+        "prepareSeconds": 9.95,
+        "heapMiB": 87,
+        "q": "high"
+      },
+      {
+        "id": "E05.S01",
+        "chapter": "E05",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 660,
+          "Texture": 70,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 42,
+          "VertexArray": 272
+        },
+        "prepareSeconds": 8.44,
+        "heapMiB": 87,
+        "q": "high"
+      },
+      {
+        "id": "E06.S01",
+        "chapter": "E06",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1934,
+          "Texture": 171,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 54,
+          "VertexArray": 531
+        },
+        "prepareSeconds": 9.59,
+        "heapMiB": 87,
+        "q": "high"
+      }
+    ]
+  },
+  "unchangedConstraints": [
+    "No player save schema, campaign choices, music, actor casting, voices, or timing migrated in this pass.",
+    "No fresh Windows, physical GPU, Radmin, or blanket 61-scene A/V claim."
+  ]
+}
