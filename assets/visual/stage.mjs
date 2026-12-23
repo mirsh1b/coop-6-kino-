@@ -497,5 +497,23 @@ export async function createStage(canvas){
   const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
- dispose(){closed=true;serial++;for(const p of worlds.values())p.then(w=>{releaseStationCopyAnnex(w.scenery);w.trainingYokes?.dispose();w.scene.getObjectByName('office-window-transmission')?.map?.dispose();for(const it of w.portraitSurfaces.values())it.frame?.dispose();w.scene.traverse(o=>{if(o.userData.rainOwnedGeometry)o.geometry.dispose();});w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.paper.geometry.dispose();w.paper.material.dispose();for(const a of Object.values(w.actors)){a.shadow.geometry.dispose();a.shadow.material.dispose();}}).catch(()=>{});for(const p of assets.values())p.then(o=>o.traverse(n=>{if(n.isMesh){n.geometry.dispose();for(const m of [].concat(n.material)){for(const v of Object.values(m))if(v?.isTexture)v.dispose();m.dispose();}}})).catch(()=>{});for(const p of cards.values())p.then(t=>t.dispose()).catch(()=>{});worlds.clear();assets.clear();cards.clear();clips.clear();for(const env of environments.values())env.dispose();environments.clear();shadowTex.dispose();renderer.dispose();}}
+ dispose(){
+  if(closed)return;closed=true;serial++;active=null;
+  // Deallocate GPU objects BEFORE the renderer drops its Three.js resource
+  // tables/listeners. In-flight model loads may complete after a revoked grant.
+  const visited=new Set(),release=v=>{if(v?.dispose&&!visited.has(v)){visited.add(v);v.dispose();}};
+  const releaseMesh=o=>{release(o.geometry);release(o.skeleton);release(o.shadow);
+   for(const m of [].concat(o.material||[])){if(!m||visited.has(m))continue;for(const v of Object.values(m))if(v?.isTexture)release(v);release(m);}};
+  const jobs=[];
+  for(const p of worlds.values())jobs.push(p.then(w=>{
+   releaseStationCopyAnnex(w.scenery);w.trainingYokes?.dispose();release(w.scene.getObjectByName('office-window-transmission')?.map);
+   for(const it of w.portraitSurfaces.values())release(it.frame);
+   w.readingBox?.dispose();w.aFitting?.dispose();w.serviceB?.dispose();w.scene.traverse(releaseMesh);
+  }));
+  for(const p of assets.values())jobs.push(p.then(o=>o.traverse(releaseMesh)));
+  for(const p of cards.values())jobs.push(p.then(release));
+  worlds.clear();assets.clear();cards.clear();clips.clear();
+  return Promise.allSettled(jobs).then(()=>{for(const env of environments.values())release(env);environments.clear();
+   release(shadowTex);renderer.dispose();visited.clear();});
+ }}
 }

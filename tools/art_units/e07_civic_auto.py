@@ -40,7 +40,28 @@ def detail():
    # True visible tire pockets: break the rocker's knee only around each rim, not cleanly through the fender.
    hit=abs((station[i][0]+station[i+1][0])*.5-1.28)<.37 or abs((station[i][0]+station[i+1][0])*.5+1.30)<.37
    if hit and j in (0,1,7,8):continue
-   q(n,'bodytop' if j==4 else 'body',a[j],a[j+1],b1[j+1],b1[j])
+   if j==4:
+    # Give the occupied passenger cabin an actual opening. The old cross-
+    # section stretched a horizontal body-coloured quad across every seat
+    # at shoulder height. Preserve nose/trunk decks, pressed door edges,
+    # and panel continuity; this is one physical wagon for all views.
+    y0,y1=station[i][0],station[i+1][0]
+    bounds=sorted({y0,y1,*[y for y in (-1.36,.91) if y0<y<y1]})
+    for ya,yb in zip(bounds,bounds[1:]):
+     def ends(y):
+      f=(y-y0)/(y1-y0);return [tuple(x+(z-x)*f for x,z in zip(a[k],b1[k])) for k in (4,5)]
+     l,r=ends(ya);s,v=ends(yb)
+     if -1.36 < (ya+yb)/2 < .91:
+      for side,u,endpt in [(-1,l,s),(1,r,v)]:
+       u1=(side*.684,ya,u[2]-.012);t1=(side*.684,yb,endpt[2]-.012)
+       q(n,'bodytop',u,endpt,t1,u1);q(n,'interior',u1,t1,(side*.661,yb,.412),(side*.661,ya,.412))
+     else:q(n,'bodytop',l,r,v,s)
+   else:q(n,'body',a[j],a[j+1],b1[j+1],b1[j])
+ # Boot bulkhead and dark footwell close the remaining shell below the seats;
+ # no outside sky or road is visible through a floor hole.
+ b(n,'interior',(0,-.225,.367),(1.392,2.29,.087))
+ b(n,'interior',(0,-1.337,.691),(1.385,.051,.591))
+ b(n,'interior',(0,.890,.703),(1.384,.054,.612))
  for idx,rev in ((0,False),(-1,True)):
   ps=sect(station[idx]);m.mesh[n]['bumper'].face(ps[::-1] if rev else ps)
  b(n,'bumper',(0,-2.015,.423),(1.53,.121,.113));b(n,'bumper',(0,2.008,.465),(1.51,.115,.109))

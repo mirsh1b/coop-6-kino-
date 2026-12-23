@@ -1,0 +1,233 @@
+{
+  "scope": "800x450 native High, a single persistent browser tab. Six distinct, legal chapter checkpoints in one controlled session, fast individual entry + draw, not full campaign. Counts from WebGL2 create/delete calls; not a measure of VRAM bytes or speed on Windows. Original and control use fdacb806; proposed changes tested against U24-01. Same six role projections each run; original Mesa tab closed/crashed on sixth at this machine load. No claim other hardware crashes.",
+  "originalTerminal": "Playwright Target crashed at sixth projection; 5/6 samples established.",
+  "samples": {
+    "original": [
+      {
+        "id": "E01.S06",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 720,
+          "Texture": 69,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 32,
+          "VertexArray": 265
+        },
+        "q": "high"
+      },
+      {
+        "id": "E02.S03",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 2114,
+          "Texture": 180,
+          "Framebuffer": 3,
+          "Renderbuffer": 2,
+          "Program": 46,
+          "VertexArray": 765
+        },
+        "q": "high"
+      },
+      {
+        "id": "E03.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 3117,
+          "Texture": 261,
+          "Framebuffer": 4,
+          "Renderbuffer": 3,
+          "Program": 49,
+          "VertexArray": 1036
+        },
+        "q": "high"
+      },
+      {
+        "id": "E04.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 3514,
+          "Texture": 291,
+          "Framebuffer": 5,
+          "Renderbuffer": 3,
+          "Program": 77,
+          "VertexArray": 1125
+        },
+        "q": "high"
+      },
+      {
+        "id": "E05.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 4174,
+          "Texture": 339,
+          "Framebuffer": 6,
+          "Renderbuffer": 4,
+          "Program": 103,
+          "VertexArray": 1397
+        },
+        "q": "high"
+      }
+    ],
+    "control_reset_only": [
+      {
+        "id": "E01.S06",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 720,
+          "Texture": 69,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 32,
+          "VertexArray": 265
+        },
+        "q": "high"
+      },
+      {
+        "id": "E02.S03",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1394,
+          "Texture": 184,
+          "Framebuffer": 3,
+          "Renderbuffer": 2,
+          "Program": 74,
+          "VertexArray": 500
+        },
+        "q": "high"
+      },
+      {
+        "id": "E03.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1003,
+          "Texture": 269,
+          "Framebuffer": 4,
+          "Renderbuffer": 3,
+          "Program": 101,
+          "VertexArray": 271
+        },
+        "q": "high"
+      },
+      {
+        "id": "E04.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 397,
+          "Texture": 302,
+          "Framebuffer": 4,
+          "Renderbuffer": 3,
+          "Program": 129,
+          "VertexArray": 89
+        },
+        "q": "high"
+      },
+      {
+        "id": "E05.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 660,
+          "Texture": 354,
+          "Framebuffer": 5,
+          "Renderbuffer": 4,
+          "Program": 155,
+          "VertexArray": 272
+        },
+        "q": "high"
+      },
+      {
+        "id": "E06.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1934,
+          "Texture": 503,
+          "Framebuffer": 6,
+          "Renderbuffer": 5,
+          "Program": 188,
+          "VertexArray": 531
+        },
+        "q": "high"
+      }
+    ],
+    "chapter_owned": [
+      {
+        "id": "E01.S06",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 720,
+          "Texture": 69,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 32,
+          "VertexArray": 265
+        },
+        "q": "high"
+      },
+      {
+        "id": "E02.S03",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1394,
+          "Texture": 121,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 48,
+          "VertexArray": 500
+        },
+        "q": "high"
+      },
+      {
+        "id": "E03.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1003,
+          "Texture": 95,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 38,
+          "VertexArray": 271
+        },
+        "q": "high"
+      },
+      {
+        "id": "E04.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 397,
+          "Texture": 47,
+          "Framebuffer": 1,
+          "Renderbuffer": 0,
+          "Program": 44,
+          "VertexArray": 89
+        },
+        "q": "high"
+      },
+      {
+        "id": "E05.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 660,
+          "Texture": 70,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 42,
+          "VertexArray": 272
+        },
+        "q": "high"
+      },
+      {
+        "id": "E06.S01",
+        "submitted": true,
+        "glLive": {
+          "Buffer": 1934,
+          "Texture": 171,
+          "Framebuffer": 2,
+          "Renderbuffer": 1,
+          "Program": 54,
+          "VertexArray": 531
+        },
+        "q": "high"
+      }
+    ]
+  }
+}

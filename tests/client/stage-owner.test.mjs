@@ -37,3 +37,15 @@ test('rejected open can retry, and a delayed camera failure does not poison a ne
  changes.reject(Error('old deferred model failed'));await wait();assert.equal(p.problem,null);assert.equal(p.current.id,'fresh');
  p.draw(200,{playing:true});assert.equal(p.presentation.ms,200);
 });
+test('a late chapter retires the previous High world before allocating, not on ordinary adjacent shots or a continuous take',async()=>{
+ const events=[],release=deferred();let count=0;
+ const p=new Picture({canvas:el(),film:el(),still:el(),loader:async()=>({createStage:async()=>{const id=++count;events.push('create:'+id);return {preload:async()=>{},prepare:async()=>{},draw:()=>true,dispose(){events.push('dispose:'+id);return id===1?release.promise:Promise.resolve();}}}})});
+ await p.prepare({...cut('A'),chapter:'E01'},role);
+ await p.prepare({...cut('B'),chapter:'E01',take:{id:'shared'}},role);
+ await p.prepare({...cut('C'),chapter:'E02',take:{id:'shared'}},role);
+ assert.deepEqual(events,['create:1']);
+ const next=p.prepare({...cut('D'),chapter:'E03'},role);await wait();
+ assert.deepEqual(events,['create:1','dispose:1']);release.resolve();await next;
+ assert.deepEqual(events,['create:1','dispose:1','create:2']);assert.equal(p.current.id,'D');
+ p.reset();
+});

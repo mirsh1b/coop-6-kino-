@@ -1,0 +1,643 @@
+{
+  "scope": "Targeted remediation, not complete audiovisual approval. E03/S01 and S05 reconstructed independently on identical visual assets as adc5f65. No identities/cookies/media tickets. E07 and E08 counters are not a full scene reproduction.",
+  "targets": {
+    "E05.S09": {
+      "source": "18cafbee49f8cffd7d14207a630b5b1d0c29acaa",
+      "node": "E05.S09",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "fda3db82c32683b1ccc6fb191345a9fd53d22d94ea2b1a76fb02121b703db345",
+            "1e9a6eb4486573710e1ef6c6b99ade5a3e714083254f63568dd2edbbc9949b58",
+            "6f142936a7ffe73f8032abf36460694a296b9107c67607c840300d25c005e7a6",
+            "d4d74347765a24802e95a459e22d4b12f3c0fbe954315b6312e0d92c744fec01",
+            "d097b36b78dc2f2426ba4bc85b38ec22753b97616305ce59cbd7324f82d8039d"
+          ],
+          "audioPeak": 0.65434,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "827f1b52be296eae51835638c9c29de7ce2a5fefb41633eacc9b7bfb66028548",
+            "ca91181617264177f83de83098796e9881f02e7508eed00b75cf1aa24b80d77a",
+            "b4918bd9199fc8cd5a2c69d3888c1976d513e002ad55875afcf96eb439975e96",
+            "6ea999ff7796c7f850a481c607a32abc0ab69b1f1a05df9999c4866cce7f5a2b",
+            "e751ed1cc7a3cfe99ab2c3037ef137239560b9c5d49c07b3676176b02c2265c8"
+          ],
+          "audioPeak": 0.65434,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E05.S10": {
+      "source": "18cafbee49f8cffd7d14207a630b5b1d0c29acaa",
+      "node": "E05.S10",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "081bcc877bb252fe8fb3ad96cfd90ae7c20b1211d484e8494bccf0726cb4b8d6",
+            "5f3740d1f9226cc90b50fec6f790ac0f8b247f34119ae232584444466e112770",
+            "7a0dc4222a371e6e9c7170c1090969c900525d126ba613c946271235c8634fd6",
+            "a051a234b358606baf6d390e16ed7994bf399b57a7e1e777ec1dc833e6e24f91",
+            "06aed94c9c8f75b6ab71aaa54002a9caf33c2909aa1adf93f3f141b85ba650b6"
+          ],
+          "audioPeak": 0.58723,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "33628c50b366b0ca418a5f7b079a238021653e6959efad8ffdc3db2711a472ea",
+            "acd31f7b9f147eab6ead15c3d8e2f4a3d4f8118ef1ecc4160e30dee62464ec23",
+            "cd889ad76d37aefee54e815c4ec3c6bd770d24655fcab5d6304be44697c6ba41",
+            "0f3a1b2c8496d307aa1c3c7305ae21d683edc9c25dc022a8669977e53063ee93",
+            "18982906f89aebd86d604968ae15f441bf1875af67be577df8d4f85d97d256fd"
+          ],
+          "audioPeak": 0.58723,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E05.S06": {
+      "source": "18cafbee49f8cffd7d14207a630b5b1d0c29acaa",
+      "node": "E05.S06",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "8a0501e7edb3b1fdbb259964c9049f2bcbb805e53b45b49e45aa81c6dbed3af8",
+            "13d327e94a24f81e600cd7da053df681cb884289f8614f796bf8fff8bad0961e",
+            "fad1061ccef6ada4231b47c582a115ee54b410396268f5933ea2124d0795773b",
+            "634f1f0212ffb1dc977e11f943f615b5674be619eccdc45dabf9ad56d539519a",
+            "7580ef7aa90c46403e8d6a702017a880a6435f064f15cb3680562aecbe54ceb5"
+          ],
+          "audioPeak": 0.27712,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "4ead2af9661115ef5fcb4027113311f99dc2f38c0234d0f8837ed94b9419866a",
+            "e4203c684fcc051f679680c65b239478ca4fa5e49c262a00c2f5543a63ee0498",
+            "805b927a1ebf67385aa5612eed920b35c2d0d39647b04e30d1008bc2298fc098",
+            "787a9ec0d03f5649c50184a00137ce10d299654ef0e73e4b321a050c1b36afb1",
+            "633327b51cee6c01a512efb72b926b98717fa5d142262871f8430d25dedb3796"
+          ],
+          "audioPeak": 0.27712,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E05.S08": {
+      "source": "18cafbee49f8cffd7d14207a630b5b1d0c29acaa",
+      "node": "E05.S08",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "e6cd39f858b747af329786df93878617678157ded987576dacb456b05399c393",
+            "6da067830048628a810976efd013f20723357b0d9de702ff486aa2809d6cce72",
+            "10be6fb877457af7f9c93df5fdfd70503c9c0448d3f17a7bdadb6abb3b9dae10",
+            "b4f287fa85c7743a6790528f242e481573c7b8b0a8808d053c93f92a6d3fec10",
+            "aa6156c33f67859520b0d9b9fb89cae1db9ddc4d8b9d8f63331742e58bb0b835"
+          ],
+          "audioPeak": 0.58467,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "bfa70a6a6a14cc1af353e52e8fe32f6c2fb3b90b3bd7ec10d8feb09f71045cb8",
+            "5997e7e4a66064a7093d59d1b25765eb68eb26e662caf5a4c52c6cdd5670bca5",
+            "bf1fa7b5b103d0c15be005db9ddb9ce47ac4a1015b73402e2f1fa70e724315de",
+            "5b8d5d2e50000c225fd7a84d982446867c454826e50c228371ff2ae5466fee82",
+            "1f52b79382f5b4cbdd7cdd7e45d600919b872982d38e4684f85c8b739137cd47"
+          ],
+          "audioPeak": 0.58467,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E05.S07": {
+      "source": "18cafbee49f8cffd7d14207a630b5b1d0c29acaa",
+      "node": "E05.S07",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "c9d8b3f4e0d8309e2eb7eb0908b72dec2ca368ec4b5cfcb9bfaff49f4c70906c",
+            "9cf53e5f80a56da8ba3a0e3a16a68dfcc9d29148685153ed7bd709ec4f8f678b",
+            "529e881e243a85048b5ad59da0d1a970f242d4ee6e0d85ef51c252b4d8a68190",
+            "4378d0328ea4f4466bfc030382e94c9dac892c140513d1be0ed4340333e3795a",
+            "83939cba40c39aed8209e7237309fbae4a7264a8692a3d8daae5bab265356afc"
+          ],
+          "audioPeak": 0.61348,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            24600,
+            28800,
+            29400,
+            34700,
+            37600
+          ],
+          "images": [
+            "cbebab12305c6deceb3a5254fd56bb188a42938c50b5b2731075383d2a5afa14",
+            "b6a08ef25bf849c55e2d81ad8f6ad2bb79ac123273b12faffada6a859da6b29d",
+            "97fba6d27566da96ade3be46216a863730a6eb5f985b345c1b8fa6f1616537d0",
+            "d0c4d28c90f6de21f3b064f84fe27aaf2522613665428e26dbd63b61c293ffed",
+            "df7363657c05baad159d743c39ca84fabc567c305c783c033115f4fe13dbbb6c"
+          ],
+          "audioPeak": 0.61348,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E06.S04": {
+      "source": "35a543b6a0f9b53095fdd4499bad0c484b691249",
+      "node": "E06.S04",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            22800,
+            23000,
+            23250,
+            23520,
+            23800,
+            24120,
+            24400,
+            24700,
+            26000
+          ],
+          "images": [
+            "e434f77a02f619c8b8864991dbc49f436530b719f391a8d49db3742995177512",
+            "50f015fc2c4f371f03e50547b7e51a02106cd4ba2ea320787d81754cd66840cb",
+            "4771d45129801194f55d8b80f0de1ff248697850d719889d0ba5d21380f4aff3",
+            "96f6fe2238af1c45c0910cf49ec484dfb218fa6ddd8d389751b185e5ee988d03",
+            "d6fa2da39470fc4725b26d8a1d1e8f47ec2260b2b8cdf43955098ace82acf840",
+            "efaf7da1ec00f04ef9b43a6e869440dcd2acbff94f596f073b3cbfae64b502a0",
+            "785b140914edfd6cf86363a7519ba2f13ab6cd4b50015ca367fcf61bb567e9bc",
+            "2f1e65feb711c9c417aa5964db4cac6828d439a4f293b94082a74c267c644981",
+            "e2db5480462ecf880b2414585fa6be2b632d1ec5624a97b848675d0c8ecb5c01"
+          ],
+          "audioPeak": 0.60271,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            22800,
+            23000,
+            23250,
+            23520,
+            23800,
+            24120,
+            24400,
+            24700,
+            26000
+          ],
+          "images": [
+            "c0378b7581eb99db62d55cfd1ee11183eff3ee43fd778ce7cebc1cbd6e9bd255",
+            "47113c5ac0fb0e2ad1bf33e5606ca529044663d5c94e99895d16b60671174ca0",
+            "a5aee47f65eb9e39df9d8af3970e462d455127b63e4f0a8c3b717c7772176706",
+            "16299164120379941f9a774e0c199a89f27426a4fc414c5156ee6644761e6f72",
+            "c0075642965c1a152928bdb3364b560717826aee4bd54e7d96f9c9033a9e9ada",
+            "d8ef3b6f04538c6b130ee5707470a20fac96516931c289b5ed9ae97088634cbe",
+            "ffa4fbf01871331874d29c5d6f0d12d599917ea2b43867fe1ca6780456d9a01d",
+            "847a96dd6a21ba0333d6a08200ecdbae56d8004b7d6d99beb5d7125357cb5d2a",
+            "e6399bcb8a8af76e59dfd77a3ccb28a4bea999d9aa788be3861181fe079ffad5"
+          ],
+          "audioPeak": 0.60271,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E03.S01": {
+      "source": "eb11eda949c57052ede034772e00b67153bae6ca",
+      "node": "E03.S01",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            35500,
+            37200,
+            37800,
+            38600,
+            39350
+          ],
+          "images": [
+            "71e71eb1d1703fc0a86909a81cdc7375f20772bab33668b9048a9708658554d7",
+            "a55f9f572f0728dbd964afef7d80c37b120ad2c8a77997a0aa8ef4870759e234",
+            "b8dc2279a3d8bda1af59d3ce0b384b2edea1835f3786bd4d01ae42bd88f61f58",
+            "c91cb285c12e1948b65cefb00d7f263db5b49f6f2759da7b5700cef91d77b059",
+            "5a28b68c07cd6063f1fd77aba60f1574f3b444fae5ad25c721527b6142786dce"
+          ],
+          "audioPeak": 0.6342,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            35500,
+            37200,
+            37800,
+            38600,
+            39350
+          ],
+          "images": [
+            "f7b73eb6f175b5df17dc46e2a79f99acdb9d4318bc731acee56f64a03ed14ba9",
+            "0bbfbbf66fe7da1984096bedab6c4b2d829d5a52267e9b59e03f94a79367123d",
+            "ac2b17f3f1e73c3c96076cb9a1dfcd73a372fd17673a46e7830744b7781a0d3f",
+            "75dcfb1d6b55e2f406b5bae8555992d1515dceed26262b800cb2681ad35c8b89",
+            "a1f579703eb0420cc46be81715270ae9072f9b7e9f55da62220365615faf73fa"
+          ],
+          "audioPeak": 0.6342,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E03.S05": {
+      "source": "eb11eda949c57052ede034772e00b67153bae6ca",
+      "node": "E03.S05",
+      "bothSampled": true,
+      "roles": {
+        "denis": {
+          "times": [
+            30300,
+            30900,
+            31500,
+            32300,
+            34300
+          ],
+          "images": [
+            "fefec62ec4c7b09369af7ab2f0b9f0553240a9a572464369f919f1786aa08d64",
+            "42a263a8dffda730d30f3979762fd6ae8b54afbc6d3796ae209ca4cc0f8096df",
+            "dc2797bbf6e7495af499f6512512fe601123f8e61a7d27365cba4b0a53ecb4ba",
+            "afda18057023d0b09f5576f8cb7b21207f9a61fca3864ed28a8111cffc84eeea",
+            "0447e4dfd0b5e7ce5050cf1e71747aca8520cc965d16d3c41d2f95a98d7536e7"
+          ],
+          "audioPeak": 0.47168,
+          "reportedErrors": []
+        },
+        "vera": {
+          "times": [
+            30300,
+            30900,
+            31500,
+            32300,
+            34300
+          ],
+          "images": [
+            "14502a0d608b08967b078d8c3fe2dff289f3b4ef2cb9bef462831e7c97f8fc64",
+            "3380843475b7a3f8dd177e1a687bbb72fa300583918d4690afa3bec7032897db",
+            "d89f1122125794490584f972b12d71645c00296e886331c40a90756fbba3bfa1",
+            "2663430ac9ff8de79a83e2ddf93632851d419bf782f49effdd37636b0f7d903d",
+            "acb61290921ad4c996d571c1b1529faf7211764a9a269279f757774e92c70268"
+          ],
+          "audioPeak": 0.43139,
+          "reportedErrors": []
+        }
+      }
+    },
+    "E07.S02": {
+      "source": "fdacb806bb3718d53cffb313319162d004d64c6f",
+      "roles": {
+        "denis": {
+          "rendered": [
+            {
+              "shot": "E07.S02.P05",
+              "t": 18200,
+              "kind": "stage",
+              "jpeg": "E07.S02-denis-18200.jpg",
+              "sd": 37.1,
+              "flat": 0.008,
+              "common": [
+                45,
+                45,
+                35
+              ],
+              "pngHash": "e2df1162a8003d3775f1c5636f421aa6f6e99f25325ea54b28536c11b1274ac0",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                18200,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P05",
+              "t": 21900,
+              "kind": "stage",
+              "jpeg": "E07.S02-denis-21900.jpg",
+              "sd": 44.4,
+              "flat": 0.283,
+              "common": [
+                19,
+                25,
+                25
+              ],
+              "pngHash": "a738ed6a8ad7a2818ed7d30033e84070ca989f7de9734ec57ad4424513c2333e",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                21900,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P05",
+              "t": 25920,
+              "kind": "stage",
+              "jpeg": "E07.S02-denis-25920.jpg",
+              "sd": 38.4,
+              "flat": 0.013,
+              "common": [
+                34,
+                47,
+                49
+              ],
+              "pngHash": "7374ffd920371e3d49fe8b63e8248b2c9377e60f9826fab131ce0ba4c8acb68d",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                25920,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P05",
+              "t": 26520,
+              "kind": "stage",
+              "jpeg": "E07.S02-denis-26520.jpg",
+              "sd": 30.3,
+              "flat": 0.004,
+              "common": [
+                153,
+                54,
+                51
+              ],
+              "pngHash": "04e035997d3160267b357c82768224fefc2362eb4d5125b71683b74dda9558e6",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                26520,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P05",
+              "t": 29800,
+              "kind": "stage",
+              "jpeg": "E07.S02-denis-29800.jpg",
+              "sd": 23.2,
+              "flat": 0.008,
+              "common": [
+                226,
+                182,
+                142
+              ],
+              "pngHash": "1966c0ba6762513048c772e687b2a7789311f9f56f095ff0f6c8dec546e1467c",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                29800,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P05",
+              "t": 33800,
+              "kind": "stage",
+              "jpeg": "E07.S02-denis-33800.jpg",
+              "sd": 32.5,
+              "flat": 0.017,
+              "common": [
+                64,
+                79,
+                75
+              ],
+              "pngHash": "023ab4a587fc478119d5af73d2509b5c1ab16450cc79af4397b9802b5689376a",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                33800,
+                800,
+                450
+              ]
+            }
+          ],
+          "errors": [],
+          "method": "time samples, genuine Picture production module; not organic motion or a full cut"
+        },
+        "vera": {
+          "rendered": [
+            {
+              "shot": "E07.S02.P06",
+              "t": 18200,
+              "kind": "stage",
+              "jpeg": "E07.S02-vera-18200.jpg",
+              "sd": 24.5,
+              "flat": 0.003,
+              "common": [
+                173,
+                140,
+                115
+              ],
+              "pngHash": "5b487eeba3973dd8ac793cb05d145474565b716abd3e5e08fb6e9889e4a504ef",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                18200,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P06",
+              "t": 21900,
+              "kind": "stage",
+              "jpeg": "E07.S02-vera-21900.jpg",
+              "sd": 40.0,
+              "flat": 0.006,
+              "common": [
+                42,
+                58,
+                60
+              ],
+              "pngHash": "0a5eeb2719f349608693c1d459bdedabe8fd50d4d9df362e7f9febf452930f89",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                21900,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P06",
+              "t": 25920,
+              "kind": "stage",
+              "jpeg": "E07.S02-vera-25920.jpg",
+              "sd": 39.6,
+              "flat": 0.023,
+              "common": [
+                174,
+                166,
+                149
+              ],
+              "pngHash": "5d4581763e4001f878f400abda78a3855f5b829f95325d0e2cbb46f9506203c7",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                25920,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P06",
+              "t": 26520,
+              "kind": "stage",
+              "jpeg": "E07.S02-vera-26520.jpg",
+              "sd": 30.1,
+              "flat": 0.014,
+              "common": [
+                174,
+                166,
+                149
+              ],
+              "pngHash": "4412816bac5befd651f9b82596d85b7491560533da48a277e9f2a16788500d60",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                26520,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P06",
+              "t": 29800,
+              "kind": "stage",
+              "jpeg": "E07.S02-vera-29800.jpg",
+              "sd": 12.3,
+              "flat": 0.021,
+              "common": [
+                56,
+                60,
+                50
+              ],
+              "pngHash": "5fe1eb96f3fb94ef2467f18ada4a191f06c5ffb48cf3a29c0848c6d3964bd2da",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                29800,
+                800,
+                450
+              ]
+            },
+            {
+              "shot": "E07.S02.P06",
+              "t": 33800,
+              "kind": "stage",
+              "jpeg": "E07.S02-vera-33800.jpg",
+              "sd": 36.5,
+              "flat": 0.021,
+              "common": [
+                38,
+                54,
+                57
+              ],
+              "pngHash": "c3171adafab8e6ea52650655c136638b91f4e4c44a90745ad7cd75031eac7822",
+              "quality": "high",
+              "backend": "ANGLE (Mesa, llvmpipe (LLVM 19.1.7 256 bits), OpenGL ES 3.2)",
+              "presented": [
+                33800,
+                800,
+                450
+              ]
+            }
+          ],
+          "errors": [],
+          "method": "time samples, genuine Picture production module; not organic motion or a full cut"
+        }
+      }
+    },
+    "E08.S01": {
+      "source": "f75744df5c9e956c8d812c60e28a092e752bc42e",
+      "matchedComparisons": 10,
+      "roles": [
+        "denis",
+        "vera"
+      ],
+      "twoRoleOutputs": "5 timed samples/role, new and old. New/high action clearance at 15.5 and 16.0s; unobstructed page at 16.8s, same role-specific audio decoded."
+    }
+  }
+}

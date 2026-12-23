@@ -2,7 +2,7 @@
 0–10 s. Doors, real folding stretcher and its escorts clear the damp entrance
 before the last curled mat strip is pressed down. Each camera keeps its own information."""
 from pathlib import Path
-from math import sin,cos,pi,radians,degrees,hypot
+from math import sin,cos,pi,radians,degrees,hypot,atan2
 from e06_two_carriers import equipment, movements, cameras, WHEELS
 from e06_relief_square import ROOT,V,printed,drizzle
 from e02_street_reels import MODELS,rig,hand,tr,write
@@ -131,6 +131,22 @@ def lens(s,a,p,last):
  for t in sorted(set(T)|{q[0] for q in line}):
   if not t:out.append([0,*last[1:]]);continue
   x,y,yaw=at(a[r]['root'],t);tx,ty,tz,l=at(line,t);d=max(.001,hypot(tx-x,ty-y));eye=.235;z=(1.552 if s=='d' else 1.515)+.009*sin(t*2.35);out.append([t,x+eye*(tx-x)/d,y+eye*(ty-y)/d,z,tx,ty,tz,l])
+ # This joining pan used to interpolate two opposite Cartesian look points
+ # through the wearer. For a few frames the camera looked into its own sleeve
+ # or at the floor. Turn continuously in yaw/pitch around the wearer instead.
+ # Both physical edit poses and every frame after the first beat remain exact.
+ end=line[1][0];first=out[0];finish=next(k for k in out if abs(k[0]-end)<1e-8)
+ def angles(k):
+  dx,dy,dz=(k[j+4]-k[j+1]for j in range(3));h=hypot(dx,dy)
+  return atan2(dy,dx),atan2(dz,h),hypot(h,dz)
+ a0,b0,r0=angles(first);a1,b1,r1=angles(finish);arc=(a1-a0)%(2*pi) # sweep toward the open apron, not the wall
+ for k in out:
+  t=k[0]
+  if not 0<t<end:continue
+  u=t/end;u=u*u*(3-2*u);yaw=a0+arc*u;pitch=b0+(b1-b0)*u;distance=r0+(r1-r0)*u
+  x,y,_=at(a[r]['root'],t);clear=.235+.095*sin(pi*u)**2
+  k[1]=x+clear*cos(yaw);k[2]=y+clear*sin(yaw)
+  k[4:7]=[k[1]+distance*cos(pitch)*cos(yaw),k[2]+distance*cos(pitch)*sin(yaw),k[3]+distance*sin(pitch)]
  return out
 def create(root=ROOT):
  root=Path(root);gr={};a,p=produce()

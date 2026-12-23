@@ -47,7 +47,8 @@ def stage(s,marked):
  pp['depart_reflection']={**tr((0,X+.24,Y+1.016,1.132),(4.5,X+.24,Y+1.016,1.132),(6,X+.19,Y+1.033,1.147)),'visible':[[0,0],[4.42,0],[4.45,1],[6,1]]}
  # The first lens is inside its own half, low and looking back towards the page;
  # both thereafter look out the rear glass as the wheeled sign passes in depth.
- cam=[[0,rx+d*.12,ry-.53,1.041,rx-d*.08,ry-.18,.947,38],[1.20,rx+d*.12,ry-.51,1.065,rx-d*.10,ry-.19,.952,40],[2.15,rx+d*.11,ry-.47,1.106,rx,ry+.41,1.09,36],[2.78,rx+d*.05,ry+.43,1.195,X-.12,Y+3.3,1.28,41],[3.56,rx+d*.03,ry+.45,1.194,X-.77,Y+3.68,1.29,44],[4.48,rx+d*.025,ry+.46,1.20,X-.08,Y+3.6,1.31,39],[5.3,rx+d*.045,ry+.48,1.17,X+.18,Y+1.04,1.145,37],[6,rx+d*.05,ry+.49,1.17,X+.19,Y+1.035,1.144,40]]
+ # Edit between two physical camera positions; a dolly through a solid seat blocks both roles.
+ cam=[[0,rx+d*.12,ry-.53,1.041,rx-d*.08,ry-.18,.947,38],[1.20,rx+d*.12,ry-.51,1.065,rx-d*.10,ry-.19,.952,40],[1.899,rx+d*.115,ry-.50,1.077,rx-d*.10,ry-.18,.955,39],[1.900,rx+d*.05,ry+.43,1.195,X+.42,Y+3.68,1.30,42],[2.78,rx+d*.05,ry+.43,1.195,X-.12,Y+3.3,1.28,41],[3.56,rx+d*.03,ry+.45,1.194,X-.77,Y+3.68,1.29,44],[4.48,rx+d*.025,ry+.46,1.20,X-.08,Y+3.6,1.31,39],[5.3,rx+d*.045,ry+.48,1.17,X+.18,Y+1.04,1.145,37],[6,rx+d*.05,ry+.49,1.17,X+.19,Y+1.035,1.144,40]]
  return {r:a},pp,cam
 def create(root=ROOT):
  root=Path(root);gr={}

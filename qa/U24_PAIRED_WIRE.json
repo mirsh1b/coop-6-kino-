@@ -1,0 +1,1517 @@
+{
+  "scope": "Independent checkpoint entries, two actual HTTP credentials, accelerated server time and synthetic display receipts. Entries/exits from legal authored routes; own media fetched and refused to peer. Does not verify rendering, hearing, Windows or every legal history. Witness hashes identify original lane reports.",
+  "canonical": 61,
+  "pairs": 126,
+  "distinctVisitedNodes": 70,
+  "checkedRoleResourcePairs": 4583,
+  "scenes": {
+    "E01.S01": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S01",
+        "recipe": "a",
+        "successor": "E01.S02A",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 12
+        },
+        "witness": "f874306d3594278a71299422358be06fd636779904fe220764c8ecbb380956bf"
+      }
+    ],
+    "E01.S02": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S02A",
+        "recipe": "a",
+        "successor": "E01.S03",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "6c0c0b70a7c2745a5c1799fb01045c390662f57cbd785b5ab5c1eea65524d988"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S02B",
+        "recipe": "m2ob",
+        "successor": "E01.S03",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "a9cec5e8ef4264864084c745fae1820c832c6ff4dd74f1738d8af62e2a4b44f6"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S02C",
+        "recipe": "m2oc",
+        "successor": "E01.S03",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "0395a0c2822892a6876b538953bcc1d702446b5c98ad7590c1d27b9a599d7c81"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S02D",
+        "recipe": "m2od",
+        "successor": "E01.S03",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "81c7716760bb9978108f6c3b6cd6263cbb6593176d8e059dba9286572fa1115d"
+      }
+    ],
+    "E01.S03": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S03",
+        "recipe": "a",
+        "successor": "E01.S04",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 18
+        },
+        "witness": "f19f7e70b8bed16521d372361b61286e258971ce8d593e349476057e6957edda"
+      }
+    ],
+    "E01.S04": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S04",
+        "recipe": "a",
+        "successor": "E01.S05",
+        "ownAndDenied": {
+          "denis": 28,
+          "vera": 28
+        },
+        "witness": "f76429f1178a961fcf4b36e6764e581ef2e07f6997491437f6127ae979043615"
+      }
+    ],
+    "E01.S05": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S05",
+        "recipe": "a",
+        "successor": "E01.S06",
+        "ownAndDenied": {
+          "denis": 25,
+          "vera": 25
+        },
+        "witness": "652fddf318ebf57d6394392cbcd6530bb5bc403a98671bbaa651b1f48095ef8d"
+      }
+    ],
+    "E01.S06": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E01.S06",
+        "recipe": "a",
+        "successor": "E02.S01",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "df1a034c980279113105f1d14db3406a0855b73ae7f6423868295ec7f016f3e1"
+      }
+    ],
+    "E02.S01": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S01",
+        "recipe": "a",
+        "successor": "E02.S02",
+        "ownAndDenied": {
+          "denis": 35,
+          "vera": 35
+        },
+        "witness": "2052928e5dfffb7fcf211f5cdfc8cc454a71ee8f1aa0209c6de5684e9bc997af"
+      }
+    ],
+    "E02.S02": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S02",
+        "recipe": "a",
+        "successor": "E02.S03",
+        "ownAndDenied": {
+          "denis": 30,
+          "vera": 30
+        },
+        "witness": "647b6b1b49a12faaaa74980cc015f3a7bebbc26ffe8d0a4f7cb0bd05d6f79f6d"
+      }
+    ],
+    "E02.S03": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S03",
+        "recipe": "a",
+        "successor": "E02.S04",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "4fb00cf2e5ee8bc034d9b575454f35347276ead86be8b4751ecce38985ef69ed"
+      }
+    ],
+    "E02.S04": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S04",
+        "recipe": "a",
+        "successor": "E02.S04K",
+        "ownAndDenied": {
+          "denis": 27,
+          "vera": 27
+        },
+        "witness": "1858054f9f6b07d3f68b3464fc0afb23fe9101be1c884d287c09df2b39a610a8"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S04K",
+        "recipe": "a",
+        "successor": "E02.S05",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "539c3fe73bc84cba5850cc222725d2558ae4889b6eca206c1d9c3fbc85d7c400"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S04R",
+        "recipe": "k2a",
+        "successor": "E02.S05",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "f09c79300945854849436de3217828f7008dc2e7d5191df5ae07241a71d0128d"
+      }
+    ],
+    "E02.S05": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E02.S05",
+        "recipe": "a",
+        "successor": "E03.S01",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "0d6f0f902bd7c8d55b50f7d7a56d26f1bbc8228411c381fa59e1a3d4b5bf7951"
+      }
+    ],
+    "E03.S01": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S01",
+        "recipe": "a",
+        "successor": "E03.S02",
+        "ownAndDenied": {
+          "denis": 29,
+          "vera": 30
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S01",
+        "recipe": "b",
+        "successor": "E03.S02",
+        "ownAndDenied": {
+          "denis": 29,
+          "vera": 30
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S01",
+        "recipe": "c",
+        "successor": "E03.S02",
+        "ownAndDenied": {
+          "denis": 29,
+          "vera": 30
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S01",
+        "recipe": "d",
+        "successor": "E03.S02",
+        "ownAndDenied": {
+          "denis": 29,
+          "vera": 30
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E03.S02": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S02",
+        "recipe": "a",
+        "successor": "E03.S03",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S02",
+        "recipe": "b",
+        "successor": "E03.S03",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S02",
+        "recipe": "c",
+        "successor": "E03.S03",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S02",
+        "recipe": "d",
+        "successor": "E03.S03",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E03.S03": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S03",
+        "recipe": "a",
+        "successor": "E03.S04",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 20
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S03",
+        "recipe": "b",
+        "successor": "E03.S04",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 20
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S03",
+        "recipe": "c",
+        "successor": "E03.S04",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 20
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S03",
+        "recipe": "d",
+        "successor": "E03.S04",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 20
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E03.S04": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S04",
+        "recipe": "a",
+        "successor": "E03.S05",
+        "ownAndDenied": {
+          "denis": 25,
+          "vera": 26
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S04",
+        "recipe": "b",
+        "successor": "E03.S05",
+        "ownAndDenied": {
+          "denis": 25,
+          "vera": 25
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S04",
+        "recipe": "c",
+        "successor": "E03.S05",
+        "ownAndDenied": {
+          "denis": 25,
+          "vera": 26
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S04",
+        "recipe": "d",
+        "successor": "E03.S05",
+        "ownAndDenied": {
+          "denis": 25,
+          "vera": 25
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E03.S05": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S05",
+        "recipe": "a",
+        "successor": "E04.S01",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S05",
+        "recipe": "b",
+        "successor": "E04.S01",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S05",
+        "recipe": "c",
+        "successor": "E04.S01",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E03.S05",
+        "recipe": "d",
+        "successor": "E04.S01",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E04.S01": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S01",
+        "recipe": "a/standard",
+        "successor": "E04.S02",
+        "ownAndDenied": {
+          "denis": 11,
+          "vera": 10
+        },
+        "witness": "0fa6e266faccba31a07abef11abf2b7307cb43f56c27fc24fc88d178f62a9139"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S01",
+        "recipe": "a/extended",
+        "successor": "E04.S02",
+        "ownAndDenied": {
+          "denis": 11,
+          "vera": 10
+        },
+        "witness": "f104a316eb0d011fd180fb5f51de52163eb2da454fc7a08239e7e422602df0bc"
+      }
+    ],
+    "E04.S02": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S02",
+        "recipe": "a/standard",
+        "successor": "E04.S03",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "5c465dc2e5c1f996a5233a499216381b81ad87c7df39fdbb988416484a12c0f0"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S02",
+        "recipe": "a/extended",
+        "successor": "E04.S03",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "2ebaac655dcafefd47c716ab99f7c02097be1b8b62d6c20bc4c02076f7454fc6"
+      }
+    ],
+    "E04.S03": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S03",
+        "recipe": "a/standard",
+        "successor": "E04.S04",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 14
+        },
+        "witness": "a8ecbeac3f21eaf7135b22798fb8332dc5c51fcc321e50945310c54cc8c3aa4c"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S03",
+        "recipe": "a/extended",
+        "successor": "E04.S04",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 14
+        },
+        "witness": "ae80ed9a6148f6d287e4cc83c87f55e1c349de6a17e16a32422ca6d3eabf2321"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S03",
+        "recipe": "c/extended",
+        "successor": "E04.S04",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 14
+        },
+        "witness": "c4d94cdd14786caea14150d6cb0e54fc8f49175fc608532a622d8cde7222da16"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S03",
+        "recipe": "k4a/extended",
+        "successor": "E04.S04",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 14
+        },
+        "witness": "46894ad8679189c14d5ccfbc93049ec7db01b949d9256accf7e2346428f21af9"
+      }
+    ],
+    "E04.S04": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S04",
+        "recipe": "a/standard",
+        "successor": "E04.S05",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 18
+        },
+        "witness": "72bab0e75fbff530a2e111c4a5b390466967a9c8af42863464af242e7abd078b"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S04",
+        "recipe": "a/extended",
+        "successor": "E04.S05",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 18
+        },
+        "witness": "547234112e5d1872652bb6aaf4b4541f82f090176603b0cffb698057ba336b9a"
+      }
+    ],
+    "E04.S05": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S05",
+        "recipe": "a/standard",
+        "successor": "E05.S01",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "89ac38fe4b9199e8afceea5b420f394003b046a66e53fee3c60eca52d826c339"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E04.S05",
+        "recipe": "a/extended",
+        "successor": "E05.S01",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "78a2b53b3f3979ec06b00d23d4e0d4297695d5c69f120001beba795fb2cf790a"
+      }
+    ],
+    "E05.S01": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S01",
+        "recipe": "a/standard50",
+        "successor": "E05.S02",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 16
+        },
+        "witness": "29ee47d29ebc95850664e34e03818e19c8c9f295f00a2bb35e64cc97adf5728e"
+      }
+    ],
+    "E05.S02": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S02",
+        "recipe": "a/standard50",
+        "successor": "E05.S03",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "34c2f04c716755a7249a8878bf9dbf42edd100d66c2c8e09ceb0cd2f77442259"
+      }
+    ],
+    "E05.S03": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S03",
+        "recipe": "a/standard50",
+        "successor": "E05.S04",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "d338d8fc22674ff6ba6c553ef4a1ed1e18d334ffe1408a847cf5ccadea501137"
+      }
+    ],
+    "E05.S04": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S04",
+        "recipe": "a/standard50",
+        "successor": "E05.S05",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "93e09a4f42dcb5bec85fda88a576cb12bead88b6b6bb1cf086f7fd5e2f248d19"
+      }
+    ],
+    "E05.S05": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S05",
+        "recipe": "a/standard50",
+        "successor": "E06.S01",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "e4910aec8e780b32b3cf22473ae1f52f2693e22e0f5ec2e115941f9a0bad5a96"
+      }
+    ],
+    "E05.S06": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S06",
+        "recipe": "a/extended",
+        "successor": "E05.S07",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 16
+        },
+        "witness": "d4154acf5ba29ec04581b74e62d0b5824ee469bbe79b5295039f8b879c0e4c23"
+      }
+    ],
+    "E05.S07": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S07",
+        "recipe": "a/extended",
+        "successor": "E05.S08",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "6ee78e58b0e1e7a941f6e689e1bdf2f0fc1073d97823bf2772ef46219b7aec41"
+      }
+    ],
+    "E05.S08": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S08",
+        "recipe": "a/extended",
+        "successor": "E05.S09",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 16
+        },
+        "witness": "e3e524ee3fe43c733a30881e1f9455cfb8bebcbe57e7b04ca65eeaccef46858c"
+      }
+    ],
+    "E05.S09": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S09",
+        "recipe": "a/extended",
+        "successor": "E05.S10",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 18
+        },
+        "witness": "813663900089af1654fe8d283cab4c332b871cf71428b16cb4d804c0b1d87e7b"
+      }
+    ],
+    "E05.S10": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E05.S10",
+        "recipe": "a/extended",
+        "successor": "E06.S01",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "003ba4e38b003ea5bdea606a93940294fdab33e5b7e177f0ffe875ccaec8f56c"
+      }
+    ],
+    "E06.S01": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E06.S01",
+        "recipe": "a/standard50",
+        "successor": "E06.S02",
+        "ownAndDenied": {
+          "denis": 30,
+          "vera": 30
+        },
+        "witness": "dc0505d59f2ae027592bde27e41f00d9b6dcc62a5e75864c9151997e405cbfcc"
+      }
+    ],
+    "E06.S02": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E06.S02",
+        "recipe": "a/standard50",
+        "successor": "E06.S03",
+        "ownAndDenied": {
+          "denis": 31,
+          "vera": 31
+        },
+        "witness": "bcc51074dfa612f53cc38e18472d8210806b5252f5e8d7c332dea7548c4141ec"
+      }
+    ],
+    "E06.S03": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E06.S03",
+        "recipe": "a/standard50",
+        "successor": "E06.S04",
+        "ownAndDenied": {
+          "denis": 29,
+          "vera": 29
+        },
+        "witness": "5cf64433de37c88f0abacd0365781e5b589c0e38ba4873d03785170d70510378"
+      }
+    ],
+    "E06.S04": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E06.S04",
+        "recipe": "a/standard50",
+        "successor": "E06.S05",
+        "ownAndDenied": {
+          "denis": 22,
+          "vera": 21
+        },
+        "witness": "11e9fffbaca780c37f306026377c8c485988dac9b21ff7264d81ec63b1d65b2c"
+      }
+    ],
+    "E06.S05": [
+      {
+        "build": "4a8cfbe819d3",
+        "case": "E06.S05",
+        "recipe": "a/standard50",
+        "successor": "E07.S01",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 16
+        },
+        "witness": "6db711e649835e766c227722364b506c23e9c2dab7632ddb16a06489e6c084d1"
+      }
+    ],
+    "E07.S01": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S01",
+        "recipe": "a/standard",
+        "successor": "E07.S02",
+        "ownAndDenied": {
+          "denis": 26,
+          "vera": 26
+        },
+        "witness": "1ab4749317a834e7adbcbf59acadade66767309dc17368fad2be23c02fd84cd9"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S01",
+        "recipe": "a/extended",
+        "successor": "E07.S02",
+        "ownAndDenied": {
+          "denis": 26,
+          "vera": 26
+        },
+        "witness": "85c5f0e95cfa118c5f3ebe85698f95b417f0b2aa42f87f40dfd25e6e91a8dbc9"
+      }
+    ],
+    "E07.S02": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S02",
+        "recipe": "a/standard",
+        "successor": "E07.S03",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "3bafe9ebf851716d6c818fd8350ad1f5a135009ab7ea59f07d93ba85696ab7e8"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S02",
+        "recipe": "a/extended",
+        "successor": "E07.S03",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "1f2f20e4f1b0c85bd4ea82e9f1cab049e3e0285d7ad886823c7595cd614050b3"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S02",
+        "recipe": "c/extended",
+        "successor": "E07.S03",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "fc829b0a376e16efff23517a467d4598825d7eee343a7ba95951420a8cdb65af"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S02",
+        "recipe": "d/extended",
+        "successor": "E07.S03",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 18
+        },
+        "witness": "ad106f921a06d8697c69ebe27863d5dc61e2e0bb5c0597ea5d0fefb0a0dc089d"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S02",
+        "recipe": "h1/extended",
+        "successor": "E07.S03",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 18
+        },
+        "witness": "85de8c56ec3facab2cb39fdefbdef90054e94ef2d0e0736264066fad746262a1"
+      }
+    ],
+    "E07.S03": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S03",
+        "recipe": "a/standard",
+        "successor": "E07.S04",
+        "ownAndDenied": {
+          "denis": 24,
+          "vera": 24
+        },
+        "witness": "9c256b5d86d5b69d4617ac7460a2155ae5c240444c9a664980325d4b1e9e5f00"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S03",
+        "recipe": "a/extended",
+        "successor": "E07.S04",
+        "ownAndDenied": {
+          "denis": 24,
+          "vera": 24
+        },
+        "witness": "bfaac03224dd8aeca17bbab94b004349fe728b8108b37a53c308b44aa42811fa"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S03",
+        "recipe": "k5b/extended",
+        "successor": "E07.S04",
+        "ownAndDenied": {
+          "denis": 24,
+          "vera": 24
+        },
+        "witness": "1fef6e5b319dde3b5711d04e2011fa0f74436fac5f20994ba72dc3de9a86d755"
+      }
+    ],
+    "E07.S04": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S04",
+        "recipe": "a/standard",
+        "successor": "E07.S05",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "736a81e41420bf34a31c044f39ec9be583bfbe4916d53f164a078f6250bb71df"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S04",
+        "recipe": "a/extended",
+        "successor": "E07.S05",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "a362afcb2901c1825c816791decb2851f08464c512b3c9b4eca59527306be003"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S04",
+        "recipe": "c/extended",
+        "successor": "E07.S05",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "fdeff2485397e7e70977af6a2adec41131c05fc06acbe9774be47f7434ab21c8"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S04",
+        "recipe": "d/extended",
+        "successor": "E07.S05",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 18
+        },
+        "witness": "6cbcf136b191db8fe7cc4f347451b4ece862146cf48cb4cf9a186d7a44b90571"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S04",
+        "recipe": "h1/extended",
+        "successor": "E07.S05",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 18
+        },
+        "witness": "8c05247d347a4570a15ff9dc90957e8a33609a48f8e0e31d6e08f85631e8c30a"
+      }
+    ],
+    "E07.S05": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S05",
+        "recipe": "a/standard",
+        "successor": "E08.S01",
+        "ownAndDenied": {
+          "denis": 20,
+          "vera": 20
+        },
+        "witness": "031a85338e6e23b21732e2b368e4c3ea8603a4e8c8943ffda225ef74ba70b98e"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S05",
+        "recipe": "a/extended",
+        "successor": "E08.S01",
+        "ownAndDenied": {
+          "denis": 20,
+          "vera": 20
+        },
+        "witness": "3d035af8269dcac362b388ee825e9598385c86d9d2c3693137b606920c80539d"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E07.S05",
+        "recipe": "d/extended",
+        "successor": "E08.S01",
+        "ownAndDenied": {
+          "denis": 20,
+          "vera": 20
+        },
+        "witness": "6a0241205da1432f0d82f14e0c1e3caf09eb8b9747cd8f207d6c774016a6e8f5"
+      }
+    ],
+    "E08.S01": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E08.S01",
+        "recipe": "a/extended",
+        "successor": "E08.S02",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 18
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E08.S02": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E08.S02",
+        "recipe": "b/extended",
+        "successor": "E08.S03",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E08.S03": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E08.S03",
+        "recipe": "d/extended",
+        "successor": "E08.S04",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E08.S04": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E08.S04",
+        "recipe": "a/extended",
+        "successor": "E08.S05",
+        "ownAndDenied": {
+          "denis": 18,
+          "vera": 18
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E08.S05": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E08.S05",
+        "recipe": "b/extended",
+        "successor": "E08.S06",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E08.S06": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E08.S06",
+        "recipe": "a/extended",
+        "successor": "E09.S01",
+        "ownAndDenied": {
+          "denis": 12,
+          "vera": 12
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E09.S01": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S01",
+        "recipe": "k2b/extended",
+        "successor": "E09.S02D",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E09.S02": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S02D",
+        "recipe": "a/extended",
+        "successor": "E09.S03",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 20
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      },
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S02V",
+        "recipe": "d/extended",
+        "successor": "E09.S03",
+        "ownAndDenied": {
+          "denis": 20,
+          "vera": 17
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E09.S03": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S03",
+        "recipe": "a/extended",
+        "successor": "E09.S04",
+        "ownAndDenied": {
+          "denis": 20,
+          "vera": 21
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E09.S04": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S04",
+        "recipe": "a/extended",
+        "successor": "E09.S05",
+        "ownAndDenied": {
+          "denis": 22,
+          "vera": 23
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E09.S05": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S05",
+        "recipe": "a/extended",
+        "successor": "E09.S06",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E09.S06": [
+      {
+        "build": "fbbdafae94b7",
+        "case": "E09.S06",
+        "recipe": "d/extended",
+        "successor": "E10.S01",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 17
+        },
+        "witness": "d217870a22c3a3c1ca9f62ac2a3cd0b7eed1f0831f7855b93da6f156c299b145"
+      }
+    ],
+    "E10.S01": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S01",
+        "recipe": "a",
+        "successor": "E10.S02",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S01",
+        "recipe": "b",
+        "successor": "E10.S02",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S01",
+        "recipe": "c",
+        "successor": "E10.S02",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S01",
+        "recipe": "d",
+        "successor": "E10.S02",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S02": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S02",
+        "recipe": "a",
+        "successor": "E10.S03",
+        "ownAndDenied": {
+          "denis": 26,
+          "vera": 26
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S02",
+        "recipe": "b",
+        "successor": "E10.S03",
+        "ownAndDenied": {
+          "denis": 26,
+          "vera": 26
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S02",
+        "recipe": "c",
+        "successor": "E10.S03",
+        "ownAndDenied": {
+          "denis": 26,
+          "vera": 26
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S02",
+        "recipe": "d",
+        "successor": "E10.S03",
+        "ownAndDenied": {
+          "denis": 24,
+          "vera": 24
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S03": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S03",
+        "recipe": "a",
+        "successor": "E10.S04",
+        "ownAndDenied": {
+          "denis": 16,
+          "vera": 16
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S03",
+        "recipe": "b",
+        "successor": "E10.S04",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S03",
+        "recipe": "c",
+        "successor": "E10.S04",
+        "ownAndDenied": {
+          "denis": 17,
+          "vera": 17
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S03",
+        "recipe": "d",
+        "successor": "E10.S04",
+        "ownAndDenied": {
+          "denis": 15,
+          "vera": 15
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S04": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S04",
+        "recipe": "a",
+        "successor": "E10.S05",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S04",
+        "recipe": "b",
+        "successor": "E10.S05",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S04",
+        "recipe": "c",
+        "successor": "E10.S05",
+        "ownAndDenied": {
+          "denis": 21,
+          "vera": 21
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S04",
+        "recipe": "d",
+        "successor": "E10.S05",
+        "ownAndDenied": {
+          "denis": 19,
+          "vera": 19
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S05": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S05",
+        "recipe": "a",
+        "successor": "E10.S06A",
+        "ownAndDenied": {
+          "denis": 12,
+          "vera": 12
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S05",
+        "recipe": "b",
+        "successor": "E10.S06B",
+        "ownAndDenied": {
+          "denis": 14,
+          "vera": 14
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S05",
+        "recipe": "c",
+        "successor": "E10.S06C",
+        "ownAndDenied": {
+          "denis": 12,
+          "vera": 12
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S05",
+        "recipe": "d",
+        "successor": "E10.S06D",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S06": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S06A",
+        "recipe": "a",
+        "successor": "E10.S07",
+        "ownAndDenied": {
+          "denis": 9,
+          "vera": 9
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S06B",
+        "recipe": "b",
+        "successor": "E10.S07",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S06C",
+        "recipe": "c",
+        "successor": "E10.S07",
+        "ownAndDenied": {
+          "denis": 10,
+          "vera": 10
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S06D",
+        "recipe": "d",
+        "successor": "E10.S07",
+        "ownAndDenied": {
+          "denis": 13,
+          "vera": 13
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S07": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S07",
+        "recipe": "a",
+        "successor": "E10.S08",
+        "ownAndDenied": {
+          "denis": 8,
+          "vera": 8
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S07",
+        "recipe": "b",
+        "successor": "E10.S08",
+        "ownAndDenied": {
+          "denis": 8,
+          "vera": 8
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S07",
+        "recipe": "c",
+        "successor": "E10.S08",
+        "ownAndDenied": {
+          "denis": 8,
+          "vera": 8
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S07",
+        "recipe": "d",
+        "successor": "E10.S08",
+        "ownAndDenied": {
+          "denis": 6,
+          "vera": 6
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ],
+    "E10.S08": [
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S08",
+        "recipe": "a",
+        "successor": "FIN",
+        "ownAndDenied": {
+          "denis": 7,
+          "vera": 7
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S08",
+        "recipe": "b",
+        "successor": "FIN",
+        "ownAndDenied": {
+          "denis": 7,
+          "vera": 7
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S08",
+        "recipe": "c",
+        "successor": "FIN",
+        "ownAndDenied": {
+          "denis": 7,
+          "vera": 7
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      },
+      {
+        "build": "fdacb806bb37",
+        "case": "E10.S08",
+        "recipe": "d",
+        "successor": "FIN",
+        "ownAndDenied": {
+          "denis": 7,
+          "vera": 7
+        },
+        "witness": "8c10143984f03c12b17f3b7aaf2bdbd88b696b7fa98a7b0dfa749f15372b7218"
+      }
+    ]
+  }
+}

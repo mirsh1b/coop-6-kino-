@@ -141,6 +141,30 @@ def seated_feet(a,r,t0,t1,release=60):
 def finish(a):
     for ac in a.values():bake(ac,60,ac.pop('_previousFeet',None))
 def cameras(x):return [[float(t),*map(float,xyz),*map(float,target),lens] for t,xyz,target,lens in x]
+# Offset the seven obstructed working-side dollies. The aim, lens, timing,
+# piece of evidence, actors and per-role prop filters stay exactly authored.
+# A small amount of the original eye drift remains; the camera no longer
+# follows the character's back straight into the table close-up.
+READING_AISLES = {
+    (6, 5): ((-1.7, 0.0, 0.7), (-1.12, -1.3345, 0.1818)),
+    (7, 5): ((-1.32, 0.281, 0.7), (-1.0696, -1.0152, 0.2748)),
+    (7, 6): ((1.699, 1.234, 0.7), (0.9544, -1.351, 0.3084)),
+    (8, 6): ((0.649, -0.721, 0.98), (0.88, -0.9655, 0.1825)),
+    (9, 6): ((0.949, 0.202, 0.7), (0.3769, -0.4325, 0.36)),
+    (10, 5): ((-1.35, 0.0, 0.7), (-1.3194, -1.516, 0.7429)),
+    (10, 6): ((1.32, 0.281, 0.7), (0.9535, -1.1478, 0.4178)),
+
+}
+def clearer_aisle(ch,n,track):
+    config=READING_AISLES.get((ch,n))
+    if config is None:return track
+    side,old=config
+    for key in track:
+        for i in range(3):
+            aim=key[i+4]
+            key[i+1]=round(aim+side[i]+.22*(key[i+1]-aim-old[i]),6)
+    return track
+
 def make_reels(ch,a,p,cams,private=None):
     private=private or {};finish(a);out={};rows={}
     for i,beats in enumerate(zip(SPLITS,SPLITS[1:])):
@@ -157,7 +181,7 @@ def make_reels(ch,a,p,cams,private=None):
                 elif 'holdChain' in v:
                     v['holdChain']=[h for h in v['holdChain'] if h['actor'] in aa]
                     if not v['holdChain']:del v['holdChain']
-            clip={'version':1,'clock':'shot','duration':end-start,'camera':cameras(cams[n]),'actors':clipnode(aa,start,end),'props':clipnode(pp,start,end)}
+            clip={'version':1,'clock':'shot','duration':end-start,'camera':clearer_aisle(ch,n,cameras(cams[n])),'actors':clipnode(aa,start,end),'props':clipnode(pp,start,end)}
             for actor in clip['actors'].values():
                 for foot,keys in actor.get('feet',{}).items():
                     if len(keys)>192:

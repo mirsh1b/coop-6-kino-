@@ -19,7 +19,7 @@ test('the actually printed material survives the moving cast in both different f
   const scene=new T.Scene(),set=await decode(s.model),detail=await decode(s.dressing.model);set.add(detail);scene.add(set);
   const c=readClip(clips[i],curve),actors={},world={actors,scenery:set,n:{},defaults:[]},cam=new T.PerspectiveCamera(45,16/9,.06,110),rc=new T.Raycaster();
   for(const a of s.cast){const actor=actors[a.role]=actorFrom(await decode(a.model),a.role,new T.Texture());scene.add(actor.group);}
-  for(const t of [8.60,9.0,9.35]){
+  for(const t of (i?[8.60,9.0,9.35]:[7.80,8.60,9.0,9.35])){
    for(const [role,actor] of Object.entries(actors)){perform(actor,block(c,role,t,footing,still),{speaker:null,mouth:0},t,t,'measured','base');actor.group.updateMatrixWorld(true);actor.mesh.traverse(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});}
    applyProps(world,c,t,T,B);frameCamera(cam,c,t,T,B);cam.updateMatrixWorld(true);scene.updateMatrixWorld(true);
    const name=i?'court_award_v':'court_award_d',item=set.getObjectByName(name);

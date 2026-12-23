@@ -19,6 +19,18 @@ ROUTES={
  'adulta':[(0,-3.04,6.42,-3),(1.2,-3.04,6.40,-4),(3.1,-3.02,5.75,7),(4.8,-3.01,5.22,6),(6.3,-2.97,4.78,11),(8.9,-2.84,4.34,17),(11.3,-2.75,3.92,-32),(15.1,-2.98,3.64,-32),(20,-3.31,3.56,-64),(25,-4.19,3.36,-73),(30,-4.89,3.43,-96),(D,-5.27,3.56,-115)],
  'adultb':[(0,3.39,6.41,7),(1.8,3.39,6.29,1),(3.9,3.40,5.70,9),(6.1,3.38,5.21,6),(8.1,3.37,4.79,15),(10.0,3.40,4.35,16),(12.3,3.39,3.90,19),(15,3.41,3.42,17),(19,3.53,2.96,27),(22.5,3.77,2.55,28),(27,4.41,2.37,72),(D,4.62,2.27,86)],
  'worker':[(0,.52,3.76,1),(1.5,.51,3.76,-2),(4.1,.60,3.62,0),(6.6,.64,3.50,0),(8.2,.64,3.49,0),(9.3,.64,3.49,0),(11.1,.68,3.39,0),(13,.75,3.15,-3),(16,.85,2.95,0),(20,1.37,2.52,24),(24.1,1.61,2.33,30),(D,1.63,2.36,30)]}
+def _look_past_gate(t):
+ # A short raised shoulder when the reader comes alongside the two mounted
+ # notices; full original shot seams on both ends.
+ a=max(0,min(1,(t-13.15)/1.20,(18.00-t)/1.40))
+ return a*a*(3-2*a)
+
+def _lamp_station(route):
+ # Step aside, still lighting the sheet from its original side. Bake the new
+ # planted steps and all hand/prop transforms together before either camera.
+ times=sorted({*(p[0] for p in route),13.15,13.50,13.90,14.35,15.1,15.8,16.3,16.60,17.00,17.60,18.0})
+ return [[t,round(at(route,t)[0]-.32*_look_past_gate(t),6),*at(route,t)[1:]] for t in times]
+
 def spin(x,y,a,u,v):
  a=radians(a);return x+u*cos(a)-v*sin(a),y+u*sin(a)+v*cos(a)
 def _height(x,y):
@@ -35,6 +47,28 @@ def _bake(a):
   for t,x,y,z in q:out.append([t,x,y,round(z+_height(x,y),6)])
   a['feet'][s]=out
  root=a['root'];a['elevation']=[[t,_height(x,y)] for t,x,y,_ in root]
+def _restore_lamp_footprints(actor):
+ # The short sidestep rejoins two previously authored marks independently:
+ # the left during its ordinary landing, the right via a 24-mm weight shift
+ # while the left is planted. No moving a planted sole or snap at the exit.
+ old={'root':ROUTES['asya']};_bake(old)
+ side='l';t0,t1=18.733333,19.166667;new=actor['feet'][side];prior=old['feet'][side]
+ a=at(new,t0);b=at(prior,t0);d=[u-v for u,v in zip(a,b)]
+ landed=[q for q in new if q[0]<t0]
+ for q in prior:
+  t=q[0]
+  if t<t0:continue
+  if t>=t1:landed.append(q);continue
+  f=(t-t0)/(t1-t0);w=1-f*f*(3-2*f)
+  landed.append([t,*[round(x+w*y,5) for x,y in zip(q[1:],d)]])
+ actor['feet'][side]=landed
+ side='r';t0,t1=19.3,19.7;new=actor['feet'][side];prior=old['feet'][side]
+ a,b=at(new,t0),at(prior,t1);landed=[q for q in new if q[0]<t0]
+ for i in range(9):
+  f=i/8;u=f*f*(3-2*f);v=[x+(y-x)*u for x,y in zip(a,b)];v[2]+=.008*sin(pi*f)
+  landed.append([round(t0+(t1-t0)*f,6),*[round(x,5) for x in v]])
+ actor['feet'][side]=landed+[q for q in prior if q[0]>t1]
+
 def point(actor,t,u,v,z):
  x,y,a=at(actor['root'],t);px,py=spin(x,y,a,u,v);return [px,py,z]
 def grip(a,s,h,w):
@@ -44,9 +78,11 @@ T=sorted({i/4 for i in range(141)}|{5.63,5.68,8.45,8.52,9.331,13,17.435,31.6})
 def perform():
  a={};p={}
  for i,(r,route) in enumerate(ROUTES.items()):
+  if r=='asya':route=_lamp_station(route)
   a[r]=rig(route,[(0,0,i%9-5,0),(2.2+i*.055,3,-8+i%6,1),(4.5+i*.059,7,8-i%8,-1),(7.7+i*.06,8,-2+i%9,0),(9.331,12,4-i%10,0),(13,5,-4+i%7,1),(17.435,4,10-i%9,-1),(20.3+i*.06,7,4-i%9,1),(24.25,4,-7+i%8,0),(28,5,7-i%11,0),(D,3,0,0)],[(0,1,0,0),(5,5,1,0),(9.3,6,0,-1),(13,3,0,1),(18,4,-1,0),(24.1,4,0,0),(D,2,0,0)])
   if r in ('adulta','adultb','worker'):a[r]['costume']='everyday'
   _bake(a[r])
+  if r=='asya':_restore_lamp_footprints(a[r])
  chairs={'night_empty_chair':[]};hold={'l':[],'r':[]};theta=0;last=None
  for t in T:
   x,y,yaw=at(a['worker']['root'],t);cx,cy=spin(x,y,yaw,0,-.696);theta+=hypot(cx-last[0],cy-last[1]) if last else 0;last=(cx,cy)
@@ -84,7 +120,8 @@ def camera(a,p,s):
   offset=.19
   if s=='d':
    bend=at([(0,0),(6.45,0),(7.63,1),(10.25,1),(11.45,0),(D,0)],t)[0];offset+=.15*bend;z-=.157*bend
-  out.append([round(v,5) for v in (t,x+offset*(tx-x)/q,y+offset*(ty-y)/q,z,tx,ty,tz,l)])
+  reach=_look_past_gate(t) if s=='v' else 0
+  out.append([round(v,5) for v in (t,x+offset*(tx-x)/q+.15*reach,y+offset*(ty-y)/q-.04*reach,z+.20*reach,tx,ty,tz,l)])
  return out
 def make(root=ROOT,static=True):
  root=Path(root);gr={};a,p=perform()

@@ -52,11 +52,16 @@ export class Picture {
    if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=GRAPHICS_PROFILE;const mod=await this.loader();valid();
    if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');
    if(this.retiring)await this.retiring;valid();ticket.building=true;
-   const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){stage.dispose?.();valid();}
+   const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){await stage.dispose?.();valid();}
    this.stage=stage;return stage;
   }finally{if(this.opening===ticket)this.opening=null;}})();return ticket.ready;
  }
  async prepare(scene,pose,signal){
+  // Within a chapter adjacent lenses deliberately share their warm stage.
+  // A new chapter acquires a new projection; retire the previous chapter's GPU
+  // models before preloading it. Do not disturb an explicitly continuous take.
+  if(scene?.shots?.length&&this.scene?.chapter&&scene.chapter&&this.scene.chapter!==scene.chapter&&
+     !(this.scene.take?.id&&this.scene.take.id===scene.take?.id))this.reset();
   const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');this.stageProjected=hasStage;this.checkStage();if(hasStage&&this.contextError)throw this.contextError;
@@ -152,5 +157,7 @@ export class Picture {
   // An import cannot allocate after revocation. A factory already running on
   // this canvas must clean up its own renderer before its successor starts.
   if(opening?.building){const retiring=opening.ready.catch(()=>{});this.retiring=retiring;retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}
-  this.generation++;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);this.stage?.dispose?.();this.stage=null;}
+  this.generation++;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.scene=null;this.current=null;this.currentKey='';this.pendingKey='';this.selection=null;for(const n of this.media.values())this.releaseNode(n);this.media.clear();this.show(null);const old=this.stage;this.stage=null;
+  const release=old?.dispose?.();if(release?.then){const retiring=Promise.resolve(release).catch(()=>{});this.retiring=retiring;
+   retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}}
 }
