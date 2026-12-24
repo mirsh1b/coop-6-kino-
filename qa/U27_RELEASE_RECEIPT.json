@@ -1,0 +1,22 @@
+{
+  "revision": "9ee4f40667e2d90ac2cfe7858daa92fb07b8c755",
+  "previousArchive": {
+    "revision": "1d0794cff2dff329b8b1cfb09bf265e70daf0065",
+    "sha256": "c5c3ceaaaa7aab7fa946d008e3876b4ec28370e90b0aa7395acf395a131dfbb5",
+    "preserved": true
+  },
+  "archive": "Patrol52-Windows-x64-Update.zip",
+  "checkedBytes": 209074644,
+  "sha256": "b0d60e4d9db618b58d6da485d32ad61ab2ac9cea900877d51d190065da07bb9f",
+  "manifestEntries": 1850,
+  "includingBuildMetadata": 1851,
+  "verify": {
+    "crc": "pass",
+    "allMemberSha256": "pass",
+    "sameMemberSet": "pass",
+    "onlySixVisualMembersDiffer": "pass",
+    "changedBytesMatchRevision": "pass",
+    "otherMembersIdenticalToPreviousArchive": "pass"
+  },
+  "scope": "Retained the owner-approved sampled playable 61/61, three renewed scene reviews on both roles. Physical Radmin not checked; older Windows-hosted executable and unchanged runtime entry apply. No full all-branch run claimed."
+}
