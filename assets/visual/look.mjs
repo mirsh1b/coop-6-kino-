@@ -39,6 +39,12 @@ function grainMaterial(m,kind){const cache='p52-material-'+kind;
  };m.needsUpdate=true;
 }
 export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;const key=(m.name||'').toLowerCase();
+ // This dome is already an atmospheric light field, not a sunlit wall.
+ // Adding the distance fog/shadowed diffuse pass again erases cloud contrast.
+ if(key==='air_haze_sky'&&m.map){
+  m.fog=false;m.emissiveMap=m.map;m.emissive.setRGB(1,1,1);m.emissiveIntensity=.87;
+  m.color.setRGB(0,0,0);m.envMapIntensity=0;return m;
+ }
  if(key==='clear_glass'){m.transparent=true;m.opacity=.13;m.depthWrite=false;m.alphaTest=0;m.side=T.DoubleSide;m.roughness=.16;return m;}
  if(!isHigh)return m;
  if(meterMaterials[key]&&!m.map)grainMaterial(m,meterMaterials[key]);

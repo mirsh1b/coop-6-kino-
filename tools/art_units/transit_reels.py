@@ -30,6 +30,11 @@ def boat():
  # Rebuilding camera tracks must not roll a shipped environment back to its bare shell.
  s=private_set('e06_launch',[('adulta',14),('adultb',15)]);s['model']='assets/visual/e06_s05_basin.glb'
  return s,cam,dict(adulta=a,adultb=b),props,6
+def terminal_wind():
+ # The cloth turns around the roof socket, not the aircraft or screening view.
+ return {'transform':[[t,0,0,0,0,pitch,yaw,1] for t,pitch,yaw in (
+  (0,0,0),(.7,-.6,1.3),(1.6,-2.8,5.2),(2.6,-1.7,3.8),(3.3,-4.1,7.3),
+  (4.1,-3.3,6.1),(5.4,.4,-1.1),(6.35,-1.8,3.4),(7.4,-.35,.8),(8,0,0))]}
 def plane():
  # Camera never leaves the depot. A real geometric fuselage travels behind
  # the window mullions, separated from an independently wheeled local practical.
@@ -45,7 +50,8 @@ def plane():
   t=.6+i*.20;x=69.0*i/34;travel.append((round(t,4),round(x,4),round(-.47*i/34,4),round(.74*i/34,4)))
  props={'rolling_lamp':tr(*move),'far_airliner':tr((0,0,0,0),*travel,(8,69,-.47,.74))}
  props['far_airliner']['visible']=[[0,0],[.595,0],[.6,1],[7.395,1],[7.4,0],[8,0]]
- return private_set('e07_airview',[('adulta',14)]),cam,{'adulta':a},props,8
+ props['air_wind_fabric']=terminal_wind()
+ return {**private_set('e07_airview',[('adulta',14)]),'dressing':{'model':'assets/visual/e07_airfield_atmosphere.glb'}},cam,{'adulta':a},props,8
 def generate(root=ROOT,activate=True):
  root=Path(root);units={};clips={}
  for ep,builder in [('E06',boat),('E07',plane)]:

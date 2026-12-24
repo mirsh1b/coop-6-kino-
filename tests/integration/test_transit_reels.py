@@ -22,7 +22,16 @@ class DirectedTransport(unittest.TestCase):
    def walk(i):
     n=g['nodes'][i];return int('mesh' in n)+sum(walk(j) for j in n.get('children',[]))
    self.assertGreaterEqual(walk(names[root+'_source']),mins)
-   clip=next(v for k,v in self.clips.items() if k.startswith('assets/visual/clips/'+ep.lower()));self.assertTrue(set(clip['props'])<=set(names));self.assertTrue(all(name not in ('denis','vera') for name in clip['actors']))
+   clip=next(v for k,v in self.clips.items() if k.startswith('assets/visual/clips/'+ep.lower()));permitted=set(names)
+   if ep=='E07':
+    # The only movable channel not authoritatively in the pinned vehicle file
+    # must exist in the exact separately granted ambient dressing on BOTH seats.
+    for n in ('09','10'):
+     unit=self.units['art/units/E07.json']['shots'][f'E07.S05.P{n}']
+     self.assertEqual(unit['dressing'],{'model':'assets/visual/e07_airfield_atmosphere.glb'})
+     sky=glb(ROOT/unit['dressing']['model']);self.assertIn('air_wind_fabric',{i.get('name') for i in sky['nodes']})
+    self.assertEqual(set(clip['props'])-set(names),{'air_wind_fabric'});permitted.add('air_wind_fabric')
+   self.assertTrue(set(clip['props'])<=permitted);self.assertTrue(all(name not in ('denis','vera') for name in clip['actors']))
  def test_handoff_before_one_metre_departure(self):
   c=next(v for k,v in self.clips.items() if 'e06_' in k);movement=c['props']['municipal_launch']['transform'];chain=c['props']['folded_blanket']['holdChain'];self.assertEqual([s['actor'] for s in chain],['adulta','adultb'])
   self.assertLess(chain[-1]['weight'][-2][0],movement[1][0]);self.assertEqual(chain[-1]['weight'][-2][1],1);self.assertAlmostEqual(movement[-1][1],.96);self.assertAlmostEqual(movement[-1][2],.095);passenger=c['actors']['adultb']
