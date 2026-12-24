@@ -198,6 +198,8 @@ def create(root=ROOT,source=None):
  add=pair(root,ROLES,'mid',('03','04'),a,p,prev);out.update(add)
  a,p=settle(a,p);prev={k:load(root/next(g['clip'] for g in add.values() if 'e09_print_'+ROLES[k]+'_' in g['clip'])) for k in ROLES}
  out.update(pair(root,ROLES,'end',('05','06'),a,p,prev))
+ from e09_station_clearance import fit_baked_station_rails
+ fit_baked_station_rails(root)
  existing=load(root/'art/units/E09.json')['shots'];assert all(k not in existing or existing[k].get('clip')==v['clip'] for k,v in out.items())
  merge(root,'E09',{'schema':1,'shots':out},out,replace=True)
  return out

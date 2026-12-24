@@ -4,7 +4,8 @@
   "changes": {
     "E08.S03": "87e134c6fed9baca0bd28f24a8e1995fb8d5ecaa",
     "E02.S02": "2ec7364f9c0c33254ad29184fd621469fdc9711e",
-    "E02.S04": "c14a4a712dbc49b1624fad70c4a63ccbb5699ca9"
+    "E02.S04": "0e4ed5f39c89730549064fc70631acc09af24936",
+    "E01.S03": "fbb73ce5aa254ccc031b2b59f0c0be3849bee2e3"
   },
   "checkedRoles": [
     "denis",
@@ -14,11 +15,108 @@
     "E02.S01": "Own role focal points and courtyard movement, no critical obstruction in the sampled images.",
     "E02.S02": "Two previously intersecting faces clear the moving seat in the affected carrying interval; independent role framing retained. Geometry: 65 dense facial poses, 94 hand samples; 802 other-face/wrist samples.",
     "E02.S03": "Targeted montage seam renders in both roles; moving-load shot retains seats, then staging changes to the platform. Historical same-route full paired technical/voice proof remains separate.",
-    "E02.S04": "Denis sight line previously blocked in 45/45 sampled rays around 10.8–12.86; now 0/45 at less than 0.6m. Vera unchanged, prop/entrance and late sign separate.",
+    "E02.S04": "Denis: paper near the floor visible in 5/5/4/6/6 out of six rays 7.6 to 9.25. Around 10 s the moving person briefly covers it, then 3/6 rays at 11.8 and 6/6 at 12.6 and 14.4 reach it. Fixed 45/45 earlier clothing hits at five late marks; Vera angle is untouched.",
     "E02.S05": "R2 role actions move from close work and transit to a distinct held document and exterior view; temporary foreground chair at +13.2 does not hide the later document.",
-    "E08.S03": "Early elbow discontinuity removed without bringing the hand up to face; one previously rejected experiment excluded from this file."
+    "E08.S03": "Early elbow discontinuity removed without bringing the hand up to face; one previously rejected experiment excluded from this file.",
+    "E01.S03": "Correct still appears only on actual privately granted screen in the relevant shot. Six native client samples and authenticated HTTP scope proof: current Denis grants the exact file; current Vera gets no grant, and direct reuse is denied. Vera frame identical before/after. Scores and dialogue not changed."
   },
   "samples": [
+    {
+      "scene": "E01.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E01.S03.P03",
+      "variant": "base",
+      "ms": 15500,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "fbb73ce",
+      "sha256": "f0b6632923f75cfce5221e099f45fab3cef6db70922d268152dc95e9fecb9df9"
+    },
+    {
+      "scene": "E01.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E01.S03.P03",
+      "variant": "base",
+      "ms": 18500,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "fbb73ce",
+      "sha256": "c59b78dfbadda80582257808496a7753efa8b78ebf20b9b599afba350a364880"
+    },
+    {
+      "scene": "E01.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E01.S03.P03",
+      "variant": "base",
+      "ms": 21100,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "fbb73ce",
+      "sha256": "468057ad2eb6285aee2d43ca74f332dea1fb210d6eb8d9964c940cad1a7f0ec5"
+    },
+    {
+      "scene": "E01.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E01.S03.P03",
+      "variant": "base",
+      "ms": 22900,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "fbb73ce",
+      "sha256": "a99608ad80b6f44650eb195c71df598688d37fd354b3e984cf0d8644ba938aa1"
+    },
+    {
+      "scene": "E01.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E01.S03.P03",
+      "variant": "base",
+      "ms": 24500,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "fbb73ce",
+      "sha256": "bde1a29fa8360d05d226e3d86df56ee99fccb66731d33f0574f3d3d0a7b953f9"
+    },
+    {
+      "scene": "E01.S03",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E01.S03.P04",
+      "variant": "base",
+      "ms": 22900,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "fbb73ce",
+      "sha256": "6c7522b353cd2062e99e8728a8b7d15f87cd4a6bfe59650f0b1dfae08d55bfc6"
+    },
     {
       "scene": "E02.S01",
       "role": "denis",
@@ -297,6 +395,70 @@
       "recipe": "a",
       "plan": "E02.S04.P01",
       "variant": "base",
+      "ms": 7600,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f (the camera outside 9.6–10.8 is unchanged from this capture)",
+      "sha256": "fa2d0ef5058696292d77dd3187958c1f82aeae092d9708695ce39ca2d55513e1"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 7910,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f (the camera outside 9.6–10.8 is unchanged from this capture)",
+      "sha256": "2c5dfd2db0366bc7eca4273117e8b4f40059c4ac9eb72eef92737853c7a06885"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 8200,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f (the camera outside 9.6–10.8 is unchanged from this capture)",
+      "sha256": "940021245ca8b971dab07298b196089ab951c25af14fc4d0f41d24ae5e9cb3e1"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 8700,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f (the camera outside 9.6–10.8 is unchanged from this capture)",
+      "sha256": "1de025eefd89d47c98354401973051be74e9855a89c66989e275ec11f9139e08"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
       "ms": 9250,
       "frame": [
         768,
@@ -304,8 +466,72 @@
       ],
       "quality": "high",
       "backend": "software",
-      "source": "c14a4a7",
-      "sha256": "75494e0b29aff8d4e5236dd0eb6a3f4225762ed04b052d1d3148d50238c35a03"
+      "source": "0e4ed5f (the camera outside 9.6–10.8 is unchanged from this capture)",
+      "sha256": "ac22cb031e01c9c2fb9ba699da52cc2c39bd5163172f0f8a187c7fcda57fd4f8"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 9600,
+      "frame": [
+        576,
+        324
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f",
+      "sha256": "a7abeab3c64d702d4aea1ed1196300e23151a0398c694ee6675e52eb5b276eff"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 9900,
+      "frame": [
+        576,
+        324
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f",
+      "sha256": "9fab5b365f4296f9848feb99e4b6285f02a201ad499045aa84c3996318d87579"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 10000,
+      "frame": [
+        576,
+        324
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f",
+      "sha256": "4ec337991aaee55d817cb582e8069647e8d93e5213214e0da1d6528be77ebe0c"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 10200,
+      "frame": [
+        576,
+        324
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "0e4ed5f",
+      "sha256": "a325991d435e2848be1b387b8292fceb3ddc716ce0bd7ba1414f5ef7b2bebe09"
     },
     {
       "scene": "E02.S04",
@@ -315,13 +541,13 @@
       "variant": "base",
       "ms": 10800,
       "frame": [
-        768,
-        432
+        576,
+        324
       ],
       "quality": "high",
       "backend": "software",
-      "source": "c14a4a7",
-      "sha256": "08018be58eb20bd4b7d56be30102f1a181fd229b1694227779aeb024b65df442"
+      "source": "0e4ed5f",
+      "sha256": "72bf9a9407975ba0fb924d1244a52d87ce0d6745de0c66dcef9d1a64dd1a60b8"
     },
     {
       "scene": "E02.S04",
@@ -336,8 +562,8 @@
       ],
       "quality": "high",
       "backend": "software",
-      "source": "c14a4a7",
-      "sha256": "7c2de51b734f11249b1f690164bbe53da481ac03c0fd157f5b266bde90e10c48"
+      "source": "0e4ed5f (the camera outside 9.6–10.8 is unchanged from this capture)",
+      "sha256": "c63fb6dae352aba4717aad05ed473d7fd463f9fc09ae2b0c05395dacb1f10176"
     },
     {
       "scene": "E02.S04",
