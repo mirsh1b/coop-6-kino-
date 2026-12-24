@@ -1,0 +1,727 @@
+{
+  "scope": "Spoiler-free targeted production stage samples from role-authenticated LAN checkpoints. Not full playback, perception of sound or Windows/Radmin. Before/after image hashes represent the native frame file (JPEG).",
+  "base": "2e2f56f779f1d5861d4833433971ffe33637ccfc",
+  "changes": {
+    "E08.S03": "87e134c6fed9baca0bd28f24a8e1995fb8d5ecaa",
+    "E02.S02": "2ec7364f9c0c33254ad29184fd621469fdc9711e",
+    "E02.S04": "c14a4a712dbc49b1624fad70c4a63ccbb5699ca9"
+  },
+  "checkedRoles": [
+    "denis",
+    "vera"
+  ],
+  "conclusion": {
+    "E02.S01": "Own role focal points and courtyard movement, no critical obstruction in the sampled images.",
+    "E02.S02": "Two previously intersecting faces clear the moving seat in the affected carrying interval; independent role framing retained. Geometry: 65 dense facial poses, 94 hand samples; 802 other-face/wrist samples.",
+    "E02.S03": "Targeted montage seam renders in both roles; moving-load shot retains seats, then staging changes to the platform. Historical same-route full paired technical/voice proof remains separate.",
+    "E02.S04": "Denis sight line previously blocked in 45/45 sampled rays around 10.8–12.86; now 0/45 at less than 0.6m. Vera unchanged, prop/entrance and late sign separate.",
+    "E02.S05": "R2 role actions move from close work and transit to a distinct held document and exterior view; temporary foreground chair at +13.2 does not hide the later document.",
+    "E08.S03": "Early elbow discontinuity removed without bringing the hand up to face; one previously rejected experiment excluded from this file."
+  },
+  "samples": [
+    {
+      "scene": "E02.S01",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S01.P01",
+      "variant": "base",
+      "ms": 5400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "c65448869a99ec19bf94d73f211519ba9b072bf15a3b4ea90cd276f0df1c1f8a"
+    },
+    {
+      "scene": "E02.S01",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S01.P03",
+      "variant": "base",
+      "ms": 14300,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "303edfb13205c129acc228865e1d30f5580dfea60a99538461e66cf876c1bbe9"
+    },
+    {
+      "scene": "E02.S01",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S01.P02",
+      "variant": "base",
+      "ms": 4600,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "0f9b522cf4f34a41fc88d34ea290be9d0c0c1928d19217bd29934c576e4e591a"
+    },
+    {
+      "scene": "E02.S01",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S01.P02",
+      "variant": "base",
+      "ms": 5400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "5a9dfce2e547812c8c57b6185475fcfd3829648825f188660ca81f45a4103e1b"
+    },
+    {
+      "scene": "E02.S01",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S01.P04",
+      "variant": "base",
+      "ms": 14300,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "23d7f8455346e4867b0df8e27b77b73a871f430fb42662f17d18499a8b5cbe9b"
+    },
+    {
+      "scene": "E02.S01",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S01.P04",
+      "variant": "base",
+      "ms": 15300,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "15359b654af441fa3c5a428eb306abfcfa2affcd37754f713d2d50c4da5c9ce3"
+    },
+    {
+      "scene": "E02.S01",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S01.P06",
+      "variant": "base",
+      "ms": 34400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "4c65d23919920341511055fbb567ef1f6f4cf91dd003d06cfd71fb8de69dd0d1"
+    },
+    {
+      "scene": "E02.S02",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S02.P01",
+      "variant": "base",
+      "ms": 5680,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "2ec7364",
+      "sha256": "761f1cce371062311977cda0ddbe5c3218d26fa4120d539c5299eec79e4c9da0"
+    },
+    {
+      "scene": "E02.S02",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S02.P01",
+      "variant": "base",
+      "ms": 6000,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "2ec7364",
+      "sha256": "29944b4cda01a4285c72004e318d32dc2b331c8a7a9e5aeb22e7c09ba284f12c"
+    },
+    {
+      "scene": "E02.S02",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S02.P01",
+      "variant": "base",
+      "ms": 6320,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "2ec7364",
+      "sha256": "a9d62275f985494f7dac3e0c5632eb8afb61734e6c0460f3d323ea622e2d4a22"
+    },
+    {
+      "scene": "E02.S02",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S02.P02",
+      "variant": "base",
+      "ms": 5680,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "2ec7364",
+      "sha256": "ed37a802c3e9b5588a4a7267c918f21a4b105c5f7bc27f3359d1403fad9b997c"
+    },
+    {
+      "scene": "E02.S02",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S02.P02",
+      "variant": "base",
+      "ms": 6000,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "2ec7364",
+      "sha256": "87b577baa602e905fcc13e933bcf56aff55b47e5d7d3597925f47975ff971a08"
+    },
+    {
+      "scene": "E02.S02",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S02.P02",
+      "variant": "base",
+      "ms": 6320,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "2ec7364",
+      "sha256": "0cc8af183f8aea9342673287bfd1317607f4fd0a0c919ebe1b36823dc9eeb3af"
+    },
+    {
+      "scene": "E02.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S03.P01",
+      "variant": "base",
+      "ms": 16900,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "4475c2f40fc1bb63715575e7deccc9fd626509812c54dc0bfb1021fb253ea84b"
+    },
+    {
+      "scene": "E02.S03",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S03.P03",
+      "variant": "base",
+      "ms": 19250,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "e24418e0b32c50fdcc86d11afbbf4c5aa42887470206a51170f86125ee6c315b"
+    },
+    {
+      "scene": "E02.S03",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S03.P02",
+      "variant": "base",
+      "ms": 16900,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "52bf5e4c4d0ceeb0969bdbea30cf5544e9357a3f119f902d44ef5f602d429e62"
+    },
+    {
+      "scene": "E02.S03",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S03.P04",
+      "variant": "base",
+      "ms": 19250,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "6d7380db711ee397fe64c1abe3d3113afe350066bbd3ae93de85eaa5f87d204b"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 9250,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "c14a4a7",
+      "sha256": "75494e0b29aff8d4e5236dd0eb6a3f4225762ed04b052d1d3148d50238c35a03"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 10800,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "c14a4a7",
+      "sha256": "08018be58eb20bd4b7d56be30102f1a181fd229b1694227779aeb024b65df442"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 11800,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "c14a4a7",
+      "sha256": "7c2de51b734f11249b1f690164bbe53da481ac03c0fd157f5b266bde90e10c48"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 12600,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "c14a4a7",
+      "sha256": "aa3c8cbdda38f4fe3004fd00387da56f55084b49de405a124aa4d3af60afef61"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 14400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "c14a4a7",
+      "sha256": "9c93fa2179fe63efb5ff80726cd2ab5730dc8e937b9abaf4e1f2136c0cd8e2f8"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P01",
+      "variant": "base",
+      "ms": 16200,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "c14a4a7",
+      "sha256": "38e6dd009318613a2a49fea916f5746e34429e11ae8b2a5a8c3c2d23dad669f2"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "denis",
+      "recipe": "a",
+      "plan": "E02.S04.P03",
+      "variant": "base",
+      "ms": 25400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "12a49948b2fc2bb2a97b20c6ee91e224f665bac7f038cb6fe15dfd6b44cb29a0"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S04.P02",
+      "variant": "base",
+      "ms": 11800,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "b0f86c699b25301f3dff81431a0644181127ebbc9fc4d7c8645223c3aecd9ccc"
+    },
+    {
+      "scene": "E02.S04",
+      "role": "vera",
+      "recipe": "a",
+      "plan": "E02.S04.P04",
+      "variant": "base",
+      "ms": 25400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "d17a19c7b16f4cd03dce919e2272140555a1da422ceb24c661c33b2f50d9b832"
+    },
+    {
+      "scene": "E02.S05",
+      "role": "denis",
+      "recipe": "k2b",
+      "plan": "E02.S05.P03",
+      "variant": "R2",
+      "ms": 1400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "1650db77c40be435c0254d7e41f4b779903246dd61a77e3fb03b9ccf5760fb15"
+    },
+    {
+      "scene": "E02.S05",
+      "role": "denis",
+      "recipe": "k2b",
+      "plan": "E02.S05.P03",
+      "variant": "R2",
+      "ms": 13200,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "5e23b626c99ea219f42f6f36aa16c9cc1fbc42314eac2a9b50aa6fce44c31159"
+    },
+    {
+      "scene": "E02.S05",
+      "role": "denis",
+      "recipe": "k2b",
+      "plan": "E02.S05.P03",
+      "variant": "R2",
+      "ms": 16000,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "052ccde88790e8e7520176e1a71b29d628918e8ed9af66c5e59d69633c249e79"
+    },
+    {
+      "scene": "E02.S05",
+      "role": "denis",
+      "recipe": "k2b",
+      "plan": "E02.S05.P03",
+      "variant": "R2",
+      "ms": 17400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "5908755eef9d618f387eaa698f6486f47e7f7e3ff20dd7729368bdcdd4a560ea"
+    },
+    {
+      "scene": "E02.S05",
+      "role": "vera",
+      "recipe": "k2b",
+      "plan": "E02.S05.P04",
+      "variant": "R2",
+      "ms": 1400,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "f3f66521c7d02b0bbecf5171e1d1f6683ce6e14c9a56c9690aef8499220c8819"
+    },
+    {
+      "scene": "E02.S05",
+      "role": "vera",
+      "recipe": "k2b",
+      "plan": "E02.S05.P04",
+      "variant": "R2",
+      "ms": 13200,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "unchanged episode clip",
+      "sha256": "768dc76ede7f1078009b957dfeb3865a3a2812132eaf5046ad14b86c46a81ad6"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "recipe": "ownkv",
+      "plan": "E08.T01.K",
+      "variant": "Nsafe_Tpre",
+      "ms": 7990,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "54163709aaa03456f4d72abc72945afd54323b42cb0d8873a2aa678b7820f162"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "recipe": "ownkv",
+      "plan": "E08.T01.K",
+      "variant": "Nsafe_Tpre",
+      "ms": 8580,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "43cc5ac69a1c90514c4253e64245cb170a2eef3167c2757e60e5681828ef2c0e"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "recipe": "ownkv",
+      "plan": "E08.T01.K",
+      "variant": "Nsafe_Tpre",
+      "ms": 8710,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "59abca5fad0f33b2a8d7b1b2155b5e788f2f0e60906f8aa60c6055d820a4197f"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "recipe": "ownkv",
+      "plan": "E08.T01.K",
+      "variant": "Nsafe_Tpre",
+      "ms": 8780,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "716460622e63df4dc4e5be202e181969022c193e23369e24c9b6da74d1c0d5c8"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "recipe": "ownkv",
+      "plan": "E08.T01.K",
+      "variant": "Nsafe_Tpre",
+      "ms": 9250,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "6312d9fdee757e9963de4bb4e4f9b254f0f7ddd8df3acd0c6e54859e0d447bb9"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "denis",
+      "recipe": "ownkv",
+      "plan": "E08.T01.K",
+      "variant": "Nsafe_Tpre",
+      "ms": 12500,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "af0e399d95cbb87e1f6f2ff41375ed6641b47520113c83a3be32215a109455c9"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "recipe": "ownkv",
+      "plan": "E08.T01.V",
+      "variant": "Nsafe_Tpre",
+      "ms": 7990,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "f80bdec278310c96fa51a2fcb784628f7803d34484cc42a73a9eaf897d67c137"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "recipe": "ownkv",
+      "plan": "E08.T01.V",
+      "variant": "Nsafe_Tpre",
+      "ms": 8580,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "aaa4edafdc0a77f807ac4caa1fea90969b0d3887a88b4e1f882140f543dc9c58"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "recipe": "ownkv",
+      "plan": "E08.T01.V",
+      "variant": "Nsafe_Tpre",
+      "ms": 8710,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "5ab9252f0624e648d3d33ad44d97880b6244a1989c506dec13dfb9cc9da8b199"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "recipe": "ownkv",
+      "plan": "E08.T01.V",
+      "variant": "Nsafe_Tpre",
+      "ms": 8780,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "f75b0432eaba27aef6ba364ece9a996cf7674aa81c1d2799db7102bd7e70636e"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "recipe": "ownkv",
+      "plan": "E08.T01.V",
+      "variant": "Nsafe_Tpre",
+      "ms": 9250,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "221a81a1767540ce4ed12ea9b40a33a978b5c2d1352bbc1f5f420f80eea8a1be"
+    },
+    {
+      "scene": "E08.S03",
+      "role": "vera",
+      "recipe": "ownkv",
+      "plan": "E08.T01.V",
+      "variant": "Nsafe_Tpre",
+      "ms": 12500,
+      "frame": [
+        768,
+        432
+      ],
+      "quality": "high",
+      "backend": "software",
+      "source": "87e134c",
+      "sha256": "6439145fced9d1efadbb27cb62c8d472d66d4c1d8d6bd23f237c57dc7b153b3b"
+    }
+  ]
+}

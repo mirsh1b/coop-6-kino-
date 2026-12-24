@@ -41,7 +41,7 @@ test('cart detours around actual paint and stops before its return; both axles a
 test('actual posed bodies afford the document, real hinge and map in their own intended edits',async()=>{
  for(const i of [0,1,2,3]){const b=await bench(i);
   if(i===0){for(const t of [12,13,14.4]){b.pose(t);const p=b.base.getObjectByName('duty_folder').localToWorld(B(.013,-.028,.09));b.ray([p.x,-p.z,p.y],'duty_folder');}}
-  else if(i===1){for(const t of [15.4,16.3,17.55]){b.pose(t);b.ray([-2.53,2.553,1.22],'live_gate_hinge');}}
+  else if(i===1){for(const t of [4.5,5.3,5.4,6,6.6]){b.pose(t);b.ray([-3.57,.79,.008],'paint_drop');const cart=b.base.getObjectByName('supply_cart').localToWorld(B(0,.067,.4)).project(b.cam);assert.ok(Math.abs(cart.x)<.8&&Math.abs(cart.y)<.8,'avoidance beat: moving cart and paint should share the frame');}for(const t of [15.4,16.3,17.55]){b.pose(t);b.ray([-2.53,2.553,1.22],'live_gate_hinge');}}
   else if(i===2){for(const t of [5.8,7.2,8.5]){b.pose(t);const p=b.base.getObjectByName('sealed_envelope').localToWorld(B(.005,-.004,.033));b.ray([p.x,-p.z,p.y],'sealed_envelope');}}
   else for(const t of [4.8,6.1,7.5]){b.pose(t);const obj=b.base.getObjectByName('nina_map'),p=obj.localToWorld(B(-.01,-.02,.04));b.ray([p.x,-p.z,p.y],'nina_map');const tip=obj.worldToLocal(b.base.getObjectByName('nina_pencil').localToWorld(B(0,0,-.091)));assert.ok(tip.z>.024&&tip.z<.070,'pencil should hover in front of blank route');}
  }
