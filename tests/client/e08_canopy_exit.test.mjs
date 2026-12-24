@@ -10,7 +10,9 @@ const marks={
 '05.90':[[4.9,'vera',0,0,0],[10.3,'vera',0,0,0]],
 '05.05':[[1.5,'night_recovery_indicator',0,0,.002],[5.98,'denis',0,0,0]],
 '05.06':[[1.72,'night_wet_cover',.65,4.83,.984],[6.58,'vera',0,0,0]],
-'06.05':[[2.6,'denis',0,0,0],[17.75,'adulta',0,0,0]],
+// The ordinary exit isn't a back-of-uniform insert: keep both partners in the
+// actual scene at the same time through the second radio exchange.
+'06.05':[[2.6,'denis',0,0,0],...[12.48,14.4,15,16.5].flatMap(t=>['denis','vera'].map(role=>[t,role,0,0,0])),[17.75,'adulta',0,0,0]],
 '06.06':[[6.98,'vera',0,0,0],[15.4,'vera',0,0,0]],
 '06.07':[[2.15,'denis',0,0,0],[6.77,'vera',0,0,0]],
 '06.08':[[2.08,'vera',0,0,0],[5.96,'vera',0,0,0]]

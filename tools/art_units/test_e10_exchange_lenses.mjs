@@ -17,6 +17,7 @@ async function probe(id,times){
 await probe('E10.S02.P01',[.5,2.4,3.3,4,4.5,6.15,6.7,7,9,13.2]);
 await probe('E10.S02.P02',[.5,2.4,6.15,6.7,7,9.5,10,12.5,13,13.9]);
 await probe('E10.S02.P13',[16.7,17,17.7,18]);
+for(const [n,side] of [['13','d'],['14','v']]){assert.deepEqual(files('e10_s02_cell_'+side).camera.at(-1).slice(1),files('ce10s02p'+n).camera[0].slice(1),'screen-to-desk seam drift');await probe('E10.S02.P'+n,[0,.15,.4,.7,1.1,1.6]);}
 for(const n of ['01','03']){const incoming=files('ce10s03p'+n);assert.deepEqual(files('ce10s02p13').camera.at(-1).slice(1),incoming.camera[0].slice(1),'joined view changes at cut');await probe('E10.S03.P'+n,[0,.1,1.8,2.6]);}
 await probe('E10.S03.P05',[2.4,3.3,3.75,4,4.15,4.28,4.4,4.65,4.9,5.25,5.6,6,6.65]);
 await probe('E10.S03.P06',[7.20,7.63,8.5,9.3,10.2,10.49,10.8,11.22,11.5,12,12.5,13,13.8,14]);
