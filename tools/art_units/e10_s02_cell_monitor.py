@@ -9,16 +9,18 @@ from e04_balance import bake
 from e04_final_tracks import xform
 from e04_score import rows
 from merge_unit import write as merge
-O=(0,0,0);FOLDER=(4.82,5.39,.86);COPY=(4.69,5.59,1.02)
+from e10_quiet_call import recess, TABLE
+O=(0,0,0);FOLDER=(4.77,5.50,TABLE[2]+.0085);COPY=(4.69,5.59,1.02)
 def niche(w):
- # This furniture and folder pivot are shared with the actual next shot.
- n='contest_archive_table';x,y,z=FOLDER
- w.box(n,'timber',(x,y,z-.027),(1.19,.66,.054))
- w.box(n,'zinc',(x,y-.33,z-.03),(1.179,.014,.026))
- for a in (-1,1):
-  for b in (-1,1):
-   w.box(n,'iron',(x+a*.54,y+b*.273,.41),(.041,.045,.821))
- w.tube(n,'rail',(x-.535,y+.272,.197),(x+.535,y+.272,.197),.018,12)
+ # Match the exact later quiet-room bench and glazing, not a second table
+ # that changes colour, width and rear wall at the screen-to-room cut.
+ shared=recess()
+ for n in ('call_partition','call_workbench'):
+  dest='contest_archive_table' if n=='call_workbench' else n
+  for material,surface in shared.mesh[n].items():
+   if material=='glass':continue # next shot has the same fully cut-out panes
+   w.mats[material]=shared.mats[material]
+   w.mesh[dest][material]=surface
  n='contest_archive_folder'
  w.box(n,'cork',(0,0,.013),(.325,.234,.026));w.box(n,'paper',(0,.008,.021),(.302,.192,.019))
  for dx in (-.123,.125):w.box(n,'brass',(dx,-.082,.031),(.016,.017,.007))

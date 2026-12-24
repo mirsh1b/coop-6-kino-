@@ -1,0 +1,34 @@
+{
+  "base": "6309fead8d4e268ff859daf2f72ebb0ab3fdb6e1",
+  "acceptance": "61/61 sampled practical release retained. Three changed scenes independently compared against same native High role and time samples. No claim of full normal-speed all-branch acceptance.",
+  "changed": [
+    {
+      "scene": "E04.S05",
+      "worker": "M5",
+      "candidate": "bea071e1b823339b5cc6d35ba0fae866fe558e42",
+      "change": "Paired parked-cabin camera insert; unchanged prop and timing data; both original end keys equal.",
+      "nativeSamples": 12,
+      "regression": "34 poses and 604 geometry rays, local independent new regression and previous seam checks pass.",
+      "audioDecodedPerRole": 5
+    },
+    {
+      "scene": "E05.S08",
+      "worker": "M1",
+      "candidate": "0ac35890d088bbf5961cfc5bdd0058d0aeb59efa",
+      "change": "Restore actor and chair motion visibility in one role; other unchanged from released source.",
+      "nativeSamples": "6 new and 12 source samples, both role views independently reviewed",
+      "regression": "Six production-rig checks pass."
+    },
+    {
+      "scene": "E10.S02",
+      "worker": "M3",
+      "candidate": "1b04627cd8bee20634facb2bee973e636a8bf678",
+      "change": "Match public furniture and partition geometry across existing cut; unchanged camera, stage identity and story time.",
+      "nativeSamples": 12,
+      "regression": "298 checks in 82 poses; prior 639 exchange rays pass.",
+      "audioDecodedPerRole": 5
+    }
+  ],
+  "unchangedWindowsEntry": true,
+  "limitations": "Physical two-PC Radmin not tested; hosted Windows engine/launch check as in prior receipt. No new combat or weapon content added. E02.S04 camera speed diagnostic remains; proposed adjustment was excluded because new native visual validation did not complete."
+}
