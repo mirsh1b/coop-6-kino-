@@ -13,6 +13,9 @@ const ray=new T.Raycaster();
 const cases=[
  ['E04.S02.P08','e04_pencil','older',[7.4,8.4,10.11,10.84,11.70,13.70,15.2]],
  ['E04.S03.P07','e04_letter_sleeve','timur',[10.4,11.44,12.17,13,14.5,15.5]],
+ ['E04.S03.P08','e04_letter','timur',[3.90,4.63]],
+ ['E04.S03.P09','e04_letter_sleeve','timur',[10.4,11.44,12.17]],
+ ['E04.S03.P10','e04_letter_sleeve','timur',[10.4,11.44,12.17]],
  ['E06.S05.P07','quay_recorder','vera',[9.42,10,10.60,11.33,11.8]],
 ];
 for(const [id,pn,person,times] of cases){

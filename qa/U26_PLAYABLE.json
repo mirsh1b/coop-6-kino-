@@ -1,6 +1,6 @@
 {
   "semantics": "Unique playable sampled canonical scenes on listed role/route; not certification of every alternate angle, voice or real-time performance. All 61 canonical scenes have separate accelerated route/role-grant verification.",
-  "count": 60,
+  "count": 61,
   "total": 61,
   "accepted": [
     "E01.S01",
@@ -21,6 +21,7 @@
     "E03.S05",
     "E04.S01",
     "E04.S02",
+    "E04.S03",
     "E04.S04",
     "E04.S05",
     "E05.S01",
@@ -64,7 +65,7 @@
     "E10.S07",
     "E10.S08"
   ],
-  "remaining": 1,
+  "remaining": 0,
   "register": "qa/SCENES.tsv",
-  "lastUpdate": "U26-13"
+  "lastUpdate": "U26-14"
 }

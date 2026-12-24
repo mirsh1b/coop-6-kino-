@@ -1,0 +1,25 @@
+{
+  "decision": "Approved for the owner-authorized practical Windows-x64 release, distinct from full cinematic / all-variant studio approval.",
+  "independent": {
+    "selectedScenes": 61,
+    "nativeHighRoleViews": 122,
+    "dedicatedMatrixFrames": 488,
+    "selectedRouteGameplay": "all 61 separately navigated with two seats; main choices and saves reached credits",
+    "checkedAudio": "120/120 nonsilent selected projections presented an actual signal; two end cards intentionally silent, 653 voiced files and 52 effects validated; not every line subjectively listened to.",
+    "latestSceneReview": "E04.S03: two roles \u00d7 two variants, actual native before/after, improved physical hold and public/private role test. No remaining confirmed play-stopping fault in selected route."
+  },
+  "minimumRequirements": "Requires two consenting players in a shared trusted network and a current WebGL2-capable desktop browser. Runtime included.",
+  "limitations": [
+    "Windows Server 2025 x64 hosted START.bat, two separate Edge clients, two separate extractions; release game-camera inputs and final archive contents were separately validated.",
+    "Physical two-PC Radmin VPN was not exercised; the owner explicitly authorized delivery with this disclosure after 61/61 practical verdicts.",
+    "This is a sampled playability release, not every alternate branch at normal speed nor a claim of flawless artistic presentation. No new combat or weapon mechanism was added in the last pass."
+  ],
+  "sourceEvidence": [
+    "U26_NATIVE_RECEIPTS.json",
+    "U26_WINDOWS_PAIR.json",
+    "U26_ROUTE_AUDIT.json",
+    "U26_PLAYABLE.json",
+    "SCENES.tsv"
+  ],
+  "archiveStatus": "Packaging follows approval; exact archive SHA-256 separately verified."
+}
