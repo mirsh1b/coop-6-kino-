@@ -57,9 +57,8 @@ def create(root=ROOT,attach=False):
      x,y,z=at(KEY,t);pos=(x+delta,y,z)
     yy.append([t,*pos,at(w,t)[0]])
    lock(a[r],s,yy,[[0,.20],[5.3,.42],[6.9,.53],[8.9,.04],[10.45,.62],[14,.53]])
-  cams=[
-   [(0,*pre['camera'][-1][1:]),(1.7,1.75,3.26,1.64,.84,3.04,1.16,33),(3.8,1.57,3.59,1.63,1.78,2.85,1.32,34),(5.3,1.61,3.46,1.58,2.36,2.60,1.18,39),(7.3,1.65,3.45,1.55,2.45,2.62,1.18,40),(9.15,1.67,3.48,1.59,2.58,2.40,1.32,35),(11.65,1.59,3.58,1.59,2.20,1.75,1.14,37),(14,3.02,3.84,1.82,.06,6.409,2.16,35)],
-   [(0,*pre['camera'][-1][1:]),(2.4,-.92,2.29,1.55,-2.95,2.14,1.28,32),(4.1,-.04,2.56,1.52,1.92,2.78,1.30,32),(6.0,.53,2.83,1.52,2.42,2.62,1.19,40),(7.4,.51,2.86,1.51,2.44,2.63,1.19,41),(9.75,-.10,3.02,1.57,.82,3.25,1.44,35),(11.5,-.69,3.40,1.56,2.08,1.67,1.06,35),(14,-1.10,3.75,1.55,.06,6.409,2.16,37)]][ix]
+  from e10_exchange_lenses import lenses
+  cams=lenses(ix,pre['camera'][-1][1:])
   # Authored cinematographic trajectories use linear actor/prop sampling. Camera splines are explicitly sampled for gentle starts.
   cam=[[t,*at(cams,t)] for t in sorted(set(tlist)|{c[0]for c in cams})]
   clip=V+f'clips/ce10s02p{ix+1:02}.json';write(root/clip,dict(version=1,clock='shot',baked=True,duration=14,camera=cam,actors=a,props=base))

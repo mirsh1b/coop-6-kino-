@@ -44,7 +44,7 @@ async function world(i){
   if(!h)return '';let n=h.object;while(n&&!Object.entries(actors).find(([_,a])=>n===a.mesh))n=n.parent;
   return n?Object.keys(actors).find(r=>actors[r].mesh===n):h.object.name;
  }
- return {pose,actors,point,seen,camera};
+ return {pose,actors,point,seen,camera,place};
 }
 test('Both R1 POVs, contact with the actual grip, supported cases and a real sightline to the action',async()=>{
  for(const [i,c] of clip.entries()){
@@ -76,6 +76,51 @@ test('Denis keeps the real incoming case in view, not the inner side of his own 
   if(errors.some(Boolean))bad.push([t,errors]);if(errors.some(v=>v==='denis'))blocked.push(t);
  }
  assert.deepEqual(bad,[],'all three real material marks must be unobstructed');assert.deepEqual(blocked,[],'own uniform blocked real subject');
+});
+test('The observer’s near coat cannot cover the receiving hands as the cases settle',async()=>{
+ const w=await world(0),ray=new T.Raycaster(),uv=new T.Vector2(),blocked=[];
+ // Only optical clearance, not a proof of the whole performance. An actual
+ // sleeve near the very bottom of a downward POV is fine; the middle/lower
+ // work area must not be a back-facing torso a few centimetres from the lens.
+ for(const t of [19.5,20,20.5,21,21.5,22,22.134,22.5,22.9,23]){
+  w.pose(t,false);const own=w.actors.denis.group;own.traverseVisible(o=>{if(o.isSkinnedMesh){o.skeleton.update();o.computeBoundingSphere();if(o.boundingBox)o.computeBoundingBox();}});
+  for(const x of [-.40,0,.40])for(const y of [-.66,-.44,-.22,0]){
+   ray.setFromCamera(uv.set(x,y),w.camera);ray.near=.06;ray.far=.40;
+   const hit=ray.intersectObject(own,true).find(h=>{for(let o=h.object;o;o=o.parent)if(!o.visible)return false;return true;});
+   if(hit)blocked.push([t,x,y,hit.distance]);
+  }
+ }
+ assert.deepEqual(blocked,[],'own coat across main action');
+ const middle=json(units['E07.S03.P05'].clip).camera[0].slice(1);
+ for(const id of ['P01','P03'])assert.deepEqual(json(units['E07.S03.'+id].clip).camera.at(-1).slice(1),middle,'inherited continuous lens');
+});
+test('Carriers lower both cases onto the board without their legs entering either shell',async()=>{
+ const w=await world(0),v=new T.Vector3(),inv=new T.Matrix4(),parts=[];
+ for(const [role,id]of [['adulta','a'],['adultb','b']]){
+  const skins=[];w.actors[role].group.traverseVisible(m=>{
+   if(!m.isSkinnedMesh)return;const {position,skinWeight,skinIndex}=m.geometry.attributes,ids=[];
+   for(let j=0;j<position.count;j++){let bone='',weight=-1;for(let k=0;k<4;k++){
+    const wt=skinWeight.getComponent(j,k);if(wt>weight){weight=wt;bone=m.skeleton.bones[skinIndex.getComponent(j,k)]?.name||'';}
+   }if(/thigh|calf|foot|ball/i.test(bone))ids.push(j);}
+   if(ids.length)skins.push([m,ids]);
+  });assert.ok(skins.length>0);parts.push({role,id,skins});
+ }
+ const shells=['a','b'].map(id=>w.place.getObjectByName('civic_crate_'+id));let worst=0,worstAt=null;
+ for(let f=0;f<=70;f++){
+  const t=19.5+f*.05;w.pose(t,false);
+  const local=shells.map(o=>new T.Matrix4().copy(o.matrixWorld).invert());
+  for(const {id,skins} of parts)for(const [m,ids] of skins){
+   m.skeleton.update();for(const [si,M] of local.entries()){inv.multiplyMatrices(M,m.matrixWorld);
+    for(const j of ids){m.getVertexPosition(j,v);v.applyMatrix4(inv);
+     // Solid case body from e07_civic_auto, not its looser bounding sphere.
+     const d=Math.min(.1935-Math.abs(v.x),.1725-Math.abs(v.z),v.y-.0005,.2335-v.y);if(d>worst){worst=d;worstAt=[t,id,si,v.toArray()];}}
+   }
+  }
+ }
+ assert.ok(worst<.002,'leg penetration in solid case '+(worst*1000).toFixed(2)+' mm at '+JSON.stringify(worstAt));
+ for(const id of ['a','b']){const k=raw[0].props['civic_crate_'+id].transform.at(-1),[x,y]=k.slice(1,3);
+  assert.ok(Math.abs(x+2.9)+.1935<.495&&Math.abs(y-13.8)+.1725<.335,'the whole case base is on the physical top board');}
+ console.log('Both carriers vs both cases, 71 poses, worst overlap mm:',(worst*1000).toFixed(3));
 });
 test('Cuts inherit the preceding eyes, footprints, car and exactly two cases; no interpenetrating cast routes',()=>{
  for(const [i,p] of raw.entries()){

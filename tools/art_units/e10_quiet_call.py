@@ -199,6 +199,10 @@ def lens(a,p,s,prior):
   if s=='v' and 7.08<=t<=9.55:xx,yy,zz=at(p['call_visitor_device']['transform'],t)[:3]
   dz=1.556 if s=='d' else 1.494;dz+=.006*sin(t*1.73);dd=max(.001,hypot(xx-x,yy-y));dist=.24 if s=='d' else .226
   comp=[x+dist*(xx-x)/dd,y+dist*(yy-y)/dd,dz,xx,yy,zz,mm]
+  if s=='d' and t<4.2:
+   # Keep the optical centre outside the nearby witness at the joined draw.
+   lateral=weight([(0,1),(2.2,1),(4.2,0)],t)
+   comp[0]+=.32*lateral;comp[1]+=.22*lateral;comp[2]+=.08*lateral
   if c:
    f=weight([(0,0),(.25,0),(1.75,.65),(3.6,1),(D,1)],t);comp=[u+(v-u)*f for u,v in zip(c[-1][1:],comp)]
   out.append([t,*comp])

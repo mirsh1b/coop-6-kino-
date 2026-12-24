@@ -88,7 +88,10 @@ def motion(prev):
   g=old['gleb'];a['gleb']=rig([end(g['root']),[D,*g['root'][-1][1:]]],[end(g['neck']),[9,6,9,0],[D,*g['neck'][-1][1:]]],[end(g['spine']),[D,*g['spine'][-1][1:]]],[end(g['drop']),[D,*g['drop'][-1][1:]]])
   a['gleb']['feet']={k:[end(v),[D,*v[-1][1:]]]for k,v in g['feet'].items()}
   a['gleb']['hands']={k:{**h,'keys':[end(h['keys']),[D,*h['keys'][-1][1:]]],'grip':[end(h['grip']),[D,*h['grip'][-1][1:]]]} for k,h in g['hands'].items()}
- for ix,(r,n,final) in enumerate([('adulta','civic_crate_a',(-2.63,13.70,.167)),('adultb','civic_crate_b',(-3.17,13.83,.167))]):
+ # Place both cases on the far half of the same top board. Its Y interval
+ # is 13.465..14.135; even the B case's full lower face ends at 14.1325.
+ # The earlier near edge intersected the kneeling carriers' shins.
+ for ix,(r,n,final) in enumerate([('adulta','civic_crate_a',(-2.63,13.925,.167)),('adultb','civic_crate_b',(-3.145,13.96,.167))]):
   out=[];lr={'l':[],'r':[]};holdT=19.75 if ix==0 else 20.65;endT=21.05 if ix==0 else 22.05
   start=prev['props'][n]['transform'][-1][1:];grasp=2.1 if ix==0 else 3.9;lift=3.45 if ix==0 else 5.2;prevyaw=start[5]
   for t in times:
@@ -107,6 +110,17 @@ def motion(prev):
   a[r]['drop']=[[0,0],[grasp,-.20],[lift,0],[9,0],[13,.06],[holdT-.6,.06],[holdT,-.014],[endT-.36,-.535],[endT,-.55],[min(23,endT+.63),-.30],[23,-.15 if ix else .06]]
   a[r]['spine']=[[0,5,0,0],[grasp,25,0,0],[lift,6,0,0],[holdT-.4,4,1,0],[holdT+.4,19,0,0],[endT-.20,38,0,0],[endT+.25,29,0,0],[23,11,0,0]]
  return a,p
+def setdown_lens(key, phase):
+ # A slight outward head lean clears the observer's coat as he looks down at
+ # the cases. Widen smoothly rather than cropping forearms off the handoff.
+ # The shared next shot ramps the very same lean/lens back to its native view.
+ a=max(0,min(1,phase));w=a*a*(3-2*a)
+ if not w:return key
+ t,x,y,z,u,v,h,f=key
+ dx,dy=u-x,v-y;dist=max(.001,hypot(dx,dy));dx/=dist;dy/=dist
+ return [t,x+w*(.13*dx-.04*dy),y+w*(.13*dy+.04*dx),z+.115*w,
+         u,v,h+.195*w,f-7*w]
+
 def camera(src,m,p,r):
  # Denis sees the suspended speaker and its release beside the hook; Vera's frame
  # is about a moving group and the separated position of the nearer listener.
@@ -133,7 +147,8 @@ def camera(src,m,p,r):
   if r=='vera' and (17.85<=t<=19.65):
    key='civic_crate_a' if t<18.95 else 'civic_crate_b';px,py,pz,*_=at(p[key]['transform'],t);u,v,h=px,py,pz+.22
   eye=.162;ds=max(.001,hypot(u-x,v-y));z=(1.552 if r=='denis' else 1.515)+height(x,y)+.006*sin((t+54)*1.72)
-  out.append([round(t,5),x+eye*(u-x)/ds,y+eye*(v-y)/ds,z,u,v,h,f])
+  key=[round(t,5),x+eye*(u-x)/ds,y+eye*(v-y)/ds,z,u,v,h,f]
+  out.append(setdown_lens(key,(t-16.75)/1.50) if r=='denis' else key)
  return out
 def create(root=ROOT,attach=False):
  root=Path(root);idx=load(root/'art/units/E07.json')['shots'];result={}

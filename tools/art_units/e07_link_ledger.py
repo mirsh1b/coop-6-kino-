@@ -9,7 +9,7 @@ from e02_street_reels import MODELS,rig,load,write,hand,tr
 from e04_balance import bake,vector
 from e04_reels import at
 from e06_relief_transfer import along,end,prop_start
-from e07_link_foley_open import height,yaw_delta
+from e07_link_foley_open import height,yaw_delta,setdown_lens
 from e07_civic_link import ROOT,V
 from e07_civic_auto import detail,finish
 from e07_link_foley_props import add
@@ -123,7 +123,8 @@ def optics(which,seat,prev,a,p,d):
  for t in sorted({i/4 for i in range(d*4+1)}|{r[0]for r in v})[1:]:
   x,y,j=vector(a[seat]['root'],t);u,b,h,f=at(v,t);dd=max(.001,hypot(u-x,b-y));z=(1.552 if seat=='denis'else 1.515)+height(x,y)+.006*sin((t+(77 if which=='mid' else 93))*1.72)
   eye=.235 if seat=="vera" else .19
-  out.append([t,x+eye*(u-x)/dd,y+eye*(b-y)/dd,z,u,b,h,f])
+  key=[t,x+eye*(u-x)/dd,y+eye*(b-y)/dd,z,u,b,h,f]
+  out.append(setdown_lens(key,1-t/1.5) if which=='mid' and seat=='denis' else key)
  return out
 def create(root=ROOT,attach=False):
  root=Path(root);idx=load(root/'art/units/E07.json')['shots'];units={};dress=V+'e07_link_ledger.glb';m=stage_props();m.emit(root/dress);finish(root/dress);pictures(root)
