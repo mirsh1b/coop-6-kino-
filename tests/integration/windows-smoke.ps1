@@ -63,6 +63,7 @@ foreach ($pass in 0..1) {
       Write-Output ("pass={0} seatPair={1} phaseA={2} phaseB={3} runtimeErrors={4} outcome={5}" -f $pass,$r.twoIndependentSeats,$r.lastState.denis.phase,$r.lastState.vera.phase,$r.runtimeErrors.Count,$r.outcomeCode)
     }
     if ($r) {
+      Write-Output ("smokeStep={0} acceptedVisibleInputs={1}" -f $r.smokeStep,@($r.acceptedInputs | Where-Object { $_ -in @('denis','vera') }).Count)
       if ($mode -eq 'smoke-warp') { Write-Output ("WARP requested; actual WebGL adapter: {0}" -f ($r.adapter | ConvertTo-Json -Compress)) }
       Write-Output ("independentStatic={0}" -f ($r.hostLiveness | ConvertTo-Json -Compress -Depth 4))
       foreach ($seat in @('denis','vera')) {

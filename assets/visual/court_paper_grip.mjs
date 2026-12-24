@@ -23,8 +23,29 @@ export function refineCourtPage(actors,leaf,t,{H,world,frame,basis,solve,turnTip
   const rest=frame(hand),cur=basis(world(b['middle_01'+su]).sub(world(hand)),world(b['index_01'+su]).sub(world(b['pinky_01'+su])));
   const wanted=basis(inward.clone().addScaledVector(normal,-.13),across.clone().addScaledVector(normal,side==='l'?.405:.38)).multiply(cur.invert()).multiply(rest);
   const wrist=side==='l'?pt(-.0094,.0007,.1225):pt(.0433,-.0327,.080);
-  const pole=world(elbow).lerp(wrist.clone().addScaledVector(inward,-.24).addScaledVector(normal,-.095).addScaledVector(across,-.025),w);
-  solve(arm,elbow,hand,world(hand).lerp(wrist,w),pole);
+  const dock=wrist.clone().addScaledVector(inward,-.24).addScaledVector(normal,-.095).addScaledVector(across,-.025);
+  if(side==='r' && t < 54.24){
+   // Swing the reach direction around the shoulder rather than through it.
+   // Transport the elbow plane along that arc; blending pole points directly
+   // through the reach axis used to flip the elbow while the hand approached.
+   const a0=world(arm),from=world(hand).sub(a0),to=wrist.clone().sub(a0);
+   const travel=from.clone().lerp(to,w);
+   const length=T.MathUtils.lerp(from.length(),to.length(),w);
+   from.normalize();to.normalize();
+   const bend=(v,axis)=>v.addScaledVector(axis,-v.dot(axis)).normalize();
+   const start=bend(world(elbow).sub(a0),from),end=bend(dock.clone().sub(a0),to);
+   const swing=new T.Quaternion().setFromUnitVectors(from,to);
+   const carried=start.clone().applyQuaternion(swing);
+   const twist=Math.atan2(to.dot(carried.clone().cross(end)),carried.dot(end));
+   const part=new T.Quaternion().slerp(swing,w),
+         line=from.applyQuaternion(part),sideVec=start.applyQuaternion(part).applyAxisAngle(line,w*twist);
+   // Do not swing the wrist above its target. Preserve the keyed approach
+   // height while leaving clearance in front of the shoulder at mid-reach.
+   const offset=line.clone().multiplyScalar(length);offset.y=travel.y;
+   const projected=offset.clone().normalize();
+   sideVec.applyQuaternion(new T.Quaternion().setFromUnitVectors(line,projected));
+   solve(arm,elbow,hand,a0.clone().add(offset),a0.clone().add(sideVec));
+  }else solve(arm,elbow,hand,world(hand).lerp(wrist,w),world(elbow).lerp(dock,w));
   hand.quaternion.copy(frame(hand.parent).invert().multiply(rest.slerp(wanted,w)));hand.updateWorldMatrix(true,true);
   for(const [k,f] of ['thumb','index','middle','ring','pinky'].entries()){
    const above=k===0?1:-1,one=b[f+'_01'+su],two=b[f+'_02'+su],three=b[f+'_03'+su],sgn=side==='l'?1:-1;

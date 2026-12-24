@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 from native_liveness import sanitized_poll_health
+from duo_start import PairedStarts
+from film_input import VoteReceipts,press_visible
 ROOT=Path(__file__).resolve().parents[2]
 SEATS=('denis','vera')
 PERF="""(() => {const a=window.__qaf={running:false,d:[],stamps:[],time:0,last:0};function frame(t){if(a.running){if(a.last&&a.d.length<200000)a.d.push(t-a.last);a.last=t;}else a.last=0;requestAnimationFrame(frame)}requestAnimationFrame(frame);})()"""
@@ -45,6 +47,7 @@ async def run(a):
   from native_liveness import HostHeartbeat,ResponseLag
   host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
+ starts=PairedStarts();votes=VoteReceipts();native_smoke=a.mode=='first';report['smokeStep']='join'
  receipt_runs={};receipt_journals={};request_handlers=[]
  if a.capture:
   # Offline QA metadata only. Never retain the URL or any grant/token.
@@ -83,6 +86,7 @@ async def run(a):
      data=dict(data,scene=bag[key])
    prior=last.get(seat,{})
    if (data.get('rev',0),data.get('serverTimeMs',0))<(prior.get('rev',0),prior.get('serverTimeMs',0)):return
+   if native_smoke:starts.observe(seat,data)
    last[seat]=data;incoming[seat]=(incoming[seat]+[boundary_snapshot(data)])[-6:]
    entry=(data.get('phase'),bool(data.get('paused')),tuple(data.get('pauseReasons',())),data.get('sceneRev'))
    if not transitions[seat] or transitions[seat][-1]['key']!=entry:
@@ -136,6 +140,7 @@ async def run(a):
     on_request=lambda r,s=seat:outgoing(r,s)
     p.on('request',on_request);request_handlers.append((p,on_request))
     p.on('response',lambda r,s=seat:task(observe(r,s)))
+    if native_smoke:p.on('response',lambda r,s=seat:votes.observe(r,s))
     p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
     await p.goto(origin,wait_until='domcontentloaded')
     if not checkpoint:
@@ -159,32 +164,57 @@ async def run(a):
    if a.mode=='lobby':
     if a.capture:await asyncio.sleep(2.5)
     return report
-   await wait_for(lambda:all(last[s]['phase']=='playing' and last[s].get('scene') and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
+   report['smokeStep']='first-playing'
+   if native_smoke:
+    await wait_for(lambda:starts.common(SEATS,last),a.load_timeout,'no independent playing evidence for common first scene')
+    initial=starts.common(SEATS,last)
+   else:
+    await wait_for(lambda:all(last[s]['phase']=='playing' and last[s].get('scene') and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
    start=time.monotonic();report['initialScene']=last[SEATS[0]]['scene']['id']
    if getattr(a,'film_driver',None):
     return await a.film_driver(a,pages,last,report,errors,start)
    for p in pages:await p.evaluate('window.__qaf.running=true')
+   report['smokeStep']='first-choice'
    await wait_for(lambda:all(last[s]['phase']=='choice' and last[s].get('decision') for s in SEATS),a.scene_timeout,'no first real decision')
    for p in pages:await p.evaluate('window.__qaf.running=false')
    key=last[SEATS[0]]['decision']['key']
    if not all(last[s]['decision']['key']==key for s in SEATS):raise RuntimeError('mismatched decision')
    report['choiceKey']=key
    for i,(p,s) in enumerate(zip(pages,SEATS)):
-    btn=p.locator('#answers button').nth(a.indices[i]);await btn.click();await p.locator('#confirm').click()
+    report['smokeStep']='visible-vote-'+s
+    q=last[s];opts=q['decision']['options'];idx=a.indices[i]
+    if not 0<=idx<len(opts):raise RuntimeError('invalid visible answer index')
+    token=(q['sceneRev'],s,key);votes.expect(*token,opts[idx]['id'])
+    stop=time.monotonic()+min(30,a.scene_timeout)
+    while time.monotonic()<stop:
+     if errors:raise RuntimeError('browser runtime error')
+     if await press_visible(p,idx,[o['label'] for o in opts]):break
+     await asyncio.sleep(.15)
+    else:raise RuntimeError('no exposed answer and confirmation controls')
+    # Never repeat a submitted click. Only a positive reply to the matching
+    # native UI action proves receipt, not pointer motion or the probe itself.
+    report['smokeStep']='vote-ack-'+s
+    await wait_for(lambda:token in votes.seen,15,'native vote did not receive a matching host receipt')
+    report.setdefault('acceptedInputs',[]).append(s)
     if i==0:
+     report['smokeStep']='first-voter-barrier'
      await wait_for(lambda:last[s]['self']['submitted'] and last[SEATS[1]]['phase']=='choice',10,'first confirmation barrier failure')
-   await wait_for(lambda:all(last[s]['phase']=='playing' and not last[s]['paused'] and last[s]['scene']['id']!=report['initialScene'] for s in SEATS),a.load_timeout,'selected outcome failed to start')
+   report['smokeStep']='outcome-playing'
+   await wait_for(lambda:starts.common(SEATS,last,after=initial),a.load_timeout,'selected outcome failed to start')
    outcome=last[SEATS[0]]['scene']['id']
    if last[SEATS[1]]['scene']['id']!=outcome:raise RuntimeError('views diverged after resolution')
    report['outcomeCode']=outcome
    if a.reconnect:
-    baseStamp=last['vera']['serverTimeMs'];await contexts[1].set_offline(True)
+    report['smokeStep']='connection-hold'
+    await contexts[1].set_offline(True)
     try:await wait_for(lambda:last['denis'].get('paused') and 'connection' in last['denis'].get('pauseReasons',[]),15,'disconnect was not globally paused')
     finally:await contexts[1].set_offline(False)
+    report['smokeStep']='reconnect'
+    baseline={s:last[s]['serverTimeMs'] for s in SEATS}
     await pages[1].reload(wait_until='domcontentloaded')
     deadline=time.monotonic()+a.load_timeout
     while time.monotonic()<deadline:
-     recovered=last['vera'].get('serverTimeMs',0)>baseStamp and all(last[s]['phase']=='playing' and not last[s]['paused'] and last[s]['scene']['id']==outcome for s in SEATS)
+     recovered=starts.common(SEATS,last,after=initial,minimum=baseline)==(outcome,last[SEATS[0]]['sceneRev'])
      if recovered:break
      btn=pages[1].locator('#hold-button')
      if await btn.is_visible():
@@ -198,6 +228,7 @@ async def run(a):
    for p in pages:await p.evaluate('window.__qaf.running=true')
    await asyncio.sleep(a.outcome_seconds)
    for p in pages:await p.evaluate('window.__qaf.running=false')
+   report['smokeStep']='complete'
    report['wallClockSecondsFromFirstScene']=round(time.monotonic()-start,2)
    for sid in (report['initialScene'],outcome):
     times=[firstSeen.get((sid,s)) for s in SEATS]
