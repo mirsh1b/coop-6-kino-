@@ -40,6 +40,36 @@ def equipment(root):
 
 def bundle(actor,which,points,grip=.52):
  hand(actor,which,points,[[r[0],round(r[4]*grip,6)]for r in points]);actor['hands'][which]['pad']='palm_locked'
+def seated_reaction(q,n):
+ # Fictional patient's aftermath: the bench really supports the pelvis,
+ # feet are planted forward and hands lower naturally onto the lap. Keep
+ # existing character paths, record transfer, dialogue and final joining lens.
+ a=q['actors']['asya'];w=q['actors']['care_worker'];a['root']=[[0,2.27,-2.678,-12],[3.6,2.28,-2.672,-14],[7.5,2.272,-2.678,-13],[10,2.27,-2.678,-15]];a['drop']=[[0,-.220],[2,-.217],[5,-.220],[10,-.219]]
+ a['feet']={};a['hands']={}
+ for side,sg in [('l',1),('r',-1)]:
+  feet=[];palms=[]
+  for t in T:
+   x,y,yaw=at(a['root'],t);v=radians(yaw);u=(cos(v),sin(v));f=(sin(v),-cos(v))
+   # Keep a fixed support base instead of pulling folded feet under the bench.
+   feet.append([t,round(2.27+sg*.152*cos(radians(-12))+.395*sin(radians(-12)),6),round(-2.678+sg*.152*sin(radians(-12))-.395*cos(radians(-12)),6),.074])
+   # A small breathing/acknowledging lift, followed by the same lap contact.
+   lift=at([(0,0),(.7,0),(1.6,.04),(2.3,.09),(3.1,.07),(4.1,0),(10,0)],t)[0] if side=='r' else 0
+   forward=.225+.02*lift;up=.700+lift
+   palms.append([t,round(x+sg*.154*u[0]+forward*f[0],6),round(y+sg*.154*u[1]+forward*f[1],6),round(up,6),1])
+  a['feet'][side]=feet;hand(a,side,palms,[[0,.20],[2.3,.35],[4.1,.19],[10,.19]]);a['hands'][side]['pad']='palm_locked'
+ # The adult worker turns to the seated person and makes a small visible
+ # reassuring open-hand gesture, without touching or prescribing treatment.
+ grip=[(0,2.54,-2.40,1.05,0),(.75,2.54,-2.40,1.05,.25),(1.75,2.45,-2.51,1.09,1),(2.8,2.43,-2.53,1.055,1),(3.9,2.48,-2.48,1.02,.75),(5.15,2.57,-2.36,.91,.2),(6,2.57,-2.36,.91,0),(10,2.57,-2.36,.91,0)]
+ bundle(w,'r',[[t,*[round(x,6)for x in at(grip,t)]]for t in T],.19)
+ # Both independent witnesses can see the supported body and the interaction;
+ # don't move the inherited endpoint into the following handoff shot.
+ if n==3:
+  rows=[(0,1.02,-4.12,1.31,2.28,-2.62,.94,42),(1.2,1.15,-3.95,1.29,2.29,-2.58,.91,40),(3.4,1.19,-3.91,1.30,2.31,-2.58,.95,41),(5.4,1.64,-3.45,1.39,2.55,-2.27,1.21,40)]
+ else:
+  rows=[(0,3.42,-4.08,1.40,2.37,-2.56,.94,44),(2,3.36,-3.93,1.37,2.36,-2.59,.90,42),(3.7,3.28,-3.88,1.43,2.42,-2.55,.97,43),(5.4,3.92,-3.10,1.57,2.65,-1.85,1.09,43)]
+ q['camera']=[list(v)for v in rows]+q['camera'][-2:]
+ return q
+
 def camera_witness(n,old):
  if n in (3,5):
   fram=[(0,1.31,-3.63,1.37,2.24,-2.66,1.14,40),(1.2,1.39,-3.53,1.33,2.25,-2.62,1.05,35),(3.4,1.53,-3.48,1.31,2.33,-2.58,1.08,37),(5.4,1.64,-3.45,1.39,2.55,-2.27,1.21,40),(7.7,1.74,-2.53,1.49,2.76,-.55,1.12,45)]
@@ -98,6 +128,7 @@ def alter(root,n,kind):
    lens.append([t,round(ex,6),round(ey,6),1.43 if n==5 else 1.57,round(gx,6),round(gy,6),1.26 if n==5 else 1.35,40 if n==5 else 46]);
   q['camera']=clear_vera_sightline(lens+[end]) if n==6 else lens+[end]
  # Corpses do not animate and there is no revived point of view or private portrait.
+ if sitting:seated_reaction(q,n)
  g['dressing']={'model':V+'e09_return_care_'+seat+'.glb'};g['variantOnly']=True;g['performances']={('W' if sitting else 'L'): {}};name=V+f'clips/e09_return_care_{n:02}.json';write(root/name,q);g['clip']=name;return g
 
 def make(root,kind):

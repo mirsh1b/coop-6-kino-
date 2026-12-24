@@ -1,0 +1,20 @@
+{
+  "scope": "Two independently sampled updates to already existing fictional adult outcomes. No story/choice/audio/state changes and no new deaths.",
+  "scenes": [
+    {
+      "scene": "E06.S03",
+      "candidates": [
+        "4c0c810d3d7bac0a7a26d1ada78b095889cec4da",
+        "87e7bf548e211c5636923df058615a86d78214e1"
+      ],
+      "native": "28 genuine High samples, 26 current after replacement of two earlier times, both roles across R2 and R3; independent matching review and 0 JS. Actual later opposite view shows face/hands/quiet reaction.",
+      "regressions": "6/6 scene/motion tests, 121 posed samples x4 role tracks; R1/safe unchanged; branch grants 3 outcomes x2 edit prefixes, 6 owner and 6 foreign denials; source frozen state retained."
+    },
+    {
+      "scene": "E09.S06",
+      "candidate": "76242a45127996b0cedca48059bc4aed24c923d6",
+      "native": "42/42 High across three legal W recipes x2 roles, 3/3 role audio cues decoded; independently reviewed all six contact sheets; original later pan not re-authored.",
+      "regressions": "491760 skinned vertex checks, 16 poses, 144 clean optics rays, maximum 7.234mm compression, near contact gap .055mm, 14 legal checkpoint histories, 494 authorized/494 cross-role rejected; 80 Ogg prefixes. S/L unchanged."
+    }
+  ]
+}
