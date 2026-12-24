@@ -1,0 +1,8 @@
+{
+  "scene": "E09.S05",
+  "worker": "M4",
+  "candidate": "11944544b92e90d61cfafd15db4ccb64fc2d21ee",
+  "scope": "Existing fictional adult loss branch only, restrained fictional sleeve/floor visual mark and readable cinematic angle; no new logic, real-person role or combat mechanic.",
+  "native": "8/8 native High sampled frames; both roles and two legal mirrored loss routes; 0 JS; independent U review",
+  "regressions": "6/6 Node and 8/8 Python, 10 restored checkpoints over legal L/W/S in both editions, 20 role projections, 40 authorized and 40 denied cross-role media downloads; W/S original hashes unchanged."
+}
