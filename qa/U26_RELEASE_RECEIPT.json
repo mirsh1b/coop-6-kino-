@@ -1,0 +1,11 @@
+{
+  "revision": "1d0794cff2dff329b8b1cfb09bf265e70daf0065",
+  "checkedBytes": 209109010,
+  "sha256": "c5c3ceaaaa7aab7fa946d008e3876b4ec28370e90b0aa7395acf395a131dfbb5",
+  "manifestEntries": 1851,
+  "elapsedSeconds": 45.45,
+  "archive": "Patrol52-Windows-x64.zip",
+  "scope": "Owner-approved sampled PLAYABLE release, hosted Windows x64 on engine source 86fdddd3592aa9a317e8b969cba8e0ddccf6b9dc; physical Radmin not tested. No all-branch, 1x, or all-dialogue listening claim.",
+  "memberVerification": "Full ZIP CRC, SHA256 for every listed game/runtime/notice member, manifest membership and unicode Windows layout. A second check compared the actual guest-still and attribution in the installed archive with bytes from the packaged Git commit.",
+  "roleVerdicts": "61/61 selected; native High on both role seats. Physical Radmin not checked and no full-speed every-route claim."
+}
