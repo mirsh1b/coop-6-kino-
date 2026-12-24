@@ -1,0 +1,1028 @@
+{
+  "distinctRouteNodes": 66,
+  "runs": [
+    {
+      "authorizedAudioPrefixesAndForeignDenials": 583,
+      "confirmedCleanNewCampaign": true,
+      "decisions": 40,
+      "endingCode": "B",
+      "extended": true,
+      "missingOrMalformedAudioPrefixes": 0,
+      "perspectives": 124,
+      "recipe": "b",
+      "resumeChecks": 12,
+      "sceneSeats": {
+        "E01.S01": [
+          "denis",
+          "vera"
+        ],
+        "E01.S02A": [
+          "denis",
+          "vera"
+        ],
+        "E01.S03": [
+          "denis",
+          "vera"
+        ],
+        "E01.S04": [
+          "denis",
+          "vera"
+        ],
+        "E01.S05": [
+          "denis",
+          "vera"
+        ],
+        "E01.S06": [
+          "denis",
+          "vera"
+        ],
+        "E02.S01": [
+          "denis",
+          "vera"
+        ],
+        "E02.S02": [
+          "denis",
+          "vera"
+        ],
+        "E02.S03": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04K": [
+          "denis",
+          "vera"
+        ],
+        "E02.S05": [
+          "denis",
+          "vera"
+        ],
+        "E03.S01": [
+          "denis",
+          "vera"
+        ],
+        "E03.S02": [
+          "denis",
+          "vera"
+        ],
+        "E03.S03": [
+          "denis",
+          "vera"
+        ],
+        "E03.S04": [
+          "denis",
+          "vera"
+        ],
+        "E03.S05": [
+          "denis",
+          "vera"
+        ],
+        "E04.S01": [
+          "denis",
+          "vera"
+        ],
+        "E04.S02": [
+          "denis",
+          "vera"
+        ],
+        "E04.S03": [
+          "denis",
+          "vera"
+        ],
+        "E04.S04": [
+          "denis",
+          "vera"
+        ],
+        "E04.S05": [
+          "denis",
+          "vera"
+        ],
+        "E05.S01": [
+          "denis",
+          "vera"
+        ],
+        "E05.S02": [
+          "denis",
+          "vera"
+        ],
+        "E05.S03": [
+          "denis",
+          "vera"
+        ],
+        "E05.S04": [
+          "denis",
+          "vera"
+        ],
+        "E05.S05": [
+          "denis",
+          "vera"
+        ],
+        "E05.S06": [
+          "denis",
+          "vera"
+        ],
+        "E05.S07": [
+          "denis",
+          "vera"
+        ],
+        "E05.S08": [
+          "denis",
+          "vera"
+        ],
+        "E05.S09": [
+          "denis",
+          "vera"
+        ],
+        "E05.S10": [
+          "denis",
+          "vera"
+        ],
+        "E06.S01": [
+          "denis",
+          "vera"
+        ],
+        "E06.S02": [
+          "denis",
+          "vera"
+        ],
+        "E06.S03": [
+          "denis",
+          "vera"
+        ],
+        "E06.S04": [
+          "denis",
+          "vera"
+        ],
+        "E06.S05": [
+          "denis",
+          "vera"
+        ],
+        "E07.S01": [
+          "denis",
+          "vera"
+        ],
+        "E07.S02": [
+          "denis",
+          "vera"
+        ],
+        "E07.S03": [
+          "denis",
+          "vera"
+        ],
+        "E07.S04": [
+          "denis",
+          "vera"
+        ],
+        "E07.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S01": [
+          "denis",
+          "vera"
+        ],
+        "E08.S02": [
+          "denis",
+          "vera"
+        ],
+        "E08.S03": [
+          "denis",
+          "vera"
+        ],
+        "E08.S04": [
+          "denis",
+          "vera"
+        ],
+        "E08.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S06": [
+          "denis",
+          "vera"
+        ],
+        "E09.S01": [
+          "denis",
+          "vera"
+        ],
+        "E09.S02D": [
+          "denis",
+          "vera"
+        ],
+        "E09.S03": [
+          "denis",
+          "vera"
+        ],
+        "E09.S04": [
+          "denis",
+          "vera"
+        ],
+        "E09.S05": [
+          "denis",
+          "vera"
+        ],
+        "E09.S06": [
+          "denis",
+          "vera"
+        ],
+        "E10.S01": [
+          "denis",
+          "vera"
+        ],
+        "E10.S02": [
+          "denis",
+          "vera"
+        ],
+        "E10.S03": [
+          "denis",
+          "vera"
+        ],
+        "E10.S04": [
+          "denis",
+          "vera"
+        ],
+        "E10.S05": [
+          "denis",
+          "vera"
+        ],
+        "E10.S06B": [
+          "denis",
+          "vera"
+        ],
+        "E10.S07": [
+          "denis",
+          "vera"
+        ],
+        "E10.S08": [
+          "denis",
+          "vera"
+        ]
+      },
+      "scenes": 62,
+      "terminalCreditSheets": 2,
+      "virtualCinemaMs": 2700000,
+      "wall": 35.94
+    },
+    {
+      "authorizedAudioPrefixesAndForeignDenials": 535,
+      "confirmedCleanNewCampaign": true,
+      "decisions": 40,
+      "endingCode": "D",
+      "extended": false,
+      "missingOrMalformedAudioPrefixes": 0,
+      "perspectives": 114,
+      "recipe": "d",
+      "resumeChecks": 13,
+      "sceneSeats": {
+        "E01.S01": [
+          "denis",
+          "vera"
+        ],
+        "E01.S02A": [
+          "denis",
+          "vera"
+        ],
+        "E01.S03": [
+          "denis",
+          "vera"
+        ],
+        "E01.S04": [
+          "denis",
+          "vera"
+        ],
+        "E01.S05": [
+          "denis",
+          "vera"
+        ],
+        "E01.S06": [
+          "denis",
+          "vera"
+        ],
+        "E02.S01": [
+          "denis",
+          "vera"
+        ],
+        "E02.S02": [
+          "denis",
+          "vera"
+        ],
+        "E02.S03": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04K": [
+          "denis",
+          "vera"
+        ],
+        "E02.S05": [
+          "denis",
+          "vera"
+        ],
+        "E03.S01": [
+          "denis",
+          "vera"
+        ],
+        "E03.S02": [
+          "denis",
+          "vera"
+        ],
+        "E03.S03": [
+          "denis",
+          "vera"
+        ],
+        "E03.S04": [
+          "denis",
+          "vera"
+        ],
+        "E03.S05": [
+          "denis",
+          "vera"
+        ],
+        "E04.S01": [
+          "denis",
+          "vera"
+        ],
+        "E04.S02": [
+          "denis",
+          "vera"
+        ],
+        "E04.S03": [
+          "denis",
+          "vera"
+        ],
+        "E04.S04": [
+          "denis",
+          "vera"
+        ],
+        "E04.S05": [
+          "denis",
+          "vera"
+        ],
+        "E05.S01": [
+          "denis",
+          "vera"
+        ],
+        "E05.S02": [
+          "denis",
+          "vera"
+        ],
+        "E05.S03": [
+          "denis",
+          "vera"
+        ],
+        "E05.S04": [
+          "denis",
+          "vera"
+        ],
+        "E05.S05": [
+          "denis",
+          "vera"
+        ],
+        "E06.S01": [
+          "denis",
+          "vera"
+        ],
+        "E06.S02": [
+          "denis",
+          "vera"
+        ],
+        "E06.S03": [
+          "denis",
+          "vera"
+        ],
+        "E06.S04": [
+          "denis",
+          "vera"
+        ],
+        "E06.S05": [
+          "denis",
+          "vera"
+        ],
+        "E07.S01": [
+          "denis",
+          "vera"
+        ],
+        "E07.S02": [
+          "denis",
+          "vera"
+        ],
+        "E07.S03": [
+          "denis",
+          "vera"
+        ],
+        "E07.S04": [
+          "denis",
+          "vera"
+        ],
+        "E07.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S01": [
+          "denis",
+          "vera"
+        ],
+        "E08.S02": [
+          "denis",
+          "vera"
+        ],
+        "E08.S03": [
+          "denis",
+          "vera"
+        ],
+        "E08.S04": [
+          "denis",
+          "vera"
+        ],
+        "E08.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S06": [
+          "denis",
+          "vera"
+        ],
+        "E09.S01": [
+          "denis",
+          "vera"
+        ],
+        "E09.S02V": [
+          "denis",
+          "vera"
+        ],
+        "E09.S03": [
+          "denis",
+          "vera"
+        ],
+        "E09.S04": [
+          "denis",
+          "vera"
+        ],
+        "E09.S05": [
+          "denis",
+          "vera"
+        ],
+        "E09.S06": [
+          "denis",
+          "vera"
+        ],
+        "E10.S01": [
+          "denis",
+          "vera"
+        ],
+        "E10.S02": [
+          "denis",
+          "vera"
+        ],
+        "E10.S03": [
+          "denis",
+          "vera"
+        ],
+        "E10.S04": [
+          "denis",
+          "vera"
+        ],
+        "E10.S05": [
+          "denis",
+          "vera"
+        ],
+        "E10.S06D": [
+          "denis",
+          "vera"
+        ],
+        "E10.S07": [
+          "denis",
+          "vera"
+        ],
+        "E10.S08": [
+          "denis",
+          "vera"
+        ]
+      },
+      "scenes": 57,
+      "terminalCreditSheets": 2,
+      "virtualCinemaMs": 2400000,
+      "wall": 31.04
+    },
+    {
+      "authorizedAudioPrefixesAndForeignDenials": 583,
+      "confirmedCleanNewCampaign": true,
+      "decisions": 40,
+      "endingCode": "A",
+      "extended": true,
+      "missingOrMalformedAudioPrefixes": 0,
+      "perspectives": 124,
+      "recipe": "a",
+      "resumeChecks": 12,
+      "sceneSeats": {
+        "E01.S01": [
+          "denis",
+          "vera"
+        ],
+        "E01.S02A": [
+          "denis",
+          "vera"
+        ],
+        "E01.S03": [
+          "denis",
+          "vera"
+        ],
+        "E01.S04": [
+          "denis",
+          "vera"
+        ],
+        "E01.S05": [
+          "denis",
+          "vera"
+        ],
+        "E01.S06": [
+          "denis",
+          "vera"
+        ],
+        "E02.S01": [
+          "denis",
+          "vera"
+        ],
+        "E02.S02": [
+          "denis",
+          "vera"
+        ],
+        "E02.S03": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04K": [
+          "denis",
+          "vera"
+        ],
+        "E02.S05": [
+          "denis",
+          "vera"
+        ],
+        "E03.S01": [
+          "denis",
+          "vera"
+        ],
+        "E03.S02": [
+          "denis",
+          "vera"
+        ],
+        "E03.S03": [
+          "denis",
+          "vera"
+        ],
+        "E03.S04": [
+          "denis",
+          "vera"
+        ],
+        "E03.S05": [
+          "denis",
+          "vera"
+        ],
+        "E04.S01": [
+          "denis",
+          "vera"
+        ],
+        "E04.S02": [
+          "denis",
+          "vera"
+        ],
+        "E04.S03": [
+          "denis",
+          "vera"
+        ],
+        "E04.S04": [
+          "denis",
+          "vera"
+        ],
+        "E04.S05": [
+          "denis",
+          "vera"
+        ],
+        "E05.S01": [
+          "denis",
+          "vera"
+        ],
+        "E05.S02": [
+          "denis",
+          "vera"
+        ],
+        "E05.S03": [
+          "denis",
+          "vera"
+        ],
+        "E05.S04": [
+          "denis",
+          "vera"
+        ],
+        "E05.S05": [
+          "denis",
+          "vera"
+        ],
+        "E05.S06": [
+          "denis",
+          "vera"
+        ],
+        "E05.S07": [
+          "denis",
+          "vera"
+        ],
+        "E05.S08": [
+          "denis",
+          "vera"
+        ],
+        "E05.S09": [
+          "denis",
+          "vera"
+        ],
+        "E05.S10": [
+          "denis",
+          "vera"
+        ],
+        "E06.S01": [
+          "denis",
+          "vera"
+        ],
+        "E06.S02": [
+          "denis",
+          "vera"
+        ],
+        "E06.S03": [
+          "denis",
+          "vera"
+        ],
+        "E06.S04": [
+          "denis",
+          "vera"
+        ],
+        "E06.S05": [
+          "denis",
+          "vera"
+        ],
+        "E07.S01": [
+          "denis",
+          "vera"
+        ],
+        "E07.S02": [
+          "denis",
+          "vera"
+        ],
+        "E07.S03": [
+          "denis",
+          "vera"
+        ],
+        "E07.S04": [
+          "denis",
+          "vera"
+        ],
+        "E07.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S01": [
+          "denis",
+          "vera"
+        ],
+        "E08.S02": [
+          "denis",
+          "vera"
+        ],
+        "E08.S03": [
+          "denis",
+          "vera"
+        ],
+        "E08.S04": [
+          "denis",
+          "vera"
+        ],
+        "E08.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S06": [
+          "denis",
+          "vera"
+        ],
+        "E09.S01": [
+          "denis",
+          "vera"
+        ],
+        "E09.S02D": [
+          "denis",
+          "vera"
+        ],
+        "E09.S03": [
+          "denis",
+          "vera"
+        ],
+        "E09.S04": [
+          "denis",
+          "vera"
+        ],
+        "E09.S05": [
+          "denis",
+          "vera"
+        ],
+        "E09.S06": [
+          "denis",
+          "vera"
+        ],
+        "E10.S01": [
+          "denis",
+          "vera"
+        ],
+        "E10.S02": [
+          "denis",
+          "vera"
+        ],
+        "E10.S03": [
+          "denis",
+          "vera"
+        ],
+        "E10.S04": [
+          "denis",
+          "vera"
+        ],
+        "E10.S05": [
+          "denis",
+          "vera"
+        ],
+        "E10.S06A": [
+          "denis",
+          "vera"
+        ],
+        "E10.S07": [
+          "denis",
+          "vera"
+        ],
+        "E10.S08": [
+          "denis",
+          "vera"
+        ]
+      },
+      "scenes": 62,
+      "terminalCreditSheets": 2,
+      "virtualCinemaMs": 2700000,
+      "wall": 50.39
+    },
+    {
+      "authorizedAudioPrefixesAndForeignDenials": 537,
+      "confirmedCleanNewCampaign": true,
+      "decisions": 40,
+      "endingCode": "C",
+      "extended": false,
+      "missingOrMalformedAudioPrefixes": 0,
+      "perspectives": 114,
+      "recipe": "c",
+      "resumeChecks": 12,
+      "sceneSeats": {
+        "E01.S01": [
+          "denis",
+          "vera"
+        ],
+        "E01.S02A": [
+          "denis",
+          "vera"
+        ],
+        "E01.S03": [
+          "denis",
+          "vera"
+        ],
+        "E01.S04": [
+          "denis",
+          "vera"
+        ],
+        "E01.S05": [
+          "denis",
+          "vera"
+        ],
+        "E01.S06": [
+          "denis",
+          "vera"
+        ],
+        "E02.S01": [
+          "denis",
+          "vera"
+        ],
+        "E02.S02": [
+          "denis",
+          "vera"
+        ],
+        "E02.S03": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04": [
+          "denis",
+          "vera"
+        ],
+        "E02.S04K": [
+          "denis",
+          "vera"
+        ],
+        "E02.S05": [
+          "denis",
+          "vera"
+        ],
+        "E03.S01": [
+          "denis",
+          "vera"
+        ],
+        "E03.S02": [
+          "denis",
+          "vera"
+        ],
+        "E03.S03": [
+          "denis",
+          "vera"
+        ],
+        "E03.S04": [
+          "denis",
+          "vera"
+        ],
+        "E03.S05": [
+          "denis",
+          "vera"
+        ],
+        "E04.S01": [
+          "denis",
+          "vera"
+        ],
+        "E04.S02": [
+          "denis",
+          "vera"
+        ],
+        "E04.S03": [
+          "denis",
+          "vera"
+        ],
+        "E04.S04": [
+          "denis",
+          "vera"
+        ],
+        "E04.S05": [
+          "denis",
+          "vera"
+        ],
+        "E05.S01": [
+          "denis",
+          "vera"
+        ],
+        "E05.S02": [
+          "denis",
+          "vera"
+        ],
+        "E05.S03": [
+          "denis",
+          "vera"
+        ],
+        "E05.S04": [
+          "denis",
+          "vera"
+        ],
+        "E05.S05": [
+          "denis",
+          "vera"
+        ],
+        "E06.S01": [
+          "denis",
+          "vera"
+        ],
+        "E06.S02": [
+          "denis",
+          "vera"
+        ],
+        "E06.S03": [
+          "denis",
+          "vera"
+        ],
+        "E06.S04": [
+          "denis",
+          "vera"
+        ],
+        "E06.S05": [
+          "denis",
+          "vera"
+        ],
+        "E07.S01": [
+          "denis",
+          "vera"
+        ],
+        "E07.S02": [
+          "denis",
+          "vera"
+        ],
+        "E07.S03": [
+          "denis",
+          "vera"
+        ],
+        "E07.S04": [
+          "denis",
+          "vera"
+        ],
+        "E07.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S01": [
+          "denis",
+          "vera"
+        ],
+        "E08.S02": [
+          "denis",
+          "vera"
+        ],
+        "E08.S03": [
+          "denis",
+          "vera"
+        ],
+        "E08.S04": [
+          "denis",
+          "vera"
+        ],
+        "E08.S05": [
+          "denis",
+          "vera"
+        ],
+        "E08.S06": [
+          "denis",
+          "vera"
+        ],
+        "E09.S01": [
+          "denis",
+          "vera"
+        ],
+        "E09.S02D": [
+          "denis",
+          "vera"
+        ],
+        "E09.S03": [
+          "denis",
+          "vera"
+        ],
+        "E09.S04": [
+          "denis",
+          "vera"
+        ],
+        "E09.S05": [
+          "denis",
+          "vera"
+        ],
+        "E09.S06": [
+          "denis",
+          "vera"
+        ],
+        "E10.S01": [
+          "denis",
+          "vera"
+        ],
+        "E10.S02": [
+          "denis",
+          "vera"
+        ],
+        "E10.S03": [
+          "denis",
+          "vera"
+        ],
+        "E10.S04": [
+          "denis",
+          "vera"
+        ],
+        "E10.S05": [
+          "denis",
+          "vera"
+        ],
+        "E10.S06C": [
+          "denis",
+          "vera"
+        ],
+        "E10.S07": [
+          "denis",
+          "vera"
+        ],
+        "E10.S08": [
+          "denis",
+          "vera"
+        ]
+      },
+      "scenes": 57,
+      "terminalCreditSheets": 2,
+      "virtualCinemaMs": 2400000,
+      "wall": 44.94
+    }
+  ],
+  "sceneCount": 61,
+  "scope": "Actual independent HTTP credentials and on-disk reopen, accelerated clocks and simulated display receipts; not a film screening. Standard and extended sampled.",
+  "source": "735d03bf4f4f683e5ed1377560832740dcbdf996"
+}
