@@ -1,0 +1,43 @@
+{
+  "revision": "5c3a7fe41aea8efde5d290d4ef19aeacfa3621f6",
+  "archive": "Patrol52-Windows-x64-Cinematic-Update.zip",
+  "checkedBytes": 209575955,
+  "sha256": "f29b5876d3b7172e89fb19c4ae56282074bba27faebc08aea0b7d7847d3e0086",
+  "manifestEntries": 1852,
+  "includingBuildMetadata": 1853,
+  "gameFiles": 1808,
+  "sounds": 705,
+  "portaits": 34,
+  "previousArchives": [
+    {
+      "source": "1d0794cff2dff329b8b1cfb09bf265e70daf0065",
+      "sha256": "c5c3ceaaaa7aab7fa946d008e3876b4ec28370e90b0aa7395acf395a131dfbb5"
+    },
+    {
+      "source": "9ee4f40667e2d90ac2cfe7858daa92fb07b8c755",
+      "sha256": "b0d60e4d9db618b58d6da485d32ad61ab2ac9cea900877d51d190065da07bb9f"
+    }
+  ],
+  "verification": {
+    "crc": "pass",
+    "allMemberSha256": "pass",
+    "changedGameMembers": 36,
+    "changedSourceBytes": "match",
+    "newGameMembers": 2,
+    "windowsInstalledLayout": "pass",
+    "unchangedLaunchAndRuntime": true,
+    "installedPackageHTTP": {
+      "platform": "local Linux, not a new Windows VPN test",
+      "bothLegalRoutes": "pass",
+      "scenesPerRoute": 62,
+      "decisionsPerRoute": 40,
+      "roleProjectionsPerRoute": 124,
+      "audioPrefixAndForeignDenialChecks": 1164,
+      "missingProjectedLines": 0,
+      "missingMalformedAudio": 0,
+      "correctRoleReassignment": 1,
+      "dataFingerprint": "43ce3bf70039ee4e862cc47910622ececc8384763228ff3b5804d440b05842d2"
+    }
+  },
+  "scope": "61/61 previously owner-approved practical sampled scenes retained; five existing fictional response/care/adverse variations and one ordinary montage seam independently reviewed. 180 actual new High images, 18 additional ordinary join frames and 24 post-integration overlapping-take native frames; not a full speed all branches or human listening claim. Existing 0–5 fictional losses, no additional death or gunfight. Physical Radmin not checked. Two prior Library archives remain preserved."
+}
