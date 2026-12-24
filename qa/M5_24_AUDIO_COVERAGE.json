@@ -1,0 +1,394 @@
+{
+  "schema": 1,
+  "inspectedBase": "2e2f56f779f1d5861d4833433971ffe33637ccfc",
+  "audioInputsUnchangedInArtPatches": [
+    "fc1c21c74fe6",
+    "04731435b15f"
+  ],
+  "sourceInventory": {
+    "schema": 1,
+    "scope": "All authored line IDs in chapter data and production sheets, including optional and archive variants. File coverage, not runtime reachability or perceptual validation.",
+    "sourceDataSHA256": "f053b01f7fff773e41ef009c11b0b082aebc00a8df1ffe697e1af741f26f5e16",
+    "chapters": 10,
+    "productionSheets": 11,
+    "lineIds": 689,
+    "uniqueSpeechOggDecoded": 653,
+    "reusedIds": 36,
+    "definedPerformers": 37,
+    "uniqueAssignedVoices": 37,
+    "hashTextSpeakerChannelMismatchCount": 0,
+    "decodeFailureCount": 0,
+    "silentFileCount": 0,
+    "allDurationsWithinMs": 1.1,
+    "minimumFileRms": 0.063012,
+    "decoder": "libsndfile",
+    "castingPerceptualStatus": {
+      "not_reviewed": 37
+    },
+    "artisticListeningPerformedByAudit": false,
+    "twoClientVisualOrAudioAcceptance": false
+  },
+  "effects": {
+    "mode": "fx",
+    "assets": 52,
+    "sampleMs": 566917,
+    "bytes": 3660017,
+    "maxTruePeak": 0.953,
+    "peakId": "FX.01",
+    "fail": [],
+    "warnings": [],
+    "missing": [],
+    "earReviewed": false
+  },
+  "routeProjection": {
+    "build": "2e2f56f779f1d5861d4833433971ffe33637ccfc",
+    "files": 101,
+    "canonicalScenes": 61,
+    "variantNodes": 70,
+    "uniqueRoleCueTimelines": 974,
+    "lineIds": 677,
+    "sceneLineIds": 660,
+    "relayLineIds": 17,
+    "fxIds": 44,
+    "counts": {
+      "projections": 24038,
+      "effectsDeliveries": 16914,
+      "lineDeliveries": 113194,
+      "relayDeliveries": 1616,
+      "routeEditions": 202
+    },
+    "minimumSpokenGapMs": 80,
+    "sourceIdsNotDelivered": [
+      "E10.L115",
+      "E10.L117",
+      "E10.L118",
+      "E10.L120",
+      "E10.L121",
+      "E10.L123",
+      "E10.L127",
+      "E10.L128",
+      "E10.L130",
+      "E10.L131",
+      "E10.L133",
+      "E10.L134"
+    ],
+    "issues": [],
+    "scope": "Deterministic legal recipes, both cuts, real Campaign projections vs independent story filters; silent transport projection, not real-time hearing or all possible histories."
+  },
+  "masterEnvelopeAndModelGeometry": {
+    "decoder": "libsndfile",
+    "authoredLineIds": 689,
+    "uniqueSourceFiles": 653,
+    "comparedFrames": 110331,
+    "envelopeHz": 25,
+    "minimumCorrelation": 0.999629,
+    "maximumMeanByteError": 2.92617,
+    "testedOffsetsMs": [
+      -80,
+      -40,
+      0,
+      40,
+      80
+    ],
+    "nonzeroBestOffsets": 0,
+    "modelsWithJawAndLips": 26,
+    "fewestMovedVertices": {
+      "jawOpen": 1205,
+      "lipRound": 807
+    },
+    "smallestPeakDisplacementMm": {
+      "jawOpen": 38.859,
+      "lipRound": 16.3417
+    },
+    "castModels": 26,
+    "errors": [],
+    "scope": "Original source amplitude vs authored jaw envelope and bundled model morph targets; not visible phonemes, realtime synchronization or subjective listening."
+  },
+  "castDiscrimination": {
+    "actors": 37,
+    "heldOutTakes": 111,
+    "top1Matches": 111,
+    "worstMargin": 0.0713,
+    "modelSha256": "7bb2f06e9df17cdf1ef14ee8a15ab08ed28e8d0ef5054ee135741560df2ec068",
+    "humanListening": false,
+    "ambiguousCases": 0,
+    "scope": "A synthetic-cast, fixed-phrase acoustic discriminability check. Not a blind listening test or a universal identity claim."
+  },
+  "originalDialogueRecognition": {
+    "method": "Local Vosk small RU 0.22, open vocabulary, original asset PCM; no reference grammar or cloud upload. Word mismatches are ASR disagreement, not automatically a game defect. Not an artistic ear review.",
+    "firstModelArchiveSha256": "961d5ff98a17f4aa6de69864d0aa71fa5bac682301d2b5d17a3f24c5c99a46d4",
+    "uniqueFiles": {
+      "count": 653,
+      "referenceWords": 8533,
+      "edits": 861,
+      "exact": 246,
+      "noRecognizedWords": 0
+    },
+    "declaredIdsIncludingSharedAudio": {
+      "count": 689,
+      "referenceWords": 8948,
+      "edits": 902,
+      "exact": 264,
+      "noRecognizedWords": 0
+    },
+    "episodes": {
+      "E01": {
+        "count": 54,
+        "referenceWords": 542,
+        "edits": 55,
+        "exact": 23,
+        "noRecognizedWords": 0
+      },
+      "E02": {
+        "count": 49,
+        "referenceWords": 643,
+        "edits": 77,
+        "exact": 18,
+        "noRecognizedWords": 0
+      },
+      "E03": {
+        "count": 49,
+        "referenceWords": 666,
+        "edits": 60,
+        "exact": 18,
+        "noRecognizedWords": 0
+      },
+      "E04": {
+        "count": 43,
+        "referenceWords": 593,
+        "edits": 47,
+        "exact": 20,
+        "noRecognizedWords": 0
+      },
+      "E05": {
+        "count": 77,
+        "referenceWords": 1163,
+        "edits": 136,
+        "exact": 17,
+        "noRecognizedWords": 0
+      },
+      "E06": {
+        "count": 56,
+        "referenceWords": 805,
+        "edits": 75,
+        "exact": 23,
+        "noRecognizedWords": 0
+      },
+      "E07": {
+        "count": 44,
+        "referenceWords": 682,
+        "edits": 65,
+        "exact": 14,
+        "noRecognizedWords": 0
+      },
+      "E08": {
+        "count": 45,
+        "referenceWords": 627,
+        "edits": 59,
+        "exact": 16,
+        "noRecognizedWords": 0
+      },
+      "E09": {
+        "count": 91,
+        "referenceWords": 1244,
+        "edits": 119,
+        "exact": 38,
+        "noRecognizedWords": 0
+      },
+      "E10": {
+        "count": 181,
+        "referenceWords": 1983,
+        "edits": 209,
+        "exact": 77,
+        "noRecognizedWords": 0
+      }
+    },
+    "secondEngine": {
+      "model": "Systran/faster-whisper-base",
+      "revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+      "checkedFiles": 21,
+      "words": 215,
+      "wholeRecordingEdits": 35,
+      "minOfWholeOrAuthoredSegmentEdits": 32,
+      "exactWholeOrSegmented": 8,
+      "selection": "Adversarial sampling: high first-engine disagreement plus four actual E01.S06 recordings. Not a random rate for the game.",
+      "details": {
+        "E01.L020": {
+          "referenceWords": 9,
+          "edits": 2
+        },
+        "E01.L043": {
+          "referenceWords": 8,
+          "edits": 0
+        },
+        "E01.L048": {
+          "referenceWords": 7,
+          "edits": 0
+        },
+        "E01.L050": {
+          "referenceWords": 10,
+          "edits": 0
+        },
+        "E01.L052": {
+          "referenceWords": 14,
+          "edits": 1
+        },
+        "E01.L054": {
+          "referenceWords": 8,
+          "edits": 0
+        },
+        "E02.L030": {
+          "referenceWords": 11,
+          "edits": 1
+        },
+        "E02.L042": {
+          "referenceWords": 18,
+          "edits": 0
+        },
+        "E03.L031": {
+          "referenceWords": 10,
+          "edits": 2
+        },
+        "E03.L043": {
+          "referenceWords": 11,
+          "edits": 4
+        },
+        "E05.L056": {
+          "referenceWords": 12,
+          "edits": 1
+        },
+        "E05.L059": {
+          "referenceWords": 15,
+          "edits": 8
+        },
+        "E06.L053": {
+          "referenceWords": 12,
+          "edits": 1
+        },
+        "E07.L041": {
+          "referenceWords": 11,
+          "edits": 2
+        },
+        "E08.L009": {
+          "referenceWords": 14,
+          "edits": 2
+        },
+        "E08.L028": {
+          "referenceWords": 8,
+          "edits": 3
+        },
+        "E08.L031": {
+          "referenceWords": 7,
+          "edits": 0
+        },
+        "E10.L008": {
+          "referenceWords": 13,
+          "edits": 4
+        },
+        "E10.L084": {
+          "referenceWords": 11,
+          "edits": 1
+        },
+        "E10.L177": {
+          "referenceWords": 3,
+          "edits": 0
+        },
+        "E10.L178": {
+          "referenceWords": 3,
+          "edits": 0
+        }
+      },
+      "action": "E05.L059 remains a priority for an ear review; E05.L056 second engine misses just one ending. Do not swap or re-synthesize a voice on the strength of ASR spelling/inflection alone."
+    }
+  },
+  "captionTimingOnSource": {
+    "catalogMasterFilesProcessed": 653,
+    "scope": "Word midpoint assigned by an unconstrained recognizer to source audio compared to authored subtitle intervals; only exact text alignments with recognizer confidence >=0.80 enter timing counts. This does not measure rendered caption timing or pronounceability.",
+    "counts": {
+      "recordingsWithTimedSegments": 598,
+      "captionSegments": 1505,
+      "expectedWords": 8156,
+      "asrWords": 8155,
+      "exactAlignedWords": 7393,
+      "highConfidenceAlignedWords": 6839,
+      "captionSegmentsWithMatchedWord": 1492,
+      "noSegment": 55,
+      "midpointOutsideSegment": 1,
+      "outsideByOver120ms": 1
+    },
+    "p99OutsideSegmentMs": 0.0,
+    "review": [
+      {
+        "id": "E09.L146",
+        "outlierCount": 1,
+        "maxMs": 181
+      }
+    ]
+  },
+  "pairedRuntime": {
+    "build": "2e2f56f779f1d5861d4833433971ffe33637ccfc",
+    "scene": "E01.S06",
+    "recipe": "a",
+    "actualHigh": true,
+    "independentSeats": true,
+    "durationMs": 34000,
+    "finalPresentedMs": {
+      "denis": 34000,
+      "vera": 34000
+    },
+    "successorRevision": 8,
+    "leftSceneOnBoth": true,
+    "wallSeconds": 71.81,
+    "phaseWallSeconds": {
+      "playing": 37.91,
+      "hold": 33.9
+    },
+    "runtimeErrors": [],
+    "roleMixes": {
+      "denis": {
+        "fingerprintSha256": "bf8bfb0e7443d08aaa5d9e9f1f1738ba30aa74f1110e092d3e2d6513f529d552",
+        "expectedSequencesDetected": 4,
+        "alternateSequencesDetected": 0,
+        "expectedCueCount": 4,
+        "alternativeCount": 3,
+        "samplesAboveFullScale": [
+          0,
+          0
+        ],
+        "maxTruePeak": [
+          0.77014,
+          0.77014
+        ],
+        "lastLineObservedMaxInterwordGapSec": 20.04
+      },
+      "vera": {
+        "fingerprintSha256": "94f8a24a3b6edcf794e932a5498e8a05091115915986217a3906dfcc5afb226a",
+        "expectedSequencesDetected": 4,
+        "alternateSequencesDetected": 0,
+        "expectedCueCount": 4,
+        "alternativeCount": 3,
+        "samplesAboveFullScale": [
+          0,
+          0
+        ],
+        "maxTruePeak": [
+          0.78445,
+          0.78445
+        ],
+        "lastLineObservedMaxInterwordGapSec": 10.44
+      }
+    },
+    "bothRecorderStopMarkers": false,
+    "scope": "Real runtime and extracted waveforms, not a reconstruction. Long host holds interrupt the last line. Vera recorder lacks a final stop marker. Corroborates portions of every expected source in both mixes, not uninterrupted speech, every word, judgement by ear, or all scenes."
+  },
+  "releaseGates": {
+    "perceptualListening": false,
+    "allRenderedLipSync": false,
+    "physicalWindowsRadmin": false,
+    "releaseApproval": false
+  },
+  "targetedClientAudioTests": {
+    "passed": 28,
+    "failures": 0
+  }
+}

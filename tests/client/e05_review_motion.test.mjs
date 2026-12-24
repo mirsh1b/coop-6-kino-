@@ -22,6 +22,14 @@ for(const id of [7,8,9,10])test('E05 east wing actual stage '+id,async()=>{
   }
   for(const [i,[who,p]]of pos.entries())for(const [wh,q]of pos.slice(i+1)){const d=p.distanceTo(q);if(d<min){min=d;worst=[t,who,wh];}}
   applyProps(w,c,t,T,B);frameCamera(camera,c,t,T,B);scene.updateMatrixWorld(true);camera.updateMatrixWorld();
+  // Keep the personal monitor insert intact; once its owner leaves, the
+  // monitor, both walking characters and the room must not collapse into one back.
+  if(id===9&&[7.1,7.8,8.5,9.4,10.6,12.4].includes(t)){
+   for(const role of ['denis','vera']){
+    const actor=w.actors[role],point=wp(actor.bones.head),ndc=point.clone().project(camera);
+    assert.ok(camera.position.distanceTo(point)>1.45&&Math.abs(ndc.x)<.85&&Math.abs(ndc.y)<.80&&ndc.z>0&&ndc.z<1,role+' departure not readable at '+t);
+   }
+  }
   for(const [,name,x,y,z]of here){const o=scenery.getObjectByName(name),pt=o.localToWorld(B(x,y,z)),v=pt.clone().project(camera),dir=pt.clone().sub(camera.position),ray=new T.Raycaster(camera.position.clone(),dir.clone().normalize(),0,dir.length()-.007),obs=[];scene.traverseVisible(ch=>{if(ch.isMesh&&!parent(ch,o))obs.push(ch)});const hits=ray.intersectObjects(obs,false).filter(h=>!(h.object.material?.transparent&&h.object.material.opacity<.65));const fail=(!o.visible?'hidden':Math.abs(v.x)>.93||Math.abs(v.y)>.93||v.z<=0||v.z>=1?'frame '+[v.x,v.y].map(x=>x.toFixed(2)).join(','):hits[0]?.object?.name);if(fail)bad.push([t,name,fail]);else pres++;}
  }
  if(process.env.M3_E05_DUMP==='1')console.log({id,peak,count,min,worst,pres,bad});assert.ok(min>.42,'shared root overlap '+[min,...worst]);assert.ok(peak<.018,'rail palm '+peak);if(id<=8)assert.ok(count>170);assert.deepEqual(bad,[]);assert.equal(pres,marks[id].length);

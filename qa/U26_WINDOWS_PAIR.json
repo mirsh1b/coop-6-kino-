@@ -1,0 +1,24 @@
+{
+  "recordedSource": "86fdddd3592aa9a317e8b969cba8e0ddccf6b9dc",
+  "workflowRun": 51596611702,
+  "job": 159474806846,
+  "runner": "windows-2025 x64",
+  "result": "success",
+  "independentCleanExtractions": 2,
+  "actualEdgeProcessesPerRun": 2,
+  "runs": [
+    {
+      "outcome": "E01.S02A",
+      "acknowledgedVisibleInputs": 2,
+      "runtimeErrors": 0
+    },
+    {
+      "outcome": "E01.S02D",
+      "acknowledgedVisibleInputs": 2,
+      "runtimeErrors": 0
+    }
+  ],
+  "reconnect": "same role and branch after real offline/reload",
+  "acceleratedSeatedOutcomes": 4,
+  "scope": "Checked on hosted Windows Server, not two physical gaming PCs or a Radmin VPN. Internal archive only; not a user-facing final."
+}

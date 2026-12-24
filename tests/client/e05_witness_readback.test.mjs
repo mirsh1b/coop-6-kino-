@@ -9,6 +9,12 @@ const marks={
  1:[[3.48,'witness_drawer',.129,-.128,.104],[6.28,'witness_original',.038,.017,.005],[8.46,'witness_original',.025,.024,.004],[10.60,'witness_original',-.018,.023,.004],[12.68,'witness_original',.020,-.022,.0038]],
  2:[[4.05,'witness_drawer',-.13,-.128,.101],[6.28,'witness_original',.032,.023,.004],[7.94,'witness_wet',.048,.020,.0015],[9.78,'witness_lamp',0,0,.005],[11.52,'witness_radio',-.010,0,.081],[12.91,'witness_lamp',0,0,.005]]
 };
+// A single visible centre point is not enough: the writer's head used to hide
+// half the page and the moving tip while the original point test still passed.
+for(const t of [10.12,10.85,11.72]){
+ for(const [x,y] of [[-.065,.031],[.065,.031],[0,-.029]])marks[1].push([t,'witness_original',x,y,.005]);
+ marks[1].push([t,'witness_pen',.001,0,.002]);
+}
 for(const [id,role]of [[1,'denis'],[2,'vera']])test('E05 witness role '+role+' true rigs and correct optically legible physical evidence',async()=>{
  const v=m['E05.S03.P0'+id],p=v.performances.R1.clip,raw=JSON.parse(read(p)),c=readClip(raw,curve),scene=new T.Scene(),scenery=(await assets(v.model)).clone(true),camera=new T.PerspectiveCamera(42,16/9,.025,100);
  scenery.traverse(o=>{if(o.userData?.stageGrantOnly===true)o.visible=false});scene.add(scenery);attachDressing(scenery,await assets(v.dressing.model));const w={scenery,actors:{},n:{}};

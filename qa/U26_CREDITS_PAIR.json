@@ -1,0 +1,197 @@
+{
+  "scope": "Only the retail 28 s credit sequence from an authorised disposable two-seat checkpoint on Linux Mesa High. No campaign or Windows test; no subjective audio acceptance. No private credit text stored.",
+  "build": "86fdddd3592aa9a317e8b969cba8e0ddccf6b9dc",
+  "nativeConfirmed": true,
+  "graphics": {
+    "denis": {
+      "stageBackend": "software",
+      "stageBuffer": "640x360",
+      "stageFrameCount": "60",
+      "stageCalls": "46",
+      "stageTriangles": "50530"
+    },
+    "vera": {
+      "stageBackend": "software",
+      "stageBuffer": "640x360",
+      "stageFrameCount": "70",
+      "stageCalls": "55",
+      "stageTriangles": "51950"
+    }
+  },
+  "errors": [],
+  "end": {
+    "wallSeconds": 38.2,
+    "phaseWallSeconds": {
+      "playing": 29.16,
+      "hold": 9.04
+    },
+    "endedOnBoth": true,
+    "chapters": [
+      "E10"
+    ],
+    "cutIds": [
+      "E10.S08"
+    ],
+    "declaredFilmSeconds": 28.0,
+    "decisions": {},
+    "route": [],
+    "unseenRequestedKeys": [],
+    "artisticApproval": false,
+    "choiceSource": "scripted normal inputs, no added discussion time"
+  },
+  "cards": {
+    "denis": {
+      "personal": {
+        "rows": 5,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 1,
+        "frames": 20,
+        "meter": {
+          "samples": 41,
+          "peak": 0,
+          "state": "running"
+        },
+        "privacyCroppedPNGsha256": "e48c9da8f34bf691c63884b73b525ee629f64a6ec2a83daa463aad48330352b3"
+      },
+      "team": {
+        "rows": 2,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 20,
+        "frames": 30,
+        "meter": {
+          "samples": 60,
+          "peak": 0,
+          "state": "running"
+        }
+      },
+      "merit": {
+        "rows": 2,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 30,
+        "frames": 50,
+        "meter": {
+          "samples": 80,
+          "peak": 0,
+          "state": "running"
+        },
+        "privacyCroppedPNGsha256": "bfe105bba65e63524bffdae6a88744406ac2ea319f1296b0eae042ad6ac6f77e"
+      },
+      "after": {
+        "rows": 0,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 50,
+        "frames": 60,
+        "meter": {
+          "samples": 103,
+          "peak": 0,
+          "state": "running"
+        },
+        "privacyCroppedPNGsha256": "8695524a6ab030a25cd0502aca4686ab541a3aec87b4fc63fdb1ae0241a0da28"
+      }
+    },
+    "vera": {
+      "personal": {
+        "rows": 5,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 1,
+        "frames": 20,
+        "meter": {
+          "samples": 40,
+          "peak": 0,
+          "state": "running"
+        },
+        "privacyCroppedPNGsha256": "5035bfb9c5b3c0450165b10ce33bf18fe21768f4ad0bd437b2d11adcd6d69889"
+      },
+      "team": {
+        "rows": 2,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 30,
+        "frames": 40,
+        "meter": {
+          "samples": 62,
+          "peak": 0,
+          "state": "running"
+        }
+      },
+      "merit": {
+        "rows": 2,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 40,
+        "frames": 60,
+        "meter": {
+          "samples": 86,
+          "peak": 0,
+          "state": "running"
+        },
+        "privacyCroppedPNGsha256": "51b2aa2f0cd8144cf4a747baa8f28c661f563a908933b9db50abb440339203cf"
+      },
+      "after": {
+        "rows": 0,
+        "cues": 0,
+        "high": "high",
+        "width": 640,
+        "height": 360,
+        "plateFitsViewport": true,
+        "firstRenderedFrame": 60,
+        "frames": 70,
+        "meter": {
+          "samples": 109,
+          "peak": 0,
+          "state": "running"
+        },
+        "privacyCroppedPNGsha256": "a14b35d9026135ffed2fb1deebfa1beeaab74fbda5f3ae4fd03343c17f56986b"
+      }
+    }
+  },
+  "state": {
+    "denis": {
+      "sceneRev": 59,
+      "phase": "finished",
+      "paused": false,
+      "pauseReasons": [],
+      "elapsedMs": 0
+    },
+    "vera": {
+      "sceneRev": 59,
+      "phase": "finished",
+      "paused": false,
+      "pauseReasons": [],
+      "elapsedMs": 0
+    }
+  },
+  "latestFrame": {
+    "denis": 28000,
+    "vera": 28000
+  },
+  "allFourEach": true,
+  "lastBoth28": true,
+  "meterAllSilent": true
+}
