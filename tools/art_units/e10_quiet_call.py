@@ -188,6 +188,15 @@ def score(a,prior=None):
       if k[0]>1.45:break
       f=weight([[0,0],[.45,0],[1.45,1],[D,1]],k[0]);k[1:]=[round(u+(v-u)*f,6) for u,v in zip(q,k[1:])]
  return p
+def clear_chair_turn(comp,t):
+ # The old near-eye origin crossed Denis's own brow while he straightened.
+ # Track the practical from his right side; do not move the subject, axis of
+ # attention, shot boundary or the following cap/telephone hand animation.
+ if 13.25<t<21.5:
+  f=weight([(13.25,0),(15.1,1),(18.9,1),(21.5,0)],t)
+  for i,d in enumerate((.39,.10,.10)):comp[i]+=d*f
+ return comp
+
 def lens(a,p,s,prior):
  c=(prior or {}).get('camera')
  targets={
@@ -203,6 +212,7 @@ def lens(a,p,s,prior):
    # Keep the optical centre outside the nearby witness at the joined draw.
    lateral=weight([(0,1),(2.2,1),(4.2,0)],t)
    comp[0]+=.32*lateral;comp[1]+=.22*lateral;comp[2]+=.08*lateral
+  if s=='d':clear_chair_turn(comp,t)
   if c:
    f=weight([(0,0),(.25,0),(1.75,.65),(3.6,1),(D,1)],t);comp=[u+(v-u)*f for u,v in zip(c[-1][1:],comp)]
   out.append([t,*comp])

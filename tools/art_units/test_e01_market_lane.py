@@ -2,15 +2,23 @@
 import json,struct,sys,unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from e01_market_lane import ROOT,ASSET,SHOTS,make
+from e01_market_lane import ROOT,ASSET,SHOTS,ARRIVAL,make
 sys.path.insert(0,str(ROOT));from server.campaign import Campaign
 
 class MarketLane(unittest.TestCase):
  def test_no_extra_role_lens_cue_or_scene_attachment(self):
   source=json.loads((ROOT/'art/catalog.json').read_bytes())['shots']
   used={name for name,row in source.items() if row.get('dressing',{}).get('model')==ASSET}
-  self.assertEqual(used,set(SHOTS));self.assertTrue(all(source[name]['model']=='assets/visual/set03.glb' for name in used))
-  c=Campaign.from_disk(ROOT);s=c.scenes['E01.S06'];self.assertEqual({q['id'] for q in s['shots']},used);self.assertEqual(s['durationMs'],34000)
+  self.assertEqual(used,set((*SHOTS,*ARRIVAL)));self.assertTrue(all(source[name]['model']=='assets/visual/set03.glb' for name in SHOTS));self.assertTrue(all(source[name]['model']=='assets/visual/set02.glb' for name in ARRIVAL))
+  c=Campaign.from_disk(ROOT);s=c.scenes['E01.S06'];self.assertEqual({q['id'] for q in s['shots']},set(SHOTS));self.assertEqual(s['durationMs'],34000)
+  arriving={key for key,scene in c.scenes.items() if {q['id'] for q in scene['shots']}.intersection(ARRIVAL)}
+  self.assertEqual(arriving,{'E01.S02A','E01.S02B','E01.S02C','E01.S02D','E07.S01'})
+  # The later lesson replays exactly three seconds of the same view. Archival
+  # footage must match its original set; no ordinary classroom shot gets it.
+  past=[q for q in c.scenes['E07.S01']['shots'] if q['id'] in ARRIVAL]
+  self.assertEqual(len(past),8);self.assertEqual({(q['frame'],q['atMs'],q['durationMs']) for q in past},{('archive',10600,3000)})
+  for key in arriving-{'E07.S01'}:
+   shots={q['id'] for q in c.scenes[key]['shots']};self.assertEqual(shots.intersection(used),set(ARRIVAL));self.assertTrue(shots-used)
  def test_rebuild_shell_depth_actor_exclusion_and_opaque_horizon(self):
   with TemporaryDirectory() as d:
    path=Path(d)/'scene.glb';make().emit(path);b=path.read_bytes()

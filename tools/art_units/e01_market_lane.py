@@ -1,4 +1,4 @@
-"""Local west return behind E01.S06; original metre-scale scenery, embedded materials.
+"""Local west return behind the market in E01.S02 and E01.S06; original metre-scale scenery, embedded materials.
 
 The playable work island, people, cameras, clocks and existing square are unchanged.
 There is a real aisle past the stalls, instead of closing the sky with a large plane.
@@ -10,6 +10,8 @@ from e02_city_context import texture
 
 ASSET='assets/visual/e01_public_market_lane.glb'
 SHOTS=tuple(f'E01.S06.P{i:02}' for i in range(1,13))
+# All four lawful scene-02 arrivals reference the same two public exterior shots.
+ARRIVAL=('E01.S01.P06','E01.S01.P07')
 
 def make():
     m=Model();m.maps.update({k:texture(seed,k) for k,seed in [('brick',710),('render',711),('road',712),('roof',713)]})
@@ -93,9 +95,9 @@ def make():
 
 def mount(root):
     path=root/'art/catalog.json';raw=path.read_bytes();data=json.loads(raw)
-    for sid in SHOTS:
-        row=data['shots'][sid]
-        if row.get('model')!='assets/visual/set03.glb' or row.get('dressing') not in (None,{'model':ASSET}):raise ValueError('different location or another dressing')
+    for sid in (*SHOTS,*ARRIVAL):
+        row=data['shots'][sid];expected='assets/visual/set02.glb' if sid in ARRIVAL else 'assets/visual/set03.glb'
+        if row.get('model')!=expected or row.get('dressing') not in (None,{'model':ASSET}):raise ValueError('different location or another dressing')
         row['dressing']={'model':ASSET}
     path.write_bytes(json.dumps(data,ensure_ascii=False,separators=(',',':')).encode()+(b'\n' if raw.endswith(b'\n') else b''))
 
