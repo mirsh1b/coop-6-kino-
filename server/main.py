@@ -147,6 +147,11 @@ class Handler(BaseHTTPRequestHandler):
         root = self.server.root
         if url_path in ("/", "/index.html"):
             return root / "client" / "index.html"
+        # Standalone public bonus cinema. This is not a campaign node, seat
+        # projection, or private media grant; the ordinary client allowlist
+        # still governs every subresource.
+        if url_path == "/bonus/":
+            return root / "client" / "bonus" / "index.html"
         if url_path in ("/assets/visual/stage.mjs", "/assets/visual/rain_shop.mjs", "/assets/visual/motion.mjs", "/assets/visual/look.mjs", "/assets/visual/portrait_atlas.mjs", "/assets/visual/skin_frusta.mjs", "/assets/visual/pose_palette.mjs", "/assets/visual/e02_public_facade.mjs", "/assets/visual/e01_passage.mjs", "/assets/visual/reading_box_surface.mjs", "/assets/visual/station_copy_annex.mjs"):
             return root / "assets" / "visual" / url_path.rsplit("/", 1)[-1]
         if url_path in ("/assets/visual/court_paper_grip.mjs", "/assets/visual/stage_space.mjs", "/assets/visual/stage_lighting.mjs", "/assets/visual/stage_paths.mjs", "/assets/visual/stage_props.mjs", "/assets/visual/stage_ticket.mjs", "/assets/visual/stage_retirement.mjs"):
@@ -178,6 +183,11 @@ class Handler(BaseHTTPRequestHandler):
         start, end, partial = sel
         count = end - start + 1
         extra = {"Accept-Ranges":"bytes"}
+        if path.resolve() == self.server.root / "client" / "bonus" / "index.html":
+            # The self-contained procedural page has no API, sockets, audio,
+            # external models, form submission, or campaign resource request.
+            # A second CSP intersects the normal host CSP; it cannot relax it.
+            extra["Content-Security-Policy"] = "connect-src 'none'; media-src 'none'; form-action 'none'"
         if partial:
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
         ext = path.suffix.lower()
@@ -198,6 +208,10 @@ class Handler(BaseHTTPRequestHandler):
         if u.scheme or u.netloc:
             raise Reject(400, "bad_target", "Некорректный адрес.")
         p = unquote(u.path)
+        if p == "/bonus":
+            # Canonical directory URL so relative in-page modules work. No
+            # cookie, save, presence, or campaign call on either static URL.
+            return self._out(308, "text/plain; charset=utf-8", 0, {"Location":"/bonus/"}, False)
         if p == "/api/lobby":
             local = self._local_peer()
             data = self.server.game.lobby(self.server.links if local else [])

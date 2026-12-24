@@ -1,0 +1,326 @@
+{
+  "base": "5cb38eb5bd946269fab52aabcfa6c9377c5549a9",
+  "scope": "standalone optional 12s cutaway /bonus/; no campaign content or audio added",
+  "catalogFilesChecked": 52,
+  "sameDigest": 52,
+  "decoded": 52,
+  "compatibleGunshotRecording": 0,
+  "deliberateSilence": true,
+  "audioPolicy": "No new speech, sound effects or music; no borrowing or mislabeling unrelated impacts; existing campaign audio is untouched.",
+  "sourceReference": "audio/SOURCES.md documents the authored original foley inventory; only existing files were inspected.",
+  "subjectiveListening": false,
+  "catalog": [
+    {
+      "id": "FX.01",
+      "description": "printer-feed",
+      "ms": 1850.0,
+      "sha256": "936e21608aab3b04242bb4b114059fc4f72a80fa893188de861bea28e90b2270"
+    },
+    {
+      "id": "FX.02",
+      "description": "station-night",
+      "ms": 6666.667,
+      "sha256": "b0595dab4b52362e605488819054d30c0ce5ba7938cbb68f098fdd1312cfb436"
+    },
+    {
+      "id": "FX.03",
+      "description": "cabin-idle",
+      "ms": 6566.667,
+      "sha256": "fffef0968f57ce6b8ab62358c066b589bc948d413ede149d0864eeae00eb623f"
+    },
+    {
+      "id": "FX.04",
+      "description": "rain-roof",
+      "ms": 8066.667,
+      "sha256": "3470a56160f7bd58ecd1dce3fbd34e5d0a42cc5602ce5855d0577d33559765c1"
+    },
+    {
+      "id": "FX.05",
+      "description": "radio-switch",
+      "ms": 190.0,
+      "sha256": "d4092f12dc365a77da4c4dc1913682010ae96747f090efa45416d8c8e08d66ec"
+    },
+    {
+      "id": "FX.06",
+      "description": "boot-concrete",
+      "ms": 510.0,
+      "sha256": "801e32301277210053ebf6a046a5af3daa2b644cafa96042d2c27a80815cd427"
+    },
+    {
+      "id": "FX.07",
+      "description": "closer-latch",
+      "ms": 1020.0,
+      "sha256": "825708fbf342c671301ee122b63fe7e777770ffc8c5c7a1143f42c7bd99f9be9"
+    },
+    {
+      "id": "FX.08",
+      "description": "distant-beacon",
+      "ms": 5006.667,
+      "sha256": "d929df78c7979913bb52b5b44befb2b96192e6ff908e7d8899481e9cbeee39d4"
+    },
+    {
+      "id": "FX.09",
+      "description": "jacket-radio",
+      "ms": 760.0,
+      "sha256": "0278602860f4e74b3b400895183862674b77cc4fcba525b469f6aedf09dc72da"
+    },
+    {
+      "id": "FX.10",
+      "description": "continuous-cavity-room",
+      "ms": 135000.0,
+      "sha256": "5daf0c69c3f9faba8cb32e747d6683024d6a5b70ccc655c484b391ddeb3ee8ca"
+    },
+    {
+      "id": "FX.11",
+      "description": "continuous-cavity-near-a",
+      "ms": 135000.0,
+      "sha256": "978656ab5b5c76dfaeebbf567823fdd9ab725e09cff54233bcfd3fc524589e43"
+    },
+    {
+      "id": "FX.12",
+      "description": "continuous-cavity-near-b",
+      "ms": 135000.0,
+      "sha256": "be85b6bc0a4a10d73b70b484512623974181231b1c24eb007d626f7ed6271c64"
+    },
+    {
+      "id": "FX.13",
+      "description": "empty-wheel-wet-paving",
+      "ms": 2800.0,
+      "sha256": "1558f9aa07bfad82f7607d599909c2663f988c0408150a2d3c4238c605e0cf9a"
+    },
+    {
+      "id": "FX.14",
+      "description": "loose-certificates-in-breeze",
+      "ms": 1620.0,
+      "sha256": "050f02978229013cb9ea5cb94a991f41124cb09e1ade3a9dbce669845ed0629f"
+    },
+    {
+      "id": "FX.15",
+      "description": "little-door-bell-g4",
+      "ms": 1950.0,
+      "sha256": "4e254e06b1f2a42214aaa4a4a14362c47e1bd18bd68335a8b128037faa6658a7"
+    },
+    {
+      "id": "FX.16",
+      "description": "archive-single-sheet-roller",
+      "ms": 2700.0,
+      "sha256": "9877bf22cce2c9d9e675ddea5de23dfde180d1fea4e35ae7d229b413b64fa4c1"
+    },
+    {
+      "id": "FX.17",
+      "description": "scanner-stop-relay",
+      "ms": 900.0,
+      "sha256": "08d337bfad47f7ca1f8d72bb96407a80bf095bc4a54eca4c60b430137f918d95"
+    },
+    {
+      "id": "FX.18",
+      "description": "handset-connection",
+      "ms": 760.0,
+      "sha256": "5135992a651916673bb4981067c3cb5937c2e6cf525371b0ccac195e2f8169bf"
+    },
+    {
+      "id": "FX.19",
+      "description": "quiet-clinic-corridor",
+      "ms": 16006.667,
+      "sha256": "7147e0351d68f3ca550e85e31fadba9f7bab5cab50171bff6a969ed29d2d3100"
+    },
+    {
+      "id": "FX.20",
+      "description": "wet-canopy-and-paving",
+      "ms": 17386.667,
+      "sha256": "b6570f2aca3ee796bd29bee6b38b251a57bc74f81efe23bf0e254d73325a96b6"
+    },
+    {
+      "id": "FX.21",
+      "description": "passenger-launch-leaves-berth",
+      "ms": 6000.0,
+      "sha256": "85ce5024fb60925522d67df5b4b06414c38f303a070a08634b196e8b519efe19"
+    },
+    {
+      "id": "FX.22",
+      "description": "distant-civil-airliner-behind-glass",
+      "ms": 6800.0,
+      "sha256": "3e93f045a2e35c8d84c80474b0bc0d3c46e1e7040d17f056c317b6bf1d87dc4c"
+    },
+    {
+      "id": "FX.23",
+      "description": "public-reading-room-air-and-distant-street",
+      "ms": 16986.667,
+      "sha256": "eeadb831f6c38c107f575adadd12a3f4a536e37c7bfe619037c6c5fe7eb7be1e"
+    },
+    {
+      "id": "FX.24",
+      "description": "soft-cardboard-base-set-down",
+      "ms": 1060.0,
+      "sha256": "35d007b69ce60bb95db85216744ce89c3abcfe66a71da223c02da1a4695fb9d1"
+    },
+    {
+      "id": "FX.25",
+      "description": "knitted-pair-folded-into-cloth",
+      "ms": 1300.0,
+      "sha256": "ded664188f67e2337c2a9fe3fa128dc6d46bd1d68a92aec818b4a473486efee6"
+    },
+    {
+      "id": "FX.26",
+      "description": "small-metal-roll-on-card-caught-in-hand",
+      "ms": 1310.0,
+      "sha256": "6fb6ba692dbfea7028dfb7578ecae23bc6b7796a7bfd32187b658c0fef840bd7"
+    },
+    {
+      "id": "FX.27",
+      "description": "court-folded-tubes-and-webbing-handoff",
+      "ms": 1500.0,
+      "sha256": "08f78f7051f07401c6090e23118a9017575a11d68ba96568639f127728601785"
+    },
+    {
+      "id": "FX.28",
+      "description": "court-padded-bundle-ground-contact",
+      "ms": 690.0,
+      "sha256": "c126c695accb5d78ef65db5169b3e779edde316e63a929a293303ba357b23eb2"
+    },
+    {
+      "id": "FX.29",
+      "description": "open-sided-court-air-and-leaves",
+      "ms": 15506.667,
+      "sha256": "44530975180709604d8cfb11a784eacb5ffac5f8711ad753075320def1656246"
+    },
+    {
+      "id": "FX.30",
+      "description": "court-muted-metal-latch-at-stop",
+      "ms": 440.0,
+      "sha256": "e05b2c6385a8c68893748ea145869603bb15e1cb4e45573c723cd014854c75c2"
+    },
+    {
+      "id": "FX.31",
+      "description": "court-wooden-wedge-on-asphalt",
+      "ms": 580.0,
+      "sha256": "fa7ad320e93b7901f476bbe980ca9547bb1920c0b5fc496f18e609f840a36b07"
+    },
+    {
+      "id": "FX.32",
+      "description": "filled-ceramic-cup-on-thin-brass-pad",
+      "ms": 480.0,
+      "sha256": "c11508b0eb8cf7a2ba4c6fe658ac88450c489081e2f507b4d226b67f06975ebd"
+    },
+    {
+      "id": "FX.33",
+      "description": "steel-spacer-slides-to-transport-box-wall",
+      "ms": 720.0,
+      "sha256": "df6da8b106572e4eff428acf734f53cbea028c3718e7912980fae2032ae9b264"
+    },
+    {
+      "id": "FX.34",
+      "description": "small-hard-case-roll-then-rubber-shoe-stop",
+      "ms": 3020.0,
+      "sha256": "e8ad5f39b090c9307dcfe6f8fb468696bf643d105c9958091b6fd2b558f22767"
+    },
+    {
+      "id": "FX.35",
+      "description": "wooden-feet-weight-onto-dry-tile-with-fabric",
+      "ms": 470.0,
+      "sha256": "5bedef9f1dfa659206e48e655fc5cebe41e48afb0ffb0d2e7b055304416f4bfc"
+    },
+    {
+      "id": "FX.36",
+      "description": "transparent-sleeve-short-soft-zipper",
+      "ms": 790.0,
+      "sha256": "56fa8a0c8cae4949228a14d7e1f023e3ca4321f8fe17ca769993ab334c8a85e7"
+    },
+    {
+      "id": "FX.37",
+      "description": "corrugated-handhold-release-from-wood",
+      "ms": 470.0,
+      "sha256": "2f847f97177411a2d9a09ff90118d3db44c6efe5f8dbba9aa4d4f0d3690cb4cd"
+    },
+    {
+      "id": "FX.38",
+      "description": "one-sheet-flex-away-from-clipboard",
+      "ms": 450.0,
+      "sha256": "138d99a7a8a7665621352df35987cfb2e58061ea172fa800eb399e182e4740f2"
+    },
+    {
+      "id": "FX.39",
+      "description": "shared-wire-basket-rubber-handhold-load",
+      "ms": 360.0,
+      "sha256": "28997c7997acc5e4ba3bc1ddff261848967c744a21f67d4f376a3e2fe4658ee0"
+    },
+    {
+      "id": "FX.40",
+      "description": "two-quiet-graphite-lines-on-folded-map",
+      "ms": 1720.0,
+      "sha256": "8b518476ed513adc2c7a2247d77cb2890b8739eb5c268b8269d8062b2168115a"
+    },
+    {
+      "id": "FX.41",
+      "description": "crumpled-edge-smoothed-flat-in-one-pass",
+      "ms": 910.0,
+      "sha256": "9f395d9c563b1b7ff8e9cb3d07d2a0494735adca6e8b824acacdf5b096fc5b3d"
+    },
+    {
+      "id": "FX.42",
+      "description": "single-water-drop-caught-by-taut-cloth",
+      "ms": 280.0,
+      "sha256": "cdc7635cbfdb42edad13ecf49cee2e002e984c78ea03be26c61b250a190352f3"
+    },
+    {
+      "id": "FX.43",
+      "description": "two-paper-cup-bases-rest-on-painted-roof",
+      "ms": 3540.0,
+      "sha256": "ce704fdb822bc53514466b463d6646d3aefe90e3a06f97532fa7daeca1b1fe45"
+    },
+    {
+      "id": "FX.44",
+      "description": "wet-umbrella-opens-soft-crown",
+      "ms": 720.0,
+      "sha256": "2638d930d34714322f2409354eef92845f60cf4c4a124f7708080324108a926a"
+    },
+    {
+      "id": "FX.46",
+      "description": "small-power-key-crosses-detent",
+      "ms": 176.0,
+      "sha256": "cd4f76164eab02c39f96fc260f0e07c71be24b31c51b07360d81f3ee1bf13bfd"
+    },
+    {
+      "id": "FX.49",
+      "description": "single-wet-caster-crosses-shallow-paving-joint",
+      "ms": 280.0,
+      "sha256": "4c8418075a63b6c51d505ccfc6d5bcba2cce8783e4719e020b5ec74d310427b9"
+    },
+    {
+      "id": "FX.51",
+      "description": "gutter-runoff-onto-broad-galvanized-cart-then-distant",
+      "ms": 9150.0,
+      "sha256": "73c6bf09dc771c28d91501a14083d3ac8d1db9cf7658cf4a283ae7d8e4af89f5"
+    },
+    {
+      "id": "FX.52",
+      "description": "distant-zinc-cart-runoff-under-press-canopy",
+      "ms": 10000.0,
+      "sha256": "9afe6e91973aaefa4be5a30e0eee81a9b04c42ea6e9191d0d4ded5da9816c0f3"
+    },
+    {
+      "id": "FX.53",
+      "description": "light-notice-frame-settles-on-wet-paper",
+      "ms": 720.0,
+      "sha256": "2899dcb5f628dea61d9870eb38a0b1374df6b90b61f917dd4ee35f3a6b3b5b93"
+    },
+    {
+      "id": "FX.54",
+      "description": "padded-service-gate-at-open-stop",
+      "ms": 285.0,
+      "sha256": "1db5a51b186735fbd42f94aa2633178c15e02a7c92d560301dd16b0d6493f94d"
+    },
+    {
+      "id": "FX.55",
+      "description": "private-handoff-transmit-key-depression",
+      "ms": 52.0,
+      "sha256": "fc7ee14830982958dbf5aa3eae84d500257b10b8a4f0e821f6a0a738f8d60144"
+    },
+    {
+      "id": "FX.56",
+      "description": "wet-sign-flat-contact-and-short-edge-return",
+      "ms": 388.0,
+      "sha256": "a573395076f53a93a99bef57b892ca4056c160afe59c1f94383ac4058794dc20"
+    }
+  ]
+}
