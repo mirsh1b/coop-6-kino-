@@ -197,6 +197,14 @@ def clear_chair_turn(comp,t):
   for i,d in enumerate((.39,.10,.10)):comp[i]+=d*f
  return comp
 
+def clear_desk_lean(comp,t):
+ # As Vera leans over the desk, follow in front of her right temple rather
+ # than leaving the lens inside her face. The subject/phone/guest keep their
+ # authored marks and the smooth rise starts only after the cap is lifted.
+ f=weight([(18.0,0),(21.2,1),(D,1)],t)
+ for i,d in enumerate((.17,.29,.12)):comp[i]+=d*f
+ return comp
+
 def lens(a,p,s,prior):
  c=(prior or {}).get('camera')
  targets={
@@ -213,6 +221,7 @@ def lens(a,p,s,prior):
    lateral=weight([(0,1),(2.2,1),(4.2,0)],t)
    comp[0]+=.32*lateral;comp[1]+=.22*lateral;comp[2]+=.08*lateral
   if s=='d':clear_chair_turn(comp,t)
+  if s=='v':clear_desk_lean(comp,t)
   if c:
    f=weight([(0,0),(.25,0),(1.75,.65),(3.6,1),(D,1)],t);comp=[u+(v-u)*f for u,v in zip(c[-1][1:],comp)]
   out.append([t,*comp])
