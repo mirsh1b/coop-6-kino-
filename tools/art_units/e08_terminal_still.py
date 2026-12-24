@@ -109,7 +109,9 @@ def produce(root=ROOT,activate=False,nstat='safe'):
  for c in 'MKRV':
   b=read(c,basis);name=V+f'clips/e08_t01_{c.lower()}_3{CODE[nstat]}l.json';q={**b,'actors':aa,'props':pp,'camera':camera(b,c,aa)}
   if c=='M':q['cameraRoll']=[[90,0],[99.75,0],[100.55,5],[101.14,18],[101.76,43],[102.18,66],[102.64,84],[103.10,86],[HOLD,83.5],[135,83.5]]
-  write(root/name,q)
+  from e08_loss_response import apply as living_response
+  from e08_loss_witness_hand import apply as hand_response
+  write(root/name,hand_response(living_response(q,c,nstat)))
   if activate:rows['E08.T01.'+c]['performances'][key]={'clip':name}
  if activate:write(f,cat)
  path=root/(V+f'clips/e08_t01_m_3{CODE[nstat]}l.json')

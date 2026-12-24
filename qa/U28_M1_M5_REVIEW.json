@@ -1,0 +1,20 @@
+{
+  "scope": "Two independently sampled updates to already existing fictional adult consequences within the continuous E08 take. No new story choices, deaths, actual weapon mechanism or sound. Same 45/90s transition poses and locked role camera identities.",
+  "scenes": [
+    {
+      "scene": "E08.S04",
+      "candidates": [
+        "cef2e675194396615e0f98ab3191eaacf91a9508",
+        "9ab4c68808210175c65e907129c658b39bc852ce"
+      ],
+      "native": "72/72 genuine High samples across 12 mounted variants, 3 lawful prior outcome states x4 cameras. U independently reviewed all 12 sheets. Consequence visibility and one short free-hand reaction improved; fallen camera remains fallen.",
+      "regressions": "3x31 gesture poses, 3 terminal and 3 other viewpoint checks; 18 restored-checkpoint histories x2 role projections, 36 actual archive grants plus cross-role rejection, sourceOffset 109s; current death-state live cue exclusion, safe/wound assets unchanged."
+    },
+    {
+      "scene": "E08.S03",
+      "candidate": "5e05c8b612982b9d4f44d834bbe97bf5bb55535c",
+      "native": "32 final High loss images across the four cameras, 32 sampled safe/wound images unaffected. U personally viewed all paired contact sheets. Roles see own scenes; fall reaction opened without changing casualty pose or frozen timeline.",
+      "regressions": "724+724 poses, 72 clean near-lens rays, unchanged freeze state; 3 new and 5 prior tests, 8/8 authorized and foreign rejected media; appended 7 role-gated neutral dust nodes visible only in existing Nloss. Same-time actual High visibility comparison shows dust's temporary contribution then exact disappearance."
+    }
+  ]
+}
