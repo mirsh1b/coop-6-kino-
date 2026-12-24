@@ -34,6 +34,16 @@ test('original panel crossings, wheel release & lifted load obey two distinct fl
 });
 test('no private report mesh, downloaded ink or texture in the partner camera',()=>{for(const [i,s] of shots.entries()){const g=glb(s.dressing.model),ns=g.nodes.map(x=>x.name);assert.equal(ns.includes('marina_log'),!i);assert.equal(ns.includes('marina_ink'),!i);assert.equal((g.images||[]).some(x=>x.name==='actual_mark_sheet'),!i);assert.equal(clips[i].props.has('marina_pen'),!i);}assert.deepEqual(raw[0].actors,raw[1].actors);});
 test('posed actors do not mask the recorded mark or the box at its actual lift',async()=>{for(const i of [0,1]){const b=await bench(i);for(const t of i?[10.5,11.3]:[13.95,14.4]){b.pose(t);const n=i?'return_box':'marina_log',obj=b.base.getObjectByName(n),pt=obj.localToWorld(B(...(i?[-.194,.01,.015]:[.025,-.013,.028])));b.ray([pt.x,-pt.z,pt.y],n);}}});
+test("Vera's carrying and receipt beats remain readable after the lift",async()=>{
+ const b=await bench(1),defects=[];
+ for(const [object,times,local] of [
+  ['return_box',[13.2,13.92,14.65,15.55],[0,0,.116]],
+  ['signed_receipt',[16.2,17.1,17.65],[.020,0,.024]]
+ ]){
+  for(const t of times){b.pose(t);const p=b.base.getObjectByName(object).localToWorld(B(...local));try{b.ray([p.x,-p.z,p.y],object);}catch(err){defects.push(t+'s: '+err.message);}}
+ }
+ assert.deepEqual(defects,[]);
+});
 test('the near faces remain intact while both crews hold real stand-off grips',async()=>{
  const b=await bench(0),v=new T.Vector3(),I=new T.Matrix4(),workers=[
   ['adulta','r','west_panel',.49],['gleb','l','west_panel',-.49],

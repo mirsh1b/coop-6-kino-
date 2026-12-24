@@ -48,7 +48,9 @@ test('all 24 real moving frusta keep a backing and added masonry cannot eclipse 
  const proof={};const sun=B(-5.8,-4.02,5.04).normalize();
  const coords=Array.from({length:77},(_,i)=>[.985*(2*(i%11)/10-1),.985*(2*Math.floor(i/11)/6-1)]);
  for(const [id,s] of later){
-  const c=readClip(JSON.parse(read(s.clip)),curve),n=Math.ceil(c.duration/.25);
+  // The reverse now moves from one side of the working group to the other.
+  // Keep the 4 Hz coverage for all 23 other lenses and also check the reverse midpoints.
+  const c=readClip(JSON.parse(read(s.clip)),curve),n=Math.ceil(c.duration/(id===reverse?.125:.25));
   for(const t of [...Array.from({length:n+1},(_,i)=>c.duration*i/n),...(id===reverse?[2.252,8.981,18.75]:[])]){
    frameCamera(cam,c,t,T,B);cam.updateMatrixWorld(true);r.near=cam.near;r.far=cam.far;
    let misses=0;
