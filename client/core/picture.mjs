@@ -78,7 +78,7 @@ export class Picture {
   // not charge one complete round trip per shot. Never parallelize prepare():
   // unlike preload it can install a new lens on the physical canvas.
   const current=()=>{if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');};
-  current();const stage=this.stage,parallel=hasStage&&typeof stage.preload==='function';
+  current();const stage=this.stage,parallel=hasStage&&typeof stage.preload==='function';stage?.setProjectionSignal?.(signal);
   if(parallel){const tickets=[...desc.values()];let next=0,failed=false;
    const worker=async()=>{while(!failed&&next<tickets.length){current();const ticket=tickets[next++];
     try{await stage.preload(ticket);}catch(e){failed=true;throw e;}}};

@@ -28,6 +28,7 @@ def run():
     with patch.object(fixture, 'STAGE', STAGE), fixture.host() as (url, game), sync_playwright() as pw:
         kwargs = {'args': ['--disable-gpu', '--disable-dev-shm-usage', '--disable-background-timer-throttling', '--disable-backgrounding-occluded-windows']}
         if os.getenv('P52_BROWSER'): kwargs['executable_path'] = os.environ['P52_BROWSER']
+        for shot in game.c.scenes[game.c.start]['shots']: shot['frame']='bodycam'
         browser = pw.chromium.launch(**kwargs)
         try:
             pages = []
@@ -40,7 +41,7 @@ def run():
             for player in pages: wait_visible(player, "parseInt(document.querySelector('#stage').dataset.qaTime)>380")
             q.close()
             wait_visible(p, ACTIVE)
-            p.wait_for_timeout(250)
+            p.wait_for_timeout(650)
             def record():
                 return (game.s['phase'], game.s['elapsedMs'], game.s['display']['confirmed'].copy(), len(game.s['world']['history']),
                         p.locator('#stage').get_attribute('data-qa-time'), p.locator('#stage').evaluate('(c)=>c.toDataURL()'))
@@ -51,8 +52,12 @@ def run():
             before=record(); a=screen();p.wait_for_timeout(1100);b=screen()
             h = ImageChops.difference(a,b).convert('L').histogram()
             assert sum(h[6:])>60, f'No visible motion inside projected picture ({sum(h[6:])} changed pixels)'
-            assert before==record(), 'Peer ambient changed the source image, verified receipt, scene clock or vote history'
+            after=record()
+            assert before==after, f'Peer hold changed: {before[:5]} -> {after[:5]}; source unchanged={before[5]==after[5]}'
             assert before[0]=='playing' and before[2]['denis']>0
+            # The structural stage logs whole milliseconds; the real pose is fractional.
+            allowed={max(0,(int(before[4])+offset)//1000) for offset in (-1,0)}
+            assert p.locator('#timecode').inner_text() in {f'{s//60:02d}:{s%60:02d}' for s in allowed}, 'Timecode did not identify displayed image'
             p.emulate_media(reduced_motion='reduce');wait_visible(p, '!('+ACTIVE+')')
             print(f'PASS: {sum(h[6:])} changed scene pixels, unchanged source pose and confirmed cursor {before[2]}, frozen film, reduced motion honored.')
         finally: browser.close()

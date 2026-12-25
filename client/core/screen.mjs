@@ -253,8 +253,10 @@ export class Screen{
   // card on its own still-visible picture. Never draw the next page early.
   const suppressInsert=!playing&&!waiting&&(!this.hasPicture||this.offline||s.self.needsLoad||!!this.localError);
   const heldInsert=suppressInsert&&this.hasPicture&&!this.localError?{cursor:this.renderAck,rev:s.sceneRev,scope:s.sceneTag}:null;
-  this.inserts.draw(shot,suppressInsert,heldInsert);const cams=this.picture.cameras(tscene);setHidden($('camera'),!cams.length);
+  // Describe the physical held lens, not the host's possibly later clock.
+  const pictureTime=ambient?(this.picture.peerAmbient?.anchor?.time??this.renderAck.ms):tscene;
+  this.inserts.draw(shot,suppressInsert,heldInsert);const cams=this.picture.cameras(pictureTime);setHidden($('camera'),!cams.length);
   if(cams.length)setText($('camera'),(cams.find(c=>c.id===shot?.cameraId)?.label||'Камера')+' ›');
-  const body=(shot?.frame==='bodycam'||s.scene.take||s.scene.takeId);setHidden($('view-stamp'),!body);if(body){setText($('call-sign'),shot?.callSign||'НАГРУДНАЯ КАМЕРА');setText($('timecode'),fmt((s.scene.take?.offsetMs??s.scene.takeOffsetMs??0)+tscene));}
+  const body=(shot?.frame==='bodycam'||s.scene.take||s.scene.takeId);setHidden($('view-stamp'),!body);if(body){setText($('call-sign'),shot?.callSign||'НАГРУДНАЯ КАМЕРА');setText($('timecode'),fmt((s.scene.take?.offsetMs??s.scene.takeOffsetMs??0)+pictureTime));}
  }
 }
