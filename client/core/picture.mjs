@@ -27,11 +27,16 @@ async function loaded(el,event,signal){
 export class Picture {
  constructor({canvas,still,film,onStageInterrupted,loader=()=>import('/assets/visual/stage.mjs')}){
   this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.onStageInterrupted=onStageInterrupted;this.contextError=null;this.stageProjected=false;this.stage=null;this.scene=null;this.pose=null;
-  this.inputPriority=new ChoiceInputPriority();this.choiceSurface=null;this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
+  this.rasterMode='native';this.inputPriority=new ChoiceInputPriority();this.choiceSurface=null;this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
   // A restored context does not restore the pixels of the old canvas or the
   // generated environment targets. Never use restore as proof of presentation.
   for(const name of ['webglcontextlost','webglcontextrestored'])this.canvas.addEventListener?.(name,()=>this.interruptContext());
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
+ }
+ // Selecting a mode does not erase the existing canvas. Reallocate only in
+ // the next real stage.draw, and do not retain its predecessor as that frame.
+ setRasterMode(value){const mode=value==='smooth'?'smooth':'native';if(mode===this.rasterMode)return;
+  this.rasterMode=mode;this.lastSubmitted=null;this.choiceSurface=null;this.presentation=null;this.stage?.setRasterMode?.(mode);
  }
  interruptContext(){
   this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;
@@ -53,7 +58,7 @@ export class Picture {
    if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');
    if(this.retiring)await this.retiring;valid();ticket.building=true;
    const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){await stage.dispose?.();valid();}
-   this.stage=stage;return stage;
+   stage.setRasterMode?.(this.rasterMode);this.stage=stage;return stage;
   }finally{if(this.opening===ticket)this.opening=null;}})();return ticket.ready;
  }
  async prepare(scene,pose,signal){
@@ -68,10 +73,21 @@ export class Picture {
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
   if(hasStage&&!this.stage)await this.openStage();
+  // The Stage caches shared worlds and source models, but each shot may have
+  // its own camera track. Overlap two authorized preloads so a slow LAN does
+  // not charge one complete round trip per shot. Never parallelize prepare():
+  // unlike preload it can install a new lens on the physical canvas.
+  const current=()=>{if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');};
+  current();const stage=this.stage,parallel=hasStage&&typeof stage.preload==='function';
+  if(parallel){const tickets=[...desc.values()];let next=0,failed=false;
+   const worker=async()=>{while(!failed&&next<tickets.length){current();const ticket=tickets[next++];
+    try{await stage.preload(ticket);}catch(e){failed=true;throw e;}}};
+   await Promise.all([worker(),worker()]);
+  }
   // Prepare only THIS projection. A private cast/clip never enters a global preload.
-  for(const s of scene.shots){if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
+  for(const s of scene.shots){current();
    if(s.kind==='stage'){
-    const d=desc.get(clipKey(s));if(typeof this.stage.preload==='function')await this.stage.preload(d);else await this.stage.prepare(d);
+    if(!parallel)await stage.prepare(desc.get(clipKey(s)));
    }else if(['image','still','portrait','video','clip'].includes(s.kind)){
     const url=localMedia(s.url);if(assets.has(url))continue;const video=['video','clip'].includes(s.kind);
     let x=this.media.get(url);if(!x){

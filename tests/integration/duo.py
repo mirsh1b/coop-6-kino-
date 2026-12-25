@@ -8,6 +8,7 @@ from urllib.parse import urlparse,parse_qs
 from playwright.async_api import async_playwright
 from native_liveness import sanitized_poll_health
 from duo_start import PairedStarts
+from playback_observer import WaitRuns
 from film_input import VoteReceipts,press_visible
 ROOT=Path(__file__).resolve().parents[2]
 SEATS=('denis','vera')
@@ -15,6 +16,11 @@ PERF="""(() => {const a=window.__qaf={running:false,d:[],stamps:[],time:0,last:0
 def summary(samples):
  if not samples:return {'samples':0}
  s=sorted(samples);return {'samples':len(s),'medianMs':round(statistics.median(s),2),'p95Ms':round(s[round(.95*(len(s)-1))],2),'over100ms':sum(d>100 for d in s),'maxMs':round(max(s),2)}
+def frame_segments(opening,tail):
+ # None: the opening never completed. An empty list means the phase ended but
+ # no RAF interval was observed. Neither outcome is evidence of smooth frames.
+ if opening is None:return summary(tail),{'opening':summary(tail)}
+ return summary(opening+tail),{'opening':summary(opening),'outcome':summary(tail)}
 def frame_receipt(url):
  # Keep no origin, IP, cookie, cached scene identifier, arbitrary query or text.
  parsed=urlparse(url)
@@ -30,7 +36,7 @@ def boundary_snapshot(d):
          'reasons':[s for s in d.get('pauseReasons',[]) if s in ('background','connection','drift','media','manual','loading','recovery')],
          'recovery':{k:v for k,v in (rec or {}).items() if k in ('sceneRev','fromMs','toMs','ready') and isinstance(v,(bool,float,int))} if isinstance(rec,dict) else None}
 def engine_report(raw):
- allowed={'stageBackend','stageBuffer','stageFrameCount','stageCalls','stageTriangles','stagePoseMaxMs','stageSubmitMaxMs','stageSampleCount'}
+ allowed={'stageBackend','stageQuality','stageBuffer','stageFrameCount','stageCalls','stageTriangles','stagePoseMaxMs','stageSubmitMaxMs','stageSampleCount'}
  return {'geometry':{k:str(v)[:48] for k,v in (raw.get('geometry') or {}).items() if k in allowed},
          'renderWindows':[{k:v for k,v in m.items() if k in ('rev','kind','width','height','backend','n','fps','p95','max','over100','windowMs') and isinstance(v,(str,float,int))} for m in raw.get('windows',[])][-300:]}
 
@@ -39,7 +45,9 @@ async def run(a):
  if u.scheme!='http' or u.hostname not in ('127.0.0.1','localhost','::1') or u.path or u.query or u.fragment:raise ValueError('Run against the isolated QA host only, never on a live session.')
  if a.output.exists() and any(a.output.iterdir()):raise ValueError('fresh empty output directory required')
  a.output.mkdir(parents=True,exist_ok=True)
- report={'build':a.build,'mode':a.mode,'resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
+ raster=getattr(a,'raster',None)
+ if raster and getattr(a,'checkpoint',None):raise ValueError('explicit raster is selected via a fresh lobby only')
+ report={'build':a.build,'mode':a.mode,'requestedRaster':raster or 'unchanged','resolution':[a.width,a.height],'os':platform.platform(),'actualRate':1,'capture':bool(a.capture),'route':list(a.indices),'observations':{},'soundJudgment':'not reviewed','visualJudgment':'not reviewed'}
  if a.capture:report['captureReferenceEpochMs']=round(time.time()*1000)
  review_tasks=[];review_closed=asyncio.Event()
  host_watch=None;reaction_lag={}
@@ -48,6 +56,7 @@ async def run(a):
   host_watch=HostHeartbeat(origin);host_watch.__enter__();reaction_lag={seat:ResponseLag() for seat in SEATS}
  contexts=[];browsers=[];pages=[];last={};errors=[];recordings={};tasks=set();firstSeen={};transitions={s:[] for s in SEATS};role_scene_cache={s:{} for s in SEATS};sent_ack={s:[] for s in SEATS};last_true_ack={s:[] for s in SEATS};incoming={s:[] for s in SEATS}
  starts=PairedStarts();votes=VoteReceipts();native_smoke=a.mode=='first';report['smokeStep']='join'
+ waits={s:WaitRuns() for s in SEATS} if native_smoke else {};opening_frames={}
  receipt_runs={};receipt_journals={};request_handlers=[]
  if a.capture:
   # Offline QA metadata only. Never retain the URL or any grant/token.
@@ -86,7 +95,9 @@ async def run(a):
      data=dict(data,scene=bag[key])
    prior=last.get(seat,{})
    if (data.get('rev',0),data.get('serverTimeMs',0))<(prior.get('rev',0),prior.get('serverTimeMs',0)):return
-   if native_smoke:starts.observe(seat,data)
+   if native_smoke:
+    starts.observe(seat,data)
+    if report['smokeStep'] not in ('connection-hold','reconnect'):waits[seat].observe(data)
    last[seat]=data;incoming[seat]=(incoming[seat]+[boundary_snapshot(data)])[-6:]
    entry=(data.get('phase'),bool(data.get('paused')),tuple(data.get('pauseReasons',())),data.get('sceneRev'))
    if not transitions[seat] or transitions[seat][-1]['key']!=entry:
@@ -144,6 +155,13 @@ async def run(a):
     p.on('pageerror',lambda e,s=seat:errors.append([s,type(e).__name__,hashlib.sha256(str(e).encode()).hexdigest()[:12]]))
     await p.goto(origin,wait_until='domcontentloaded')
     if not checkpoint:
+     if raster:
+      control=p.locator('#lobby-render-mode');await control.wait_for(state='attached',timeout=8000)
+      if not await control.is_visible():
+       details=p.locator('details').filter(has=control).locator('summary').first
+       if await details.is_visible():await details.click()
+      await control.wait_for(state='visible',timeout=8000)
+      if await control.select_option(raster)!=[raster]:raise RuntimeError('requested lobby raster unavailable')
      await p.locator('#nick').fill('QA '+seat);await p.locator('label.seat').filter(has=p.locator('input[value="'+seat+'"]')).click()
      await p.locator('#join').click()
    if getattr(a,'checkpoint',None):
@@ -170,13 +188,28 @@ async def run(a):
     initial=starts.common(SEATS,last)
    else:
     await wait_for(lambda:all(last[s]['phase']=='playing' and last[s].get('scene') and not last[s]['paused'] for s in SEATS),a.load_timeout,'two scenes did not load')
+   if raster:
+    expected='high' if raster=='native' else 'smooth'
+    for p,s in zip(pages,SEATS):
+     await p.locator(f'#stage[data-stage-quality="{expected}"][data-stage-frame-count]:not([data-stage-frame-count="0"])').wait_for(state='visible',timeout=10000)
+     size=await p.locator('#stage').evaluate('(e)=>[e.width,e.height]')
+     report.setdefault('verifiedRaster',{})[s]={'quality':expected,'buffer':size}
    start=time.monotonic();report['initialScene']=last[SEATS[0]]['scene']['id']
    if getattr(a,'film_driver',None):
     return await a.film_driver(a,pages,last,report,errors,start)
    for p in pages:await p.evaluate('window.__qaf.running=true')
    report['smokeStep']='first-choice'
    await wait_for(lambda:all(last[s]['phase']=='choice' and last[s].get('decision') for s in SEATS),a.scene_timeout,'no first real decision')
-   for p in pages:await p.evaluate('window.__qaf.running=false')
+   # Seal each page's opening measurements *before* an optional disconnect/reload.
+   # A new document has a new rAF probe and performance timeline.
+   async def seal_opening(p,seat):
+    raw=await p.evaluate("""() => {const a=window.__qaf;a.running=false;a.last=0;
+     return {samples:a.d.splice(0),geometry:{...document.querySelector('#stage')?.dataset},
+             windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)};}""")
+    opening_frames[seat]=raw['samples'];recordings[seat]=summary(raw['samples'])
+    report.setdefault('rafBySegment',{}).setdefault(seat,{})['opening']=recordings[seat]
+    report.setdefault('openingEngine',{})[seat]=engine_report(raw)
+   await asyncio.gather(*(seal_opening(p,s) for p,s in zip(pages,SEATS)))
    key=last[SEATS[0]]['decision']['key']
    if not all(last[s]['decision']['key']==key for s in SEATS):raise RuntimeError('mismatched decision')
    report['choiceKey']=key
@@ -206,6 +239,7 @@ async def run(a):
    report['outcomeCode']=outcome
    if a.reconnect:
     report['smokeStep']='connection-hold'
+    for w in waits.values():w.cut()
     await contexts[1].set_offline(True)
     try:await wait_for(lambda:last['denis'].get('paused') and 'connection' in last['denis'].get('pauseReasons',[]),15,'disconnect was not globally paused')
     finally:await contexts[1].set_offline(False)
@@ -225,6 +259,7 @@ async def run(a):
      await asyncio.sleep(.2)
     else:raise RuntimeError('same seat did not resume the saved outcome')
     report['reloadAndRealDisconnect']='same seat and outcome recovered after common hold'
+   report['smokeStep']='outcome-sample'
    for p in pages:await p.evaluate('window.__qaf.running=true')
    await asyncio.sleep(a.outcome_seconds)
    for p in pages:await p.evaluate('window.__qaf.running=false')
@@ -245,7 +280,10 @@ async def run(a):
      if a.capture:
       captureState=await p.evaluate('window.__p52StopAudio?.()');report.setdefault('audioCapture',{})[seat]=captureState
       if not captureState or captureState.get('lost',0) or not captureState.get('rawBytes'):errors.append([seat,'captureIncomplete'])
-     recordings[seat]=summary(await p.evaluate('window.__qaf.d'))
+     tail=await p.evaluate('window.__qaf.d')
+     if native_smoke and not getattr(a,'film_driver',None):
+      recordings[seat],segments=frame_segments(opening_frames.get(seat),tail);report.setdefault('rafBySegment',{})[seat]=segments
+     else:recordings[seat]=summary(tail)
      raw=await p.evaluate("({health:window.p52PollHealth?.(),geometry:{...document.querySelector('#stage')?.dataset},windows:performance.getEntriesByName('p52:render-window').map(x=>x.detail)})")
      report.setdefault('engine',{})[seat]=engine_report(raw)
      if os.name=='nt' and os.environ.get('P52_QA_WINDOWS_WARP')=='1':
@@ -262,6 +300,7 @@ async def run(a):
    for seat,ledger in receipt_runs.items():
     receipt_journals[seat].close()
     (a.output/seat/'reported-presentation.json').write_text(json.dumps(ledger.export(),separators=(',',':')))
+   if waits:report['observedWaits']={s:w.result() for s,w in waits.items()}
    report['lastNonemptyFrameClaims']=last_true_ack;report['lastSentFrameClaims']=sent_ack;report['lastBoundaries']=incoming;report['phaseChanges']=transitions;report['frameIntervals']=recordings;report['runtimeErrors']=errors
    report['lastState']={s:{k:v for k,v in last.get(s,{}).items() if k in ('phase','paused','sceneRev','elapsedMs','pauseReasons')} for s in SEATS}
    for c in contexts:await c.close()
@@ -272,6 +311,6 @@ async def run(a):
 
 def args():
  p=argparse.ArgumentParser();p.add_argument('--origin',required=True);p.add_argument('--build',required=True);p.add_argument('--mode',choices=('lobby','first'),default='first')
- p.add_argument('--isolated-contexts',action='store_true');p.add_argument('--native-diagnostics',action='store_true');p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
+ p.add_argument('--raster',choices=('native','smooth'),help='select each real lobby control; omit to test the default without a settings change');p.add_argument('--isolated-contexts',action='store_true');p.add_argument('--native-diagnostics',action='store_true');p.add_argument('--output',type=Path,required=True);p.add_argument('--browser',default=os.getenv('P52_BROWSER'));p.add_argument('--indices',nargs=2,type=int,default=(0,0));p.add_argument('--load-timeout',type=int,default=90);p.add_argument('--scene-timeout',type=int,default=120);p.add_argument('--outcome-seconds',type=float,default=8);p.add_argument('--width',type=int,default=1280);p.add_argument('--height',type=int,default=720);p.add_argument('--capture',action='store_true');p.add_argument('--reconnect',action='store_true');return p.parse_args()
 if __name__=='__main__':
  result=asyncio.run(run(args()));print('two independent game clients:',result.get('twoIndependentSeats'), 'mode:',result['mode'],'outcome:',result.get('outcomeCode','not tested'))

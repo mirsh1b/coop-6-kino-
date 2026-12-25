@@ -28,13 +28,16 @@ def run(pw, prolonged=False):
     p.goto(url);p.locator('#nick').fill('QA '+str(i));p.locator('.seat').nth(i).click();p.locator('#join').click()
    p=pages[1];deadline=time.monotonic()+12
    while time.monotonic()<deadline and (not game.s['display']['recoverEnabled'].get('vera') or int(p.locator('#stage').get_attribute('data-qa-time') or 0)<650):p.wait_for_timeout(40)
-   assert game.s['display']['recoverEnabled'].get('vera');start=len(queries);fail=True
+   assert game.s['display']['recoverEnabled'].get('vera')
+   lost_before=p.evaluate('p52PollHealth().display.pfLostResets');start=len(queries);fail=True
    for x in pages:x.wait_for_selector('#choice-sheet:visible')
    tail=queries[start:];assert tail and any(status=='aborted' for q,status in tail)
    assert not any('fresh' in q for q,_ in tail),tail
    ack=[int(q['playedMs'][0]) for q,_ in tail if 'playedMs' in q and 'recover' in q and 'ackTag' in q]
    assert len(ack)>=2 and max(ack)>=5950,(tail,ack)
    report=p.evaluate('p52PollHealth()');assert report['display']['ack']>=5950 and not errors,(report,errors)
+   if not prolonged:
+    assert report['display']['pfLostResets']==lost_before, 'one failed GET interrupted the player'
    print(f'PASS {"expired" if prolonged else "single"}: {sum(x=="aborted" for _,x in tail)} failed state GET; 0 fresh re-entry; {len(ack)} scoped real frame ACKs; final {max(ack)}ms; both decisions.')
   finally:
    for b in browsers:b.close()

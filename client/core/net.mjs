@@ -21,3 +21,24 @@ export function isNewer(old,s,sent,lastSent){
  if(s.rev<old.rev)return false;
  return Number.isFinite(sent)&&Number.isFinite(lastSent)?sent>=lastSent:s.serverTimeMs>=old.serverTimeMs;
 }
+
+// A failed GET is not a new clock sample. One immediate state-only retry may
+// use the *remaining* freshness budget of an already authorized playing cut.
+// A real offline indication, a pause, a stale sample or an unprepared viewer
+// instead takes the normal disconnected path immediately. Never retry a POST.
+export function stateRetryBudget(s,view,{now,windowMs,visible,online}){
+ if(!online||!visible||!view?.prepared||view.offline||view.localError||view.clock?.stalled||
+    s?.phase!=='playing'||s.paused||s.startPlan||s.self?.needsLoad||s.self?.recovery)return 0;
+ const left=Math.floor(windowMs-(now-view.clock?.lastSample));
+ return Number.isFinite(left)&&left>=80&&left<=windowMs?Math.min(left,450):0;
+}
+
+// A fresh authenticated full GET, issued *after* our last accepted response,
+// can reveal a restarted host's older checkpoint before a single fetch fails.
+// Scene tags are process/seat-local. Neither a delta nor an obsolete action
+// may resurrect an earlier grant on the strength of a smaller revision alone.
+export function restoredSeatView(old,s){
+ if(!old||!s||old.self?.role!==s.self?.role||!s.self?.role||s.sceneUnchanged)return false;
+ if(s.phase==='lobby'&&!s.scene)return s.rev<old.rev;
+ return !!(old.scene&&s.scene&&old.sceneTag&&s.sceneTag&&s.sceneTag!==old.sceneTag&&s.sceneRev<=old.sceneRev);
+}

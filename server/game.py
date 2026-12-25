@@ -101,9 +101,14 @@ class Game:
         self.holds = {r: set() for r in ROLES}
         self.awaiting = set(ROLES) if self.s["phase"] in ("loading", "playing", "choice") else set()
         self.last = self.flushed = self.clock()
-        self.recovery_receipt_dirty = False
+        self.clock_or_receipt_dirty = False
         self.projections = {}
         self.warnings = []
+
+    def _wall_at(self, sampled):
+        # Pair a sampled movie cursor with the wall epoch at that same instant.
+        # Projection, durable save I/O, or the OS scheduler can delay the reply.
+        return self.wall() - max(0, self.clock() - sampled)
 
     def _online(self, seat, now):
         last = self.seen[seat]
@@ -111,7 +116,7 @@ class Game:
 
     def _save(self, chapter=None):
         self.warnings = self.store.write(self.s, chapter)
-        self.recovery_receipt_dirty = False
+        self.clock_or_receipt_dirty = False
         self.flushed = self.clock()
 
     def _changed(self):
@@ -357,25 +362,36 @@ class Game:
             elif (typ == "choice" and phase == "choice" and role not in s["answers"] and
                     body.get("key") == self.c.scenes[s["scene"]]["decision"]["key"] and self._reasons(now)):
                 raise Reject(409, "paused", "Сначала дождитесь возобновления общей сцены.")
+            # A lobby cancellation may cross the other seat's final ready. The
+            # old button no longer applies, but this request changed no state:
+            # do not revoke both views and force the opening to load twice.
+            if typ == "ready" and phase != "lobby":
+                raise Reject(409, "started", "Сеанс уже начался.")
+            if typ == "leave" and phase != "lobby":
+                raise Reject(409, "started", "Нельзя освободить место во время фильма.")
+            if typ == "loaded":
+                if phase not in ("playing", "loading", "choice"):
+                    raise Reject(409, "not_loading", "Нет сцены для загрузки.")
+                # An acknowledged retry does not need another mirrored save.
+                # A legacy receipt can still be upgraded before the peer loads.
+                c = self.startup
+                upgrade = (phase == "loading" and c.eligible and not c.released
+                           and not c.ready.get(role) and body.get("startReady") is True)
+                if role not in self.awaiting and not upgrade:
+                    return self._snapshot(role, now)
             checkpoint = None
             backup, temp = copy.deepcopy(s), self._ephemeral()
             try:
                 if typ == "ready":
-                    if phase != "lobby":
-                        raise Reject(409, "started", "Сеанс уже начался.")
                     s["seats"][role]["ready"] = body["value"]
                     if all(s["seats"][r] and s["seats"][r]["ready"] for r in ROLES):
                         self._enter(self.c.start)
                         checkpoint = self._checkpoint(None, self.c.start)
                 elif typ == "leave":
-                    if phase != "lobby":
-                        raise Reject(409, "started", "Нельзя освободить место во время фильма.")
                     s["seats"][role] = None
                     self.seen[role] = None
                     self.relay_capable.discard(role)
                 elif typ == "loaded":
-                    if phase not in ("playing", "loading", "choice"):
-                        raise Reject(409, "not_loading", "Нет сцены для загрузки.")
                     self.awaiting.discard(role)
                     c=self.startup
                     if c.eligible and not c.released and phase=="loading":
@@ -391,7 +407,7 @@ class Game:
                     if phase == "loading" and not self.awaiting and not c.eligible:
                         s["phase"] = "playing"
                 elif typ == "arm":
-                    self.startup.arm(role,now,self.wall())
+                    self.startup.arm(role,now,self._wall_at(now))
                 elif typ == "hold":
                     if body.get("reason") not in ("background", "drift", "media"):
                         raise Reject(400, "bad_reason", "Неизвестная причина паузы.")

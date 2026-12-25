@@ -46,11 +46,15 @@ def advance(game, now):
     delta = max(0, cutoff - prior) if can_run else 0
     if phase == "choice":
         s["metrics"]["choiceMs"] += delta
+        if delta:
+            game.clock_or_receipt_dirty = True
     elif phase == "playing" and delta:
         length = game.c.scenes[s["scene"]]["durationMs"]
         used = min(delta, max(0, length - s["elapsedMs"]))
         s["elapsedMs"] += used
         s["metrics"]["cinemaMs"] += used
+        if used:
+            game.clock_or_receipt_dirty = True
     # Avoid leaving the cut while a peer is gone. For the v1 render-aware
     # clients both must additionally have drawn (not just downloaded) its tail.
     game._try_boundary(now)
@@ -64,7 +68,9 @@ def advance(game, now):
     # An authorized seat can present new frames while its partner and the
     # common movie clock remain frozen. Bound how far a process restart
     # can roll back that seat, without writing for unchanged heartbeats.
-    if game.s["phase"] in ("playing", "choice") and (delta or game.recovery_receipt_dirty) and now - game.flushed >= game.FLUSH_MS:
+    # At the two-seat tail barrier wall time passes but movie time doesn't.
+    # Rewriting both save copies there ties up the host lock for no gain.
+    if game.s["phase"] in ("playing", "choice") and game.clock_or_receipt_dirty and now - game.flushed >= game.FLUSH_MS:
         game._save()
 
 
@@ -138,8 +144,8 @@ def frame(game, role, frame, now, supports_recovery=False):
     previous=display["confirmed"].get(role,0)
     display["confirmed"][role] = max(previous, min(pos, game.s["elapsedMs"]))
     rc=display["recovery"].get(role)
-    if rc and display["confirmed"][role] > previous and game._can_recover(now):
-        game.recovery_receipt_dirty = True
+    if display["confirmed"][role] > previous and (rc is None or game._can_recover(now)):
+        game.clock_or_receipt_dirty = True
     margin=min(50,(rc["toMs"]-rc["fromMs"])//4) if rc else 0
     if rc and game._can_recover(now) and pos >= rc["toMs"] - margin:
         del display["recovery"][role]

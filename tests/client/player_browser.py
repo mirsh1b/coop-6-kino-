@@ -15,7 +15,7 @@ from server.store import SaveStore
 STAGE='''export async function createStage(canvas){const ctx=canvas.getContext('2d');let desc={};return {preload:async()=>{},prepare:async d=>{desc=d},draw(t,pose){canvas.dataset.qaRole=desc.role;canvas.dataset.qaShot=desc.shotId;canvas.dataset.qaTime=String(Math.round(t));ctx.fillStyle=desc.role==='denis'?'#34553d':'#3e455d';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='white';ctx.fillRect(t/30,15,12,8);return true;},dispose(){}};}'''
 
 @contextlib.contextmanager
-def host(ordered=False,early_shared=False):
+def host(ordered=False,early_shared=False,include_server=False):
     with tempfile.TemporaryDirectory(prefix='p52-client-') as name:
         d=pathlib.Path(name);shutil.copytree(ROOT/'client',d/'client');a=d/'assets';(a/'visual').mkdir(parents=True);(a/'audio').mkdir();(a/'visual'/'stage.mjs').write_text(STAGE)
         tone=a/'audio'/'fixture.wav';rate=16000
@@ -34,7 +34,8 @@ def host(ordered=False,early_shared=False):
         cat={'TEST.L01':{'url':'assets/audio/fixture.wav','durationMs':1000,'speaker':'qa','text':'Проверка канала.','bus':'radio'}}
         game=Game(Campaign(fixture,cat),SaveStore(d/'save'),a)
         server=LANServer(('127.0.0.1',0),d,game);thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-        try:yield f'http://127.0.0.1:{server.server_port}/',game
+        pair=(f'http://127.0.0.1:{server.server_port}/',game)
+        try:yield (*pair,server) if include_server else pair
         finally:server.shutdown();server.server_close();thread.join()
 
 def run():

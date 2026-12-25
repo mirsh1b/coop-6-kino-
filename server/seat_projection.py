@@ -73,7 +73,7 @@ def snapshot(game, role, now, seen_tag=None):
     reasons = game._reasons(now)
     out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
            "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
-           "serverTimeMs": game.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
+           "serverTimeMs": game._wall_at(now), "self": me, "partner": partner, "scene": scene, "decision": decision}
     if game.startup.plan is not None and sid:
         out["startPlan"]=dict(game.startup.plan)
     if tag is not None:

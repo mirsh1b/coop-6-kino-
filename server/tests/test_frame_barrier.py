@@ -52,6 +52,20 @@ class PresentationBarrier(unittest.TestCase):
         self.g.state(a,frame=(self.rev,2999)); self.g.state(b,frame=(self.rev,2999))
         self.assertEqual(self.g.s["phase"],"choice")
 
+    def test_stationary_barrier_does_not_repeat_disk_writes(self):
+        a,b = self.tokens
+        self.advance(step=500,n=9)
+        self.assertTrue(self.g.state(a)["endBarrier"])
+        persisted = self.g.store.generation
+        self.advance(step=500,n=24)
+        self.assertEqual(self.g.store.generation, persisted)  # unchanged healthy heartbeats
+        self.g.state(a,frame=(self.rev,2998))
+        self.advance(step=500,n=15)
+        self.assertEqual(self.g.store.generation, persisted + 1)
+        self.assertEqual(self.g.store.load()["display"]["confirmed"]["denis"], 2998)
+        self.assertEqual(self.g.state(b)["phase"], "playing")
+        self.assertEqual(self.g.state(b,frame=(self.rev,3000))["phase"], "choice")
+
     def test_native_24s_report_lagging_167ms_then_submitted_tail(self):
         a,b=self.tokens;self.g.c.scenes[self.g.s["scene"]]["durationMs"]=24000
         for pos in range(1000,24000,1000):

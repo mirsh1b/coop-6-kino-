@@ -88,6 +88,19 @@ class ColdStartRendezvous(unittest.TestCase):
         new=self.offer();self.assertNotEqual(new["id"],nxt["id"])
         with self.assertRaises(Reject):self.act("vera","arm",rev=self.rev-1,id=new["id"])
         self.assertEqual(self.g.s["metrics"]["cinemaMs"],0)
+    def test_duplicate_loaded_preserves_possible_capability_upgrade(self):
+        self.act("denis","loaded",rev=self.rev)
+        gen = self.g.store.generation
+        self.act("denis","loaded",rev=self.rev)
+        self.assertEqual(self.g.store.generation,gen)
+        self.act("denis","loaded",rev=self.rev,startReady=True)
+        offer = self.act("vera","loaded",rev=self.rev,startReady=True)
+        self.assertEqual(offer["startPlan"]["stage"],"offer")
+        gen = self.g.store.generation
+        again = self.act("vera","loaded",rev=self.rev,startReady=True)
+        self.assertEqual(again["startPlan"],offer["startPlan"])
+        self.assertEqual(self.g.store.generation,gen)
+
     def test_legacy_or_normal_new_scene_is_not_delayed(self):
         self.act("denis","loaded",rev=self.rev,startReady=True)
         q=self.act("vera","loaded",rev=self.rev)

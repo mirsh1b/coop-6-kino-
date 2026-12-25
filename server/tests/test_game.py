@@ -59,6 +59,25 @@ class TwoSeats(unittest.TestCase):
     def vote(self, tok, opt):
         return self.send(tok, "choice", key="TEST.C01", option=opt, rev=self.rev)
 
+    def test_slow_save_does_not_make_old_elapsed_look_fresh(self):
+        self.start()
+        self.game.FLUSH_MS = 100
+        self.clock.now += 105
+        sampled = self.clock.now
+        write = self.game.store.write
+        def delayed(*args):
+            result = write(*args)
+            self.clock.now += 600  # emulate contention/durable disk delay
+            return result
+        with patch.object(self.game.store, "write", side_effect=delayed):
+            held_reply = self.game.state(self.t)
+        self.assertEqual((held_reply["elapsedMs"], held_reply["serverTimeMs"]), (105, sampled))
+        self.assertEqual(self.clock.now - held_reply["serverTimeMs"], 600)
+        # No frame ACK or hold was forged to compensate for the response cost.
+        self.assertFalse(held_reply["paused"])
+        self.assertEqual(self.game.s["display"]["confirmed"], {})
+        self.assertEqual(self.game.state(self.v)["elapsedMs"], 705)
+
     def test_two_private_sessions_branch_and_no_leaks(self):
         self.start()
         self.both(3000)

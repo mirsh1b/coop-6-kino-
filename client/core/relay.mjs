@@ -1,5 +1,5 @@
 import {hasSpeechAt} from './speech-window.mjs';
-import {localMedia,envelope} from './mixer.mjs';
+import {decodedTrack,localMedia,envelope} from './mixer.mjs';
 // Ordered radio exchanges use their own clock: the world (and other client)
 // remain stopped at the decision. Reload stores only an offset for this seat,
 // and opaque projection tag, never the line, option, plot event or media permission.
@@ -18,10 +18,12 @@ export class PrivateRelay {
   const cue=decision?.relay;if(!cue){if(this.cue)this.reset(true);return;}const scope=typeof decision.scope==='string'&&decision.scope?decision.scope:null;const key=JSON.stringify([rev,role,scope,decision.key,cue.id]);
   if(this.key===key)return;this.reset(false);const run=this.run;this.key=key;this.scope=scope;this.rev=rev;this.role=role;this.cue=cue;this.loading=true;this.abort=new AbortController();
   try{if(!cue.url||cue.missingAudio||!(cue.durationMs>0))throw Error('Нет звука входящей реплики.');
-   const res=await this.fetcher(localMedia(cue.url,this.base),{signal:this.abort.signal,cache:'no-store',credentials:'same-origin'});if(!res.ok)throw Error('Не удалось получить входящую реплику.');
-   const buffer=await this.mixer.context.decodeAudioData(await res.arrayBuffer());if(run!==this.run)return;
-   if(!(buffer.duration>0))throw Error('Пустая входящая реплика.');this.buffer=buffer;this.curve=Array.isArray(cue.envelope)||!buffer.getChannelData?null:envelope(buffer);this.duration=buffer.duration*1000;this.elapsed=Math.min(this.readMark(rev,role),this.duration);this.done=this.elapsed>=this.duration-20;this.loading=false;
-  }catch(e){if(run!==this.run||e.name==='AbortError')return;this.error=e;this.loading=false;throw e;}
+   // An ordered decision depends on this private relay finishing. Bound both
+   // the transfer and decoder, and discard late completions after revocation.
+   const buffer=await decodedTrack(this.mixer.context,this.fetcher,localMedia(cue.url,this.base),this.abort.signal,this.mixer.trackTimeoutMs);
+   if(run!==this.run)return;
+   this.buffer=buffer;this.curve=Array.isArray(cue.envelope)||!buffer.getChannelData?null:envelope(buffer);this.duration=buffer.duration*1000;this.elapsed=Math.min(this.readMark(rev,role),this.duration);this.done=this.elapsed>=this.duration-20;this.loading=false;
+  }catch(e){if(run!==this.run||this.abort.signal.aborted)return;this.error=e;this.loading=false;throw e;}
  }
  expression(){if(!this.source||!this.cue)return {speaker:null,mouth:0};const cue=this.cue,pos=this.position();if(!hasSpeechAt(cue,pos))return {speaker:null,mouth:0};let a,h,scale;
   if(Array.isArray(cue.envelope)&&cue.envelopeHz>0){a=cue.envelope;h=1000/cue.envelopeHz;scale=255;}else if(this.curve){a=this.curve.bins;h=this.curve.stepMs;scale=1;}else return {speaker:cue.speaker||null,mouth:0};
