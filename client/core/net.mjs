@@ -30,7 +30,18 @@ export function stateRetryBudget(s,view,{now,windowMs,visible,online}){
  if(!online||!visible||!view?.prepared||view.offline||view.localError||view.clock?.stalled||
     s?.phase!=='playing'||s.paused||s.startPlan||s.self?.needsLoad||s.self?.recovery)return 0;
  const left=Math.floor(windowMs-(now-view.clock?.lastSample));
- return Number.isFinite(left)&&left>=80&&left<=windowMs?Math.min(left,450):0;
+ return Number.isFinite(left)&&left>=80&&left<=windowMs?left:0;
+}
+
+// A single stuck read must not consume the entire 4.2 s normal deadline on
+// an otherwise fast LAN. No speculative parallel requests: abort the outlier
+// first. Slow links, recent errors and small remaining grants opt out. The
+// second read always uses the independently rechecked remaining budget above.
+export function fastStateDeadline(budget,recent){
+ if(!Number.isFinite(budget)||budget<450||!Array.isArray(recent)||recent.length<3)return undefined;
+ const samples=recent.slice(-3);
+ if(samples.some(p=>p.outcome!=='ok'||!Number.isFinite(p.ms)||p.ms<0||p.ms>120))return undefined;
+ return Math.min(350,Math.max(240,Math.ceil(Math.max(...samples.map(p=>p.ms))*3+80)));
 }
 
 // A fresh authenticated full GET, issued *after* our last accepted response,

@@ -51,16 +51,17 @@ test('skip PCM work for room tone and authored visemes; build fallback once even
   await m.prepare('c',[voice]);assert.equal(scans,1);assert.equal(loads,2);
 });
 
-test('a slow audio stream with regular progress is not subject to a total download cap',async()=>{
-  let chunks=0;
-  const m=setup(async()=>new Response(new ReadableStream({
-    async pull(controller){
-      await new Promise(resolve=>setTimeout(resolve,20));controller.enqueue(new Uint8Array([0]));
-      if(++chunks===6)controller.close();
-    }
-  })),undefined,80);
-  await m.prepare('slow',[voice]);
-  assert.equal(chunks,6);assert.equal(m.cues.length,1);
+test('only advancing audio bytes renew inactivity, regardless of total download time',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  let stream;const m=setup(async()=>new Response(new ReadableStream({start(c){stream=c;}})),undefined,100);
+  const loaded=m.prepare('slow',[voice]);
+  for(let i=0;i<6;i++){await new Promise(r=>setImmediate(r));t.mock.timers.tick(80);stream.enqueue(new Uint8Array([0]));}
+  stream.close();await loaded;assert.equal(m.cues.length,1);
+  const another=m.prepare('stalled',[{...voice,url:'/media/other'}]);
+  const rejected=assert.rejects(another,/время загрузки/);
+  await new Promise(r=>setImmediate(r));t.mock.timers.tick(80);stream.enqueue(new Uint8Array(0));
+  await new Promise(r=>setImmediate(r));t.mock.timers.tick(21);
+  await rejected;stream.close();assert.equal(m.cues.length,0);
 });
 
 test('retry a dropped read once; do not retry an HTTP denial or bad decoded audio',async()=>{

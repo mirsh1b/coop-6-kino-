@@ -1,7 +1,7 @@
 import {PollCadence} from './core/poll-cadence.mjs';
 import {PollHealth} from './core/poll-health.mjs';
 import {expandProjection,pollQuery} from './core/projection.mjs';
-import {Screen} from './core/screen.mjs';import {Lobby} from './core/lobby.mjs';import {request,isNewer,stateRetryBudget,restoredSeatView} from './core/net.mjs';import {SceneMixer,SPEECH_FRESH_MS} from './core/mixer.mjs';
+import {Screen} from './core/screen.mjs';import {Lobby} from './core/lobby.mjs';import {request,isNewer,stateRetryBudget,fastStateDeadline,restoredSeatView} from './core/net.mjs';import {SceneMixer,SPEECH_FRESH_MS} from './core/mixer.mjs';
 const $=id=>document.getElementById(id), mixer=new SceneMixer();let snapshot=null,fresh=true,forceFull=false,halt=false,publicAt=0,lastSent=-Infinity,wireGeneration=0,accepted=0;
 async function callAction(action){if(halt)return;const time=performance.now(),g=wireGeneration;const s=await request('action',action);if(g===wireGeneration)accept(s,time);return s;}
 const screen=new Screen({mixer,action:callAction}),health=new PollHealth();
@@ -25,13 +25,17 @@ function accept(s,sent,uncontestedRead=false){
  s=full;accepted++;forceFull=false;snapshot=s;lastSent=sent;if(!lobby.online)lobby.status(true);const outside=s.phase!=='lobby';if(!outside)lobby.seat(s);$('lobby').hidden=outside;$('screen').hidden=!outside;
  screen.accept(s,sent);
 }
+function retryBudget(){return stateRetryBudget(snapshot,screen,{now:performance.now(),windowMs:SPEECH_FRESH_MS,
+ visible:!document.hidden,online:navigator.onLine!==false});}
 async function readState(){
  let retryMs=0;
  for(;;){
   const sent=performance.now(),g=wireGeneration,observed=accepted;
-  const query=pollQuery({fresh,forceFull,previous:snapshot,displayed:screen.renderAck}),entry=health.open(query);
+  const query=pollQuery({fresh,forceFull,previous:snapshot,displayed:screen.renderAck});
+  const deadline=retryMs||(!fresh&&!forceFull?fastStateDeadline(retryBudget(),health.recent):undefined);
+  const entry=health.open(query,{deadlineMs:deadline,retry:!!retryMs});
   try{
-   const s=await request('state?'+query,undefined,retryMs||undefined);
+   const s=await request('state?'+query,undefined,deadline);
    health.finish(entry,g===wireGeneration?'ok':'obsolete');
    if(!halt&&g===wireGeneration){fresh=false;accept(s,sent,accepted===observed);}
    return;
@@ -42,8 +46,7 @@ async function readState(){
    if(halt||g!==wireGeneration||accepted!==observed)return;
    if(e.status===401){if(snapshot)forgetSeat();fresh=false;return;}
    if(!retryMs&&e.transport&&!fresh&&!forceFull){
-    retryMs=stateRetryBudget(snapshot,screen,{now:performance.now(),windowMs:SPEECH_FRESH_MS,
-     visible:!document.hidden,online:navigator.onLine!==false});
+    retryMs=retryBudget();
     if(retryMs)continue;
    }
    lobby.status(false);

@@ -34,7 +34,7 @@ export async function decodedTrack(context, fetcher, url, owner, timeoutMs=20000
   let notify;
   const aborted=new Promise((_,reject)=>{notify=()=>reject(job.signal.reason);job.signal.addEventListener('abort',notify,{once:true});});
   let timer;
-  const progress=()=>{clearTimeout(timer);timer=setTimeout(()=>job.abort(Error('Истекло время загрузки звуковой дорожки.')),timeoutMs);};
+  const progress=()=>{if(job.signal.aborted)return;clearTimeout(timer);timer=setTimeout(()=>job.abort(Error('Истекло время загрузки звуковой дорожки.')),timeoutMs);};
   progress();
   try {
     return await Promise.race([aborted,(async()=>{
@@ -47,7 +47,7 @@ export async function decodedTrack(context, fetcher, url, owner, timeoutMs=20000
         // still get a deadline, and the decoder gets its own fresh interval.
         const body=response.body;
         return body?.pipeThrough&&typeof TransformStream==='function'
-          ?await new Response(body.pipeThrough(new TransformStream({transform(chunk,out){progress();out.enqueue(chunk);}}))).arrayBuffer()
+          ?await new Response(body.pipeThrough(new TransformStream({transform(chunk,out){if(chunk.byteLength)progress();out.enqueue(chunk);}}))).arrayBuffer()
           :await response.arrayBuffer();
       };
       // Only a dropped idempotent GET/body is retried once. Denied or missing
