@@ -14,3 +14,17 @@ test('actual catch-up clock is kept separate from preflight, physical submit and
  const d=h.read(p).display;assert.deepEqual([d.catchUpMs,d.catchUpEndMs,d.stageSubmitMs,d.preflightWitnessMs,d.ack],[177,1926,127,77,15]);
  p.catchUp.active=false;assert.equal(h.read(p).display.catchUpMs,null);assert.equal(h.read({}).display.stageSubmitMs,null);assert.ok(!JSON.stringify(d).includes('private'));
 });
+
+test('short state deadlines and retry flags are numeric, bounded and do not include private input',()=>{
+ const h=new PollHealth(()=>0),entry=h.open('seen=do-not-log',{deadlineMs:287,retry:false});
+ assert.equal(entry.deadlineMs,287);assert.equal(entry.retry,false);h.finish(entry,'timeout');
+ const retried=h.open('ackTag=do-not-log',{deadlineMs:400,retry:true});
+ assert.equal(retried.retry,true);assert.equal(h.read({}).pending.deadlineMs,400);
+ assert.equal(h.read({}).recent[0].deadlineMs,287);assert.ok(!JSON.stringify(h.read({})).includes('do-not-log'));
+});
+
+test('native pair observers can distinguish an actual host pause from a quiet moving frame',()=>{
+ const h=new PollHealth(()=>0);
+ assert.equal(h.read({s:{phase:'playing',paused:false}}).display.paused,false);
+ assert.equal(h.read({s:{phase:'playing',paused:true}}).display.paused,true);
+});

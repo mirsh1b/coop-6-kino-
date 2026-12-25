@@ -27,14 +27,19 @@ async function loaded(el,event,signal){
 export class Picture {
  constructor({canvas,still,film,onStageInterrupted,loader=()=>import('/assets/visual/stage.mjs')}){
   this.canvas=canvas;this.still=still;this.film=film;this.loader=loader;this.onStageInterrupted=onStageInterrupted;this.contextError=null;this.stageProjected=false;this.stage=null;this.scene=null;this.pose=null;
-  this.inputPriority=new ChoiceInputPriority();this.choiceSurface=null;this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
+  this.rasterMode='native';this.reducedMotion=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)');this.inputPriority=new ChoiceInputPriority();this.choiceSurface=null;this.generation=0;this.lastSubmitted=null;this.prepared=new Map();this.currentKey='';this.pendingKey='';this.selection=null;this.current=null;this.problem=null;
   // A restored context does not restore the pixels of the old canvas or the
   // generated environment targets. Never use restore as proof of presentation.
   for(const name of ['webglcontextlost','webglcontextrestored'])this.canvas.addEventListener?.(name,()=>this.interruptContext());
   this.media=new Map();this.videoFrames=new WeakMap();this.presentation=null;this.sequence=0;this.lastVideoSync=0;
  }
+ // Selecting a mode does not erase the existing canvas. Reallocate only in
+ // the next real stage.draw, and do not retain its predecessor as that frame.
+ setRasterMode(value){const mode=value==='smooth'?'smooth':'native';if(mode===this.rasterMode)return;
+  this.stopPeerAmbient();this.witness=null;this.rasterMode=mode;this.lastSubmitted=null;this.choiceSurface=null;this.presentation=null;this.stage?.setRasterMode?.(mode);
+ }
  interruptContext(){
-  this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;
+  this.stopPeerAmbient();this.witness=null;this.choiceSurface=null;this.lastSubmitted=null;this.presentation=null;
   if(!this.stage&&!this.opening?.building)return;
   this.contextError??=Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});
   if(this.stageProjected&&this.problem!==this.contextError){this.problem=this.contextError;this.onStageInterrupted?.(this.contextError);}
@@ -53,7 +58,7 @@ export class Picture {
    if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');
    if(this.retiring)await this.retiring;valid();ticket.building=true;
    const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){await stage.dispose?.();valid();}
-   this.stage=stage;return stage;
+   stage.setRasterMode?.(this.rasterMode);this.stage=stage;return stage;
   }finally{if(this.opening===ticket)this.opening=null;}})();return ticket.ready;
  }
  async prepare(scene,pose,signal){
@@ -62,16 +67,27 @@ export class Picture {
   // models before preloading it. Do not disturb an explicitly continuous take.
   if(scene?.shots?.length&&this.scene?.chapter&&scene.chapter&&this.scene.chapter!==scene.chapter&&
      !(this.scene.take?.id&&this.scene.take.id===scene.take?.id))this.reset();
-  const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
+  this.stopPeerAmbient();this.witness=null;const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');this.stageProjected=hasStage;this.checkStage();if(hasStage&&this.contextError)throw this.contextError;
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
   if(hasStage&&!this.stage)await this.openStage();
+  // The Stage caches shared worlds and source models, but each shot may have
+  // its own camera track. Overlap two authorized preloads so a slow LAN does
+  // not charge one complete round trip per shot. Never parallelize prepare():
+  // unlike preload it can install a new lens on the physical canvas.
+  const current=()=>{if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');};
+  current();const stage=this.stage,parallel=hasStage&&typeof stage.preload==='function';stage?.setProjectionSignal?.(signal);
+  if(parallel){const tickets=[...desc.values()];let next=0,failed=false;
+   const worker=async()=>{while(!failed&&next<tickets.length){current();const ticket=tickets[next++];
+    try{await stage.preload(ticket);}catch(e){failed=true;throw e;}}};
+   await Promise.all([worker(),worker()]);
+  }
   // Prepare only THIS projection. A private cast/clip never enters a global preload.
-  for(const s of scene.shots){if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
+  for(const s of scene.shots){current();
    if(s.kind==='stage'){
-    const d=desc.get(clipKey(s));if(typeof this.stage.preload==='function')await this.stage.preload(d);else await this.stage.prepare(d);
+    if(!parallel)await stage.prepare(desc.get(clipKey(s)));
    }else if(['image','still','portrait','video','clip'].includes(s.kind)){
     const url=localMedia(s.url);if(assets.has(url))continue;const video=['video','clip'].includes(s.kind);
     let x=this.media.get(url);if(!x){
@@ -105,9 +121,53 @@ export class Picture {
  async activate(s){if(!s)throw Error('В монтажной шкале есть пропуск.');const gen=this.generation,key=clipKey(s);if(key===this.currentKey)return;this.pendingKey=key;
   if(s.kind==='stage'){await this.stage.prepare(this.prepared.get(key));if(gen!==this.generation||this.pendingKey!==key)return;this.show(this.canvas);}
   else{const node=this.media.get(localMedia(s.url));if(!node)throw Error('План не был предзагружен.');this.show(node);}
-  this.currentKey=key;this.pendingKey='';this.choiceSurface=null;this.lastSubmitted=null;this.current=s;this.lastVideoSync=-Infinity;
+  this.stopPeerAmbient();this.witness=null;this.currentKey=key;this.pendingKey='';this.choiceSurface=null;this.lastSubmitted=null;this.current=s;this.lastVideoSync=-Infinity;
+ }
+ // Keep an actual in-play submission only after Screen's next visible
+ // compositor beat. Neither an elapsed poll nor a preflight frame may create
+ // this anchor. It is local and is invalidated on every grant/lens/size change.
+ noteWitness(ack){const pose=this.lastSubmitted;
+  if(ack?.scope&&pose&&pose.shot===this.current&&Math.round(pose.time)===ack.ms)this.witness={rev:ack.rev,scope:ack.scope,ms:ack.ms,pose};
+ }
+ stopPeerAmbient(){this.peerAmbient?.animation?.cancel();this.peerAmbient=null;}
+ drawPeerAmbient(state,ack,now){
+  const me=state.self,proof=this.witness,shot=this.current,c=this.canvas,reasons=state.pauseReasons||[];
+  // A submitted ballot already has normal authored idles. This path is for a
+  // healthy viewer of a live cut, not boot, one's own recovery, or a pause.
+  const peerHold=state.paused&&reasons.some(r=>['connection','background','loading','recovery','drift','media'].includes(r));
+  const tail=!state.paused&&state.endBarrier&&ack?.ms===this.scene?.durationMs;
+  if(this.reducedMotion?.matches||state.phase!=='playing'||!(peerHold||tail)||reasons.includes('manual')||
+   !me||me.needsLoad||me.manualPause||me.recovery||me.holds?.length||this.problem||this.pendingKey||
+   !state.sceneTag||ack?.scope!==state.sceneTag||proof?.scope!==state.sceneTag||proof.rev!==state.sceneRev||
+   ack.rev!==proof.rev||ack.ms!==proof.ms||me.role!==this.pose?.role||me.character!==this.pose?.character||state.scene?.id!==this.scene?.id||shot?.kind!=='stage'||shot.insert||
+   ['archive','credits','phone'].includes(shot.frame)||shot!==proof.pose.shot||c.hidden||c.isConnected===false||
+   !this.stage?.canRetainFrame?.())return null;
+  const a=proof.pose;if(a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||
+    a.dpr!==(globalThis.devicePixelRatio||1))return null;
+  const local=clamp(a.time-shot.atMs,0,shot.durationMs),timeline=visualTimeline(this.scene,shot,a.time,local);
+  const pose=(idleMs,waiting)=>({speaker:a.speaker,mouth:a.mouth,waiting,idleMs,paused:!waiting,finalFrame:!waiting,sceneTimeMs:a.time,...timeline});
+  try{
+   if(this.peerAmbient?.anchor!==a){
+    this.stopPeerAmbient();
+    // An intervening ordinary hold may have painted a different sample of this
+    // same lens. Put the witnessed one back before animating any of its pixels.
+    if(this.lastSubmitted!==a&&!this.stage.draw(local,pose(0,false)))return null;
+    let animation;try{animation=c.animate?.([{transform:'scale(1)'},{transform:'scale(1.016)'}],
+     {duration:4200,easing:'ease-in-out',iterations:Infinity,direction:'alternate'});}catch{/* Optional compositor effect: native idles remain available. */}
+    this.peerAmbient={anchor:a,animation,since:now,last:-Infinity};this.lastSubmitted=null;this.choiceSurface=null;
+   }
+   const idle=this.peerAmbient;
+   // On software leave GPU time for the partner's return: the compositor moves
+   // just the already displayed canvas. On hardware also breathe the actors at
+   // fixed world/shot/take time. Neither path emits a clock or frame receipt.
+   if((c.dataset?.stageBackend==='hardware'||!idle.animation)&&now-idle.last>=120){
+    this.stage.draw(local,pose(Math.max(0,now-idle.since),true));idle.last=now;
+   }
+   this.presentation=null;return shot;
+  }catch(e){this.stopPeerAmbient();if(e?.code==='high-context-lost')this.interruptContext();else this.problem=e;return null;}
  }
  draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,inactiveFreeze=false,interactiveChoice=false,now=performance.now()}={}){
+  this.stopPeerAmbient();if(waiting&&this.reducedMotion?.matches)idleMs=0;
   this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
   const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key){const gen=this.generation;this.activate(s).catch(e=>{if(gen===this.generation&&this.pendingKey===key)this.problem=e;});}return this.current;}
   const local=clamp(time-s.atMs,0,s.durationMs),timeline=visualTimeline(this.scene,s,time,local);
@@ -153,7 +213,7 @@ export class Picture {
   if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
   return a;
  }
- reset(){this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
+ reset(){this.stopPeerAmbient();this.witness=null;this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
   // An import cannot allocate after revocation. A factory already running on
   // this canvas must clean up its own renderer before its successor starts.
   if(opening?.building){const retiring=opening.ready.catch(()=>{});this.retiring=retiring;retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}

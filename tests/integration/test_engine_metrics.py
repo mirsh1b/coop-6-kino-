@@ -14,6 +14,11 @@ class EngineSummary(unittest.TestCase):
  def test_bounded_and_no_samples_is_not_a_pass(self):
   self.assertEqual(module.engine_report({'windows':[]}),{'geometry':{},'renderWindows':[]})
   self.assertEqual(len(module.engine_report({'windows':[{'n':i} for i in range(310)]})['renderWindows']),300)
+ def test_opening_intervals_survive_new_document_and_exclude_reload_gap(self):
+  all_frames,phases=module.frame_segments([17,20,211],[18,19]);self.assertEqual(all_frames['samples'],5);self.assertEqual(all_frames['maxMs'],211)
+  self.assertEqual(phases['opening']['samples'],3);self.assertEqual(phases['outcome']['samples'],2)
+  self.assertEqual(module.frame_segments([],[]),({'samples':0},{'opening':{'samples':0},'outcome':{'samples':0}}))
+  self.assertNotIn('outcome',module.frame_segments(None,[22])[1])
  def test_frame_claim_log_does_not_store_urls_or_other_query_fields(self):
   self.assertEqual(module.frame_receipt('http://127.0.0.1/api/state?rev=17&playedMs=1200&recover=1&seen=private'),{'rev':17,'playedMs':1200,'recover':True,'fresh':False})
   self.assertIsNone(module.frame_receipt('http://127.0.0.1/media/private'))

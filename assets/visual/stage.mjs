@@ -1,5 +1,5 @@
 import {attachStationCopyAnnex} from './station_copy_annex.mjs';
-import {stageRetirement} from './stage_retirement.mjs';
+import {stageRetirement,stageTransfers} from './stage_retirement.mjs';
 import {configureReadingBox} from './reading_box_surface.mjs';
 import {refineCourtPage} from './court_paper_grip.mjs';
 import {syncSubmittedPose} from './pose_palette.mjs';
@@ -14,7 +14,7 @@ import {makeExitAFitting,stagePropMotion,bindCivicCartKit} from './stage_props.m
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
 import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
-import {V,B,clamp,H,mix,PI,world,frame} from './stage_space.mjs';
+import {V,B,clamp,H,mix,PI,world,frame,stageCadence,stageRaster} from './stage_space.mjs';
 import {sceneLights} from './stage_lighting.mjs';
 import {curve,footing,still,aDoorSwing,motion} from './stage_paths.mjs';
 import {lightProbe,finishMaterial,finishCoverMaterial,isInteriorSet,fitTrainingYokes} from './look.mjs';
@@ -425,8 +425,8 @@ function cameraFor(cam,w,d,t,st){
 }
 export async function createStage(canvas){
  if(!(canvas instanceof HTMLCanvasElement))throw TypeError('ожидался игровой canvas');
- // One real context for this canvas. The adapter label is diagnostic only;
- // even a software adapter renders full materials, shadows, meshes and native pixels.
+ // One context, full authored materials/meshes. Native is the default even
+ // for software; only the player's explicit local choice changes raster work.
  let renderer;
  try{renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:false,powerPreference:'high-performance',stencil:false});}
  catch(cause){throw Object.assign(Error('WebGL 2 недоступен.',{cause}),{code:'high-context'});}
@@ -436,19 +436,22 @@ export async function createStage(canvas){
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
  const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map(),clips=new Map(),environments=new Map();
- const owned=stageRetirement(renderer,shadowTex,environments);
- let lastSize='',lastPose=-Infinity,previousWall=-Infinity,previousClip=null,frameCount=0;
+ const owned=stageRetirement(renderer,shadowTex,environments),transfers=stageTransfers(),raster=stageRaster(canvas,renderer,camera,software);
+ let due=stageCadence(),frameCount=0;
  canvas.dataset.stageBackend=software?'software':'hardware';canvas.dataset.stageQuality='high';const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
- function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(1);renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
-  const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
-  const g=await loader.parseAsync(data,'');owned.asset(g.scene);
+  const promise=transfers.read(url,'arrayBuffer','геометрия').then(async data=>{
+  const g=await transfers.decode(async signal=>{const parsed=await loader.parseAsync(data,'');
+   if(signal.aborted){owned.discardAsset(parsed.scene);throw signal.reason;}owned.asset(parsed.scene);return parsed;});
   if(closed)throw Error('Постановка закрыта.');
   function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return finishMaterial(m,true);}
   g.scene.traverse(n=>{if(n.isMesh){const convert=m=>{const out=material(m);return n.name==='pool_cover'||n.parent?.name==='pool_cover'?finishCoverMaterial(out):out;};n.material=Array.isArray(n.material)?n.material.map(convert):convert(n.material);}});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
   assets.set(k,promise);} return assets.get(k);}
- async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{owned.card(t);if(closed)throw Error('Постановка закрыта.');t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
- async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
+ async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,transfers.image(u).then(img=>{
+  const t=new T.Texture(img);owned.card(t);if(closed)throw Error('Постановка закрыта.');
+  t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;t.needsUpdate=true;return t;
+ }).catch(e=>{cards.delete(u);throw e;}));return cards.get(u);}
+ async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,transfers.read(u,'json','траектория').then(json=>readClip(json,curve)).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}
  async function load(d){if(closed)throw Error('Постановка закрыта.');validateStageTicket(d);
  const key=worldKey(d);
  const setURL=d.modelUrl,setKey=d.modelKey;
@@ -462,19 +465,17 @@ export async function createStage(canvas){
   worlds.set(key,promise);}
  const [w,c,clip,portraits]=await Promise.all([worlds.get(key),d.cardUrl?card(d.cardUrl):null,d.clipUrl?readTrack(d.clipUrl,d.clipKey):null,Promise.all((d.portraits||[]).map(async p=>[p.node,await card(p.photoUrl),p.atlas]))]);return [w,c,clip,portraits];}
  function draw(ms,ctx={}){if(!active||closed)return false;if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});const {w,d,cardMap,clip}=active;let t=ms/1000,st=(ctx.sceneTimeMs??ms)/1000;const ct=clip?trackTime(clip,ms,ctx):0;
- // Animation keeps its authored cadence; the full-size frame is never silently downscaled.
- const stamp=ctx.waiting?ms+(ctx.idleMs||0):ms,wall=performance.now(),step=1000/30;
- if(!ctx.finalFrame&&previousClip===d&&stamp>=lastPose&&stamp-lastPose<step-.7&&wall-previousWall<250)return false;
- previousClip=d;lastPose=stamp;previousWall=wall;
+ // Keep authored cadence and never substitute a timer tick for a real draw.
+ if(!due(d,ms,ctx,performance.now()))return false;
  const pinches=clip?.props.get('sheet')?.edgePinch,court=clip?.props.get('night_nina_page')?.courtEdge===true;
- const qaStart=qa?performance.now():0;resize();for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);if(!pinches&&!court)syncSubmittedPose(a);}
+ const qaStart=qa?performance.now():0;raster.apply(w.scene);for(const a of Object.values(w.actors)){const m=(clip?block(clip,a.role,ct,footing,still):null)||motion(a.role,d.set,d.setup,t,st,d.variant);perform(a,m,ctx,t,clip?.clock==='take'?ct:st,d.setup,d.variant);if(!pinches&&!court)syncSubmittedPose(a);}
  if(w.paper.material.map!==cardMap){w.paper.material.map=cardMap;w.paper.material.color.set(cardMap?0xffffff:0xece7c9);w.paper.material.needsUpdate=true;}
  for(const it of w.portraitSurfaces.values())if(it.atlas&&it.atlas.refresh(ms))it.frame.map.needsUpdate=true;
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);
   if(court){applyCourtPage(w.actors,w.n.night_nina_page.o,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
   if(pinches){const o=w.n.sheet.o;for(const p of pinches)refineReturnSheet(w.actors[p.actor],o,p.hand,p.x,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
   frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
- return {contextLost:()=>!closed&&gl.isContextLost(),canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
+ return {setProjectionSignal:signal=>transfers.setScope(signal),setRasterMode:mode=>{if(raster.set(mode))due=stageCadence();},contextLost:()=>!closed&&gl.isContextLost(),canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
  if(w.readingBox||d.set==='reading_hall')configureReadingBox(w,d.shotId);
  for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}
  // Shared geometry retains dark display material when a different shot/seat has
@@ -491,6 +492,6 @@ export async function createStage(canvas){
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
  dispose(){
   if(closed)return;closed=true;serial++;active=null;
-  worlds.clear();assets.clear();cards.clear();clips.clear();owned.close();
+  transfers.close();worlds.clear();assets.clear();cards.clear();clips.clear();owned.close();
  }}
 }

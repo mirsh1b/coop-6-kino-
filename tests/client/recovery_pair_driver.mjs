@@ -33,11 +33,11 @@ for await(const line of readline.createInterface({input:process.stdin})){
   // A preflight reached the parked endpoint while a transition/cover lost its
   // playable receipt. Never substitute this witness for a host-confirmable ACK.
   s.picture.draw(q.rec.toMs,{forceFinalFrame:true});s.firstPresented=mark();
-  s.s.self.recovery=q.rec;s.catchUp.sync(q.rec,s.rev,s.renderAck,0);s.catchUp.play(true,0);
+  s.s.self.recovery=q.rec;s.catchUp.sync(q.rec,s.rev,s.renderAck,0,s.s.sceneTag);s.catchUp.play(true,0);
  }else if(q.cmd==='queue-visible'){
   s.picture.draw(q.at,{forceFinalFrame:true});s.pendingPresent=mark();
  }else if(q.cmd==='enter'){
-  s.s.self.recovery=q.rec;s.catchUp.sync(q.rec,s.rev,s.renderAck,0);s.catchUp.play(true,0);
+  s.s.self.recovery=q.rec;s.catchUp.sync(q.rec,s.rev,s.renderAck,0,s.s.sceneTag);s.catchUp.play(true,0);
  }else if(q.cmd==='beat'){
   Screen.prototype.frame.call(s,q.now);
  }else throw Error('unknown fixture command');

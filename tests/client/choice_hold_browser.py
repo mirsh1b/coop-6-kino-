@@ -27,6 +27,14 @@ def run():
    p.locator('#choice-sheet[data-transport-hold]').wait_for(state='visible',timeout=16000)
    wait(lambda:q.evaluate('window.p52PollHealth().display.offline'))
    assert q.locator('#choice-sheet').is_hidden()
+   # Previously, after 4.5s a full-screen overlay covered a supposedly
+   # interactive ballot. A prolonged loss must leave only nonblocking notices.
+   p.wait_for_timeout(5000)
+   assert p.locator('#sync-pill[data-reason=link]').is_visible()
+   assert q.locator('#sync-pill[data-reason=offline]').is_visible()
+   assert p.locator('#hold').is_hidden() and q.locator('#hold').is_hidden()
+   assert p.locator('#answers button').nth(1).evaluate(
+    'b=>{const r=b.getBoundingClientRect();return b===document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)}')
    assert p.evaluate('window.seenFirstButton===document.querySelector("#answers button")')
    p.locator('#answers button').nth(1).click();assert p.locator('#confirm').is_disabled() and not votes and not game.s['answers']
    assert p.locator('#answers button').nth(1).get_attribute('aria-pressed')=='true'

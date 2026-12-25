@@ -29,3 +29,24 @@ test('unscoped legacy resume mark does not skip newly issued radio',async()=>{
  await r.prepare(4,'vera',authorizedRelay({sceneTag:'now',phase:'choice',self:{role:'vera'},decision:d}));
  r.update(true);assert.deepEqual(starts,[0]);
 });
+
+test('a hanging authorized relay cannot keep both ballots waiting forever or mark it heard',async()=>{
+ const {context,mx,opts,starts}=kit();mx.trackTimeoutMs=25;
+ let complete;context.decodeAudioData=()=>new Promise(resolve=>{complete=resolve;});
+ const r=new PrivateRelay(mx,opts);
+ await assert.rejects(r.prepare(4,'vera',d), /время/);
+ assert.equal(r.loading,false);assert.equal(r.done,false);assert.ok(r.error);
+ complete({duration:2});await Promise.resolve();r.update(true);
+ assert.equal(r.buffer,null);assert.deepEqual(starts,[]);
+ // The ordinary user Retry can reopen the same grant successfully.
+ r.reset(false);context.decodeAudioData=async()=>({duration:2});
+ await r.prepare(4,'vera',d);r.update(true);assert.deepEqual(starts,[0]);
+});
+test('switching scenes aborts a hung relay immediately without a false new-scene error',async()=>{
+ const {context,mx,opts,starts}=kit();let began;
+ const entered=new Promise(resolve=>{began=resolve;});
+ context.decodeAudioData=()=>{began();return new Promise(()=>{});};
+ const r=new PrivateRelay(mx,opts),job=r.prepare(4,'vera',d);
+ await entered;r.reset(true);await job;r.update(true);
+ assert.equal(r.error,null);assert.equal(r.loading,false);assert.equal(r.buffer,null);assert.deepEqual(starts,[]);
+});

@@ -70,12 +70,21 @@ def snapshot(game, role, now, seen_tag=None):
                     me["relay"] = cue
                     if gate and gate["owner"] == role:
                         me["relayNeedsAck"] = True
+    # Associate elapsed time and epoch with the same instant, and report how
+    # much of the round trip is known host-side work, not symmetric transit.
+    lag = max(0, game.clock() - now)
+    sampled_wall = game.wall() - lag
     reasons = game._reasons(now)
     out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
            "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
-           "serverTimeMs": game.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
+           "serverTimeMs": sampled_wall, "self": me, "partner": partner, "scene": scene, "decision": decision}
+    if lag:
+        out["sampleLagMs"] = lag
     if game.startup.plan is not None and sid:
         out["startPlan"]=dict(game.startup.plan)
+        if game.startup.deadline is not None:
+            # Pair two host monotonic samples even if its wall clock steps.
+            out["startPlan"]["untilGoMs"] = game.startup.deadline - now
     if tag is not None:
         out["sceneTag"] = tag
         if seen_tag == tag:

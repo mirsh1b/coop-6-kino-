@@ -4,3 +4,10 @@ test('partial can reuse only this live projection; rebind/restart/handoff demand
 test('fresh never forwards stored tags, recovery or a frame ACK; forced full poll still acks real frames',()=>{const q=o=>Object.fromEntries(new URLSearchParams(pollQuery({previous:old,displayed:{rev:4,ms:1734,scope:old.sceneTag},...o})));assert.deepEqual(q({fresh:true}),{relay:'1',fresh:'1'});assert.deepEqual(q({forceFull:true}),{relay:'1',rev:'4',playedMs:'1734',recover:'1',ackTag:old.sceneTag});assert.equal(q({}).seen,old.sceneTag);assert.equal(q({displayed:{rev:3,ms:20}}).playedMs,undefined);assert.equal(q({displayed:{rev:4,ms:20,scope:'previous-grant'}}).playedMs,undefined);});
 
 test('a restored host reissues the same scene revision: old rank, actor, tickets and cached private audio must not survive',async()=>{const {replacedGrant}=await import('../../client/core/projection.mjs');for(const s of [{...old,sceneTag:'fresh-process'},{...old,self:{role:'r',character:'later'}},{...old,self:{role:'other',character:'x'}},{...old,scene:{id:'reissued-cut'}}])assert.equal(replacedGrant(old,s),true);assert.equal(replacedGrant(old,old),false);assert.equal(replacedGrant(old,{...old,sceneRev:old.sceneRev+1}),false);});
+
+test('only a prepared continuing seat can opt into a deadline read',()=>{
+ const previous={...old,phase:'loading',startPlan:{stage:'go',id:'valid'},self:{...old.self,needsLoad:false}};
+ const q=(s=previous,extra={})=>new URLSearchParams(pollQuery({previous:s,...extra})).get('waitGo');
+ assert.equal(q(),'valid');for(const opts of [{fresh:true},{forceFull:true}])assert.equal(q(previous,opts),null);
+ for(const s of [{...previous,phase:'playing'},{...previous,self:{needsLoad:true}},{...previous,startPlan:{stage:'offer',id:'valid'}}])assert.equal(q(s),null);
+});

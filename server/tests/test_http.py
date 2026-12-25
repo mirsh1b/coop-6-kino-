@@ -84,6 +84,33 @@ class Transport(unittest.TestCase):
             client.post("/api/action",type="loaded",rev=self.rev)
         return self.clients["denis"],self.clients["vera"]
 
+    def test_late_lobby_cancel_does_not_reload_the_newly_started_scene(self):
+        # Denis cancels at the instant Vera starts. Her ready request arrives
+        # first. The delayed click is rejected, not a rollback of both views.
+        d, v = self.clients.values()
+        for role, client in self.clients.items():
+            client.post("/api/join",protocol=1,role=role,nick=role)
+            client.post("/api/action",type="ready",value=True)
+        pair = [client.call("/api/state")[1] for client in (d,v)]
+        self.assertEqual([s["phase"] for s in pair], ["loading", "loading"])
+        code, reply = d.call("/api/action", {"type":"ready", "value":False})
+        self.assertEqual((code, reply["error"]), (409, "started"))
+        for client, before in zip((d,v),pair):
+            state = client.call("/api/state?seen=" + before["sceneTag"])[1]
+            self.assertTrue(state.get("sceneUnchanged"))
+            self.assertTrue(state["self"]["needsLoad"])
+            loaded = client.post("/api/action",type="loaded",rev=before["sceneRev"])
+        self.assertEqual(loaded["phase"], "playing")
+
+    def test_repeated_loaded_receipt_does_not_rewrite_both_saves(self):
+        d, v = self.start()
+        generation = self.game.store.generation
+        for client in (d,v):
+            state = client.post("/api/action",type="loaded",rev=self.rev)
+            self.assertEqual(state["phase"], "playing")
+            self.assertFalse(state["self"]["needsLoad"])
+        self.assertEqual(self.game.store.generation, generation)
+
     def test_real_http_independent_cookies_full_transition(self):
         d,v = self.start()
         for _ in range(10):

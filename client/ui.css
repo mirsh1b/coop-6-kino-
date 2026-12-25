@@ -34,3 +34,39 @@
  .frame[data-insert-layout=rail] .scene-insert[data-kind=phone]{left:6%;width:88%;top:calc(56.25vw + 3.9em);transform:none;padding:.25em .9em;max-height:calc(100% - 56.25vw - 4.1em);overflow:auto}
  .frame[data-insert-layout=rail] .subtitles{left:50%;max-width:90%;top:calc(56.25vw + .25em);bottom:auto}
 }
+
+/* Keep transport messages readable without covering controls or the ballot. */
+.choice-wait{max-width:90%;width:max-content;white-space:normal;line-height:1.35;pointer-events:none}
+.choice-wait i{flex:none}
+.sync-pill{width:max-content;max-width:48%;white-space:normal;text-align:center}
+@media (max-width:780px),(max-height:430px){
+ .sync-pill{top:calc(max(14px,var(--unit)*2.1) + 32px);max-width:90%;font-size:11px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .sync-pill::before,.choice-wait i{animation:signal-pulse 1.8s ease-in-out infinite alternate}
+ @keyframes signal-pulse{from{opacity:.45}to{opacity:1}}
+}
+
+.graphics-detail .quality-row{display:flex;align-items:center;justify-content:space-between;margin-top:12px;gap:12px;font-size:13px;font-weight:600}
+.graphics-detail .quality-row select{width:auto;max-width:70%;min-height:32px;padding:4px 8px;font-size:13px}
+.graphics-detail #lobby-quality-note{font-size:12px;margin:4px 0 0}
+.card .quality-action{margin-top:.65em}
+
+/* Keep the invitation and graphics controls together on a laptop display. */
+@media(min-width:781px) and (max-height:780px){
+ .mast{padding-block:16px}
+ .lobby-grid{padding-block:20px}
+ .right-panel{padding-block:20px}
+}
+
+/* A seated viewer waiting in the lobby sees its existing signal ring move.
+   No activity timer, timeline progress or fictional partner response. */
+@media(prefers-reduced-motion:no-preference){
+ .lobby:has(#waiting:not([hidden])) .signal-art::after{animation:lobby-signal 45s linear infinite}
+ @keyframes lobby-signal{to{transform:rotate(1turn)}}
+}
+
+/* Do not diagnose the network or prompt repeatedly during a scene. Only a
+   renderer confirmed as software shows this hint, inside image settings. */
+#software-render-note{display:none}
+#screen:has(#stage[data-stage-backend="software"]) #software-render-note{display:block;color:var(--fg)}

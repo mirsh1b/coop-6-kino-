@@ -24,9 +24,51 @@ export function envelope(buffer, stepMs = 32) {
   }
   return {bins,stepMs};
 }
+// A stalled LAN body or a decoder which never calls back must not leave both
+// seats on "loading" forever. Abort network I/O; some audio decoders cannot be
+// cancelled, so race their completion *before* admitting a buffer to the cache.
+export async function decodedTrack(context, fetcher, url, owner, timeoutMs=20000) {
+  const job=new AbortController(),cancel=()=>job.abort(owner.reason);
+  if(owner.aborted)throw owner.reason;
+  owner.addEventListener('abort',cancel,{once:true});
+  let notify;
+  const aborted=new Promise((_,reject)=>{notify=()=>reject(job.signal.reason);job.signal.addEventListener('abort',notify,{once:true});});
+  let timer;
+  const progress=()=>{if(job.signal.aborted)return;clearTimeout(timer);timer=setTimeout(()=>job.abort(Error('Истекло время загрузки звуковой дорожки.')),timeoutMs);};
+  progress();
+  try {
+    return await Promise.race([aborted,(async()=>{
+      const read=async()=>{
+        const response=await fetcher(url,{signal:job.signal,credentials:'same-origin',cache:'no-store'});
+        if(!response.ok)throw Error('Не удалось получить звуковую дорожку');
+        progress();
+        // This is an inactivity budget, not a transfer-size or bandwidth cutoff.
+        // Streams retain native backpressure. Older/test responses without a body
+        // still get a deadline, and the decoder gets its own fresh interval.
+        const body=response.body;
+        return body?.pipeThrough&&typeof TransformStream==='function'
+          ?await new Response(body.pipeThrough(new TransformStream({transform(chunk,out){if(chunk.byteLength)progress();out.enqueue(chunk);}}))).arrayBuffer()
+          :await response.arrayBuffer();
+      };
+      // Only a dropped idempotent GET/body is retried once. Denied or missing
+      // tickets, decode errors, timeouts and abandoned scenes must stay final.
+      let bytes;
+      try{bytes=await read();}catch(e){
+        if(job.signal.aborted||e?.name!=='TypeError'&&e?.name!=='NetworkError')throw e;
+        progress();bytes=await read();
+      }
+      if(job.signal.aborted)throw job.signal.reason;
+      progress();const buffer=await context.decodeAudioData(bytes);
+      if(!Number.isFinite(buffer.duration)||buffer.duration<=.02)throw Error('Пустая звуковая дорожка');
+      return buffer;
+    })()]);
+  } finally {
+    clearTimeout(timer);owner.removeEventListener('abort',cancel);job.signal.removeEventListener('abort',notify);
+  }
+}
 export class SceneMixer {
-  constructor({ context, fetcher=globalThis.fetch?.bind(globalThis), base=globalThis.location?.href }={}) {
-    this.context=context; this.fetcher=fetcher; this.base=base; this.sends={};
+  constructor({ context, fetcher=globalThis.fetch?.bind(globalThis), base=globalThis.location?.href, trackTimeoutMs=20000 }={}) {
+    this.context=context; this.fetcher=fetcher; this.base=base; this.trackTimeoutMs=trackTimeoutMs; this.prepareJob=null; this.sends={};
     this.volumes={speech:1,radio:.92,ambience:.68}; this.cache=new Map();
     this.heard=new Map(); this.nodes=new Map(); this.cues=[]; this.key=null;
     this.speechUntil=Infinity;this.speechMiss=false;this.untilMs=Infinity;this.longBed=new TakeBed(this);this.bed=null; this.ducked=false; this.initialized=false; this.ready=false; this.lastPosition=0;
@@ -116,22 +158,41 @@ export class SceneMixer {
     const issued=scopedBed(take,cues),long=this.longBed.grant(take,issued,owner);
     if(this.key!==sceneKey) { this.stop({keepLong:long});this.heard.clear(); this.cues=[]; this.key=sceneKey; }
     const tracks=(cues||[]).filter(c=>c.url);
-    const handles=new Set(tracks.filter(c=>!(long&&c===issued&&this.longBed.buffer)).map(c=>localMedia(c.url,this.base)));
+    const handles=new Map();
+    for(const c of tracks){
+      if(long&&c===issued&&this.longBed.buffer)continue;
+      const url=localMedia(c.url,this.base);
+      // Authored visemes and non-speaking cues never read PCM envelopes.
+      // Aggregate by URL: the same buffer can still serve a fallback speaker.
+      const needsEnvelope=!!c.speaker&&c.bus!=='ambience'&&!(Array.isArray(c.envelope)&&c.envelopeHz>0);
+      handles.set(url,handles.get(url)||needsEnvelope);
+    }
     for(const url of this.cache.keys()) if(!handles.has(url))this.cache.delete(url);
-    const list=[...handles]; let i=0;
-    const run=async()=>{while(i<list.length){const url=list[i++];if(this.cache.has(url)) continue;
-      if(signal?.aborted) throw new DOMException('Aborted','AbortError');
-      const response=await this.fetcher(url,{signal,credentials:'same-origin',cache:'no-store'});
-      if(!response.ok) throw Error('Не удалось получить звуковую дорожку');
-      const buffer=await this.context.decodeAudioData(await response.arrayBuffer());
-      if(!Number.isFinite(buffer.duration)||buffer.duration<=.02)throw Error('Пустая звуковая дорожка');
-      if(signal?.aborted || this.key!==sceneKey) throw new DOMException('Aborted','AbortError');
-      this.cache.set(url,{buffer,...envelope(buffer)});
+    const list=[...handles],job=new AbortController();let i=0;
+    this.prepareJob?.abort();this.prepareJob=job;
+    const cancel=()=>job.abort(signal.reason);
+    if(signal?.aborted)cancel();else signal?.addEventListener('abort',cancel,{once:true});
+    const run=async()=>{while(i<list.length){
+      if(job.signal.aborted)throw job.signal.reason;
+      const [url,needsEnvelope]=list[i++];let file=this.cache.get(url);
+      if(!file){
+        const buffer=await decodedTrack(this.context,this.fetcher,url,job.signal,this.trackTimeoutMs);
+        if(job.signal.aborted||this.key!==sceneKey)throw new DOMException('Aborted','AbortError');
+        file={buffer};this.cache.set(url,file);
+      }
+      if(needsEnvelope&&!file.bins)Object.assign(file,envelope(file.buffer));
     }};
-    await Promise.all(Array.from({length:Math.min(3,list.length)},run));
-    if(this.key!==sceneKey || signal?.aborted)throw new DOMException('Aborted','AbortError');
-    if(long&&!this.longBed.buffer){const url=localMedia(issued.url,this.base);this.longBed.charge(this.cache.get(url)?.buffer,take.totalMs);this.cache.delete(url);}
-    this.cues=tracks.filter(c=>!long||c!==issued).map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
+    try {
+      await Promise.all(Array.from({length:Math.min(3,list.length)},run));
+      if(job.signal.aborted||this.key!==sceneKey)throw new DOMException('Aborted','AbortError');
+      if(long&&!this.longBed.buffer){const url=localMedia(issued.url,this.base);this.longBed.charge(this.cache.get(url)?.buffer,take.totalMs);this.cache.delete(url);}
+      this.cues=tracks.filter(c=>!long||c!==issued).map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));
+    } finally {
+      // Cancel siblings on failure and revoke this attempt, including a retry
+      // of the same scene. Already-completed, authorized buffers remain usable.
+      job.abort();signal?.removeEventListener('abort',cancel);
+      if(this.prepareJob===job)this.prepareJob=null;
+    }
   }
   update(t, playing, speed=1, {waiting=false,idleMs=0,leadMs=0,untilMs=Infinity}={}) {
     this.lastPosition=t;

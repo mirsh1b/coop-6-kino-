@@ -77,3 +77,16 @@ test('retirement frees an uploaded world immediately and disposes a later decode
   assert.equal(h.events.filter(e=>e[0]===type&&e[1]===label).length,1);
  assert.equal(h.events.filter(e=>e[0]==='compile').length,1);assert.equal(h.events.filter(e=>e[0]==='dispose').length,1);
 });
+
+test('a portrait load failure is evicted: Retry uses the same authorised URL without rebuilding the world',async t=>{
+ const h=hooks(),{createStage}=await boot(h,t),T=await import(new URL('vendor/three.mjs',raw).href);
+ const images=[],requested=[],saved=Object.getOwnPropertyDescriptor(globalThis,'Image'),delegate=globalThis.fetch;
+ t.mock.method(globalThis,'fetch',async (u,opts)=>{if(new URL(u).pathname!=='/card')return delegate(u,opts);requested.push(u);return new Response(new Blob(['test pose'],{type:'image/webp'}));});
+ globalThis.Image=class {set src(url){images.push(url);queueMicrotask(()=>images.length===1?this.onerror():this.onload());}};
+ t.after(()=>{if(saved)Object.defineProperty(globalThis,'Image',saved);else delete globalThis.Image;});
+ const model=defer();model.resolve({scene:new T.Group()});h.decodes.set('/mesh/retry',model);
+ const stage=await createStage(new h.Canvas()),ticket={...d('retry'),cardUrl:'/card'};
+ await assert.rejects(stage.preload(ticket),/изображение/);await stage.preload(ticket);await stage.prepare(ticket);
+ assert.deepEqual(requested,['http://127.0.0.1:5349/card','http://127.0.0.1:5349/card']);assert.equal(images.length,2);
+ assert.equal(h.events.filter(x=>x[0]==='compile').length,1);stage.dispose();
+});
