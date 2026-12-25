@@ -17,13 +17,15 @@ python -B -m unittest discover -s server/tests
 node --test tests/client/clock.test.mjs tests/client/poll-cadence.test.mjs tests/client/transport-recovery.test.mjs tests/client/render-continuity.test.mjs tests/client/mixer_loading.test.mjs
 ```
 
-Следующим сценариям нужны Python Playwright и исполняемый Chromium. Укажите его путь через `P52_BROWSER`. Каждый тест запускает отдельный тестовый сервер и использует временные сохранения. Сценические заглушки в этих тестах изолируют сеть, голосование и порядок фактически показанных кадров; они не являются замером скорости полной 3D-сцены.
+Следующим сценариям нужны Python Playwright и исполняемый Chromium; для сравнения пикселей в peer_ambient_browser.py также нужен Pillow. Укажите его путь через `P52_BROWSER`. Каждый тест запускает отдельный тестовый сервер и использует временные сохранения. Сценические заглушки в этих тестах изолируют сеть, голосование и порядок фактически показанных кадров; они не являются замером скорости полной 3D-сцены.
 
 ```sh
 python tests/client/slow_poll_browser.py
 python tests/client/poll_recovery_browser.py
 python tests/client/poll_order_browser.py
 python tests/client/ordered_browser.py
+python tests/client/paired_skew_browser.py
+python tests/client/peer_ambient_browser.py
 python tests/client/choice_idle_continuity_browser.py
 python tests/client/choice_hold_browser.py
 python tests/client/render_controls_browser.py

@@ -4,19 +4,35 @@ const clamp = (n, lo, hi) => Math.min(hi, Math.max(lo, n));
 // Estimate how old a snapshot actually is. A busy compositor can defer the
 // response callback by hundreds of ms on one machine; treating that as wire
 // latency (or always adding 100 ms) produces spurious drift and repeated holds.
-// The two wall clocks need not agree. Use an interval of possible epoch offsets
-// for each request and prefer a recent narrow interval; never count negative age.
+// The host snapshot is taken between request send and reply; time spent by
+// the host after sampling is measured on its own monotonic clock. Therefore
+// the host epoch offset lies in [epoch - receive + service, epoch - send].
+// Crossing multiple asymmetric trips narrows that uncertainty even when no
+// individual trip is short. No synchronized PC wall clocks are required.
 export class SnapshotAge {
  constructor(){this.samples=[];}
- estimate(epoch,sent,received){const rtt=Math.max(0,received-sent);
-  if(!Number.isFinite(epoch)||!Number.isFinite(rtt))return clamp(rtt/2||0,0,100);
-  this.samples=this.samples.filter(x=>received-x.t<60000);const old=this.samples.reduce((a,b)=>a.rtt<=b.rtt?a:b,{rtt:Infinity});
-  const offset=epoch-(sent+received)/2;
-  if(old.rtt<100&&rtt<100&&Math.abs(offset-old.offset)>1200)this.samples=[]; // host wall clock was adjusted
-  this.samples.push({t:received,rtt,offset});if(this.samples.length>240)this.samples.shift();
-  const best=this.samples.reduce((a,b)=>a.rtt<=b.rtt?a:b);
-  if(best.rtt>350)return clamp(rtt/2,0,200);
-  return clamp(received+best.offset-epoch,0,rtt);
+ estimate(epoch,sent,received,service=0,preSample=0){
+  const rtt=received-sent;
+  if(!Number.isFinite(epoch)||!Number.isFinite(rtt)||rtt<0)return clamp(rtt/2||0,0,100);
+  service=Number.isFinite(service)?clamp(service,0,rtt):0;
+  preSample=Number.isFinite(preSample)?clamp(preSample,0,rtt-service):0;
+  let lo=epoch-received+service,hi=epoch-sent-preSample;
+  const sample={t:received,lo,hi};let best=sample;
+  const prior=this.samples.filter(x=>received>=x.t&&received-x.t<60000);
+  // Only keep the contiguous compatible clock era. A changed host epoch
+  // (NTP, suspended or replaced host) must not contaminate the next sample.
+  let start=0;
+  for(let i=prior.length-1;i>=0;i--){
+   const x=prior[i],pad=1.5+(received-x.t)*.0002;
+   const lower=Math.max(lo,x.lo-pad),upper=Math.min(hi,x.hi+pad);
+   if(lower>upper){start=i+1;break;}
+   lo=lower;hi=upper;if(x.hi-x.lo<best.hi-best.lo)best=x;
+  }
+  this.samples=prior.slice(Math.max(start,prior.length-239));this.samples.push(sample);
+  // A near-local exchange has negligible transport ambiguity; retain its
+  // midpoint subject to the causal bounds. Otherwise use the minimax center.
+  const offset=best.hi-best.lo<=18?clamp((best.lo+best.hi)/2,lo,hi):(lo+hi)/2;
+  return clamp(received+offset-epoch,service,rtt);
  }
 }
 export class SceneClock {
@@ -61,7 +77,7 @@ export class SceneClock {
     const running = s.phase === 'playing' && !s.paused;
     const before = this.position(received);
     this.end = Math.max(0, Number(s.scene?.durationMs) || 0);
-    const age=this.age.estimate(remoteTime,sent,received);this.sampleAgeMs=age;
+    const age=this.age.estimate(remoteTime,sent,received,s.sampleLagMs,s.preSampleMs);this.sampleAgeMs=age;
     const target = clamp(s.elapsedMs + (running ? age : 0), 0, this.end);
     const changed = revision !== this.revision;
     this.revision = revision;
@@ -79,7 +95,7 @@ export class SceneClock {
       return 'resync'; // caller asks host for a shared pause; never skip a beat
     }
     this.anchor = received; this.base = before;
-    this.rate = 1 + clamp(error / 1400, -0.07, 0.07);
+    this.rate = 1 + clamp(error / 700, -0.07, 0.07);
     return 'track';
   }
 }

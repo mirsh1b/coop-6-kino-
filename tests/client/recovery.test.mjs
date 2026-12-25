@@ -5,7 +5,7 @@ test('malformed, former-seat and old-revision marks do not skip required frames'
 test('poll ordering uses local sends plus authoritative revisions, not a backwards wall clock',()=>{const old={protocol:1,self:{},sceneRev:4,rev:20,serverTimeMs:10000};assert.ok(isNewer(old,{...old,serverTimeMs:3000},200,100));assert.ok(!isNewer(old,{...old,serverTimeMs:11000},90,100));assert.ok(isNewer(old,{...old,rev:21,serverTimeMs:100},90,100));assert.ok(!isNewer(old,{...old,rev:19},1000,100));});
 
 test('only a late actually witnessed frame of the same role-scoped projection floors replay; it never goes beyond the owed interval',()=>{
- const c=new CatchUp();c.sync(rec,4,null,0);c.play(true,0);
+ const c=new CatchUp();c.sync(rec,4,null,0,'d');c.play(true,0);
  for(const mark of [null,{rev:3,scope:'d',ms:9000},{rev:4,scope:'v',ms:9000},{rev:4,scope:'d',ms:NaN}])c.witnessed(mark,'d',20);
  assert.equal(c.position(20),8240);c.witnessed({rev:4,scope:'d',ms:9000},'d',20);assert.equal(c.position(20),9000);
  assert.equal(c.position(100),9080);c.witnessed({rev:4,scope:'d',ms:8300},'d',100);assert.equal(c.position(100),9080);

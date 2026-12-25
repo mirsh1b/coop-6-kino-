@@ -231,8 +231,10 @@ class Handler(BaseHTTPRequestHandler):
             # scope must never downgrade the person's claim to legacy mode.
             ack=q.get("ackTag")
             ack_tag=(ack[0] if len(ack)==1 and re.fullmatch(r"[A-Za-z0-9_-]{22}",ack[0]) else "") if ack is not None else None
+            w = q.get("waitGo", [])
+            wait_go = w[0] if len(w)==1 and re.fullmatch(r"[A-Za-z0-9_-]{16}",w[0]) else None
             return self._json(200, self.server.game.state(self._cookie(), q.get("fresh") == ["1"], frame,
-                                                         q.get("recover") == ["1"], q.get("relay") == ["1"], seen, ack_tag))
+                                                         q.get("recover") == ["1"], q.get("relay") == ["1"], seen, ack_tag, wait_go))
         if p.startswith("/media/"):
             return self._file(self.server.game.media_path(self._cookie(), p[7:]), True)
         return self._file(self._public_file(p), False)

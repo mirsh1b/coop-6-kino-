@@ -1,5 +1,7 @@
 import json
 import tempfile
+import threading
+from unittest.mock import patch
 import unittest
 from pathlib import Path
 from server.campaign import Campaign
@@ -128,3 +130,43 @@ class ColdStartRendezvous(unittest.TestCase):
         replacement=self.act("vera","loaded",rev=self.rev,startReady=True)["startPlan"]
         self.assertNotIn(replacement["id"],(first["id"],pending["id"]))
         with self.assertRaises(Reject):self.act("vera","arm",rev=self.rev,id=pending["id"])
+
+    def test_waiting_read_rechecks_authority_and_does_not_hold_game_lock(self):
+        plan=self.go();self.now+=1200
+        waiting=threading.Event();resume=threading.Event();out=[]
+        def block(seconds):
+            self.assertAlmostEqual(seconds,.3);waiting.set()
+            self.assertTrue(resume.wait(2))
+        with patch("server.game.time.sleep",side_effect=block):
+            thread=threading.Thread(target=lambda: out.append(self.g.state(self.tokens["denis"],wait_go=plan["id"])))
+            thread.start()
+            try:
+                self.assertTrue(waiting.wait(2))
+                self.act("vera","pause",value=True)
+            finally:
+                self.now+=310;resume.set();thread.join(2)
+        self.assertFalse(thread.is_alive())
+        self.assertEqual((out[0]["phase"],out[0]["elapsedMs"],out[0]["preSampleMs"]),("loading",0,310))
+        self.assertIn("manual",out[0]["pauseReasons"])
+        self.assertNotIn("startPlan",out[0])
+
+    def test_wait_never_turns_a_just_in_time_heartbeat_into_an_expiry(self):
+        plan=self.offer();self.act("denis","arm",rev=self.rev,id=plan["id"])
+        self.now+=1200;self.act("vera","arm",rev=self.rev,id=plan["id"])
+        self.now+=1150
+        with patch("server.game.time.sleep") as block:
+            out=self.g.state(self.tokens["denis"],wait_go=plan["id"])
+            block.assert_not_called()
+        self.assertTrue(out["self"]["online"]);self.assertEqual(out["phase"],"loading")
+        self.now+=350;self.assertEqual(self.state("vera")["phase"],"playing")
+
+    def test_only_matching_imminent_go_can_wait_old_clients_remain_immediate(self):
+        plan=self.go()
+        with patch("server.game.time.sleep") as block:
+            self.g.state(self.tokens["denis"],wait_go=plan["id"])  # far away
+            self.now+=1200
+            self.g.state(self.tokens["denis"])
+            self.g.state(self.tokens["denis"],wait_go="old-plan")
+            block.assert_not_called()
+            self.g.state(self.tokens["denis"],fresh=True,wait_go=plan["id"])
+            block.assert_not_called()

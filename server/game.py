@@ -302,7 +302,26 @@ class Game:
     def _snapshot(self, role, now, seen_tag=None):
         return seat_projection.snapshot(self, role, now, seen_tag)
 
-    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False, seen_tag=None, ack_tag=None):
+    def state(self, token, fresh=False, frame=None, supports_recovery=False, supports_relay=False, seen_tag=None, ack_tag=None, wait_go=None):
+        # During the last half-second of a negotiated cut, let a prepared
+        # browser read *at* the deadline, rather than after another whole
+        # polling RTT. Never hold the game lock while waiting; no permission,
+        # ACK or heartbeat is manufactured. Always re-evaluate authority below.
+        entered = None
+        if wait_go and not fresh:
+            with self.lock:
+                role = self.require(token)
+                c = self.startup
+                entered = self.clock()
+                remain = c.deadline - entered if (self.s["phase"] == "loading" and
+                    role not in self.awaiting and c.plan and c.plan.get("stage") == "go" and
+                    c.plan.get("id") == wait_go and c.deadline is not None and
+                    self._start_available(entered) and all(
+                        last is not None and c.deadline < last + self.OFFLINE_MS
+                        for last in self.seen.values())) else 0
+            if 0 < remain <= 600:
+                time.sleep(remain / 1000)
+
         with self.lock:
             role = self.require(token)
             if supports_relay:
@@ -315,7 +334,10 @@ class Game:
                 current=self.projections.get(self._scene_scope(role))
                 if ack_tag is None or (current is not None and ack_tag==current[0]):
                     self._frame(role, frame, now, supports_recovery)
-            return self._snapshot(role, now, None if fresh else seen_tag)
+            out = self._snapshot(role, now, None if fresh else seen_tag)
+            if entered is not None and now > entered:
+                out["preSampleMs"] = now - entered
+            return out
 
     def action(self, token, body):
         with self.lock:

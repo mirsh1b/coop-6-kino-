@@ -219,7 +219,20 @@ async def run(a):
    if getattr(a,'peer_jitter',False):
     from peer_network import exercise
     await asyncio.sleep(1);await seal_trace('asymmetricPeerNetwork');report['smokeStep']='peer-network-profile'
-    session=await contexts[1].new_cdp_session(pages[1]);report['peerNetworkScenario']=await exercise(session)
+    peer=pages[1];seen=set();finished=set();failed=set();phase0=last[SEATS[1]].get('phase')
+    def sent(req):
+     if urlparse(req.url).path=='/api/state':seen.add(req)
+    def done(req):
+     if req in seen:finished.add(req)
+    def lost(req):
+     if req in seen:failed.add(req)
+    for event,cb in (('request',sent),('requestfinished',done),('requestfailed',lost)):peer.on(event,cb)
+    try:
+     session=await contexts[1].new_cdp_session(peer);profile=await exercise(session)
+     profile['stateRequests']={'started':len(seen),'finished':len(finished),'failed':len(failed),'pending':len(seen-finished-failed)}
+     profile['phaseAtEdges']=[phase0,last[SEATS[1]].get('phase')];report['peerNetworkScenario']=profile
+    finally:
+     for event,cb in (('request',sent),('requestfinished',done),('requestfailed',lost)):peer.remove_listener(event,cb)
     await seal_trace('afterPeerNetwork')
    report['smokeStep']='first-choice'
    await wait_for(lambda:all(last[s]['phase']=='choice' and last[s].get('decision') for s in SEATS),a.scene_timeout,'no first real decision')

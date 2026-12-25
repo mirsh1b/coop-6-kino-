@@ -65,3 +65,8 @@
  .lobby:has(#waiting:not([hidden])) .signal-art::after{animation:lobby-signal 45s linear infinite}
  @keyframes lobby-signal{to{transform:rotate(1turn)}}
 }
+
+/* Do not diagnose the network or prompt repeatedly during a scene. Only a
+   renderer confirmed as software shows this hint, inside image settings. */
+#software-render-note{display:none}
+#screen:has(#stage[data-stage-backend="software"]) #software-render-note{display:block;color:var(--fg)}

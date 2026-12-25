@@ -52,7 +52,7 @@ export class Screen{
  lost(){if(!this.showing||this.offline)return;this.picture?.stopPeerAmbient?.();this.preflightMetrics.reset('lost',this.firstPresented?.ms===0);this.offline=true;this.pendingPresent=null;this.gate.clear();this.preflight=null;this.firstPresented=null;this.saveCursor();this.catchUp.play(false,performance.now());this.clock.holdAt(this.renderAck?.ms??this.clock.position());this.mixer.stop();this.relay.hold();this.acked=false;this.updateUI();}
  close(){this.stageInterrupted=false;this.heldZero=null;if(!this.showing)return;this.showing=false;this.hasPicture=false;this.gate.clear();this.preflight=null;this.firstPresented=null;$('sync-pill').hidden=true;this.catchUp.clear();this.meter.close();try{sessionStorage.removeItem('p52.display.offset');}catch{}this.s=null;this.cancel?.abort();this.mixer.stop();this.mixer.disposeTake();this.relay.reset(true);this.inserts.clear();this.captions.clear();this.picture.reset();this.clock=new SceneClock();cancelAnimationFrame(this.raf);this.raf=0;this.rev=null;this.prepared=false;this.loading=false;this.holdsInFlight.clear();this.key='';this.tag='';this.lastFrame=0;this.answersClear();if($('prefs').open)$('prefs').close();}
  accept(s,sent){
-  if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now());return;}
+  if(s.phase==='lobby'){this.close();this.clock.age.estimate(s.serverTimeMs,sent,performance.now(),s.sampleLagMs);return;}
   const old=this.s,wasOffline=this.offline,now=performance.now();this.s=s;this.offline=false;this.showing=true;
   if(this.firstPresented||this.pendingPresent||this.preflight)this.picture?.checkStage?.();
   if(this.stageInterrupted){if(s.phase!=='finished')this.autoHold('media',true);this.updateUI();return;}
@@ -60,10 +60,10 @@ export class Screen{
   if(cmd==='resume'&&!changed&&!wasOffline&&this.prepared&&!this.localError&&!document.hidden&&!this.gate.id){
    const keep=spokenResume(old,s,this.renderAck,this.mixer,this.clock.position(now));if(keep!==null)this.clock.retainSpokenStart(keep,now);
   }
-  if(changed){this.heldZero=null;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
+  if(changed){this.catchUp.clear();this.heldZero=null;this.preflightMetrics=new PreflightTelemetry();this.voteMetrics=new ChoiceDelivery();this.gate.clear();this.firstPresented=null;this.preflight=null;this.meter.close();const lastTake=old?.scene?.take||null,newTake=s.scene?.take||null;
    this.continuous=!!(lastTake?.id&&lastTake.id===newTake?.id&&newTake.offsetMs===lastTake.offsetMs+old.scene.durationMs);
    this.renderAck=null;this.pendingPresent=null;this.relay.reset(false);this.inserts.clear();this.cancel?.abort();this.cancel=new AbortController();this.rev=s.sceneRev;this.prepared=false;this.loading=false;this.acked=false;this.localError='';this.holdsInFlight.clear();this.mixer.transition(s.scene,s.self.role);const prior=old?.self?.character===s.self.character?this.captions.last:null;this.captions.clear();this.captions.last=prior;this.answersClear();this.tag='';this.lastFrame=0;this.viewShot=null;this.preparingAt=now;}
-  this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now);
+  this.catchUp.sync(s.self?.recovery,s.sceneRev,this.renderAck||this.markedCursor(),now,s.sceneTag);
   if(cmd!=='invalid'&&cmd!=='stale'){
    const live=s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.catchUp.active&&!this.clock.stalled;
    const missed=this.mixer.syncSpeechClock?.(live,s.elapsedMs);
