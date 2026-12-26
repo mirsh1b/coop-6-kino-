@@ -1,4 +1,5 @@
-import {hasSpeechAt} from './speech-window.mjs';
+import {hasSpeechAt,speechExpression} from './speech-window.mjs';
+import {connectDialogueBus,dialogueInput} from './dialogue-clarity.mjs';
 import {TakeBed,scopedBed} from './take-bed.mjs';
 // Speech, radio and room tone share a sample-accurate Web Audio clock. Audio is
 // attached to scene events (not camera changes) and is never synthesized online.
@@ -80,7 +81,7 @@ export class SceneMixer {
     }
     if (!this.initialized) {
       this.master=this.context.createGain();this.master.gain.value=MASTER_GAIN;this.master.connect(this.context.destination);
-      for(const bus of BUSES) { const gain=this.context.createGain(); gain.gain.value=this.volumes[bus]; gain.connect(this.master); this.sends[bus]=gain; }
+      for(const bus of BUSES) { const gain=this.context.createGain(); gain.gain.value=this.volumes[bus]; connectDialogueBus(this.context,gain,this.master,bus); this.sends[bus]=gain; }
       this.initialized=true;
     }
     // Must run in the actual user gesture, before awaiting any network call.
@@ -227,7 +228,7 @@ export class SceneMixer {
       // A seek backwards defers the unheard suffix; it does not play it early.
       const speechLease=edge===Infinity&&c.bus!=='ambience'&&Number.isFinite(this.speechUntil);
       if(delay>1.5||(speechLease&&now+pre+delay>=this.speechUntil))continue;
-      const source=this.context.createBufferSource(); source.buffer=file.buffer; source.connect(this.sends[c.bus]);
+      const source=this.context.createBufferSource(); source.buffer=file.buffer; source.connect(dialogueInput(this,c,c.bus));
       source.playbackRate.value=audioRate;
       const n={source,speed:audioRate,offset,when:now+pre+delay,limit:limit/1000,once}; this.nodes.set(key,n);
       source.onended=()=>{try{source.disconnect();}catch{} if(this.nodes.get(key)===n){n.source=null;this.remember(key,n,this.context.currentTime,true);
@@ -249,9 +250,9 @@ export class SceneMixer {
       const offset=n.offset+(now-n.when)*n.speed;
       if(offset>=n.limit||!hasSpeechAt(c,offset*1000))continue;
       if(Array.isArray(c.envelope)&&c.envelopeHz>0){const ix=offset*c.envelopeHz,k=Math.floor(ix),f=ix-k;
-        return {speaker:c.speaker,mouth:clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1)};}
+        return speechExpression(c,offset*1000,clamp(((c.envelope[k]||0)*(1-f)+(c.envelope[k+1]||0)*f)/255,0,1));}
       const file=this.cache.get(c.url);if(!file)continue;const ix=(offset*1000+Math.max(0,c.sampleOffsetMs||0))/file.stepMs,k=Math.floor(ix),f=ix-k;
-      return {speaker:c.speaker,mouth:(file.bins[k]||0)*(1-f)+(file.bins[k+1]||0)*f};
+      return speechExpression(c,offset*1000,(file.bins[k]||0)*(1-f)+(file.bins[k+1]||0)*f);
     } return {speaker:null,mouth:0};
   }
 }

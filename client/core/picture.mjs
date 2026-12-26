@@ -145,7 +145,7 @@ export class Picture {
   const a=proof.pose;if(a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||
     a.dpr!==(globalThis.devicePixelRatio||1))return null;
   const local=clamp(a.time-shot.atMs,0,shot.durationMs),timeline=visualTimeline(this.scene,shot,a.time,local);
-  const pose=(idleMs,waiting)=>({speaker:a.speaker,mouth:a.mouth,waiting,idleMs,paused:!waiting,finalFrame:!waiting,sceneTimeMs:a.time,...timeline});
+  const pose=(idleMs,waiting)=>({speaker:a.speaker,mouth:a.mouth,viseme:a.viseme,waiting,idleMs,paused:!waiting,finalFrame:!waiting,sceneTimeMs:a.time,...timeline});
   try{
    if(this.peerAmbient?.anchor!==a){
     this.stopPeerAmbient();
@@ -166,7 +166,7 @@ export class Picture {
    this.presentation=null;return shot;
   }catch(e){this.stopPeerAmbient();if(e?.code==='high-context-lost')this.interruptContext();else this.problem=e;return null;}
  }
- draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,rate=1,forceFinalFrame=false,retainShown=false,inactiveFreeze=false,interactiveChoice=false,now=performance.now()}={}){
+ draw(time,{playing=false,waiting=false,idleMs=0,speaker=null,mouth=0,viseme=null,rate=1,forceFinalFrame=false,retainShown=false,inactiveFreeze=false,interactiveChoice=false,now=performance.now()}={}){
   this.stopPeerAmbient();if(waiting&&this.reducedMotion?.matches)idleMs=0;
   this.presentation=null;if(!this.scene || this.problem)return null;const s=this.pick(time);if(!s){this.problem=Error('Пропуск в монтажной шкале.');return null;}
   const key=clipKey(s);if(this.currentKey!==key){if(this.pendingKey!==key){const gen=this.generation;this.activate(s).catch(e=>{if(gen===this.generation&&this.pendingKey===key)this.problem=e;});}return this.current;}
@@ -181,17 +181,17 @@ export class Picture {
    // cannot make progress. When the clock is eligible again, ordinary draw
    // rules apply: no presentation was manufactured during this freeze.
    const frozen=inactiveFreeze&&!playing&&!waiting&&!forceFinalFrame&&!this.canvas.hidden&&this.canvas.isConnected!==false&&last?.bw===this.canvas.width&&last?.bh===this.canvas.height&&last?.dpr===(globalThis.devicePixelRatio||1);
-   if((retainShown||frozen)&&!waiting&&last?.shot===s&&last.time===time&&last.speaker===speaker&&last.mouth===mouth&&last.w===w&&last.h===h&&this.stage.canRetainFrame?.())return s;
+   if((retainShown||frozen)&&!waiting&&last?.shot===s&&last.time===time&&last.speaker===speaker&&last.mouth===mouth&&((!last.viseme&&!viseme)||last.viseme?.every((v,i)=>v===viseme?.[i]))&&last.w===w&&last.h===h&&this.stage.canRetainFrame?.())return s;
    const softBallot=waiting&&interactiveChoice&&!playing&&this.canvas.dataset?.stageBackend==='software';
    const wall=softBallot?performance.now():0;
    if(softBallot){this.inputPriority.beat(wall);const surface=this.choiceSurface;
     if(this.inputPriority.defer(wall)&&surface?.shot===s&&surface.time===time&&surface.w===w&&surface.h===h&&surface.bw===this.canvas.width&&surface.bh===this.canvas.height&&surface.dpr===(globalThis.devicePixelRatio||1)&&!this.canvas.hidden&&this.stage.canRetainFrame?.())return s;
    }else{this.choiceSurface=null;this.inputPriority.clear();}
-   const submitted=this.stage.draw(local,{speaker,mouth,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,...timeline,paused:!playing&&!waiting});
+   const submitted=this.stage.draw(local,{speaker,mouth,viseme,waiting,finalFrame:forceFinalFrame||time>=this.scene.durationMs-1,idleMs:waiting?idleMs:0,sceneTimeMs:time,...timeline,paused:!playing&&!waiting});
    if(submitted===true&&this.canvas.width>0&&this.canvas.height>0){
     if(softBallot){this.inputPriority.submitted(wall,performance.now());this.choiceSurface={shot:s,time,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1};}
     this.stamp(time,'stage',this.canvas.width,this.canvas.height,this.canvas.dataset?.stageBackend||this.canvas.dataset?.backend||this.canvas.dataset?.p52Backend||'WebGL2');
-    this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1,seq:this.sequence};
+    this.lastSubmitted=waiting?null:{shot:s,time,speaker,mouth,viseme,w,h,bw:this.canvas.width,bh:this.canvas.height,dpr:globalThis.devicePixelRatio||1,seq:this.sequence};
    }
   }catch(e){if(e?.code==='high-context-lost')this.interruptContext();else this.problem=e;}}
   else if(['video','clip'].includes(s.kind)){const n=this.media.get(localMedia(s.url));const duration=Number.isFinite(n.duration)?n.duration:local/1000;

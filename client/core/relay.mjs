@@ -1,5 +1,6 @@
-import {hasSpeechAt} from './speech-window.mjs';
+import {hasSpeechAt,speechExpression} from './speech-window.mjs';
 import {decodedTrack,localMedia,envelope} from './mixer.mjs';
+import {dialogueInput} from './dialogue-clarity.mjs';
 // Ordered radio exchanges use their own clock: the world (and other client)
 // remain stopped at the decision. Reload stores only an offset for this seat,
 // and opaque projection tag, never the line, option, plot event or media permission.
@@ -27,10 +28,10 @@ export class PrivateRelay {
  }
  expression(){if(!this.source||!this.cue)return {speaker:null,mouth:0};const cue=this.cue,pos=this.position();if(!hasSpeechAt(cue,pos))return {speaker:null,mouth:0};let a,h,scale;
   if(Array.isArray(cue.envelope)&&cue.envelopeHz>0){a=cue.envelope;h=1000/cue.envelopeHz;scale=255;}else if(this.curve){a=this.curve.bins;h=this.curve.stepMs;scale=1;}else return {speaker:cue.speaker||null,mouth:0};
-  const x=pos/h,i=Math.floor(x),f=x-i;return {speaker:cue.speaker||null,mouth:Math.min(1,Math.max(0,((a[i]||0)*(1-f)+(a[i+1]||0)*f)/scale))};}
+  const x=pos/h,i=Math.floor(x),f=x-i;return speechExpression(cue,pos,Math.min(1,Math.max(0,((a[i]||0)*(1-f)+(a[i+1]||0)*f)/scale)));}
  update(allowed){if(!allowed||!this.mixer.ready||this.mixer.context?.state!=='running'){this.hold();return;}
   if(!this.buffer||this.done||this.loading||this.error)return;
-  if(!this.source){const source=this.mixer.context.createBufferSource();source.buffer=this.buffer;source.connect(this.mixer.sends[this.cue.bus==='speech'?'speech':'radio']);this.source=source;this.anchor=this.mixer.context.currentTime;
+  if(!this.source){const source=this.mixer.context.createBufferSource();source.buffer=this.buffer;source.connect(dialogueInput(this.mixer,this.cue,this.cue.bus==='speech'?'speech':'radio'));this.source=source;this.anchor=this.mixer.context.currentTime;
    source.onended=()=>{try{source.disconnect();}catch{}if(this.source!==source)return;this.source=null;this.elapsed=this.duration;this.done=true;this.saveMark();};source.start(this.anchor,this.elapsed/1000);}
   const elapsed=this.position();if(elapsed-this.lastSave>280){this.saveMark();this.lastSave=elapsed;}
  }

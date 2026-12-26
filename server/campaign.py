@@ -135,8 +135,12 @@ class Campaign:
             elif k in raw:
                 cue[k] = raw[k]
         # PTT on/off belongs to this single authorized radio file. Only the
-        # measured word interval is exposed, not voice/source or mix metadata.
+        # measured word interval and bounded playback trim are exposed, not
+        # cast/source metadata or the rest of the private catalog.
         if not is_fx:
+            trim = asset.get("dialogueTrimDb")
+            if type(trim) in (float, int) and math.isfinite(trim) and -2.5 <= trim <= 2.5 and trim:
+                cue["dialogueTrimDb"] = trim
             span=cue.get("durationMs");lo=asset.get("speechStartMs");hi=asset.get("speechEndMs")
             if all(type(x) in (int,float) and math.isfinite(x) for x in (span,lo,hi)) and span>=0:
                 cue["speechStartMs"]=max(0,min(round(span),round(lo)))

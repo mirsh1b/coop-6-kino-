@@ -19,7 +19,7 @@ export function footing(path,p,settle=false){
  const stride=.93; const feet={};
  // Only procedural walks opt in: original measured clip paths retain their
  // exact previously calibrated support marks and lift.
- const gaitWeight=settle?H(s,0,.34)*H(path.len-s,0,.36):1;
+ const gaitWeight=settle?H(s,0,.34)*H(path.len-s,0,.36):1;const stepPitch={};
  for(let i=0;i<2;i++){
   const side=i===0?'l':'r',phase=i===0?.0:.5;
   const n=s/stride+phase,idx=Math.floor(n),f=n-idx,t=clamp((f-.52)/.48),soft=t*t*(3-2*t);
@@ -27,8 +27,10 @@ export function footing(path,p,settle=false){
   const station=clamp(((idx-phase+.22)+soft)*stride,0,path.len);
   const a=path.at(station),dir=path.forward(station);const lateral=V(dir.z,0,-dir.x).multiplyScalar((i===0?1:-1)*.142);
   feet[side]=a.add(lateral);feet[side].y=.074+.075*Math.sin(PI*t)*gaitWeight;
+  // Mid-flight ankle flexes before the next plant; never rotate a support foot.
+  if(settle)stepPitch[side]=.19*Math.sin(2*PI*t)*Math.sin(PI*t)*gaitWeight;
  }
- return {pos,yaw,feet,travel:s,pelvis:.019*Math.sin((s/stride)*4*PI-.7)*gaitWeight,...(settle?{gaitWeight}:{})};
+ return {pos,yaw,feet,travel:s,pelvis:.019*Math.sin((s/stride)*4*PI-.7)*gaitWeight,...(settle?{gaitWeight,stepPitch,walkLean:.052*gaitWeight,walkSway:.016*Math.sin(s/stride*2*PI)*gaitWeight}:{})};
 }
 const walk=(path,p)=>footing(path,p,true);
 export function still(x,y,yaw){return {pos:B(x,y,0),yaw,travel:0,pelvis:0};}
