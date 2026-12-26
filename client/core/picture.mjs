@@ -52,16 +52,16 @@ export class Picture {
    if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=GRAPHICS_PROFILE;const mod=await this.loader();valid();
    if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');
    if(this.retiring)await this.retiring;valid();ticket.building=true;
-   const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){await stage.dispose?.();valid();}
+   const stage=await mod.createStage(this.canvas,this.geometry??=new Map());if(this.opening!==ticket){await stage.dispose?.();valid();}
    this.stage=stage;return stage;
   }finally{if(this.opening===ticket)this.opening=null;}})();return ticket.ready;
  }
- async prepare(scene,pose,signal){
+ async prepare(scene,pose,signal,buffer=null){
   // Within a chapter adjacent lenses deliberately share their warm stage.
   // A new chapter acquires a new projection; retire the previous chapter's GPU
   // models before preloading it. Do not disturb an explicitly continuous take.
   if(scene?.shots?.length&&this.scene?.chapter&&scene.chapter&&this.scene.chapter!==scene.chapter&&
-     !(this.scene.take?.id&&this.scene.take.id===scene.take?.id))this.reset();
+     !(this.scene.take?.id&&this.scene.take.id===scene.take?.id))this.reset(true);
   const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');this.stageProjected=hasStage;this.checkStage();if(hasStage&&this.contextError)throw this.contextError;
@@ -73,7 +73,10 @@ export class Picture {
   // side-effect free with respect to the active camera. Serialize prepare.
   const parallel=hasStage&&typeof this.stage.preload==='function';
   const check=()=>{if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');};
-  if(parallel){
+  if(parallel&&buffer){
+   const jobs=scene.shots.filter(s=>s.kind==='stage').map(s=>({at:s.atMs,value:desc.get(clipKey(s))}));
+   await buffer.load(jobs,d=>{check();return this.stage.preload(d);});
+  }else if(parallel){
    const queue=desc.values();
    let failed=false;
    const worker=async()=>{
@@ -169,7 +172,7 @@ export class Picture {
   if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
   return a;
  }
- reset(){this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
+ reset(keepGeometry=false){if(!keepGeometry)this.geometry=null;this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
   // An import cannot allocate after revocation. A factory already running on
   // this canvas must clean up its own renderer before its successor starts.
   if(opening?.building){const retiring=opening.ready.catch(()=>{});this.retiring=retiring;retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}

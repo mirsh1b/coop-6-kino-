@@ -2,7 +2,7 @@ import {PollHealth} from './core/poll-health.mjs';
 import {expandProjection,pollQuery,pollDelay} from './core/projection.mjs';
 import {Screen} from './core/screen.mjs';import {Lobby} from './core/lobby.mjs';import {request,isNewer} from './core/net.mjs';import {SceneMixer} from './core/mixer.mjs';
 const $=id=>document.getElementById(id), mixer=new SceneMixer();let snapshot=null,fresh=true,forceFull=false,halt=false,publicAt=0,lastSent=-Infinity,wireGeneration=0;
-async function callAction(action){if(halt)return;const time=performance.now(),g=wireGeneration;const s=await request('action',action);if(g===wireGeneration)accept(s,time);return s;}
+async function callAction(action){if(halt)return;const time=performance.now(),g=wireGeneration;const s=await request('action',snapshot?.sceneTag&&!forceFull?{...action,seen:snapshot.sceneTag}:action);if(g===wireGeneration)accept(s,time);return s;}
 const screen=new Screen({mixer,action:callAction}),health=new PollHealth();
 Object.defineProperty(globalThis,'p52PollHealth',{value:()=>health.read(screen),configurable:true});
 const lobby=new Lobby({

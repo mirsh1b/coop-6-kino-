@@ -423,7 +423,27 @@ function cameraFor(cam,w,d,t,st){
  }else{throw Error('Для плана не задана постановка.');}
  cam.position.copy(pos);cam.fov=T.MathUtils.radToDeg(2*Math.atan((36/(16/9))/(2*lens)));cam.lookAt(target);cam.updateProjectionMatrix(); 
 }
-export async function createStage(canvas){
+// Retain only source bytes, never meshes or GPU resources from a retired
+// renderer. The host scopes stable keys to the seat and server process.
+export async function readGeometry(url,key,cache){
+ const hit=key&&cache.get(key);
+ if(hit){cache.delete(key);cache.set(key,hit);return hit;}
+ const r=await fetch(url,{credentials:'same-origin',cache:'default'});
+ if(!r.ok)throw Error('Не загружена геометрия: '+r.status);
+ const data=await r.arrayBuffer(),limit=64*1024*1024;
+ if(key&&data.byteLength<=limit){
+  cache.set(key,data);
+  let bytes=0;
+  for(const item of cache.values())bytes+=item.byteLength;
+  while(bytes>limit){
+   const oldest=cache.keys().next().value;
+   bytes-=cache.get(oldest).byteLength;cache.delete(oldest);
+  }
+ }
+ return data;
+}
+
+export async function createStage(canvas,geometry=new Map()){
  if(!(canvas instanceof HTMLCanvasElement))throw TypeError('ожидался игровой canvas');
  // One real context for this canvas. The adapter label is diagnostic only;
  // even a software adapter renders full materials, shadows, meshes and native pixels.
@@ -441,7 +461,7 @@ export async function createStage(canvas){
  canvas.dataset.stageBackend=software?'software':'hardware';canvas.dataset.stageQuality='high';const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
  function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(1);renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
-  const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
+  const promise=readGeometry(url,cacheKey,geometry).then(async data=>{
   const g=await loader.parseAsync(data,'');owned.asset(g.scene);
   if(closed)throw Error('Постановка закрыта.');
   function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return finishMaterial(m,true);}

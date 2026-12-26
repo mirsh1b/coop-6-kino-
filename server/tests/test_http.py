@@ -84,6 +84,23 @@ class Transport(unittest.TestCase):
             client.post("/api/action",type="loaded",rev=self.rev)
         return self.clients["denis"],self.clients["vera"]
 
+    def test_compressed_modules_ranges_and_compact_ack(self):
+        import gzip
+        data = b"export const text = 'sample';" * 1000
+        (self.root / "client/app.mjs").write_bytes(data)
+        d, v = self.start()
+        status, body, headers = d.call("/app.mjs", headers={"Accept-Encoding":"gzip"}, raw=True)
+        self.assertEqual(status, 200)
+        self.assertEqual(gzip.decompress(body), data)
+        self.assertLess(len(body), len(data))
+        status, body, headers = d.call("/app.mjs", headers={"Accept-Encoding":"gzip","Range":"bytes=2-5"}, raw=True)
+        self.assertEqual((status, body), (206, data[2:6]))
+        tag = d.call("/api/state")[1]["sceneTag"]
+        ack = d.post("/api/action", type="loaded", rev=self.rev, seen=tag)
+        self.assertTrue(ack["sceneUnchanged"])
+        self.assertIsNone(ack["scene"])
+        self.assertIsNotNone(v.post("/api/action", type="loaded", rev=self.rev, seen=tag)["scene"])
+
     def test_real_http_independent_cookies_full_transition(self):
         d,v = self.start()
         for _ in range(10):
@@ -432,8 +449,8 @@ class Transport(unittest.TestCase):
         self.assertEqual(d.call("/api/state")[1]["startPlan"],plan)
         d.post("/api/action",type="arm",rev=rev,id=plan["id"])
         go=v.post("/api/action",type="arm",rev=rev,id=plan["id"])
-        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+600)
-        self.now+=530
+        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+200)
+        self.now+=130
         self.assertEqual(d.call("/api/state")[1]["elapsedMs"],0)
         self.now+=300
         first=d.call("/api/state?rev="+str(rev)+"&playedMs=230&recover=1")[1]

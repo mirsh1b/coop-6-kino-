@@ -4,7 +4,7 @@ import secrets
 
 
 class ColdStart:
-    LEAD_MS = 600
+    LEAD_MS = 200
 
     def __init__(self, eligible=False):
         self.eligible = bool(eligible)

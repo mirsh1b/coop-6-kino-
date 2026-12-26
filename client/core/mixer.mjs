@@ -111,15 +111,15 @@ export class SceneMixer {
     gain.gain.value=.0001;gain.gain.setTargetAtTime(.42,this.context.currentTime,.075);const offset=((Math.max(0,t-c.atMs)+Math.max(0,idleMs))/1000)%file.buffer.duration;
     src.start(this.context.currentTime,offset);this.bed={key:keyOf(c),source:src,gain};
   }
-  async prepare(sceneKey, cues, signal, {take=null,owner=null}={}) {
+  async prepare(sceneKey, cues, signal, {take=null,owner=null,buffer:queue=null}={}) {
     if(!this.initialized) throw Error('Сначала включите звук.');
     const issued=scopedBed(take,cues),long=this.longBed.grant(take,issued,owner);
     if(this.key!==sceneKey) { this.stop({keepLong:long});this.heard.clear(); this.cues=[]; this.key=sceneKey; }
     const tracks=(cues||[]).filter(c=>c.url);
     const handles=new Set(tracks.filter(c=>!(long&&c===issued&&this.longBed.buffer)).map(c=>localMedia(c.url,this.base)));
     for(const url of this.cache.keys()) if(!handles.has(url))this.cache.delete(url);
-    const list=[...handles]; let i=0;
-    const run=async()=>{while(i<list.length){const url=list[i++];if(this.cache.has(url)) continue;
+    const read=async url=>{
+      if(this.cache.has(url))return;
       if(signal?.aborted) throw new DOMException('Aborted','AbortError');
       const response=await this.fetcher(url,{signal,credentials:'same-origin',cache:'no-store'});
       if(!response.ok) throw Error('Не удалось получить звуковую дорожку');
@@ -127,8 +127,19 @@ export class SceneMixer {
       if(!Number.isFinite(buffer.duration)||buffer.duration<=.02)throw Error('Пустая звуковая дорожка');
       if(signal?.aborted || this.key!==sceneKey) throw new DOMException('Aborted','AbortError');
       this.cache.set(url,{buffer,...envelope(buffer)});
-    }};
-    await Promise.all(Array.from({length:Math.min(3,list.length)},run));
+    };
+    if(queue){
+      const times=new Map();
+      for(const c of tracks){
+        const url=localMedia(c.url,this.base);
+        if(handles.has(url))times.set(url,Math.min(times.get(url)??Infinity,c===issued?0:c.atMs||0));
+      }
+      await queue.load([...times].map(([value,at])=>({value,at})),read);
+    }else{
+      const list=handles.values();
+      const run=async()=>{for(const url of list)await read(url);};
+      await Promise.all(Array.from({length:Math.min(3,handles.size)},run));
+    }
     if(this.key!==sceneKey || signal?.aborted)throw new DOMException('Aborted','AbortError');
     if(long&&!this.longBed.buffer){const url=localMedia(issued.url,this.base);this.longBed.charge(this.cache.get(url)?.buffer,take.totalMs);this.cache.delete(url);}
     this.cues=tracks.filter(c=>!long||c!==issued).map(c=>({...c,bus:BUSES.includes(c.bus)?c.bus:'speech',url:localMedia(c.url,this.base)}));

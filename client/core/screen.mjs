@@ -1,7 +1,7 @@
 import {spokenResume} from './spoken-resume.mjs';
 import {SPEECH_FRESH_MS} from './mixer.mjs';
 import {PreflightComparison} from './preflight-comparison.mjs';
-import {replacedGrant} from './projection.mjs';
+import {replacedGrant,SceneBuffer} from './projection.mjs';
 import {StartGate} from './start-gate.mjs';
 import {witnessedDecisionTail} from './input-priority.mjs';
 import {coldScope,coldEntry} from './cold-surface.mjs';
@@ -104,15 +104,21 @@ export class Screen{
   if(this.prepared&&!document.hidden&&!this.catchUp.active&&!this.gate.id){if(s.phase==='playing'&&!s.paused&&!s.self.needsLoad&&!this.clock.stalled&&!this.localError)this.mixer.update(this.clock.position(now),true,this.clock.rate||1);else if(s.phase!=='choice'||s.paused)this.mixer.stop({keepLong:!!s.scene?.take&&s.phase==='loading'&&!(s.pauseReasons||[]).some(x=>['manual','background','connection','drift','media'].includes(x))});}
   if(!this.prepared&&!this.loading&&!this.localError&&s.scene)this.prepare();
   if(this.prepared){if(s.self.needsLoad&&!this.acked)this.signalLoaded();if(document.hidden)this.autoHold('background',true);else if(any(s.self.holds,'background'))this.autoHold('background',false);
-   if(!this.localError&&any(s.self.holds,'media'))this.autoHold('media',false);if(!s.self.recovery&&s.paused&&any(s.self.holds,'drift'))this.autoHold('drift',false);}
+   if(!this.localError){
+    const low=!!this.buffer?.low(s.elapsedMs);
+    if(low||any(s.self.holds,'media'))this.autoHold('media',low);
+   }if(!s.self.recovery&&s.paused&&any(s.self.holds,'drift'))this.autoHold('drift',false);}
   this.updateUI();
  }
  async prepare(){this.heldZero=null;const s=this.s,signal=this.cancel.signal,id=s.sceneRev;this.loading=true;this.acked=false;this.updateUI();
   try{const cues=s.scene?.cues||[];if(cues.some(c=>c.missingAudio||((c.lineId||c.fxId||c.text)&&(!c.url||!(c.durationMs>0)))))throw Error('Для этой сцены не готова звуковая дорожка.');
-   await Promise.all([this.picture.prepare(s.scene,s.self,signal),this.mixer.prepare(`${id}:${s.sceneTag||s.self.role}`,cues,signal,{take:s.scene.take,owner:s.self.role})]);
+   // Restores and retries must also have the actual resume point ready.
+   const buffer=this.buffer=s.phase==='loading'&&s.elapsedMs===0?new SceneBuffer(signal):null;
+   await Promise.all([this.picture.prepare(s.scene,s.self,signal,buffer),this.mixer.prepare(`${id}:${s.sceneTag||s.self.role}`,cues,signal,{take:s.scene.take,owner:s.self.role,buffer})]);
    if(signal.aborted||id!==this.rev)return;this.prepared=true;this.loading=false;this.localError='';
    this.drawPreflight();if(this.picture.problem)throw this.picture.problem;this.updateUI();
-  }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.loading=false;this.prepared=false;this.localError=highQualityError(e)||'Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
+   if(buffer)await buffer.run();
+  }catch(e){if(signal.aborted||id!==this.rev||e.name==='AbortError')return;this.mixer.stop();this.loading=false;this.prepared=false;this.localError=highQualityError(e)||'Не удалось подготовить кино. '+(String(e.message).startsWith('Для этой сцены')?e.message:'Проверьте доступность локальных материалов.');this.autoHold('media',true);}
   this.updateUI();
  }
  zeroVisible(){return !document.hidden&&!this.offline&&$('hold').hidden&&!$('prefs').open&&this.mixer.context?.state==='running';}

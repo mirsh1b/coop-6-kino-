@@ -12,8 +12,9 @@ export function expandProjection(s,previous){
 export function pollDelay(s,offline=false){
  if(!s||s.phase==='lobby')return 530;
  if(offline||s.phase==='finished'||s.pauseReasons?.some(x=>['manual','background','connection'].includes(x)))return 270;
- if(s.phase==='loading'||s.startPlan||s.paused)return 55;
- if(s.phase==='playing'&&s.scene.durationMs-s.elapsedMs<=500)return 40;
+ if(s.startPlan||s.phase==='loading'&&!s.self?.needsLoad)return 20;
+ if(s.phase==='loading'||s.paused)return 55;
+ if(s.phase==='playing'&&s.scene.durationMs-s.elapsedMs<=500)return 20;
  return 160;
 }
 export function pollQuery({fresh,forceFull,previous,displayed}){
@@ -28,3 +29,31 @@ export function pollQuery({fresh,forceFull,previous,displayed}){
 // the shared geometry cache is not permission to display the former viewer.
 export function replacedGrant(old,s){if(!old?.scene||!s?.scene)return false;
  return s.sceneRev===old.sceneRev&&((s.sceneTag&&old.sceneTag&&s.sceneTag!==old.sceneTag)||old.self?.role!==s.self?.role||old.self?.character!==s.self?.character||s.scene.id!==old.scene.id);}
+
+// Only enqueue work from this seat's current projection. Keep the earliest
+// unfinished deadline visible even if a later request completes out of order.
+export class SceneBuffer {
+ constructor(signal){this.signal=signal;this.pending=new Set();}
+ async load(items,read){
+  const sorted=[...items].sort((a,b)=>a.at-b.at);
+  const early=sorted.filter(x=>x.at<=5000),late=sorted.filter(x=>x.at>5000);
+  for(const item of late)this.pending.add({...item,read});
+  await this.pool(early.map(item=>({...item,read})),3);
+ }
+ async pool(items,width){
+  const queue=items.values();
+  const worker=async()=>{
+   for(const job of queue){
+    if(this.signal.aborted||this.failed)return;
+    try{await job.read(job.value);this.pending.delete(job);}
+    catch(error){this.failed=true;throw error;}
+   }
+  };
+  await Promise.all(Array.from({length:Math.min(width,items.length)},worker));
+ }
+ run(){return this.pool([...this.pending].sort((a,b)=>a.at-b.at),2);}
+ low(ms){
+  for(const job of this.pending)if(job.at<=ms+2500)return true;
+  return false;
+ }
+}

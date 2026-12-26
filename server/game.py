@@ -466,7 +466,8 @@ class Game:
                 raise
             if typ == "leave":
                 return {"protocol": 1, "left": True}
-            return self._snapshot(role, now)
+            # A matching grant lets the client reuse its scene on ACKs too.
+            return self._snapshot(role, now, body.get("seen"))
 
     def media_path(self, token, ticket):
         with self.lock:
