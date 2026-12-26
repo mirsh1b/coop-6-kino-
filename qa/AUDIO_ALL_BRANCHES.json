@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "scope": "All authored line IDs in chapter data and production sheets, including optional and archive variants. File coverage, not runtime reachability or perceptual validation.",
-  "sourceDataSHA256": "777d2859e479a4c1fc299dcb7053aa5bd220e1f7a2d44a4179da01a7e3e37c4e",
+  "sourceDataSHA256": "4f4fd657b421b0258d47cb3a03cf87ce8bbba0750409816f3e1d7cc18d6fcae8",
   "chapters": 10,
   "productionSheets": 11,
   "lineIds": 689,

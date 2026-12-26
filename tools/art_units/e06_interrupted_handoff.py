@@ -119,6 +119,17 @@ def prepare(r1,base):
   hand(a[r],side,vals,[[q[0],.57*q[4]] for q in vals]);a[r]['hands'][side]['pad']='palm_locked'
  return a,p
 
+def near_shoulder_clearance(t,x,y,lens):
+ # Keep the R1 Denis camera in the outer aisle as Gleb bends across the rail.
+ # A bounded dolly rather than an abrupt zoom: original target, pose and edit
+ # remain fixed; slight focal compensation keeps the subject legible.
+ def smooth(a,b):
+  u=max(0,min(1,(t-a)/(b-a)))
+  return u*u*(3-2*u)
+ weight=smooth(6.1,7.45)*(1-smooth(8.25,9.05))
+ if not weight:return x,y,lens
+ return round(x-.55*weight,6),round(y+.15*weight,6),round(lens+3*weight,6)
+
 def lens(a,p,r1,role,old):
  # Distinct coverage: Denis's near rail and receiver; Vera's far handle and the
  # personnel who physically carry its weight. Common last frame cuts on action.
@@ -140,6 +151,7 @@ def lens(a,p,r1,role,old):
   eye=[(0,-.40,5.11,1.77),(2.65,-.64,5.00,1.79),(5.1,-1.38,4.90,1.78),(7.6,-1.41,4.93,1.84),(10.45,-.29,4.93,1.82),(13.45,1.81,4.86,1.72),(16.3,1.93,4.83,1.65),(19.8,1.64,4.62,1.85),(D,1.40,4.29,1.82)]
  for t in T:
   u,v,z=at(points,t);x,y,h=at(eye,t);fov=at([(0,41),(2.65,38),(5.1,41),(9.1,38),(12.15,40),(17.1,38),(D,41)],t)[0]
+  if r1 and role=='denis':x,y,fov=near_shoulder_clearance(t,x,y,fov)
   out.append([t,x,y,h,u,v,z,fov])
  return out
 def make(root=ROOT):

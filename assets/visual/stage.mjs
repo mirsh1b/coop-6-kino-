@@ -6,14 +6,14 @@ import {syncSubmittedPose} from './pose_palette.mjs';
 import {instanceE02PublicFacade} from './e02_public_facade.mjs';
 import {bindCrowdFrusta} from './skin_frusta.mjs';
 import {attachRainShop} from './rain_shop.mjs';
-import {archiveSurface} from "./portrait_atlas.mjs";
+import {archiveSurface,stillSurface,mountAspect} from "./portrait_atlas.mjs";
 // Patrol 52: the same metre-space actors and clocks feed both lenses. Blender assets
 // are granted per shot by the host. This module has no campaign graph or private text.
 import * as T from './vendor/three.mjs';
 import {makeExitAFitting,stagePropMotion,bindCivicCartKit} from './stage_props.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
-import {readClip,trackTime,block,applyProps,frameCamera,secondaryActing} from './motion.mjs';
+import {readClip,trackTime,block,applyProps,frameCamera,secondaryActing,openingConversation} from './motion.mjs';
 import {V,B,clamp,H,mix,PI,world,frame,stageCadence,stageRaster} from './stage_space.mjs';
 import {sceneLights} from './stage_lighting.mjs';
 import {configureFilmRenderer,applyFilmExposure} from './cinematic_grade.mjs';
@@ -63,7 +63,8 @@ function actorFrom(source,role,shadowTexture){
  if(!bones.head||!bones.hand_l||!bones.calf_r)throw Error('В модели отсутствует рабочий скелет.');
  mesh.updateMatrixWorld(true);
  for(const side of ['l','r'])for(const finger of ['index','middle','ring','pinky','thumb']){const k=finger+'_03_'+side,b=bones[k],parent=bones[finger+'_02_'+side];if(b&&parent)tips[k]=world(b).sub(world(parent)).normalize().applyQuaternion(frame(b).invert());}
- const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66,adulta:1.69,adultb:1.58,portera:1.77,porterb:1.75,porterc:1.86,porterd:1.65,portere:1.72,hall_lev:1.76,hall_zoya:1.62,hall_miron:1.85}[role]||1.74,unscaled=world(bones.head).y+.167;
+ const performanceRole=role==='support_asya'?'asya':role==='support_lida'?'lida':role;
+ const height={denis:1.80,vera:1.70,anton:1.79,worker:1.73,major:1.79,lida:1.64,timur:1.83,asya:1.68,nina:1.74,marina:1.77,gleb:1.89,older:1.73,archivist:1.66,adulta:1.69,adultb:1.58,portera:1.77,porterb:1.75,porterc:1.86,porterd:1.65,portere:1.72,hall_lev:1.76,hall_zoya:1.62,hall_miron:1.85}[performanceRole]||1.74,unscaled=world(bones.head).y+.167;
  const k=height/unscaled;mesh.scale.setScalar(k);mesh.updateMatrixWorld(true);
  // One cheap transparent draw per actor contains a body penumbra and two
  // sole-shaped contact cores. They track the actual solved feet, including lift.
@@ -76,7 +77,7 @@ function actorFrom(source,role,shadowTexture){
  if(role==='vera'){const casing=new T.Mesh(new T.BoxGeometry(.028,.092,.057),new T.MeshLambertMaterial({color:0x263334}));radio.add(casing);
  const antenna=new T.Mesh(new T.CylinderGeometry(.003,.003,.055,5),casing.material);antenna.position.set(0,.068,-.018);radio.add(antenna);
  const grille=new T.Mesh(new T.BoxGeometry(.003,.031,.037),new T.MeshLambertMaterial({color:0x676f69}));grille.position.set(.015,.015,.003);radio.add(grille);}
- return {role,group,mesh,bones,rests,shape,optics,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips,palettes:[...palettes]};
+ return {role,performanceRole,group,mesh,bones,rests,shape,optics,height,scale:k,shadow,radio,mounted,uniforms,carrier,tips,palettes:[...palettes]};
 }
 function dressVisible(a,tier){if(!Object.keys(a.uniforms).length)return;const name=tier==='everyday'?tier:Object.hasOwn(a.uniforms,tier)?tier:'trainee';if(a.worn===name)return;a.worn=name;
  for(const [k,meshes] of Object.entries(a.uniforms))for(const o of meshes)o.visible=k===name;
@@ -242,10 +243,17 @@ function perform(a,m,ctx,t,st,setup,variant){
  if(a.tableauBase){mesh.quaternion.copy(a.tableauBase);a.tableauBase=null;}
  if(m.heldPhase!==undefined){st=m.heldPhase;t=m.heldPhase;ctx={...ctx,waiting:false,speaker:null,mouth:0};}
  const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle;
- const acting=secondaryActing(role,clock,ctx.speaker===role?ctx.mouth:0);
+ const performanceRole=a.performanceRole||role,speaking=ctx.speaker===role||ctx.speaker===performanceRole;
+ const acting=secondaryActing(performanceRole,clock,speaking?ctx.mouth:0),beat=openingConversation(role,setup,st);
+ const viseme=speaking&&m.heldPhase===undefined&&Array.isArray(ctx.viseme)&&ctx.viseme.length===4?ctx.viseme.map(v=>clamp(Number.isFinite(v)?v:0)):null;
+ const contact=clamp(Math.max(0,...Object.values(m.hands||{}).map(h=>h.values?.[3]||0)));
+ const sway=m.fixedFeet||m.tableau?0:(m.walkSway||0)*(1-contact);
+ const baseX=a.secondaryBaseX??(a.secondaryBaseX=mesh.position.x);mesh.position.x=baseX;
  for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
  const chair=thresholdSeatFit(a,m);if(chair){group.position.addScaledVector(chair.forward,chair.advance);group.updateMatrixWorld(true);}
  mesh.position.y=(m.pelvis||0)+(m.drop||0)+(chair?.up||0)+acting.bob;
+ if(!chair&&!m.tableau){mesh.position.x=baseX+sway+(beat?.shift||0);b.spine_02.rotateX((m.walkLean||0)*(1-contact));}
+ if(beat&&!chair&&!m.tableau){b.spine_02.rotateY(beat.lean);b.head.rotateY(beat.headYaw);b.head.rotateX(beat.headPitch);}
  b.spine_02.rotateX(acting.breath);b.head.rotateY(acting.headYaw);
  b.neck_01.rotateX(acting.neckPitch);b.head.rotateZ(acting.headRoll);
  // The filmed torso retains authored lean/twist. Secondary balance is tiny on
@@ -289,12 +297,12 @@ function perform(a,m,ctx,t,st,setup,variant){
   const s=legNames[i],sign=i===0?1:-1;
   let to=chair?.feet[s]||m.feet?.[s]||local(sign*.139,.075,.035*(i===0?-1:1));
   const baseline=frame(b['foot_'+s]);solve(b['thigh_'+s],b['calf_'+s],b['foot_'+s],to,local(sign*.16,.53,.45));
-  b['foot_'+s].quaternion.copy(frame(b['foot_'+s].parent).invert().multiply(baseline));b['foot_'+s].updateWorldMatrix(true,true);
+  b['foot_'+s].quaternion.copy(frame(b['foot_'+s].parent).invert().multiply(baseline));if(!m.fixedFeet&&!chair&&m.stepPitch?.[s])b['foot_'+s].rotateX(m.stepPitch[s]);b['foot_'+s].updateWorldMatrix(true,true);
  }
  const gait=m.turnArm??(m.travel?Math.sin(m.travel/.93*2*PI)*(m.gaitWeight??1):0);
  for(let i=0;i<2;i++){
   const s=legNames[i],sign=i===0?1:-1;
-  let target=local(sign*(role==='anton'?.245:.232)+.004*acting.weight,height*.465+.004*acting.weight*sign+.003*acting.lookY,.075+sign*.095*gait+.004*acting.lookX);
+  let target=local(sign*(role==='anton'?.245:.232)+.004*acting.weight,height*.465+.004*acting.weight*sign+.003*acting.lookY,.075+sign*(m.walkLean ? .120 : .095)*gait+.004*acting.lookX);
   let pole=local(sign*.49,height*.58,-.16);
   // This seated witness has no hand performance in these cuts. The standing
   // fallback otherwise leaves her wrist at shoulder height after the pelvis
@@ -316,6 +324,10 @@ function perform(a,m,ctx,t,st,setup,variant){
     const gripPoint=dock.clone().add(V(.033,-.027,-.038).applyQuaternion(frame(group)));
     target.lerp(gripPoint,attachment);target.lerp(local(.172,height*.846,.080),liftRadio);pole=local(.49,height*.54,.043);
   }
+  // This common question/answer is performed by the free right hand,
+  // preserving the left paper/radio contact and any measured target.
+  const asking=s==='r'&&!m.hands?.[s]&&!m.elbows?.[s]&&!chair&&!m.tableau?beat?.gesture||0:0;
+  if(asking>0){target.lerp(local(-.295,height*.61,.255),asking);pole.lerp(local(-.46,height*.61,.025),asking);}
   if(setup==='exit'&&role==='denis'&&s==='l'&&['A','B'].includes(variant))target=local(.19,height*.65,.22);
   if(upper&&s==='r'){target.lerp(local(-.155,.85,.39),H(t,.2,2.6));pole=local(-.42,1.03,-.08);}
   if(hisCopy&&s==='r'){target.lerp(local(-.13,1.19,.206),own).lerp(local(-.26,1.04,.436),ask).lerp(local(-.245,.84,.13),listen);}
@@ -324,12 +336,13 @@ function perform(a,m,ctx,t,st,setup,variant){
   if(m.elbows?.[s])pole=m.elbows[s];
   if(m.hands?.[s]){const hand=m.hands[s],v=hand.values,q=hand.space==='world'?B(v[0],v[1],v[2]):local(v[0],v[2],-v[1]);target.lerp(q,clamp(v[3]));}
   solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
+  if(asking>0){b['hand_'+s].rotateZ(-.13*asking);b['hand_'+s].rotateX(.10*asking);b['hand_'+s].updateWorldMatrix(true,true);}
   const hh=m.hands?.[s];if(hh?.pad==='palm'||hh?.pad==='palm_locked'){const bone=b['hand_'+s];const palm=world(bone).lerp(world(b['middle_01_'+s]),.68);const wgt=clamp(hh.values[3]);if(wgt>0)solve(b['upperarm_'+s],b['lowerarm_'+s],bone,target.clone().sub(palm.sub(world(bone)).multiplyScalar(wgt)),pole);}
   // A free hand has a cascade from the index to the little finger, not four
   // identical hinges. Fade back to the original measured curl during contact.
   const authoredCurl=(usePaper||useRadio||inYard||setup==='exit')?1:clamp(Math.max(hh?.values[3]||0,hh?.grip||0));
   for(const [finger,curl] of [['index',.15],['middle',.20],['ring',.25],['pinky',.30]])for(let j=1;j<=2;j++){
-    const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(mix(curl*(j===1?1:.86)+.011*acting.weight*sign,.19+i*.024,authoredCurl));}
+    const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(mix(mix(curl*(j===1?1:.86)+.011*acting.weight*sign,.19+i*.024,authoredCurl),.08+curl*.25,asking));}
  }
  for(const side of ['l','r'])if(m.hands?.[side]?.grip)handsetGrip(a,side,m.hands[side].grip);
  // A dressed wrist can rotate after the first IK pass. Preserve that actual
@@ -359,14 +372,14 @@ function perform(a,m,ctx,t,st,setup,variant){
    a.radio.rotation.set(-.05*ratio,.17+.16*ratio,-.055*ratio);
  }
  for(const o of a.shape){const ids=o.morphTargetDictionary,x=o.morphTargetInfluences;
-   x[ids.jawOpen]=acting.jaw;x[ids.lipRound]=acting.round;const attention=role==='vera'?.045*H(st,6.1,10.2):0;
+   x[ids.jawOpen]=viseme?viseme[0]:acting.jaw;x[ids.lipRound]=viseme?viseme[1]:acting.round;const attention=role==='vera'?.045*H(st,6.1,10.2):0;
    x[ids.blinkL]=clamp(acting.blinkL+attention);x[ids.blinkR]=clamp(acting.blinkR+attention);x[ids.brow]=acting.brow;
-   if(ids.lipPress!==undefined){x[ids.lipPress]=acting.press;x[ids.corner]=acting.corner;x[ids.outerBrow]=acting.outerBrow;}}
+   if(ids.lipPress!==undefined){x[ids.lipPress]=viseme?Math.max(.035,viseme[2]):acting.press;x[ids.corner]=viseme?Math.max(.025,viseme[3]):acting.corner;x[ids.outerBrow]=acting.outerBrow;}}
  // The eye shifts happen ahead of a turn, then hold instead of following a sine.
  if(a.optics?.length){const v=role==='vera',work=['record','printer','partner','radio'].includes(setup);
   const sx=work?(v?-.22+.88*H(st,6.10,6.30)-.43*H(st,10.0,10.21)-.86*H(st,14.46,14.65):.16-.48*H(st,5.48,5.69)+.62*H(st,14.26,14.48)+.22*H(st,18.3,18.51)):(v?-.26:.21)+.16*acting.lookX;
   const sy=work?(v?.06+.32*H(st,6.05,6.25)-.48*H(st,13.4,13.6):.19+.65*H(st,5.56,5.79)-.86*H(st,14.36,14.57)):.07+.10*acting.lookY;
-  for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;e[j.lookLeft]=Math.max(0,sx);e[j.lookRight]=Math.max(0,-sx);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
+  for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;const ey=clamp(sx+(beat?.eye||0),-1,1);e[j.lookLeft]=Math.max(0,ey);e[j.lookRight]=Math.max(0,-ey);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
  // Apply body roll to the posed figure, not the whole scene or its ground-contact shadow.
  if(m.tableau){a.tableauBase=mesh.quaternion.clone();mesh.rotateZ(m.tableau[0]*Math.PI/180);mesh.position.y+=m.tableau[1];}
  mesh.updateWorldMatrix(true,true);soleContact(a); 
@@ -402,33 +415,34 @@ function cameraFor(cam,w,d,t,st){
    // Establish the occupied office rather than cropping the entering trainee.
    // A short, eye-level lateral dolly reconciles room geography with the next insert.
    const arrive=H(st,.35,5.65);
-   pos=B(-3.03,-2.76,1.40).lerp(B(-2.80,-2.24,1.42),arrive);
-   target=B(-1.43,1.40,1.17).lerp(B(-.91,1.40,1.15),arrive);lens=mix(36,40,arrive);
+   pos=B(-3.03,-2.64,1.34).lerp(B(-2.80,-2.24,1.40),arrive);
+   target=B(-1.47,1.40,1.17).lerp(B(-.91,1.40,1.15),arrive);lens=mix(39,40,arrive);
   }
  }else if(d.setup==='record'){
   const f=sheetFrame(st);pos=B(-.92-.105*H(t,1.8,6.5),1.27+.16*H(t,1.8,6.5),1.91-.27*H(t,1.8,6.5));target=f.origin.clone().addScaledVector(f.v,.018);lens=52;
  }else if(d.setup==='partner'){
   target=head('denis').lerp(world(w.actors.denis.bones.hand_l),.26*(1-H(t,1.8,4.2)));pos=target.clone().add(V(.54,.075,1.36));lens=50;
   if(d.shotId==='E01.S01.P04'&&role==='denis'){
-   // The answer is a reaction, not another document insert: leave room toward
-   // Vera, with the held page and wrist in the bottom of the composition.
-   const reaction=H(st,17.1,20.0),face=head('denis');
-   pos=face.clone().add(V(mix(.69,.62,reaction),.06,mix(1.86,1.76,reaction)));
-   target=face.clone().sub(V(0,.183,0));
-   target.addScaledVector(V(pos.z-face.z,0,face.x-pos.x).normalize(),.155);
-   lens=mix(42,44,reaction);
+   // Begin on the answer and its physical evidence, then move toward the
+   // actor as he answers Vera (18.45s). The earlier insert owns all document
+   // detail; the last beat is the face, not a second square view of the page.
+   const reaction=H(st,18.05,21.10),face=head('denis');
+   pos=face.clone().add(V(mix(.69,.60,reaction),.06,mix(1.86,1.56,reaction)));
+   target=face.clone().sub(V(0,mix(.183,.109,reaction),0));
+   target.addScaledVector(V(pos.z-face.z,0,face.x-pos.x).normalize(),mix(.155,.095,reaction));
+   lens=mix(42,50,reaction);
   }
  }else if(d.setup==='radio'){
   target=head('vera').sub(V(0,.11,0));pos=target.clone().add(V(-.67,.08,1.57));target.add(V(-.045,0,0));lens=51;
   if(d.shotId==='E01.S01.P03'&&role==='vera'){
-   // This receiver view is split across two edit rows. Use scene time for one
-   // restrained push-in without a reset at the Denis-only cut; leave left
-   // look-room toward Denis without exposing his private document.
+   // Keep the receiver's face and radio close enough to read her response.
+   // One restrained push across the private radio line leads into her spoken
+   // question; the duplicated edit row must not reset that camera at 15.5s.
    const listen=H(st,7.2,15.2),face=head('vera');
-   pos=face.clone().add(V(mix(-.74,-.70,listen),.065,mix(1.97,1.82,listen)));
-   target=face.clone().sub(V(0,.165,0));
-   target.addScaledVector(V(pos.z-face.z,0,face.x-pos.x).normalize(),-.165);
-   lens=mix(43,46,listen);
+   pos=face.clone().add(V(mix(-.70,-.65,listen),.065,mix(1.76,1.61,listen)));
+   target=face.clone().sub(V(0,.136,0));
+   target.addScaledVector(V(pos.z-face.z,0,face.x-pos.x).normalize(),-.110);
+   lens=mix(48,50,listen);
   }
  }else if(d.setup==='exit'){
   if(d.variant==='A'){
@@ -517,9 +531,8 @@ export async function createStage(canvas){
  for(const [name,map,atlas] of portraits){if(!/^[a-z][a-z0-9_]{0,32}$/.test(name))throw Error('Неверная поверхность вставки.');
   let item=w.portraitSurfaces.get(name);if(!item){const o=w.scenery.getObjectByName(name);if(!o||!o.isMesh||Array.isArray(o.material))throw Error('Нет поверхности разрешённого портрета.');item={mesh:o,blank:o.material,frame:null};w.portraitSurfaces.set(name,item);}
   let c;if(atlas){item.atlas=archiveSurface(map.image,atlas);c=item.atlas.canvas;}
-  else{c=document.createElement('canvas');c.width=640;c.height=400;const g=c.getContext('2d');g.fillStyle='#182328';g.fillRect(0,0,c.width,c.height);
-   const a=map.image;const scale=Math.min((c.width-12)/a.width,(c.height-8)/a.height),wi=a.width*scale,hi=a.height*scale;g.drawImage(a,(c.width-wi)/2,(c.height-hi)/2,wi,hi);}
-  const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xe9efeb,toneMapped:!atlas});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
+  else c=stillSurface(map.image,item.aspect??=mountAspect(item.mesh));
+  const tex=new T.CanvasTexture(c);tex.flipY=false;tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;item.frame=new T.MeshBasicMaterial({map:tex,color:0xffffff,toneMapped:false});item.frame.addEventListener('dispose',()=>tex.dispose());item.mesh.material=item.frame;
  }
  for(const c of d.cast||[])if(w.actors[c.role])dressVisible(w.actors[c.role],clip?.actors.get(c.role)?.costume==='everyday'?'everyday':c.uniformTier);active={w,d,cardMap,clip};},draw,
  dispose(){

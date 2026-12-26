@@ -1,0 +1,29 @@
+{
+  "method": "653 unique supplied takes; active 40 ms frames above -21 dB relative to max frame power, before/after on the same frames. Presence is 1.5\u20133.8 kHz energy relative to total; peaks interpolated at 2x. No listening score inferred.",
+  "buses": {
+    "speech": {
+      "takes": 290,
+      "levelSpreadP90P10BeforeDb": 2.2,
+      "levelSpreadP90P10AfterDb": 1.23,
+      "medianRelativePresenceImprovementDb": 2.04,
+      "trimDbRange": [
+        -2.5,
+        2.4
+      ],
+      "maxSoloOutputPeakBeforeDb": -1.49,
+      "maxSoloOutputPeakAfterDb": -2.02
+    },
+    "radio": {
+      "takes": 363,
+      "levelSpreadP90P10BeforeDb": 0.93,
+      "levelSpreadP90P10AfterDb": 0.61,
+      "medianRelativePresenceImprovementDb": 1.31,
+      "trimDbRange": [
+        -1.8,
+        2.1
+      ],
+      "maxSoloOutputPeakBeforeDb": -2.73,
+      "maxSoloOutputPeakAfterDb": -3.28
+    }
+  }
+}

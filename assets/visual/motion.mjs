@@ -48,6 +48,23 @@ export function secondaryActing(role,clock,voice=0){
   press:(.075+.065*(1-weight))*(1-voice),corner:.025+.033*Math.max(0,weight),
   outerBrow:.043+.065*Math.max(0,lookY)+.09*voice};
 }
+// Two visible conversation actions on the opening office scene's existing
+// shared 15.450–17.883 and 18.450–22.232s cues. No private dialogue drives
+// whole-body geometry. These anticipations, strokes and settles are authored
+// film time (the same pose from either lens) and never touch the held left hand.
+export function openingConversation(role,setup,sec){
+ if(!['printer','partner','record','radio'].includes(setup))return null;
+ const rise=(a,b)=>smooth((sec-a)/(b-a)),beat=(a,b,c,d)=>rise(a,b)*(1-rise(c,d));
+ if(role==='vera'){
+  const glance=beat(14.96,15.42,17.67,18.42),ask=beat(15.23,15.83,16.58,17.21),again=beat(16.50,16.87,17.69,18.23);
+  return {gesture:Math.max(ask,.70*again),headYaw:-.17*glance,headPitch:-.035*glance+.045*again,eye:-.21*beat(14.78,15.06,17.67,18.27),lean:.038*glance,shift:.019*glance};
+ }
+ if(role==='denis'){
+  const glance=beat(17.91,18.58,21.93,22.64),first=beat(18.47,19.01,19.81,20.36),again=beat(20.24,20.91,21.72,22.47);
+  return {gesture:Math.max(.82*first,again),headYaw:.18*glance,headPitch:.036*first-.062*again,eye:.24*beat(17.72,17.97,21.96,22.47),lean:.044*glance,shift:-.024*glance};
+ }
+ return null;
+}
 function validate(arr,width,name){if(!Array.isArray(arr)||!arr.length||arr.length>192)throw Error('Пустой/слишком длинный трек: '+name);
  let last=-Infinity;for(const k of arr){if(k.length!==width||k.some(x=>!Number.isFinite(x)||Math.abs(x)>20000)||k[0]<last)throw Error('Повреждены отметки '+name);last=k[0];}return arr;}
 function part(arr,sec){let i=0;while(i<arr.length-1&&arr[i+1][0]<=sec)i++;let j=Math.min(arr.length-1,i+1),len=arr[j][0]-arr[i][0];let f=len?clamp((sec-arr[i][0])/len):0;if(!linear.has(arr))f=f*f*(3-2*f);return [i,j,f];}
