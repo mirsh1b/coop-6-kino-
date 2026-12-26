@@ -1,8 +1,26 @@
 import {PollHealth} from './core/poll-health.mjs';
 import {expandProjection,pollQuery} from './core/projection.mjs';
-import {Screen} from './core/screen.mjs';import {Lobby} from './core/lobby.mjs';import {request,isNewer} from './core/net.mjs';import {SceneMixer} from './core/mixer.mjs';
+import {Screen} from './core/screen.mjs';import {Lobby} from './core/lobby.mjs';import {request,isNewer,pollDelay} from './core/net.mjs';import {SceneMixer} from './core/mixer.mjs';
 const $=id=>document.getElementById(id), mixer=new SceneMixer();let snapshot=null,fresh=true,forceFull=false,halt=false,publicAt=0,lastSent=-Infinity,wireGeneration=0;
-async function callAction(action){if(halt)return;const time=performance.now(),g=wireGeneration;const s=await request('action',action);if(g===wireGeneration)accept(s,time);return s;}
+let timer=null,scheduledAt=Infinity;
+function schedulePoll(){
+ const delay=pollDelay(snapshot,screen.offline),due=performance.now()+delay;
+ if(halt||due>=scheduledAt)return;
+ clearTimeout(timer);scheduledAt=due;
+ timer=setTimeout(()=>{timer=null;scheduledAt=Infinity;poll();},delay);
+}
+async function callAction(action){
+ if(halt)return;
+ const time=performance.now(),g=wireGeneration;
+ const s=await request('action',action);
+ if(g===wireGeneration){
+  accept(s,time);
+  // Shorten an idle lobby/playing timer after ready, loaded or arm. An
+  // outstanding request schedules its own successor, never a parallel loop.
+  if(timer!==null)schedulePoll();
+ }
+ return s;
+}
 const screen=new Screen({mixer,action:callAction}),health=new PollHealth();
 Object.defineProperty(globalThis,'p52PollHealth',{value:()=>health.read(screen),configurable:true});
 const lobby=new Lobby({
@@ -25,7 +43,7 @@ async function poll(){if(halt)return;const sent=performance.now(),g=wireGenerati
  if((!snapshot||snapshot.phase==='lobby')&&(performance.now()>=publicAt||!lobby.online)){
   publicAt=performance.now()+1200;try{const p=await request('lobby');if(halt)return;lobby.public(p);lobby.status(true);}catch(e){lobby.status(false);lobby.error(e.message);}
  }
- if(!halt)setTimeout(poll,snapshot&&snapshot.phase!=='lobby'?270:530);
+ schedulePoll();
 }
 // A history-cached document can outlive its seat or an entire host session.
 // Mask the *whole* old document before freezing. Use the normal clean boot
@@ -42,3 +60,6 @@ window.addEventListener('pagehide',e=>{
 });
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload();});
 poll();
+// Warm the public renderer while players choose roles. No private scene or
+// media is requested until the host grants it to this seat.
+import('/assets/visual/stage.mjs').catch(()=>{});

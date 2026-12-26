@@ -423,7 +423,7 @@ function cameraFor(cam,w,d,t,st){
  }else{throw Error('Для плана не задана постановка.');}
  cam.position.copy(pos);cam.fov=T.MathUtils.radToDeg(2*Math.atan((36/(16/9))/(2*lens)));cam.lookAt(target);cam.updateProjectionMatrix(); 
 }
-export async function createStage(canvas){
+export async function createStage(canvas,modelBytes=null){
  if(!(canvas instanceof HTMLCanvasElement))throw TypeError('ожидался игровой canvas');
  // One real context for this canvas. The adapter label is diagnostic only;
  // even a software adapter renders full materials, shadows, meshes and native pixels.
@@ -441,11 +441,18 @@ export async function createStage(canvas){
  canvas.dataset.stageBackend=software?'software':'hardware';canvas.dataset.stageQuality='high';const qa=canvas.dataset.stageProfile==='1';let diagWall=-Infinity,poseMax=0,sendMax=0,pCt=0;
  function resize(){const w=Math.max(16,Math.round(canvas.clientWidth||canvas.width||1280)),h=Math.max(9,Math.round(canvas.clientHeight||canvas.height||720));const k=w+','+h;if(k===lastSize)return;lastSize=k;renderer.setPixelRatio(1);renderer.setSize(w,h,false);canvas.dataset.stageBuffer=canvas.width+'x'+canvas.height;camera.aspect=w/h;camera.updateProjectionMatrix();}
  function asset(raw,cacheKey){const url=safeURL(raw);const k=cacheKey||url;if(!assets.has(k)){
-  const promise=fetch(url,{credentials:'same-origin',cache:'default'}).then(async r=>{if(!r.ok)throw Error('Не загружена геометрия: '+r.status);const data=await r.arrayBuffer();
+  const promise=(async()=>{
+  let data=cacheKey&&modelBytes?.get(cacheKey);
+  if(!data){
+   const r=await fetch(url,{credentials:'same-origin',cache:'default'});
+   if(!r.ok)throw Error('Не загружена геометрия: '+r.status);
+   data=await r.arrayBuffer();
+  }
   const g=await loader.parseAsync(data,'');owned.asset(g.scene);
   if(closed)throw Error('Постановка закрыта.');
+  if(cacheKey)modelBytes?.put(cacheKey,data);
   function material(m){if(m.transparent&&m.name!=='clear_glass'){m.alphaTest=.31;m.transparent=false;m.depthWrite=true;}if(m.map)m.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());return finishMaterial(m,true);}
-  g.scene.traverse(n=>{if(n.isMesh){const convert=m=>{const out=material(m);return n.name==='pool_cover'||n.parent?.name==='pool_cover'?finishCoverMaterial(out):out;};n.material=Array.isArray(n.material)?n.material.map(convert):convert(n.material);}});return g.scene;}).catch(e=>{assets.delete(k);throw e;});
+  g.scene.traverse(n=>{if(n.isMesh){const convert=m=>{const out=material(m);return n.name==='pool_cover'||n.parent?.name==='pool_cover'?finishCoverMaterial(out):out;};n.material=Array.isArray(n.material)?n.material.map(convert):convert(n.material);}});return g.scene;})().catch(e=>{assets.delete(k);throw e;});
   assets.set(k,promise);} return assets.get(k);}
  async function card(raw){const u=safeURL(raw);if(!cards.has(u))cards.set(u,new T.TextureLoader().loadAsync(u).then(t=>{owned.card(t);if(closed)throw Error('Постановка закрыта.');t.colorSpace=T.SRGBColorSpace;t.anisotropy=4;return t;}));return cards.get(u);}
  async function readTrack(raw,key){const u=safeURL(raw);key=key||u;if(!clips.has(key))clips.set(key,fetch(u,{credentials:'same-origin'}).then(async r=>{if(!r.ok)throw Error('Не загружена траектория: '+r.status);return readClip(await r.json(),curve);}).catch(e=>{clips.delete(key);throw e;}));return clips.get(key);}

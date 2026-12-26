@@ -2,6 +2,24 @@ import {ChoiceInputPriority} from './input-priority.mjs';
 import {GRAPHICS_PROFILE} from './quality.mjs';
 import {localMedia} from './mixer.mjs';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+// Chapter changes dispose GPU objects. Keep only a bounded set of model
+// bytes in this viewer, indexed by the host's seat-specific grant keys.
+export class ModelBytes {
+ constructor(limit=48*1024*1024){this.limit=limit;this.bytes=0;this.items=new Map();}
+ get(key){
+  const data=this.items.get(key);
+  if(data){this.items.delete(key);this.items.set(key,data);}
+  return data;
+ }
+ put(key,data){
+  if(!key||!data?.byteLength||data.byteLength>this.limit||this.items.has(key))return;
+  while(this.bytes+data.byteLength>this.limit){
+   const first=this.items.keys().next().value;
+   this.bytes-=this.items.get(first).byteLength;this.items.delete(first);
+  }
+  this.items.set(key,data);this.bytes+=data.byteLength;
+ }
+}
 export function shotsAt(shots,time,end=Infinity){
  // At a decision hold the *last displayed* shot, never the first frame of an
  // adjacent event. At an ordinary edit point the incoming shot wins.
@@ -52,7 +70,7 @@ export class Picture {
    if(this.canvas.dataset)this.canvas.dataset.graphicsQuality=GRAPHICS_PROFILE;const mod=await this.loader();valid();
    if(typeof mod.createStage!=='function')throw Error('Нет модуля постановки.');
    if(this.retiring)await this.retiring;valid();ticket.building=true;
-   const stage=await mod.createStage(this.canvas);if(this.opening!==ticket){await stage.dispose?.();valid();}
+   const stage=await mod.createStage(this.canvas,this.modelBytes??=new ModelBytes());if(this.opening!==ticket){await stage.dispose?.();valid();}
    this.stage=stage;return stage;
   }finally{if(this.opening===ticket)this.opening=null;}})();return ticket.ready;
  }
@@ -61,17 +79,26 @@ export class Picture {
   // A new chapter acquires a new projection; retire the previous chapter's GPU
   // models before preloading it. Do not disturb an explicitly continuous take.
   if(scene?.shots?.length&&this.scene?.chapter&&scene.chapter&&this.scene.chapter!==scene.chapter&&
-     !(this.scene.take?.id&&this.scene.take.id===scene.take?.id))this.reset();
+     !(this.scene.take?.id&&this.scene.take.id===scene.take?.id))this.reset({keepModels:this.pose?.role===pose.role});
   const gen=++this.generation;this.choiceSurface=null;this.inputPriority.clear();this.lastSubmitted=null;this.problem=null;this.presentation=null;this.pendingKey='';this.currentKey='';this.current=null;
   if(!scene?.shots?.length)throw Error('Для этой сцены ещё нет разрешённых планов.');
   const desc=new Map(),assets=new Map();const hasStage=scene.shots.some(s=>s.kind==='stage');this.stageProjected=hasStage;this.checkStage();if(hasStage&&this.contextError)throw this.contextError;
   for(const s of scene.shots){if(!Number.isFinite(s.atMs)||!Number.isFinite(s.durationMs)||s.durationMs<=0)throw Error('Нет монтажной длительности плана.');
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
   if(hasStage&&!this.stage)await this.openStage();
+  // Preload is side-effect free with respect to the active camera. Overlap
+  // independent tracks, keeping the mutating prepare/activate calls ordered.
+  if(hasStage&&typeof this.stage?.preload==='function'){
+   const plans=[...desc.values()];
+   for(let i=0;i<plans.length;i+=3){
+    if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
+    await Promise.all(plans.slice(i,i+3).map(d=>this.stage.preload(d)));
+   }
+  }
   // Prepare only THIS projection. A private cast/clip never enters a global preload.
   for(const s of scene.shots){if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
    if(s.kind==='stage'){
-    const d=desc.get(clipKey(s));if(typeof this.stage.preload==='function')await this.stage.preload(d);else await this.stage.prepare(d);
+    if(typeof this.stage.preload!=='function')await this.stage.prepare(desc.get(clipKey(s)));
    }else if(['image','still','portrait','video','clip'].includes(s.kind)){
     const url=localMedia(s.url);if(assets.has(url))continue;const video=['video','clip'].includes(s.kind);
     let x=this.media.get(url);if(!x){
@@ -153,7 +180,7 @@ export class Picture {
   if(c.hidden||c.isConnected===false||a.w!==(c.clientWidth||c.width)||a.h!==(c.clientHeight||c.height)||a.bw!==c.width||a.bh!==c.height||a.dpr!==(globalThis.devicePixelRatio||1)||!this.stage?.canRetainFrame?.())return null;
   return a;
  }
- reset(){this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
+ reset({keepModels=false}={}){if(!keepModels)this.modelBytes=null;this.contextError=null;this.stageProjected=false;const opening=this.opening;this.opening=null;
   // An import cannot allocate after revocation. A factory already running on
   // this canvas must clean up its own renderer before its successor starts.
   if(opening?.building){const retiring=opening.ready.catch(()=>{});this.retiring=retiring;retiring.then(()=>{if(this.retiring===retiring)this.retiring=null;});}

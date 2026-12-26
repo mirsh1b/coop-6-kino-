@@ -133,8 +133,19 @@ export class Screen{
   if(this.picture.canvas?.dataset?.stageProfile==='1'){(this.preflightComparison??=new PreflightComparison()).check(this.picture,pos,s,this.renderAck,this.zeroVisible());}
   const prior=this.picture.presentation?.seq,started=performance.now();this.picture.draw(pos,{playing:false,forceFinalFrame:true});const a=this.picture.presentation;this.preflightMetrics.draw(!!a&&a.seq!==prior,performance.now()-started);if(a&&a.seq!==prior&&!this.picture.problem&&!this.picture.pendingKey)this.inserts?.onPaintedPreflight?.(a,this.picture.lastSubmitted);if(!this.picture.problem&&a&&a.width>0&&a.height>0&&!this.picture.pendingKey){this.hasPicture=true;this.queuePreflight({rev:s.sceneRev,scope:s.sceneTag||null,ms:a.ms,afterBeat:false,seq:a.seq});}
  }
- async signalLoaded(){if(this.acked||!this.prepared||this.firstPresented?.rev!==this.rev||this.firstPresented.held&&(!this.zeroVisible()||!this.eligibleZero(this.firstPresented.held))||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;this.acked=true;try{await this.action({type:'loaded',rev:this.rev,...(this.firstPresented.ms===0?{startReady:true}:{})});}
- catch(e){this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}}
+ async signalLoaded(){
+  const proof=this.firstPresented;
+  if(this.acked||!this.prepared||proof?.rev!==this.rev||proof.held&&(!this.zeroVisible()||!this.eligibleZero(proof.held))||this.mixer.context?.state!=='running'||document.hidden||this.offline)return;
+  this.acked=true;
+  try{
+   await this.action({type:'loaded',rev:this.rev,...(proof.ms===0?{startReady:true}:{})});
+   // A newer poll can supersede the response while the host is requesting
+   // a fresh load. Don't wait forever for a transition we already missed.
+   if(this.firstPresented===proof&&this.s?.self.needsLoad){
+    this.acked=false;this.firstPresented=null;this.preflight=null;
+   }
+  }catch(e){if(this.firstPresented===proof)this.acked=false;if(e.code!=='stale_scene')this.notice(e.message);}
+ }
  answersClear(){this.key='';this.selected=null;this.busy=false;$('answers').replaceChildren();$('choice-sheet').hidden=true;$('choice-wait').hidden=true;$('confirm').disabled=true;}
  canPlayRelay(s,grant){return !!grant&&s.phase==='choice'&&!s.paused&&!s.self.needsLoad&&this.prepared&&!this.offline&&!this.catchUp.active&&!this.localError&&!document.hidden;}
  ballot(){return ballotDisplay(this.s,{prepared:this.prepared,offline:this.offline,problem:this.localError,relaying:!!authorizedRelay(this.s)&&!this.relay.done,shownKey:this.key});}
@@ -179,7 +190,11 @@ export class Screen{
   else if(any(s.pauseReasons,'recovery')&&!s.self.recovery){if(this.hasPicture)this.badge('recovery','Напарник досматривает кадр');else this.overlay('recovery','Восстанавливаем общий кадр','Напарник досматривает пропущенный отрезок. Ваша дорожка не повторится.');}
   else if(!this.prepared||s.phase==='loading'||s.self.needsLoad||s.paused||this.clock.stalled){
    if(!this.hasPicture)this.overlay('loading','Синхронизация','Подготавливаем изображение и звук на обоих устройствах.');
-   else if(!this.continuous||s.paused||this.clock.stalled)this.badge('sync',s.paused||this.clock.stalled?'Выравниваем кадр':'Готовим следующий план');else this.overlay(null);}
+   else if(any(s.pauseReasons,'media'))this.badge('sync','Напарник восстанавливает звук или изображение');
+   else if(this.clock.stalled||any(s.pauseReasons,'drift'))this.badge('sync','Восстанавливаем синхронизацию');
+   else if(!this.prepared||s.self.needsLoad)this.badge('sync','Загружаем сцену');
+   else if(any(s.pauseReasons,'loading'))this.badge('sync','Напарник загружает сцену');
+   else this.overlay(null);}
   else this.overlay(null);
  }
  frame(t){this.lastBeatAt=performance.now();this.raf=0;const s=this.s;if(!this.showing||!s)return;this.raf=requestAnimationFrame(x=>this.frame(x));

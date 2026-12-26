@@ -1,5 +1,6 @@
 import concurrent.futures
 import contextlib
+import gzip
 import http.cookiejar
 import http.client
 import json
@@ -83,6 +84,18 @@ class Transport(unittest.TestCase):
         for client in self.clients.values():
             client.post("/api/action",type="loaded",rev=self.rev)
         return self.clients["denis"],self.clients["vera"]
+
+    def test_remote_compression_respects_negotiation_and_byte_ranges(self):
+        body = b"export const sample = 42;\n"*500
+        (self.root/"client"/"sample.mjs").write_bytes(body)
+        d = self.clients["denis"]
+        with patch("server.main.Handler._local_peer",return_value=False):
+            code, data, headers = d.call("/sample.mjs",headers={"Accept-Encoding":"gzip, deflate"},raw=True)
+            self.assertEqual((code,headers["Content-Encoding"],gzip.decompress(data)),(200,"gzip",body))
+            code, data, headers = d.call("/sample.mjs",headers={"Accept-Encoding":"gzip;q=0"},raw=True)
+            self.assertEqual((code,data),(200,body))
+            code, data, headers = d.call("/sample.mjs",headers={"Accept-Encoding":"gzip","Range":"bytes=2-8"},raw=True)
+            self.assertEqual((code,data),(206,body[2:9]))
 
     def test_real_http_independent_cookies_full_transition(self):
         d,v = self.start()
@@ -432,8 +445,9 @@ class Transport(unittest.TestCase):
         self.assertEqual(d.call("/api/state")[1]["startPlan"],plan)
         d.post("/api/action",type="arm",rev=rev,id=plan["id"])
         go=v.post("/api/action",type="arm",rev=rev,id=plan["id"])
-        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+1500)
-        self.now+=1430
+        lead=self.game.startup.LEAD_MS
+        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+lead)
+        self.now+=lead-70
         self.assertEqual(d.call("/api/state")[1]["elapsedMs"],0)
         self.now+=300
         first=d.call("/api/state?rev="+str(rev)+"&playedMs=230&recover=1")[1]

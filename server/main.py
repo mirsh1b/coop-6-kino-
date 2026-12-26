@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import gzip
 import ipaddress
 import json
 import mimetypes
@@ -192,6 +193,19 @@ class Handler(BaseHTTPRequestHandler):
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
         ext = path.suffix.lower()
         typ = CONTENT_TYPES.get(ext) or mimetypes.guess_type(str(path))[0] or "application/octet-stream"
+        # VPN bandwidth dominates large sets and motion tracks. Compress only
+        # complete, negotiated responses, after the normal seat authorization.
+        if not partial and ext in {".glb", ".json", ".mjs", ".js", ".css"} and 4096 <= size <= 16*1024*1024:
+            extra["Vary"] = "Accept-Encoding"
+            accepted = self.headers.get("Accept-Encoding", "").lower().split(",")
+            if not self._local_peer() and any(x.strip()=="gzip" for x in accepted):
+                compressed = gzip.compress(path.read_bytes(), compresslevel=2, mtime=0)
+                if len(compressed) < size:
+                    extra["Content-Encoding"] = "gzip"
+                    self._out(200, typ, len(compressed), extra, private)
+                    if self.command != "HEAD":
+                        self.wfile.write(compressed)
+                    return
         with path.open("rb") as stream:
             self._out(206 if partial else 200, typ, count, extra, private)
             if self.command != "HEAD":

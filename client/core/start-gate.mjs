@@ -15,7 +15,9 @@ export class StartGate {
    this.due=now+p.atServerMs-s.serverTimeMs-Math.max(0,age);this.stage='go';
    // Under a single video beat, still start at zero (incl. a first cue at 0).
    // Above one beat the first listener waits while only this seat replays.
-   this.late=this.due<now-18;if(!this.late)this.due=Math.max(now,this.due);this.queued=false;
+   // A seat that already armed this exact offer can receive GO and the
+   // playing commit together. release() still starts at zero and checks drift.
+   this.late=this.due<now-18&&!this.armed;if(!this.late)this.due=Math.max(now,this.due);this.queued=false;
   }
   return this.late?'late':'go';
  }
