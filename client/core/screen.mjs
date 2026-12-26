@@ -164,7 +164,11 @@ export class Screen{
  case 'manual':this.manual();break;case 'missing':this.localError='';this.loading=false;this.prepared=false;this.picture.problem=null;this.relay.reset(false);this.prepare();break;
  case 'finished':await this.action({type:'new_campaign'});break;}}
  updateUI(){const s=this.s;if(!s||!this.showing)return;this.renderChoices();$('pause').textContent=s.self.manualPause?'Продолжить':'Пауза';$('pause').disabled=!s.scene||s.phase==='finished'||this.offline;
-  const connection=this.offline||any(s.pauseReasons,'connection'),now=performance.now();if(connection&&!this.disconnectedAt)this.disconnectedAt=now;if(!connection)this.disconnectedAt=0;
+  const now=performance.now();
+  const loadingCut=s.phase==='loading'&&!this.clock.stalled&&!(s.pauseReasons||[]).some(x=>x!=='loading');
+  if(!loadingCut)this.cutWaitAt=null;
+  else if(this.cutWaitAt==null)this.cutWaitAt=now;
+  const connection=this.offline||any(s.pauseReasons,'connection');if(connection&&!this.disconnectedAt)this.disconnectedAt=now;if(!connection)this.disconnectedAt=0;
   if(this.offline&&this.hasPicture&&now-this.disconnectedAt<4500){this.badge('offline','Связь прервана · кадр сохранён');}
   else if(this.offline){this.overlay('offline','Связь прервана','Кино поставлено на паузу. Оставьте страницу открытой: вернёмся на это место после подключения.');}
   else if(s.phase==='finished'){this.overlay('finished','Конец сеанса',s.self.newConfirmed?'Ждём согласия напарника на новую кампанию.':'Прохождение сохранено. Начать новую историю можно только вдвоём.',s.self.newConfirmed?'':'Начать новую кампанию');}
@@ -179,6 +183,10 @@ export class Screen{
   else if(any(s.pauseReasons,'recovery')&&!s.self.recovery){if(this.hasPicture)this.badge('recovery','Напарник досматривает кадр');else this.overlay('recovery','Восстанавливаем общий кадр','Напарник досматривает пропущенный отрезок. Ваша дорожка не повторится.');}
   else if(!this.prepared||s.phase==='loading'||s.self.needsLoad||s.paused||this.clock.stalled){
    if(!this.hasPicture)this.overlay('loading','Синхронизация','Подготавливаем изображение и звук на обоих устройствах.');
+   else if(loadingCut){
+    if(now-this.cutWaitAt<350)this.overlay(null);
+    else this.badge('loading',!this.prepared||s.self.needsLoad?'Готовим следующий план':s.startPlan?'Запускаем вместе':'Ждём готовности второго игрока');
+   }
    else if(!this.continuous||s.paused||this.clock.stalled)this.badge('sync',s.paused||this.clock.stalled?'Выравниваем кадр':'Готовим следующий план');else this.overlay(null);}
   else this.overlay(null);
  }

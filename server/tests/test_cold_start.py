@@ -38,7 +38,7 @@ class ColdStartRendezvous(unittest.TestCase):
         plan=plan or self.offer()
         for r in self.tokens: out=self.act(r,"arm",rev=self.rev,id=plan["id"])
         go=out["startPlan"];self.assertEqual(go["stage"],"go")
-        self.assertEqual(go["atServerMs"]-out["serverTimeMs"],1500)
+        self.assertEqual(go["atServerMs"]-out["serverTimeMs"],600)
         return go
     def test_two_receipts_then_shared_time_without_billing_setup(self):
         p=self.offer()
@@ -48,7 +48,7 @@ class ColdStartRendezvous(unittest.TestCase):
         self.assertEqual(self.state("vera")["startPlan"]["stage"],"offer")
         with self.assertRaises(Reject):self.act("vera","arm",rev=self.rev,id="old")
         go=self.go(p)
-        self.both(1499)
+        self.both(599)
         self.assertEqual(self.state("denis")["phase"],"loading")
         a,b=self.both(2)
         self.assertEqual([(x["phase"],x["elapsedMs"]) for x in (a,b)],[("playing",1)]*2)
@@ -57,7 +57,7 @@ class ColdStartRendezvous(unittest.TestCase):
         self.state("denis",1);out=self.state("vera",1);self.assertNotIn("startPlan",out)
         self.assertEqual(self.act("denis","arm",rev=self.rev,id=go["id"])["phase"],"playing")
     def test_one_late_listener_recovers_even_a_short_missing_beginning(self):
-        go=self.go();self.both(1528)
+        go=self.go();self.both(628)
         self.state("denis",28)
         held=self.act("vera","hold",rev=self.rev,reason="drift",value=True,startId=go["id"])
         self.assertEqual((held["self"]["recovery"]["fromMs"],held["self"]["recovery"]["toMs"]),(0,28))
@@ -67,7 +67,7 @@ class ColdStartRendezvous(unittest.TestCase):
         self.assertIsNone(self.state("vera",28)["self"]["recovery"])
         self.assertFalse(self.state("denis")["paused"])
     def test_both_late_should_really_replay_both_beginnings(self):
-        go=self.go();self.both(2000)
+        go=self.go();self.both(1100)
         for r in self.tokens:
             q=self.act(r,"hold",rev=self.rev,reason="drift",value=True,startId=go["id"])
             self.assertEqual((q["self"]["recovery"]["fromMs"],q["self"]["recovery"]["toMs"]),(0,500))

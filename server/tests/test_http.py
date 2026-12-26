@@ -432,8 +432,8 @@ class Transport(unittest.TestCase):
         self.assertEqual(d.call("/api/state")[1]["startPlan"],plan)
         d.post("/api/action",type="arm",rev=rev,id=plan["id"])
         go=v.post("/api/action",type="arm",rev=rev,id=plan["id"])
-        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+1500)
-        self.now+=1430
+        self.assertEqual(go["startPlan"]["atServerMs"],go["serverTimeMs"]+600)
+        self.now+=530
         self.assertEqual(d.call("/api/state")[1]["elapsedMs"],0)
         self.now+=300
         first=d.call("/api/state?rev="+str(rev)+"&playedMs=230&recover=1")[1]

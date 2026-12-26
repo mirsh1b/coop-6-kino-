@@ -7,6 +7,15 @@ export function expandProjection(s,previous){
   previous.self?.role!==s.self?.role||previous.self?.character!==s.self?.character)return null;
  return {...s,scene:previous.scene}; // self, peer, relay, decisions and pauses are always fresh
 }
+// Keep a single request in flight. Send frame receipts promptly at cuts,
+// but avoid fast polling during a manual pause or a disconnected session.
+export function pollDelay(s,offline=false){
+ if(!s||s.phase==='lobby')return 530;
+ if(offline||s.phase==='finished'||s.pauseReasons?.some(x=>['manual','background','connection'].includes(x)))return 270;
+ if(s.phase==='loading'||s.startPlan||s.paused)return 55;
+ if(s.phase==='playing'&&s.scene.durationMs-s.elapsedMs<=500)return 40;
+ return 160;
+}
 export function pollQuery({fresh,forceFull,previous,displayed}){
  const p=new URLSearchParams();
  if(fresh)p.set('fresh','1');else{

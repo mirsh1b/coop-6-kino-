@@ -69,9 +69,25 @@ export class Picture {
    if(s.kind==='stage')desc.set(clipKey(s),descriptor(s,pose,scene));}
   if(hasStage&&!this.stage)await this.openStage();
   // Prepare only THIS projection. A private cast/clip never enters a global preload.
-  for(const s of scene.shots){if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');
+  // The stage shares in-flight world and clip promises. Only preload is
+  // side-effect free with respect to the active camera. Serialize prepare.
+  const parallel=hasStage&&typeof this.stage.preload==='function';
+  const check=()=>{if(signal?.aborted||gen!==this.generation)throw new DOMException('Aborted','AbortError');};
+  if(parallel){
+   const queue=desc.values();
+   let failed=false;
+   const worker=async()=>{
+    for(const d of queue){
+     if(failed)return;
+     check();
+     try{await this.stage.preload(d);}catch(error){failed=true;throw error;}
+    }
+   };
+   await Promise.all(Array.from({length:Math.min(3,desc.size)},worker));
+  }
+  for(const s of scene.shots){check();
    if(s.kind==='stage'){
-    const d=desc.get(clipKey(s));if(typeof this.stage.preload==='function')await this.stage.preload(d);else await this.stage.prepare(d);
+    if(!parallel)await this.stage.prepare(desc.get(clipKey(s)));
    }else if(['image','still','portrait','video','clip'].includes(s.kind)){
     const url=localMedia(s.url);if(assets.has(url))continue;const video=['video','clip'].includes(s.kind);
     let x=this.media.get(url);if(!x){

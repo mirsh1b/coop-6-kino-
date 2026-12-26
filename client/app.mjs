@@ -1,5 +1,5 @@
 import {PollHealth} from './core/poll-health.mjs';
-import {expandProjection,pollQuery} from './core/projection.mjs';
+import {expandProjection,pollQuery,pollDelay} from './core/projection.mjs';
 import {Screen} from './core/screen.mjs';import {Lobby} from './core/lobby.mjs';import {request,isNewer} from './core/net.mjs';import {SceneMixer} from './core/mixer.mjs';
 const $=id=>document.getElementById(id), mixer=new SceneMixer();let snapshot=null,fresh=true,forceFull=false,halt=false,publicAt=0,lastSent=-Infinity,wireGeneration=0;
 async function callAction(action){if(halt)return;const time=performance.now(),g=wireGeneration;const s=await request('action',action);if(g===wireGeneration)accept(s,time);return s;}
@@ -25,7 +25,7 @@ async function poll(){if(halt)return;const sent=performance.now(),g=wireGenerati
  if((!snapshot||snapshot.phase==='lobby')&&(performance.now()>=publicAt||!lobby.online)){
   publicAt=performance.now()+1200;try{const p=await request('lobby');if(halt)return;lobby.public(p);lobby.status(true);}catch(e){lobby.status(false);lobby.error(e.message);}
  }
- if(!halt)setTimeout(poll,snapshot&&snapshot.phase!=='lobby'?270:530);
+ if(!halt)setTimeout(poll,pollDelay(snapshot,screen.offline));
 }
 // A history-cached document can outlive its seat or an entire host session.
 // Mask the *whole* old document before freezing. Use the normal clean boot
