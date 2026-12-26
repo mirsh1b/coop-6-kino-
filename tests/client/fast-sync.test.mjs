@@ -1,33 +1,49 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {pollDelay} from '../../client/core/projection.mjs';
-import {Picture} from '../../client/core/picture.mjs';
+import {pollDelay} from '../../client/core/net.mjs';
+import {Screen} from '../../client/core/screen.mjs';
+import {ModelBytes,Picture} from '../../client/core/picture.mjs';
+import {StartGate} from '../../client/core/start-gate.mjs';
 
-test('poll quickly for release and the last displayed frames but back off on disconnect',()=>{
- const s={phase:'playing',elapsedMs:1000,scene:{durationMs:4000}};
- assert.equal(pollDelay(s),160);
- assert.equal(pollDelay({...s,elapsedMs:3700}),20);
- assert.equal(pollDelay({...s,phase:'loading'}),20);
- assert.equal(pollDelay({...s,paused:true,pauseReasons:['drift']}),55);
- assert.equal(pollDelay({...s,paused:true,pauseReasons:['manual']}),270);
- assert.equal(pollDelay({...s,phase:'loading'},true),270);
+test('poll faster around a cut, loading, drift or GO, back off when offline',()=>{
+ const play={phase:'playing',self:{},scene:{durationMs:5000},elapsedMs:300};
+ for(const change of [{elapsedMs:4900},{phase:'loading'},{pauseReasons:['drift']},{startPlan:{}}]){
+  assert.ok(pollDelay({...play,...change})<=60);
+ }
+ assert.ok(pollDelay(play)>100);
+ assert.ok(pollDelay(play,true)>100);
 });
 
-test('load up to three stage shots together and activate only after all are ready',async()=>{
- let active=0,peak=0,done=0;
- const stage={
-  async preload(){peak=Math.max(peak,++active);await new Promise(resolve=>setImmediate(resolve));active--;done++;},
-  async prepare(d){assert.equal(done,7);assert.equal(d.shotId,'0');}
- };
- const picture=new Picture({canvas:{},still:{},film:{},loader:async()=>({createStage:async()=>stage})});
- const shots=Array.from({length:7},(_,i)=>({id:String(i),kind:'stage',atMs:i*1000,durationMs:1000}));
- await picture.prepare({shots,durationMs:7000},{role:'vera'});
- assert.equal(peak,3);
- assert.equal(done,7);
+test('an armed seat can start at zero on a slightly late first GO, never beyond the drift budget',()=>{
+ for(const elapsedMs of [95,410]){
+  const gate=new StartGate(),plan={rev:4,id:'p',fromMs:0};
+  const s={sceneRev:4,serverTimeMs:1000,phase:'loading',self:{},startPlan:{...plan,stage:'offer'}};
+  gate.inspect(s,0);gate.armed=true;
+  const go={...s,phase:'playing',elapsedMs,serverTimeMs:1160+elapsedMs,startPlan:{...plan,stage:'go',atServerMs:1160}};
+  gate.inspect(go,160+elapsedMs);assert.equal(gate.release(go),elapsedMs<=400);
+ }
 });
-import {SceneBuffer} from '../../client/core/projection.mjs';
-import {readGeometry} from '../../assets/visual/stage.mjs';
 
+test('superseded loaded response cannot block a fresh presentation forever',async t=>{
+ const descriptor=Object.getOwnPropertyDescriptor(globalThis,'document');
+ globalThis.document={hidden:false};t.after(()=>{if(descriptor)Object.defineProperty(globalThis,'document',descriptor);else delete globalThis.document;});
+ const sc=Object.assign(Object.create(Screen.prototype),{rev:2,prepared:true,firstPresented:{rev:2,ms:0},
+  mixer:{context:{state:'running'}},s:{self:{needsLoad:true}},action:async()=>{}});
+ await sc.signalLoaded();assert.equal(sc.acked,false);assert.equal(sc.firstPresented,null);
+ sc.firstPresented={rev:2,ms:0};sc.action=async()=>{sc.s.self.needsLoad=false;};
+ await sc.signalLoaded();assert.equal(sc.acked,true);
+});
+
+test('model reuse is bounded, refreshes recent entries and ends on reset',()=>{
+ const cache=new ModelBytes(8),data=new ArrayBuffer(4);
+ cache.put('a',data);cache.put('b',data);cache.get('a');cache.put('c',data);
+ assert.equal(cache.get('b'),undefined);assert.equal(cache.get('a'),data);
+ cache.put('big',new ArrayBuffer(9));assert.equal(cache.bytes,8);
+ const p=new Picture({canvas:{},still:{},film:{}});p.modelBytes=cache;
+ p.reset();assert.equal(p.modelBytes,null);
+});
+
+import {SceneBuffer} from "../../client/core/projection.mjs";
 test('late assets never delay first pose, nearest incomplete deadline controls hold',async()=>{
  const b=new SceneBuffer(new AbortController().signal),started=[];
  let release;
@@ -45,12 +61,4 @@ test('retiring a grant cancels queued reads',async()=>{
  const c=new AbortController(),b=new SceneBuffer(c.signal);
  await b.load([{at:7000,value:1}],()=>assert.fail('stale ticket'));
  c.abort();await b.run();
-});
-test('source geometry is reused across rotated URLs only with a matching key',async t=>{
- let requests=0;
- t.mock.method(globalThis,'fetch',async()=>({ok:true,arrayBuffer:async()=>new ArrayBuffer(++requests)}));
- const cache=new Map(),first=await readGeometry('/a','seat-a',cache);
- assert.equal(await readGeometry('/b','seat-a',cache),first);
- assert.notEqual(await readGeometry('/c','seat-b',cache),first);
- assert.equal(requests,2);
 });

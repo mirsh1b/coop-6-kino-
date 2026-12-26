@@ -74,7 +74,9 @@ def snapshot(game, role, now, seen_tag=None):
     out = {"protocol": 1, "rev": s["rev"], "sceneRev": s["sceneRev"], "phase": s["phase"],
            "paused": bool(reasons), "pauseReasons": reasons, "elapsedMs": s["elapsedMs"],
            "serverTimeMs": game.wall(), "self": me, "partner": partner, "scene": scene, "decision": decision}
-    if game.startup.plan is not None and sid:
+    # A peer may still need the start grant after our own first motion.
+    # Reissuing it to this seat after a hold could restart its opening at zero.
+    if game.startup.plan is not None and sid and not (game.startup.released and s["display"]["confirmed"].get(role,0)>0):
         out["startPlan"]=dict(game.startup.plan)
     if tag is not None:
         out["sceneTag"] = tag

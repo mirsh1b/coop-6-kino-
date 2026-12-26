@@ -2,8 +2,8 @@
 from __future__ import annotations
 
 import argparse
-import gzip
 import contextlib
+import gzip
 import ipaddress
 import json
 import mimetypes
@@ -138,19 +138,13 @@ class Handler(BaseHTTPRequestHandler):
             self.send_header(k,v)
         self.end_headers()
 
-    def _compressed(self, typ, data, extra, private=True):
-        headers = dict(extra or {}, Vary="Accept-Encoding")
-        if "gzip" in self.headers.get("Accept-Encoding", "").lower().replace(" ", "").split(","):
-            data = gzip.compress(data, compresslevel=1, mtime=0)
-            headers["Content-Encoding"] = "gzip"
-        self._out(200, typ, len(data), headers, private)
-        if self.command != "HEAD":
-            self.wfile.write(data)
-
     def _json(self, code, data, extra=None):
         data = json.dumps(data, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
         if code == 200 and len(data) >= 4096:
-            return self._compressed("application/json; charset=utf-8", data, extra)
+            extra = dict(extra or {}, Vary="Accept-Encoding")
+            if any(x.strip()=="gzip" for x in self.headers.get("Accept-Encoding", "").lower().split(",")):
+                data = gzip.compress(data, compresslevel=1, mtime=0)
+                extra["Content-Encoding"] = "gzip"
         self._out(code, "application/json; charset=utf-8", len(data), extra)
         if self.command != "HEAD":
             self.wfile.write(data)
@@ -204,8 +198,19 @@ class Handler(BaseHTTPRequestHandler):
             extra["Content-Range"] = f"bytes {start}-{end}/{size}"
         ext = path.suffix.lower()
         typ = CONTENT_TYPES.get(ext) or mimetypes.guess_type(str(path))[0] or "application/octet-stream"
-        if not partial and ext in (".mjs", ".json", ".css") and 4096 <= size <= 4*1024*1024:
-            return self._compressed(typ, path.read_bytes(), extra, private)
+        # VPN bandwidth dominates large sets and motion tracks. Compress only
+        # complete, negotiated responses, after the normal seat authorization.
+        if not partial and ext in {".glb", ".json", ".mjs", ".js", ".css"} and 4096 <= size <= 16*1024*1024:
+            extra["Vary"] = "Accept-Encoding"
+            accepted = self.headers.get("Accept-Encoding", "").lower().split(",")
+            if not self._local_peer() and any(x.strip()=="gzip" for x in accepted):
+                compressed = gzip.compress(path.read_bytes(), compresslevel=2, mtime=0)
+                if len(compressed) < size:
+                    extra["Content-Encoding"] = "gzip"
+                    self._out(200, typ, len(compressed), extra, private)
+                    if self.command != "HEAD":
+                        self.wfile.write(compressed)
+                    return
         with path.open("rb") as stream:
             self._out(206 if partial else 200, typ, count, extra, private)
             if self.command != "HEAD":

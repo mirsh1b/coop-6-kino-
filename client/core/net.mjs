@@ -1,6 +1,17 @@
 // No room identifiers, choices or private lines in the URL or browser storage.
 // A lost submission is not retried blindly: the next snapshot decides the UI.
 export class ApiError extends Error {constructor(code,message,status=0){super(message);this.code=code;this.status=status;}}
+// One poll at a time. Only burst while a receipt or a release is imminent.
+export function pollDelay(s,offline=false){
+ if(offline)return 180;
+ if(!s||s.phase==='finished')return 530;
+ if(s.phase==='lobby')return s.self.ready?100:530;
+ if(s.pauseReasons?.some(x=>['manual','background','connection','media'].includes(x)))return 180;
+ if(s.startPlan||s.endBarrier||s.self.recovery||s.pauseReasons?.includes('drift'))return 20;
+ if(s.phase==='loading'||s.paused)return s.self.needsLoad?100:20;
+ if(s.phase==='choice')return s.self.submitted?75:150;
+ return s.scene?.durationMs-s.elapsedMs<=450?20:160;
+}
 export async function request(path,payload,deadlineMs=4200){
  const controller=new AbortController();const timer=setTimeout(()=>controller.abort(),deadlineMs);
  try{
