@@ -254,6 +254,10 @@ class Transport(unittest.TestCase):
         for path in ("/assets/audio/test.ogg","/story/campaign.json","/PROGRESS.txt","/docs/GAME_BRIEF.txt","/data/session.json"):
             self.assertEqual(d.call(path)[0],404)
         self.assertEqual(d.call("/",raw=True)[0],200)
+        grant = d.call("/api/media-local/"+url.rsplit("/",1)[-1])[1]
+        self.assertEqual(grant["rel"], "audio/test.ogg")
+        self.assertEqual(grant["bytes"], (self.root / "assets/audio/test.ogg").stat().st_size)
+        self.assertEqual(v.call("/api/media-local/"+url.rsplit("/",1)[-1])[0], 404)
 
     def test_fresh_reload_need_load_and_foreign_session_cannot_claim(self):
         d,v = self.start()

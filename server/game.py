@@ -11,7 +11,7 @@ import unicodedata
 
 from . import playback_clock
 from . import seat_projection
-from .media import MediaAccess
+from .media import MediaAccess, file_digest
 from .rendezvous import ColdStart
 from .rules import ROLES, StoryError, initial_world, personal_statistics
 from .store import SaveError
@@ -476,3 +476,12 @@ class Game:
         # A request made after scope revocation cannot obtain the path, while a
         # response already admitted before the cut may finish as before.
         return self.media.resolve_authorized(rel)
+
+    def media_local(self, token, ticket):
+        """Authorized relative path for a local guest copy. Bytes stay on disk."""
+        path = self.media_path(token, ticket)
+        if path is None:
+            return None
+        size, digest = file_digest(path)
+        rel = path.relative_to(self.media.root).as_posix()
+        return {"rel": rel, "bytes": size, "sha256": digest}

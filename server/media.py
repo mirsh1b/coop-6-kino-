@@ -66,6 +66,29 @@ class MediaAccess:
         return self.resolve_authorized(self.authorized_relative(seat, token))
 
 
+_DIGESTS: dict[tuple[str, int, int], str] = {}
+
+
+def file_digest(path: Path) -> tuple[int, str]:
+    """Size and SHA-256 for a granted file. Cached by path, mtime and size."""
+    st = path.stat()
+    key = (str(path), st.st_mtime_ns, st.st_size)
+    digest = _DIGESTS.get(key)
+    if digest is None:
+        hasher = hashlib.sha256()
+        with path.open("rb") as stream:
+            while True:
+                block = stream.read(1024 * 1024)
+                if not block:
+                    break
+                hasher.update(block)
+        digest = hasher.hexdigest()
+        if len(_DIGESTS) > 4096:
+            _DIGESTS.clear()
+        _DIGESTS[key] = digest
+    return st.st_size, digest
+
+
 def single_range(header: str | None, size: int) -> tuple[int, int, bool] | None:
     """Parse one inclusive bytes range. None = 416, not a malformed 200.
 

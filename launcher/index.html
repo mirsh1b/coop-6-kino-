@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Патруль 52 · Лаунчер</title>
+<style>
+:root{color-scheme:dark;--bg:#111719;--fg:#edf0e9;--muted:#a9b5b0;--accent:#d2ed9e;--edge:#35403f;font:16px/1.45 "Segoe UI",Arial,sans-serif;color:var(--fg);background:var(--bg)}
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 30% 20%,#1d2829,transparent 55%),var(--bg)}
+main{width:min(560px,100%);border:1px solid var(--edge);background:linear-gradient(145deg,#20292a,#192021 88%);padding:28px 28px 24px;box-shadow:0 20px 70px #080f0f33}
+.kicker{font:650 11px/1.2 ui-monospace,Consolas,monospace;letter-spacing:.13em;color:var(--accent);margin:0 0 10px}
+h1{margin:0 0 8px;font-size:34px;letter-spacing:-.04em}h1 span{color:var(--accent)}
+p{color:#c3d0c8;margin:0 0 18px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:18px 0}
+button,input{font:inherit}button{cursor:pointer;border-radius:3px;min-height:46px;font-weight:650}
+button.primary{border:0;background:var(--accent);color:#15201a}
+button.secondary{border:1px solid #57635f;background:transparent;color:var(--fg)}
+button:disabled{opacity:.48;cursor:not-allowed}
+label{display:block;font-weight:600;font-size:14px;margin:0 0 7px}
+input{width:100%;background:#12191a;color:var(--fg);border:1px solid #45514d;min-height:43px;padding:8px 12px;border-radius:3px}
+.status{margin-top:16px;padding:12px;border-left:2px solid var(--accent);background:#14201b;white-space:pre-wrap}
+.error{color:#f2b0a5;margin-top:12px}
+.note{margin-top:16px;color:var(--muted);font-size:13px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+ <p class="kicker">RADMIN VPN · ДВА КЛИЕНТА</p>
+ <h1>ПАТРУЛЬ <span>52</span></h1>
+ <p>Оба игрока запускают этот лаунчер из полной папки игры. Сцены читаются с диска, по сети идёт только синхронизация.</p>
+ <div class="row" id="pick">
+  <button class="primary" id="host" type="button">Я хост</button>
+  <button class="secondary" id="guest" type="button">Подключиться</button>
+ </div>
+ <form id="join" hidden>
+  <label for="ip">IPv4 хоста из Radmin VPN</label>
+  <input id="ip" inputmode="decimal" spellcheck="false" autocomplete="off" placeholder="26.x.x.x">
+  <div class="row">
+   <button class="primary" type="submit">Войти</button>
+   <button class="secondary" id="back" type="button">Назад</button>
+  </div>
+ </form>
+ <div class="status" id="status" role="status" hidden></div>
+ <p class="error" id="error" role="alert" hidden></p>
+ <p class="note">Не сворачивайте окно игры. Radmin должен быть включён у обоих. Брандмауэр не отключайте: если Windows спросит доступ, разрешите частную сеть.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const pick=$('pick'), join=$('join'), status=$('status'), error=$('error');
+function showError(text){error.hidden=!text;error.textContent=text||'';}
+function showStatus(text){status.hidden=!text;status.textContent=text||'';}
+async function api(path, body){
+  const r=await fetch(path,{method:body?'POST':'GET',headers:body?{'Content-Type':'application/json'}:{},body:body?JSON.stringify(body):undefined});
+  const data=await r.json();
+  if(!r.ok||data.error) throw new Error(data.message||'Не удалось выполнить команду.');
+  return data;
+}
+async function refresh(){
+  try{
+    const s=await api('/launcher/status');
+    if(s.error) showError(s.error);
+    if(s.mode==='host'){
+      pick.hidden=true; join.hidden=true;
+      showStatus((s.invite?('Адрес для напарника: '+s.invite+'\n'):'Ищу адрес Radmin VPN...\n')+'Окно игры должно оставаться открытым.');
+    }else if(s.mode==='guest'){
+      pick.hidden=true; join.hidden=true;
+      showStatus('Подключено к '+s.host+'. Сцены грузятся с этого компьютера.');
+    }else if(!pick.hidden||!join.hidden){
+      $('host').disabled=false;
+    }
+  }catch(e){showError(e.message);}
+}
+$('host').onclick=async()=>{showError('');$('host').disabled=true;try{await api('/launcher/host',{});await refresh();}catch(e){showError(e.message);$('host').disabled=false;}};
+$('guest').onclick=()=>{pick.hidden=true;join.hidden=false;$('ip').focus();};
+$('back').onclick=()=>{join.hidden=true;pick.hidden=false;showError('');};
+join.onsubmit=async e=>{e.preventDefault();showError('');try{await api('/launcher/join',{target:$('ip').value});await refresh();}catch(err){showError(err.message);}};
+refresh();
+setInterval(refresh,1500);
+</script>
+</body>
+</html>

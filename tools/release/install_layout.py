@@ -2,7 +2,8 @@
 import re
 
 GAME_FILES = frozenset({
-    'START.bat', 'server/main.py', 'server/campaign.py', 'server/game.py',
+    'START.bat', 'LAUNCH.bat', 'launcher/main.py', 'launcher/proxy.py', 'launcher/index.html',
+    'server/main.py', 'server/campaign.py', 'server/game.py',
     'server/catalog_files.py', 'server/training_radio.py',
     'server/playback_clock.py',
     'server/seat_projection.py',
