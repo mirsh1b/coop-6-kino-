@@ -13,9 +13,10 @@ import * as T from './vendor/three.mjs';
 import {makeExitAFitting,stagePropMotion,bindCivicCartKit} from './stage_props.mjs';
 import {GLTFLoader} from './vendor/gltf.mjs';
 import {clone as skinClone} from './vendor/skeleton.mjs';
-import {readClip,trackTime,block,applyProps,frameCamera} from './motion.mjs';
+import {readClip,trackTime,block,applyProps,frameCamera,secondaryActing} from './motion.mjs';
 import {V,B,clamp,H,mix,PI,world,frame,stageCadence,stageRaster} from './stage_space.mjs';
 import {sceneLights} from './stage_lighting.mjs';
+import {configureFilmRenderer,applyFilmExposure} from './cinematic_grade.mjs';
 import {curve,footing,still,aDoorSwing,motion} from './stage_paths.mjs';
 import {lightProbe,finishMaterial,finishCoverMaterial,isInteriorSet,fitTrainingYokes} from './look.mjs';
 import {worldKey,validateStageTicket} from './stage_ticket.mjs';
@@ -234,19 +235,22 @@ function thresholdSeatFit(a,m){
   feet[side]=v;
  }return{up,feet,forward:f,advance};
 }
-function blink(clock,phase){const c=(clock+phase)%4.63;return Math.exp(-Math.pow((c-.67)/.054,2))+.64*Math.exp(-Math.pow((c-.90)/.05,2));}
 function perform(a,m,ctx,t,st,setup,variant){
  const {bones:b,rests:r,mesh,group,role,height}=a;const inYard=setup==='square-left'||setup==='square-right',fabric=inYard&&((variant==='D'&&['denis','vera'].includes(role))||(variant==='B'&&['anton','vera'].includes(role)));if(fabric){m.drop=-.28*H(t,.35,2.3)+.19*H(t,3.9,8.9);m.spine=[.32*H(t,.3,2.4)-.15*H(t,5,9),0,0];}
  group.visible=m.visible!==false;group.position.copy(m.pos);group.position.y+=m.elevation||0;if(m.elevation&&m.feet&&!m.fixedFeet){for(const foot of Object.values(m.feet))foot.y+=m.elevation;}group.rotation.y=m.yaw;group.updateMatrixWorld(true);
  // Reset any previous authored post-IK tilt before sampling again (including backward seek).
  if(a.tableauBase){mesh.quaternion.copy(a.tableauBase);a.tableauBase=null;}
  if(m.heldPhase!==undefined){st=m.heldPhase;t=m.heldPhase;ctx={...ctx,waiting:false,speaker:null,mouth:0};}
- const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle,ph=role==='denis'?1.2:role==='vera'?2.9:4.7;
- const breathing=.011*Math.sin(clock*1.72+ph);for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
+ const idle=ctx.waiting?(ctx.idleMs||0)/1000:0,clock=st+idle;
+ const acting=secondaryActing(role,clock,ctx.speaker===role?ctx.mouth:0);
+ for(const n of Object.keys(r))b[n].quaternion.copy(r[n]);
  const chair=thresholdSeatFit(a,m);if(chair){group.position.addScaledVector(chair.forward,chair.advance);group.updateMatrixWorld(true);}
- mesh.position.y=(m.pelvis||0)+(m.drop||0)+(chair?.up||0)+.0018*Math.sin(1.7*clock+ph);
- b.spine_02.rotateX(breathing);b.head.rotateY(.044*Math.sin(clock*.41+ph));
- b.neck_01.rotateX(.035*Math.sin(clock*.47+ph));b.head.rotateZ(.019*Math.sin(clock*.62+ph));
+ mesh.position.y=(m.pelvis||0)+(m.drop||0)+(chair?.up||0)+acting.bob;
+ b.spine_02.rotateX(acting.breath);b.head.rotateY(acting.headYaw);
+ b.neck_01.rotateX(acting.neckPitch);b.head.rotateZ(acting.headRoll);
+ // The filmed torso retains authored lean/twist. Secondary balance is tiny on
+ // planted/seated/contact poses, larger only in freely blocked standing poses.
+ if(!m.tableau&&!chair&&Math.abs(m.drop||0)<.1&&!(m.spine||[]).some(v=>Math.abs(v)>.04))b.spine_02.rotateZ(acting.weight*(m.fixedFeet?.005:.012));
  // Look before the reaching hand moves.
  if(role==='denis' && ['record','partner','radio','printer'].includes(setup)){
   b.neck_01.rotateX(.13*H(st,3.4,6));b.head.rotateX(.15*(1-H(st,18.3,20)));b.head.rotateY(-.21*H(st,15.2,18.1));
@@ -287,10 +291,10 @@ function perform(a,m,ctx,t,st,setup,variant){
   const baseline=frame(b['foot_'+s]);solve(b['thigh_'+s],b['calf_'+s],b['foot_'+s],to,local(sign*.16,.53,.45));
   b['foot_'+s].quaternion.copy(frame(b['foot_'+s].parent).invert().multiply(baseline));b['foot_'+s].updateWorldMatrix(true,true);
  }
- const gait=m.turnArm??(m.travel?Math.sin(m.travel/.93*2*PI):0);
+ const gait=m.turnArm??(m.travel?Math.sin(m.travel/.93*2*PI)*(m.gaitWeight??1):0);
  for(let i=0;i<2;i++){
   const s=legNames[i],sign=i===0?1:-1;
-  let target=local(sign*(role==='anton'?.245:.232),height*.465+.009*Math.sin(clock*.73+ph+i),.075+sign*.095*gait);
+  let target=local(sign*(role==='anton'?.245:.232)+.004*acting.weight,height*.465+.004*acting.weight*sign+.003*acting.lookY,.075+sign*.095*gait+.004*acting.lookX);
   let pole=local(sign*.49,height*.58,-.16);
   // This seated witness has no hand performance in these cuts. The standing
   // fallback otherwise leaves her wrist at shoulder height after the pelvis
@@ -321,9 +325,11 @@ function perform(a,m,ctx,t,st,setup,variant){
   if(m.hands?.[s]){const hand=m.hands[s],v=hand.values,q=hand.space==='world'?B(v[0],v[1],v[2]):local(v[0],v[2],-v[1]);target.lerp(q,clamp(v[3]));}
   solve(b['upperarm_'+s],b['lowerarm_'+s],b['hand_'+s],target,pole);
   const hh=m.hands?.[s];if(hh?.pad==='palm'||hh?.pad==='palm_locked'){const bone=b['hand_'+s];const palm=world(bone).lerp(world(b['middle_01_'+s]),.68);const wgt=clamp(hh.values[3]);if(wgt>0)solve(b['upperarm_'+s],b['lowerarm_'+s],bone,target.clone().sub(palm.sub(world(bone)).multiplyScalar(wgt)),pole);}
-  // Relax finger knuckles slightly rather than leaving an outstretched star pose.
-  for(const finger of ['index','middle','ring','pinky'])for(let j=1;j<=2;j++){
-    const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(.19+(i*.024));}
+  // A free hand has a cascade from the index to the little finger, not four
+  // identical hinges. Fade back to the original measured curl during contact.
+  const authoredCurl=(usePaper||useRadio||inYard||setup==='exit')?1:clamp(Math.max(hh?.values[3]||0,hh?.grip||0));
+  for(const [finger,curl] of [['index',.15],['middle',.20],['ring',.25],['pinky',.30]])for(let j=1;j<=2;j++){
+    const bone=b[finger+'_0'+j+'_'+s];if(bone)bone.rotateX(mix(curl*(j===1?1:.86)+.011*acting.weight*sign,.19+i*.024,authoredCurl));}
  }
  for(const side of ['l','r'])if(m.hands?.[side]?.grip)handsetGrip(a,side,m.hands[side].grip);
  // A dressed wrist can rotate after the first IK pass. Preserve that actual
@@ -352,14 +358,14 @@ function perform(a,m,ctx,t,st,setup,variant){
    a.radio.position.copy(dockLocal).lerp(p,ratio);
    a.radio.rotation.set(-.05*ratio,.17+.16*ratio,-.055*ratio);
  }
- for(const o of a.shape){const ids=o.morphTargetDictionary,x=o.morphTargetInfluences,val=ctx.speaker===role?clamp(ctx.mouth||0):0;
-   x[ids.jawOpen]=.48*val;x[ids.lipRound]=.24*val*(.5+.5*Math.sin(st*21+ph));const attention=role==='vera'?.045*H(st,6.1,10.2):0;
-   x[ids.blinkL]=clamp(.295+attention+.69*blink(clock,ph));x[ids.blinkR]=clamp(.265+attention+.73*blink(clock+.014,ph));x[ids.brow]=.024+.13*val;
-   if(ids.lipPress!==undefined){x[ids.lipPress]=(.09+.065*(1+Math.sin(clock*.49+ph)))*(1-val);x[ids.corner]=.042+.025*Math.sin(clock*.91+ph);x[ids.outerBrow]=.048+.073*(1+Math.sin(clock*.52+ph))+.09*val;}}
+ for(const o of a.shape){const ids=o.morphTargetDictionary,x=o.morphTargetInfluences;
+   x[ids.jawOpen]=acting.jaw;x[ids.lipRound]=acting.round;const attention=role==='vera'?.045*H(st,6.1,10.2):0;
+   x[ids.blinkL]=clamp(acting.blinkL+attention);x[ids.blinkR]=clamp(acting.blinkR+attention);x[ids.brow]=acting.brow;
+   if(ids.lipPress!==undefined){x[ids.lipPress]=acting.press;x[ids.corner]=acting.corner;x[ids.outerBrow]=acting.outerBrow;}}
  // The eye shifts happen ahead of a turn, then hold instead of following a sine.
  if(a.optics?.length){const v=role==='vera',work=['record','printer','partner','radio'].includes(setup);
-  const sx=work?(v?-.22+.88*H(st,6.10,6.30)-.43*H(st,10.0,10.21)-.86*H(st,14.46,14.65):.16-.48*H(st,5.48,5.69)+.62*H(st,14.26,14.48)+.22*H(st,18.3,18.51)):(v?-.26:.21);
-  const sy=work?(v?.06+.32*H(st,6.05,6.25)-.48*H(st,13.4,13.6):.19+.65*H(st,5.56,5.79)-.86*H(st,14.36,14.57)):.07;
+  const sx=work?(v?-.22+.88*H(st,6.10,6.30)-.43*H(st,10.0,10.21)-.86*H(st,14.46,14.65):.16-.48*H(st,5.48,5.69)+.62*H(st,14.26,14.48)+.22*H(st,18.3,18.51)):(v?-.26:.21)+.16*acting.lookX;
+  const sy=work?(v?.06+.32*H(st,6.05,6.25)-.48*H(st,13.4,13.6):.19+.65*H(st,5.56,5.79)-.86*H(st,14.36,14.57)):.07+.10*acting.lookY;
   for(const eye of a.optics){const e=eye.morphTargetInfluences,j=eye.morphTargetDictionary;e[j.lookLeft]=Math.max(0,sx);e[j.lookRight]=Math.max(0,-sx);e[j.lookDown]=Math.max(0,sy);e[j.lookUp]=Math.max(0,-sy);}}
  // Apply body roll to the posed figure, not the whole scene or its ground-contact shadow.
  if(m.tableau){a.tableauBase=mesh.quaternion.clone();mesh.rotateZ(m.tableau[0]*Math.PI/180);mesh.position.y+=m.tableau[1];}
@@ -392,12 +398,38 @@ function cameraFor(cam,w,d,t,st){
  const ease=H(t,0,Math.max(1,(sourceDuration||7000)/1000));
  if(d.setup==='printer'){
   pos=B(-3.06,-2.47,1.16);target=B(-.93,1.34,1.10);lens=40;
+  if(d.shotId==='E01.S01.P01'){
+   // Establish the occupied office rather than cropping the entering trainee.
+   // A short, eye-level lateral dolly reconciles room geography with the next insert.
+   const arrive=H(st,.35,5.65);
+   pos=B(-3.03,-2.76,1.40).lerp(B(-2.80,-2.24,1.42),arrive);
+   target=B(-1.43,1.40,1.17).lerp(B(-.91,1.40,1.15),arrive);lens=mix(36,40,arrive);
+  }
  }else if(d.setup==='record'){
   const f=sheetFrame(st);pos=B(-.92-.105*H(t,1.8,6.5),1.27+.16*H(t,1.8,6.5),1.91-.27*H(t,1.8,6.5));target=f.origin.clone().addScaledVector(f.v,.018);lens=52;
  }else if(d.setup==='partner'){
   target=head('denis').lerp(world(w.actors.denis.bones.hand_l),.26*(1-H(t,1.8,4.2)));pos=target.clone().add(V(.54,.075,1.36));lens=50;
+  if(d.shotId==='E01.S01.P04'&&role==='denis'){
+   // The answer is a reaction, not another document insert: leave room toward
+   // Vera, with the held page and wrist in the bottom of the composition.
+   const reaction=H(st,17.1,20.0),face=head('denis');
+   pos=face.clone().add(V(mix(.69,.62,reaction),.06,mix(1.86,1.76,reaction)));
+   target=face.clone().sub(V(0,.183,0));
+   target.addScaledVector(V(pos.z-face.z,0,face.x-pos.x).normalize(),.155);
+   lens=mix(42,44,reaction);
+  }
  }else if(d.setup==='radio'){
   target=head('vera').sub(V(0,.11,0));pos=target.clone().add(V(-.67,.08,1.57));target.add(V(-.045,0,0));lens=51;
+  if(d.shotId==='E01.S01.P03'&&role==='vera'){
+   // This receiver view is split across two edit rows. Use scene time for one
+   // restrained push-in without a reset at the Denis-only cut; leave left
+   // look-room toward Denis without exposing his private document.
+   const listen=H(st,7.2,15.2),face=head('vera');
+   pos=face.clone().add(V(mix(-.74,-.70,listen),.065,mix(1.97,1.82,listen)));
+   target=face.clone().sub(V(0,.165,0));
+   target.addScaledVector(V(pos.z-face.z,0,face.x-pos.x).normalize(),-.165);
+   lens=mix(43,46,listen);
+  }
  }else if(d.setup==='exit'){
   if(d.variant==='A'){
    const dv=head('denis'),vv=head('vera'),cross=H(t,2.2,8.35);
@@ -432,7 +464,7 @@ export async function createStage(canvas){
  catch(cause){throw Object.assign(Error('WebGL 2 недоступен.',{cause}),{code:'high-context'});}
  const gl=renderer.getContext(),inf=gl.getExtension('WEBGL_debug_renderer_info'),gpu=inf?gl.getParameter(inf.UNMASKED_RENDERER_WEBGL):'';
  const software=/swiftshader|llvmpipe|softpipe|software renderer|microsoft basic render driver/i.test(gpu);
- renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.03;
+ configureFilmRenderer(renderer);
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
  let camera=new T.PerspectiveCamera(32,16/9,.045,110),active=null,closed=false,serial=0;
  const loader=new GLTFLoader(),shadowTex=spotTexture(),worlds=new Map(),assets=new Map(),cards=new Map(),clips=new Map(),environments=new Map();
@@ -474,7 +506,7 @@ export async function createStage(canvas){
  paperAndProps(w,d,t,st);if(clip){applyProps(w,clip,ct,T,B);
   if(court){applyCourtPage(w.actors,w.n.night_nina_page.o,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
   if(pinches){const o=w.n.sheet.o;for(const p of pinches)refineReturnSheet(w.actors[p.actor],o,p.hand,p.x,ct);for(const a of Object.values(w.actors))syncSubmittedPose(a);}
-  frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
+  frameCamera(camera,clip,ct,T,B);}else cameraFor(camera,w,d,t,st);w.lightRig?.update(w);const beforeSubmit=qa?performance.now():0;applyFilmExposure(renderer,d.set);renderer.render(w.scene,camera);if(gl.isContextLost())throw Object.assign(Error('Потерян контекст WebGL 2.'),{code:'high-context-lost'});if(qa){const ended=performance.now();poseMax=Math.max(poseMax,beforeSubmit-qaStart);sendMax=Math.max(sendMax,ended-beforeSubmit);pCt++;if(ended-diagWall>=2000){canvas.dataset.stagePoseMaxMs=poseMax.toFixed(2);canvas.dataset.stageSubmitMaxMs=sendMax.toFixed(2);canvas.dataset.stageSampleCount=String(pCt);diagWall=ended;poseMax=0;sendMax=0;pCt=0;}}frameCount++;if(frameCount===1||frameCount%10===0){canvas.dataset.stageFrameCount=String(frameCount);canvas.dataset.stageCalls=String(renderer.info.render.calls);canvas.dataset.stageTriangles=String(renderer.info.render.triangles);}return true;}
  return {setProjectionSignal:signal=>transfers.setScope(signal),setRasterMode:mode=>{if(raster.set(mode))due=stageCadence();},contextLost:()=>!closed&&gl.isContextLost(),canRetainFrame:()=>!closed&&!gl.isContextLost()&&gl.drawingBufferWidth>0&&gl.drawingBufferHeight>0,preload:async d=>{await load(d);},prepare:async d=>{const token=++serial;const [w,cardMap,clip,portraits]=await load(d);if(token!==serial||closed)return;
  if(w.readingBox||d.set==='reading_hall')configureReadingBox(w,d.shotId);
  for(const [o,pos,q,sz,visible,m] of w.defaults){o.position.copy(pos);o.quaternion.copy(q);o.scale.copy(sz);o.visible=visible;if(m)for(let i=0;i<m.length;i++)o.morphTargetInfluences[i]=m[i];}

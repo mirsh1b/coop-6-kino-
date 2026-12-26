@@ -70,3 +70,25 @@
    renderer confirmed as software shows this hint, inside image settings. */
 #software-render-note{display:none}
 #screen:has(#stage[data-stage-backend="software"]) #software-render-note{display:block;color:var(--fg)}
+
+/* Cinematic interface: a restrained editorial layer around the film. Keep the
+   existing frame/reader geometry, input controls, and local quality modes. */
+:root{--accent:#d8e9ae;--edge:#42534f;--muted:#a9bab3;--copper:#d3aa76}
+.lobby{background:radial-gradient(ellipse at 29% 42%,#263c3a 0,transparent 58%),radial-gradient(ellipse at 96% 0%,#29332a 0,transparent 48%),linear-gradient(145deg,#111b1b,#101719 70%);position:relative;isolation:isolate}
+.lobby::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;background:repeating-linear-gradient(90deg,transparent 0 73px,#c3dec307 74px 75px),repeating-linear-gradient(0deg,transparent 0 73px,#c3dec306 74px 75px);mask-image:linear-gradient(135deg,#000 5%,transparent 80%)}
+.mast{border-bottom-color:#b1cc9d32}.brand svg{filter:drop-shadow(0 0 12px #c6e7ad35)}
+.film-intro{border-radius:1px;isolation:isolate}.signal-art{background:radial-gradient(ellipse at 62% 40%,#91ad8f32,transparent 60%);mask-image:linear-gradient(to bottom,#000 56%,transparent 100%)}
+.signal-art::before{box-shadow:0 0 50px #c3e6ab12,inset 0 0 45px #bedba80b;border-color:#94b68e64}.signal-art::after{border-color:#b5c99775}.scan{border-color:#aec99c80;background:repeating-radial-gradient(circle,#98bc9a30 0 1px,transparent 1px 18px);mask-image:linear-gradient(55deg,transparent 11%,#000 85%)}
+.signal-art>svg{position:absolute;inset:0;width:100%;height:100%;opacity:.48;filter:drop-shadow(0 1px 5px #0e2420);pointer-events:none}
+.signal-art>b{color:#d8e9aeaa;letter-spacing:.24em;right:13%}.signal-art>em{color:#d5dbc4a2}
+.film-copy{padding-top:16px}.film-copy h1{letter-spacing:-.08em;text-shadow:0 5px 25px #0b1517bc,0 1px 8px #0005}.film-copy h1 span{color:var(--accent);text-shadow:0 2px 20px #c0dc9d3a}
+.leading{color:#d3ded5}.film-facts{letter-spacing:.16em}.film-facts span+span:before{color:#d3aa76}
+.right-panel{position:relative;border-color:#a6c59c40;background:linear-gradient(146deg,#263331f7,#151f20 88%);box-shadow:0 28px 80px #050d0bb0,0 0 32px #94b7880a,inset 0 1px #e0edc713}
+.right-panel::before{content:"";position:absolute;top:-1px;left:-1px;width:55px;height:2px;background:var(--accent);box-shadow:0 0 16px #c9e8a730}.right-panel::after{content:"";position:absolute;bottom:-1px;right:-1px;width:36px;height:2px;background:#d3aa76;opacity:.65}
+.panel-kicker{border-color:#7995824f;color:#c1cebf}.seat>span{border-color:#65776b73;background:#152120;transition:border-color .15s,background .15s,box-shadow .15s}.seat:hover>span{border-color:#a5c08b;box-shadow:inset 0 1px #adc6a512}.seat input:checked+span{border-color:#d8e9ae;background:linear-gradient(125deg,#2c422d,#1b2a25);box-shadow:inset 3px 0 var(--accent),0 0 15px #d8e9ae18}.seat input:checked+span small{color:#e0e9b9}
+input:not([type=checkbox],[type=radio],[type=range]),select{border-color:#687a6f;background:#121d1d;box-shadow:inset 0 1px 6px #030b0b80}
+button.primary{background:linear-gradient(115deg,#dceab2,#c7e1a1);border-color:#e1ecc0;box-shadow:0 4px 16px #0c180e47,inset 0 1px #f8ffe9b0;letter-spacing:.005em}
+.primary:not(:disabled):hover{background:linear-gradient(115deg,#f0f7d1,#d4e9ae)}.graphics-detail a{color:#d2e6a8;text-underline-offset:.2em}.graphics-detail a:hover{color:white}
+.glass{border-color:#c3d6c677!important;background:#101b1bed;box-shadow:0 1px 9px #0005}.glass:hover{background:#304840}.choice-sheet{background:linear-gradient(0deg,#0b1314fd 23%,#132221f2 78%,transparent)}.answers button{border-color:#91aa8980;background:#142421f2}.answers button[aria-pressed=true]{background:#34492f;border-color:#d8e9ae;box-shadow:inset 0 2px #d8e9ae15}.choice-sheet .primary{box-shadow:0 2px 14px #0004}
+.card,.prefs{border-color:#9cbe9166;background:linear-gradient(142deg,#263831,#162221 85%);box-shadow:0 22px 65px #0008,inset 0 1px #dbf0c218}.view-stamp .rec{color:#f5bcac;text-shadow:0 1px 7px #000}
+@media (max-width:780px){.film-copy{padding-top:5px}.signal-art>svg{opacity:.34}}

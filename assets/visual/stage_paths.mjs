@@ -14,19 +14,23 @@ const paths={
  passV:curve([[1.25,3.16],[1.55,3.27],[1.98,3.32],[2.40,3.67],[2.60,4.30]]),
  yardA:curve([[-.10,2.14],[-.30,1.97],[-.44,1.80]]),yardC:curve([[-.44,1.80],[.38,2.04],[1.35,2.10],[2.24,1.91],[2.67,1.41],[3.02,1.17]]),yardD:curve([[-.84,1.46],[-1.40,1.62],[-2.11,1.70],[-2.37,1.94]]),dragD:curve([[-2.37,1.94],[-2.65,1.96],[-3.02,1.98]]),
 };
-export function footing(path,p){
+export function footing(path,p,settle=false){
  const s=clamp(p)*path.len,pos=path.at(s),forward=path.forward(s);let yaw=Math.atan2(forward.x,forward.z);
  const stride=.93; const feet={};
+ // Only procedural walks opt in: original measured clip paths retain their
+ // exact previously calibrated support marks and lift.
+ const gaitWeight=settle?H(s,0,.34)*H(path.len-s,0,.36):1;
  for(let i=0;i<2;i++){
   const side=i===0?'l':'r',phase=i===0?.0:.5;
   const n=s/stride+phase,idx=Math.floor(n),f=n-idx,t=clamp((f-.52)/.48),soft=t*t*(3-2*t);
   // Station stays fixed during support. A free foot travels to the next mark.
   const station=clamp(((idx-phase+.22)+soft)*stride,0,path.len);
   const a=path.at(station),dir=path.forward(station);const lateral=V(dir.z,0,-dir.x).multiplyScalar((i===0?1:-1)*.142);
-  feet[side]=a.add(lateral);feet[side].y=.074+.075*Math.sin(PI*t);
+  feet[side]=a.add(lateral);feet[side].y=.074+.075*Math.sin(PI*t)*gaitWeight;
  }
- return {pos,yaw,feet,travel:s,pelvis:.019*Math.sin((s/stride)*4*PI-.7)};
+ return {pos,yaw,feet,travel:s,pelvis:.019*Math.sin((s/stride)*4*PI-.7)*gaitWeight,...(settle?{gaitWeight}:{})};
 }
+const walk=(path,p)=>footing(path,p,true);
 export function still(x,y,yaw){return {pos:B(x,y,0),yaw,travel:0,pelvis:0};}
 // Two office turns at an existing stop, not a new walk or a root path.
 // The next stance owns its old exact marks. Bring each foot to it while
@@ -40,7 +44,7 @@ function plantedTurn(from,to,t,start,finish,feet){
   const a=mark(from,k).lerp(mark(to,k),stride);a.y+=lift*Math.sin(Math.PI*u)**1.5;steps[k]=a;
  }
  return {pos:from.pos,yaw:ag,feet:steps,pelvis:mix(from.pelvis,to.pelvis,turn),
-  turnArm:mix(Math.sin(from.travel/.93*2*PI),Math.sin(to.travel/.93*2*PI),turn)};
+  turnArm:mix(Math.sin(from.travel/.93*2*PI)*(from.gaitWeight??1),Math.sin(to.travel/.93*2*PI)*(to.gaitWeight??1),turn)};
 }
 // Only the photographed A exit. The handle is already part of set01's moving
 // leaf: local centre (-1.07,-.078,.96) from the authored right-side hinge.
@@ -54,16 +58,16 @@ export function aDoorSwing(t){return H(t,1.6,3.6)*(1-H(t,9.45,10.6))*1.47;}
 function exitA(role,t){
  if(role==='denis'){
   const start=still(-1.69,1.11,.12);if(t<.35)return start;
-  if(t<1.46)return plantedTurn(start,footing(exitAClear,0),t,.35,1.46,[['l',.37,.85,.034],['r',.88,1.43,.037]]);
-  return footing(exitAClear,H(t,2.12,9.35));
+  if(t<1.46)return plantedTurn(start,walk(exitAClear,0),t,.35,1.46,[['l',.37,.85,.034],['r',.88,1.43,.037]]);
+  return walk(exitAClear,H(t,2.12,9.35));
  }
  if(role!=='vera')return null;
- const approach=()=>footing(exitAApproach,1), yieldStart=()=>footing(exitAYield,0);
- const m=t<.40?plantedTurn(still(.30,2.35,-.63),footing(exitAApproach,0),t,0,.4,[['r',.008,.18,.022],['l',.19,.395,.029]]):
-  t<1.6?footing(exitAApproach,exitATravel(t,.40,1.60)):
+ const approach=()=>walk(exitAApproach,1), yieldStart=()=>walk(exitAYield,0);
+ const m=t<.40?plantedTurn(still(.30,2.35,-.63),walk(exitAApproach,0),t,0,.4,[['r',.008,.18,.022],['l',.19,.395,.029]]):
+  t<1.6?walk(exitAApproach,exitATravel(t,.40,1.60)):
   t<2.62?plantedTurn(approach(),yieldStart(),t,1.99,2.62,[['r',2.00,2.27,.030],['l',2.30,2.60,.035]]):
-  t<4.71?footing(exitAYield,exitATravel(t,2.62,4.71)):
-  t<6.28?plantedTurn(footing(exitAYield,1),footing(exitAFollow,0),t,4.71,6.28,[['r',4.73,5.35,.034],['l',5.38,6.24,.042]]):footing(exitAFollow,H(t,6.92,10.15));
+  t<4.71?walk(exitAYield,exitATravel(t,2.62,4.71)):
+  t<6.28?plantedTurn(walk(exitAYield,1),walk(exitAFollow,0),t,4.71,6.28,[['r',4.73,5.35,.034],['l',5.38,6.24,.042]]):walk(exitAFollow,H(t,6.92,10.15));
  const hold=H(t,.86,1.53)*(1-H(t,2.43,2.84));
  if(hold>0){const release=H(t,2.02,2.43),rad=aDoorSwing(t),pivot=B(3.02,3.67,0);
   const at=(x,y,z)=>B(x,y,z).applyAxisAngle(V(0,1,0),rad).add(pivot);
@@ -76,18 +80,18 @@ export function motion(role,set,setup,t,st,variant){
  if(set==='office'){
   if(setup==='exit'){
    if(variant==='A'||variant==='B'){const authored=exitA(role,t);if(authored)return authored;}
-   if(role==='denis')return footing(paths.exitD,H(t,2.2,8.0));
+   if(role==='denis')return walk(paths.exitD,H(t,2.2,8.0));
    if(role==='vera'){
-    if(t<3.70)return footing(paths.exitV,H(t,.25,3.7));
-    if(t<4.76)return plantedTurn(footing(paths.exitV,1),footing(paths.passV,0),t,3.70,4.76,
+    if(t<3.70)return walk(paths.exitV,H(t,.25,3.7));
+    if(t<4.76)return plantedTurn(walk(paths.exitV,1),walk(paths.passV,0),t,3.70,4.76,
      [['r',3.71,4.04,.029],['l',4.08,4.70,.052]]);
-    return footing(paths.passV,H(t,6.80,10.15));
+    return walk(paths.passV,H(t,6.80,10.15));
    }
   }
   if(role==='denis'){
     if(setup==='printer'){
-     if(st<4.90)return footing(paths.entryD,H(st,.4,4.9));
-     if(st<5.84)return plantedTurn(footing(paths.entryD,1),still(-1.69,1.11,.12),st,4.90,5.84,
+     if(st<4.90)return walk(paths.entryD,H(st,.4,4.9));
+     if(st<5.84)return plantedTurn(walk(paths.entryD,1),still(-1.69,1.11,.12),st,4.90,5.84,
       [['l',4.93,5.30,.036],['r',5.35,5.77,.048]]);
     }
     return still(-1.69,1.11,.12);
@@ -98,8 +102,8 @@ export function motion(role,set,setup,t,st,variant){
   if(role==='denis')return still(west?.37:.16,west?1.87:1.91,west?-.68:-.15);
   if(role==='vera')return still(west?1.1:.88,west?2.73:1.88,west?-1.31:-.22);
   if(role==='anton'){
-    if(variant==='C'){const m=footing(paths.yardC,H(t,.45,6.20));m.yaw=mix(mix(m.yaw,2.90,H(t,4.2,6.85)),5.11,H(t,9.25,12.25));return m;}
-    if(variant==='D'){const m=footing(t<7.05?paths.yardD:paths.dragD,t<7.05?H(t,.35,6.6):H(t,8.35,12.95));m.yaw=mix(m.yaw,2.85,H(t,3.9,6.5));if(t>=7.05){const foot=(side,a,b)=>{const shift=.325*a+.325*b;return B(-2.37+(side==='l'?-.135:.135)-shift,1.94+(side==='l'?.045:-.035)+.04*shift/.65,.074+.043*(Math.sin(PI*a)+Math.sin(PI*b)));};m.feet={l:foot('l',H(t,8.31,9.75),H(t,10.95,12.12)),r:foot('r',H(t,9.61,10.94),H(t,12.06,13.07))};}
+    if(variant==='C'){const m=walk(paths.yardC,H(t,.45,6.20));m.yaw=mix(mix(m.yaw,2.90,H(t,4.2,6.85)),5.11,H(t,9.25,12.25));return m;}
+    if(variant==='D'){const m=walk(t<7.05?paths.yardD:paths.dragD,t<7.05?H(t,.35,6.6):H(t,8.35,12.95));m.yaw=mix(m.yaw,2.85,H(t,3.9,6.5));if(t>=7.05){const foot=(side,a,b)=>{const shift=.325*a+.325*b;return B(-2.37+(side==='l'?-.135:.135)-shift,1.94+(side==='l'?.045:-.035)+.04*shift/.65,.074+.043*(Math.sin(PI*a)+Math.sin(PI*b)));};m.feet={l:foot('l',H(t,8.31,9.75),H(t,10.95,12.12)),r:foot('r',H(t,9.61,10.94),H(t,12.06,13.07))};}
     m.drop=-.205*H(t,4.6,6.95);m.spine=[.20*H(t,4.6,6.95),0,0];return m;}
     return still(west?-.37:-.56,west?1.45:1.90,west?.54:-.15);
   }

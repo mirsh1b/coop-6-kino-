@@ -2,6 +2,52 @@
 // or network access. Coordinates in authored tracks are Blender metres, Z-up.
 const linear=new WeakSet();
 const clamp=(v,l=0,h=1)=>Math.max(l,Math.min(h,v)),rads=x=>x*Math.PI/180;
+// Secondary acting is a pure sample of the same film/idle clock as the rig.
+// A stable role key gives even background players different rhythms; nothing is
+// carried between frames, so a back-seek, alternate lens or skipped frame agrees.
+const actorRhythms=new Map();
+const smooth=u=>{u=clamp(u);return u*u*(3-2*u);};
+function unit(key,slot,salt=0){
+ let x=(key^Math.imul(slot+1,0x9e3779b1)^Math.imul(salt+1,0x85ebca6b))>>>0;
+ x=Math.imul(x^(x>>>16),0x7feb352d);x=Math.imul(x^(x>>>15),0x846ca68b);
+ return ((x^(x>>>16))>>>0)/4294967296;
+}
+function actorRhythm(role){let r=actorRhythms.get(role);if(r)return r;
+ let key=2166136261;for(let i=0;i<role.length;i++)key=Math.imul(key^role.charCodeAt(i),16777619)>>>0;
+ r={key,breath:3.3+1.25*unit(key,0),blink:3.45+1.60*unit(key,1),gaze:2.1+1.9*unit(key,2),shift:5.8+2.7*unit(key,3),phase:unit(key,4)};
+ actorRhythms.set(role,r);return r;
+}
+function asymmetricPulse(t,at,close,open){const d=t-at;
+ return d<0?smooth((d+close)/close):1-smooth(d/open);
+}
+function blinkAt(clock,r,side){
+ const time=clock+r.phase*r.blink+side*.009,slot=Math.floor(time/r.blink),u=time-slot*r.blink;
+ const at=r.blink*(.26+.48*unit(r.key,slot,1));
+ const primary=asymmetricPulse(u,at,.061+.018*unit(r.key,slot,2),.108+.035*unit(r.key,slot,3));
+ // A rare second blink rather than blinking in pairs on every cycle.
+ const repeat=unit(r.key,slot,4)>.82?asymmetricPulse(u,at+.255,.056,.112)*.86:0;
+ return Math.max(primary,repeat);
+}
+function heldLook(clock,r,settle=.17){
+ const t=clock+r.phase*r.gaze,slot=Math.floor(t/r.gaze),u=t-slot*r.gaze;
+ const transition=smooth(u/settle),xy=salt=>2*((1-transition)*unit(r.key,slot-1,salt)+transition*unit(r.key,slot,salt))-1;
+ return [xy(5),xy(6)];
+}
+export function secondaryActing(role,clock,voice=0){
+ const r=actorRhythm(role);clock=Number.isFinite(clock)?Math.max(0,clock):0;voice=clamp(Number.isFinite(voice)?voice:0);
+ const t=clock+r.phase*r.breath,u=t/r.breath-Math.floor(t/r.breath);
+ const breath=(u<.37?smooth(u/.37):1-smooth((u-.37)/.63))-.5;
+ const weight=Math.sin(clock*2*Math.PI/r.shift+r.phase*2*Math.PI);
+ const [lookX,lookY]=heldLook(clock,r),[headX,headY]=heldLook(clock-.085,r,.40),pulse=.5+.5*Math.sin(clock*11.7+r.phase*5+.42*Math.sin(clock*5.4));
+ const restL=.16+.045*unit(r.key,0,9),restR=restL-.026;
+ return {breath:breath*.024,bob:breath*.0032,weight,lookX,lookY,
+  neckPitch:.021*headY+.009*weight,headYaw:.032*headX,headRoll:.013*weight-.006*headX,
+  // Mouth amplitude is still exclusively the caller's authorized speech envelope.
+  jaw:.48*voice,round:.24*voice*(.22+.78*pulse),brow:.035+.055*Math.max(0,lookY)+.13*voice,
+  blinkL:restL+(1-restL)*blinkAt(clock,r,0),blinkR:restR+(1-restR)*blinkAt(clock,r,1),
+  press:(.075+.065*(1-weight))*(1-voice),corner:.025+.033*Math.max(0,weight),
+  outerBrow:.043+.065*Math.max(0,lookY)+.09*voice};
+}
 function validate(arr,width,name){if(!Array.isArray(arr)||!arr.length||arr.length>192)throw Error('Пустой/слишком длинный трек: '+name);
  let last=-Infinity;for(const k of arr){if(k.length!==width||k.some(x=>!Number.isFinite(x)||Math.abs(x)>20000)||k[0]<last)throw Error('Повреждены отметки '+name);last=k[0];}return arr;}
 function part(arr,sec){let i=0;while(i<arr.length-1&&arr[i+1][0]<=sec)i++;let j=Math.min(arr.length-1,i+1),len=arr[j][0]-arr[i][0];let f=len?clamp((sec-arr[i][0])/len):0;if(!linear.has(arr))f=f*f*(3-2*f);return [i,j,f];}
