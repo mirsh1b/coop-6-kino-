@@ -13,7 +13,11 @@ function grain(kind){
  const tex=new T.DataTexture(a,n,n);tex.colorSpace=T.SRGBColorSpace;tex.wrapS=tex.wrapT=T.RepeatWrapping;tex.magFilter=T.LinearFilter;tex.minFilter=T.LinearMipmapLinearFilter;tex.generateMipmaps=true;tex.needsUpdate=true;return tex;
 }
 export function attachStationCopyAnnex(scenery,extra){
- if(!scenery.getObjectByName('sheet')||!extra.getObjectByName('return_output_tray')||scenery.getObjectByName(G))return false;
+ // Only the two grant-bearing station shells: opening uses its own neutral
+ // desk dressing, never the closing shift's fixture or animated tray.
+ const returning=!!extra.getObjectByName('return_output_tray');
+ const opening=!returning&&!!extra.getObjectByName('p52_room_shell_staff_wall');
+ if((!opening&&!returning)||!scenery.getObjectByName('sheet')||scenery.getObjectByName(G))return false;
  const group=new T.Group();group.name=G;scenery.add(group);
  const fibre=grain('kraft'),wood=grain('wood');
  const names={paint:[0xdedbc3,.87],kick:[0x53756f,.71],steel:[0x627571,.49,.25],dark:[0x263e40,.72],
@@ -67,10 +71,71 @@ export function attachStationCopyAnnex(scenery,extra){
  for(let i=0;i<4;i++){const x=-.76+i*.27,z=2.49-.045*(i%2);tube('steel',x,8.055,z,x,7.981,z,.032);tube(i%2?'tape':'blue',x,8.027,z,x,7.985,z,.087);tube('pale',x,7.981,z,x,7.974,z,.029);}
  tube('steel',.39,8.088,1.31,.39,8.088,2.88,.013);tube('steel',.39,8.088,2.88,-1.21,8.088,2.88,.013);
  b('steel',-.28,7.53,2.910,1.06,.22,.07);b('lamp',-.28,7.52,2.865,.98,.18,.018);
- const lamp=new T.PointLight(0xffe6c6,7.0,2.55,2);lamp.name='annex-worklamp';lamp.position.copy(V(-.54,7.24,2.65));group.add(lamp);
+ // The opening is still daylight. Same roof, rack and machinery beyond
+ // the slats; don't add a second practical-light pass in the opening.
+ if(returning){
+  const lamp=new T.PointLight(0xffe6c6,7.0,2.55,2);lamp.name='annex-worklamp';lamp.position.copy(V(-.54,7.24,2.65));group.add(lamp);
+ }
+ // Archive stamp parked on the near lip of the desktop, to the right of
+ // the feed. Its pad is closed: no writing, record or alternate clue.
+ // The return has different equipment and never gets this insert.
+ let handle=null;
+ if(opening){
+  const x=-1.173,y=-.028,desk=.810;
+  // Dark linoleum under a lipped steel work tray. Low brass-rubbed rims
+  // separate it from the wood without another coincident top surface.
+  b('dark',x,y,desk+.004,.337,.157,.008);
+  b('steel',x,y,desk+.012,.326,.146,.009);
+  b('kick',x,y,desk+.018,.316,.136,.004);
+  for(const s of [-1,1]){
+   b('steel',x,y+s*.071,desk+.022,.327,.005,.018);
+   b('steel',x+s*.161,y,desk+.022,.005,.141,.018);
+  }
+  // The lens looks at the copier's rear, not its paper outlet. Fit the
+  // existing service plate/scanner lid in its own 138-degree local frame;
+  // no silhouette or label on the two private sides is borrowed.
+  const a=138*Math.PI/180,cs=Math.cos(a),sn=Math.sin(a);
+  const local=(u,v,h)=>[-1.85+cs*u-sn*v,.34+sn*u+cs*v,desk+h];
+  const shell=(m,u,v,h,w,d,l)=>b(m,...local(u,v,h),w,d,l,a);
+  // A stamped inspection cover, finger catches and folded louvres. Each
+  // warm edge is paired with an actual recessed dark opening, not a grille
+  // painted onto the client frame. They clear the existing feed and tray.
+  shell('steel',-.012,.242,.135,.434,.009,.105);
+  shell('dark',-.043,.249,.137,.265,.006,.064);
+  for(let i=0;i<6;i++)shell('steel',-.043,.254,.114+i*.0094,.252,.007,.0031);
+  shell('kick',.155,.250,.137,.054,.009,.068);
+  shell('dark',.155,.255,.142,.030,.0035,.011);
+  for(const u of [-.208,.187])for(const h of [.094,.177])tube('dark',...local(u,.247,h),...local(u,.250,h),.0032);
+  // The raised scanner edge catches the blind light. Two low hinge shoes,
+  // thin dark seal and flanking return trims express its layered housing.
+  shell('dark',-.023,.059,.346,.421,.250,.004);
+  shell('blue',-.023,.058,.352,.417,.246,.008);
+  shell('steel',-.023,.183,.350,.416,.006,.004);
+  for(const u of [-.174,.135]){
+   shell('dark',u,.200,.309,.044,.035,.038);
+   tube('steel',...local(u-.031,.207,.324),...local(u+.031,.207,.324),.008);
+  }
+  // Ink tin: removable enamel lid with a shallow crimp and two latch ears.
+  const px=x+.082;
+  b('dark',px,y,desk+.029,.127,.095,.017);
+  b('blue',px,y,desk+.040,.129,.097,.012);
+  b('kick',px,y,desk+.048,.113,.083,.005);
+  b('steel',px-.011,y-.052,desk+.039,.041,.008,.012);
+  const sx=x-.079,sy=y+.002;
+  b('dark',sx,sy,desk+.027,.087,.063,.014);  // dry rubber face
+  b('oak',sx,sy,desk+.041,.093,.069,.014);
+  tube('steel',sx,sy,desk+.046,sx,sy,desk+.064,.019);
+  // A single turned, rubbed pearwood handle. Profile, not a stack of
+  // primitive spheres; 12 radial faces suffice at the opening lens.
+  const profile=[[.011,0],[.014,.004],[.013,.018],[.010,.030],
+    [.014,.043],[.023,.053],[.027,.065],[.025,.075],[.018,.081],[.001,.084]];
+  handle=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),12);
+  const grip=new T.Mesh(handle,mats.oak);grip.name='set_archive_stamp_grip';
+  grip.position.copy(V(sx,sy,desk+.059));grip.castShadow=grip.receiveShadow=true;group.add(grip);
+ }
  for(const [id,matrices]of batches){const [key,shape]=id.split('/'),o=new T.InstancedMesh(shape==='box'?box:cyl,mats[key],matrices.length);o.name='annex_'+key+'_'+shape;matrices.forEach((v,i)=>o.setMatrixAt(i,v));o.computeBoundingSphere();o.receiveShadow=true;o.castShadow=false;group.add(o);}
- const releaseWorkshop=returnWorkshopDetails(scenery,wood,fibre);
- group.userData.release=()=>{releaseWorkshop();for(const child of group.children)if(child.isInstancedMesh)child.dispose();box.dispose();cyl.dispose();for(const m of Object.values(mats))m.dispose();wood.dispose();fibre.dispose();};
+ const releaseWorkshop=returning?returnWorkshopDetails(scenery,wood,fibre):()=>{};
+ group.userData.release=()=>{releaseWorkshop();handle?.dispose();for(const child of group.children)if(child.isInstancedMesh)child.dispose();box.dispose();cyl.dispose();for(const m of Object.values(mats))m.dispose();wood.dispose();fibre.dispose();};
  return true;
 }
 export function releaseStationCopyAnnex(scenery){scenery?.getObjectByName(G)?.userData.release?.();}

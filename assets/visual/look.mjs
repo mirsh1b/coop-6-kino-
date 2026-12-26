@@ -9,18 +9,30 @@ export function lightProbe(renderer,exterior){
  const box=(x,y,cx,cy,dx,dy,k)=>Math.exp(-Math.pow(Math.abs(x-cx)/dx,k)-Math.pow(Math.abs(y-cy)/dy,k));
  for(let j=0;j<h;j++){const v=(j+.5)/h,lat=(v-.5)*Math.PI;
  for(let i=0;i<w;i++){const u=(i+.5)/w,phi=(u-.5)*Math.PI*2,sky=sat(Math.sin(lat)*.65+.54),horizon=Math.exp(-Math.pow(lat/.24,2));
- let c=exterior?[.16+.38*sky,.18+.44*sky,.20+.54*sky]:[.075+.13*sky,.082+.16*sky,.088+.17*sky];const mix=(s,a)=>{for(let k=0;k<3;k++)c[k]+=a[k]*s;};
- if(exterior){mix(horizon*.25,[1.25,1.02,.66]);mix(box(phi,lat,-1.62,.50,.23,.17,2),[5.6,4.35,2.88]);}
- else{mix(box(phi,lat,-.86,.32,.54,.31,12),[2.26,2.94,3.55]);mix(box(phi,lat,2.09,.42,.29,.12,8),[2.69,1.87,1.26]);mix(box(phi,lat,1.05,1.09,.92,.075,8),[1.45,1.58,1.45]);mix(horizon*.04,[.77,1.10,1.18]);}
+ let c=exterior?[.105+.32*sky,.125+.39*sky,.145+.49*sky]:[.055+.10*sky,.062+.125*sky,.068+.145*sky];const mix=(s,a)=>{for(let k=0;k<3;k++)c[k]+=a[k]*s;};
+ if(exterior){mix(horizon*.22,[1.22,1.00,.72]);mix(box(phi,lat,-1.62,.50,.24,.18,2),[5.8,4.70,3.40]);}
+ else{mix(box(phi,lat,-.86,.32,.54,.31,12),[2.32,2.92,3.56]);mix(box(phi,lat,2.09,.42,.29,.12,8),[2.85,1.94,1.32]);mix(box(phi,lat,1.05,1.09,.92,.075,8),[1.45,1.58,1.45]);mix(horizon*.04,[.77,1.10,1.18]);}
  const idx=(j*w+i)*4;data[idx]=c[0];data[idx+1]=c[1];data[idx+2]=c[2];data[idx+3]=1;}}
  const t=new T.DataTexture(data,w,h,T.RGBAFormat,T.FloatType);t.colorSpace=T.LinearSRGBColorSpace;t.mapping=T.EquirectangularReflectionMapping;t.needsUpdate=true;
  const gen=new T.PMREMGenerator(renderer),rt=gen.fromEquirectangular(t);t.dispose();gen.dispose();return rt;
 }
-const meterMaterials={oak:1,veneer:1,plaster:2,lower:2,wall:2,tile:3,tilelight:3,tarmac:4,asphalt2:4,steel:5,darkmetal:5,seat:6,upholstery:6,wet:4,puddle:7};
+const meterMaterials={oak:1,veneer:1,plaster:2,lower:2,wall:2,tile:3,tilelight:3,tarmac:4,asphalt2:4,steel:5,darkmetal:5,seat:6,upholstery:6,wet:4,puddle:7,floor:3,bricks:2,stone:2,curb:2,cabin_trim:6};
 const common=`varying vec3 vStageMeters;
 float h52(vec2 p){vec3 a=fract(vec3(p.xyx)*vec3(.1031,.11369,.13787));a+=dot(a,a.yzx+19.19);return fract((a.x+a.y)*a.z);}
 float n52(vec2 p){vec2 q=floor(p),u=fract(p);u*=u*(3.-2.*u);return mix(mix(h52(q),h52(q+vec2(1.,0.)),u.x),mix(h52(q+vec2(0.,1.)),h52(q+1.),u.x),u.y);}
 float f52(vec2 p){return .57*n52(p)+.275*n52(p*2.03+6.11)+.155*n52(p*4.12-2.85);}
+// Metre-height relief, evaluated from the same material field as colour and
+// roughness. Surface gradients are measured in view space and vanish at a
+// degenerate derivative or subpixel frequency. No texture tap or extra pass.
+vec3 surface52(vec3 eyePos,vec3 N,float height,float face){
+ vec3 sx=dFdx(eyePos),sy=dFdy(eyePos),r1=cross(sy,N),r2=cross(N,sx);
+ vec2 dH=vec2(dFdx(height),dFdy(height));
+ float det=dot(sx,r1)*face,mag=abs(det);
+ if(mag<1.e-10)return N;
+ vec3 grad=sign(det)*(dH.x*r1+dH.y*r2);
+ grad*=min(1.0,mag*.36/max(length(grad),1.e-10));
+ return normalize(mag*N-grad);
+}
 `;
 // Apply physical scale to the consolidated environment geometry even where a
 // bevel and a letter share UV coordinates. Untextured keys/labels remain crisp.
@@ -29,16 +41,16 @@ function grainMaterial(m,kind){const cache='p52-material-'+kind;
  m.onBeforeCompile=shader=>{
  shader.vertexShader='varying vec3 vStageMeters;\n'+shader.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\n vStageMeters=(modelMatrix*vec4(transformed,1.)).xyz;');
  shader.fragmentShader=common+shader.fragmentShader;let pattern='';
- if(kind===1)pattern=`vec2 ux=vStageMeters.xz*vec2(2.1,17.);float g=f52(ux+vec2(vStageMeters.y*.7,1.4));float grain=.5+.5*sin(ux.y*13.+vStageMeters.y*72.+3.7*g+2.6*f52(vStageMeters.xz*2.));float rings=smoothstep(.57,.98,grain);float strength=1.-smoothstep(.17,.55,max(fwidth(ux.x),fwidth(ux.y)));float stain=f52(vStageMeters.xz*2.9+23.8);diffuseColor.rgb*=mix(vec3(.74,.67,.59),vec3(1.20,1.19,1.15),stain*.63+(g*.54+rings*.22)*strength);p52R=.04+.14*(1.-grain)*strength;`;
- else if(kind===2)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y);float sm=f52(ux*2.9);float pores=f52(ux*94.);float grit=(pores-.5)*(1.-smoothstep(.003,.032,max(fwidth(ux.x),fwidth(ux.y))));diffuseColor.rgb*=.91+.14*sm+.135*grit;p52R=.11*(sm-.5);`;
- else if(kind===3||kind===4)pattern=`vec2 ux=vStageMeters.xz;float broad=f52(ux*2.3);vec2 cells=ux*${kind===3?'123.':'71.'};float chips=smoothstep(.68,.92,n52(cells));float keep=1.-smoothstep(.24,1.05,max(fwidth(cells.x),fwidth(cells.y)));float tinted=(chips-.19)*keep;diffuseColor.rgb*=.88+.20*broad;${kind===3?'diffuseColor.rgb+=vec3(.068,.056,.043)*tinted;':'diffuseColor.rgb+=vec3(.025,.025,.023)*tinted;'}p52R=(broad-.5)*.24+chips*.12*keep;`;
- else if(kind===5)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y);float br=n52(ux*vec2(18.,355.));float usegrain=1.-smoothstep(.001,.010,fwidth(ux.y));diffuseColor.rgb*=.95+.10*br*usegrain;p52R=.10*br*usegrain;`;
- else if(kind===6)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y+vStageMeters.z*.62);float v=n52(ux*150.);float seams=f52(ux*12.);diffuseColor.rgb*=.89+.15*seams+.055*v;p52R=v*.09;`;
- else pattern=`float v=f52(vStageMeters.xz*5.);diffuseColor.rgb*=.94+.10*v;p52R=(v-.5)*.13;`;
- shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat p52R=0.;\n'+pattern).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+p52R,.075,1.);');
+ if(kind===1)pattern=`vec2 ux=vStageMeters.xz*vec2(2.1,17.);float g=f52(ux+vec2(vStageMeters.y*.7,1.4));float grain=.5+.5*sin(ux.y*13.+vStageMeters.y*72.+3.7*g+2.6*f52(vStageMeters.xz*2.));float rings=smoothstep(.57,.98,grain);float strength=1.-smoothstep(.17,.55,max(fwidth(ux.x),fwidth(ux.y)));float stain=f52(vStageMeters.xz*2.9+23.8);diffuseColor.rgb*=mix(vec3(.74,.67,.59),vec3(1.20,1.19,1.15),stain*.63+(g*.54+rings*.22)*strength);p52R=.04+.14*(1.-grain)*strength;p52Height=(g-.5)*.00050+(grain-.5)*.00016*strength;`;
+ else if(kind===2)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y);float sm=f52(ux*2.9);float pores=f52(ux*94.);float grit=(pores-.5)*(1.-smoothstep(.003,.032,max(fwidth(ux.x),fwidth(ux.y))));diffuseColor.rgb*=.91+.14*sm+.135*grit;p52R=.11*(sm-.5);p52Height=.0012*(sm-.5)+.00032*grit;`;
+ else if(kind===3||kind===4)pattern=`vec2 ux=vStageMeters.xz;float broad=f52(ux*2.3);vec2 cells=ux*${kind===3?'123.':'71.'};float chips=smoothstep(.68,.92,n52(cells));float keep=1.-smoothstep(.24,1.05,max(fwidth(cells.x),fwidth(cells.y)));float tinted=(chips-.19)*keep;diffuseColor.rgb*=.88+.20*broad;${kind===3?'diffuseColor.rgb+=vec3(.068,.056,.043)*tinted;':'diffuseColor.rgb+=vec3(.025,.025,.023)*tinted;'}p52R=(broad-.5)*.24+chips*.12*keep;p52Height=(broad-.5)*.0015+${kind===3?'.00024':'.00075'}*tinted;`;
+ else if(kind===5)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y);float br=n52(ux*vec2(18.,355.));float usegrain=1.-smoothstep(.001,.010,fwidth(ux.y));diffuseColor.rgb*=.95+.10*br*usegrain;p52R=.10*br*usegrain;p52Height=(br-.5)*.00008*usegrain;`;
+ else if(kind===6)pattern=`vec2 ux=vec2(vStageMeters.x+vStageMeters.z,vStageMeters.y+vStageMeters.z*.62);float v=n52(ux*150.);float seams=f52(ux*12.);float keep=1.-smoothstep(.20,.85,max(fwidth(ux.x*150.),fwidth(ux.y*150.)));diffuseColor.rgb*=.89+.15*seams+.055*(v-.5)*keep;p52R=(v-.5)*.09*keep;p52Height=(seams-.5)*.00050+(v-.5)*.00025*keep;`;
+ else pattern=`float v=f52(vStageMeters.xz*5.);diffuseColor.rgb*=.94+.10*v;p52R=(v-.5)*.13;p52Height=(v-.5)*.00045;`;
+ shader.fragmentShader=shader.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\nfloat p52R=0.;float p52Height=0.;\n'+pattern).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+p52R,.075,1.);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nnormal=surface52(-vViewPosition,normal,p52Height,faceDirection);');
  };m.needsUpdate=true;
 }
-export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;const key=(m.name||'').toLowerCase();
+export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;const key=(m.name||'').toLowerCase(),family=key.replace(/\.\d+$/,'');
  // This dome is already an atmospheric light field, not a sunlit wall.
  // Adding the distance fog/shadowed diffuse pass again erases cloud contrast.
  if(key==='air_haze_sky'&&m.map){
@@ -47,18 +59,21 @@ export function finishMaterial(m,isHigh){if(!m?.isMeshStandardMaterial)return m;
  }
  if(key==='clear_glass'){m.transparent=true;m.opacity=.13;m.depthWrite=false;m.alphaTest=0;m.side=T.DoubleSide;m.roughness=.16;return m;}
  if(!isHigh)return m;
- if(meterMaterials[key]&&!m.map)grainMaterial(m,meterMaterials[key]);
- if(/_skin$/.test(key)){m.roughness=m.roughnessMap?1:.64;m.metalness=0;m.envMapIntensity=.36;}
- else if(/low.poly/.test(key)){m.roughness=.165;m.metalness=0;m.envMapIntensity=1.;}
+ if(Object.hasOwn(meterMaterials,family)&&!m.map&&!m.normalMap&&!m.bumpMap)grainMaterial(m,meterMaterials[family]);
+ if(/_skin$/.test(key)){m.roughness=m.roughnessMap?1:.62;m.metalness=0;m.envMapIntensity=.32;}
+ else if(/low.poly/.test(key)){m.roughness=.175;m.metalness=0;m.envMapIntensity=1.;}
  else if(/^actor2[12]_hair_(cards|fiber|stubble)$/.test(key)){
   m.roughness=Math.max(.89,m.roughness);m.metalness=0;m.envMapIntensity=.205;
   if(key.endsWith('_cards')){m.alphaTest=key.startsWith('actor22_')?.16:.19;m.alphaToCoverage=true;}
   if(key.endsWith('_stubble')) m.alphaToCoverage=true;
  }
  else if(/ponytail|short0|braid|hair|eyebrow/.test(key)){m.roughness=.76;m.envMapIntensity=.50;}
- else if(/weave|suit|coat|tape|vest/.test(key)){m.roughness=.84;m.envMapIntensity=.42;}
- else if(/steel|alloy|foil|chrome/.test(key))m.envMapIntensity=1.15;
- else if(key==='glass'){m.roughness=.21;m.envMapIntensity=.91;}
+ else if(/wax shell|wax storm/.test(key)){m.roughness=m.roughnessMap?1:Math.max(.49,m.roughness);m.envMapIntensity=.67;}
+ else if(/weave|suit|coat|tape|vest|serge|canvas|upholstery|webbing/.test(key)){m.roughness=m.roughnessMap?1:Math.max(.76,m.roughness);m.envMapIntensity=.38;}
+ else if(/steel|stainless|alloy|foil|chrome|zinc|darkmetal/.test(key))m.envMapIntensity=1.12;
+ else if(family==='wet'||family==='puddle'||key==='rain_film'){m.envMapIntensity=1.12;if(!m.roughnessMap)m.roughness=Math.max(.12,Math.min(.57,m.roughness));}
+ else if(/rubber|tyres|asphalt|tarmac/.test(key))m.envMapIntensity=.45;
+ else if(key==='glass'){m.roughness=.21;m.envMapIntensity=.89;}
  else m.envMapIntensity=.68;
  return m;
 }
