@@ -17,7 +17,8 @@ def include(p):
     q = PurePosixPath(p)
     if p.startswith('assets/visual/lod/') or q.is_absolute() or '..' in q.parts or any(t.lower() in {'tests','test','fixtures','captures','qa','debug','__pycache__'} for t in q.parts):
         return False
-    return (p=='START.bat' or (p.startswith('server/') and q.suffix=='.py')
+    return (p in {'START.bat','LAUNCH.bat'} or (p.startswith('launcher/') and q.suffix.lower() in {'.py','.html'})
+            or (p.startswith('server/') and q.suffix=='.py')
             or (p.startswith('client/') and q.suffix.lower() in {'.html','.css','.mjs','.js','.svg','.webp','.woff2','.txt'})
             or (p.startswith('assets/visual/') and q.suffix.lower() in {'.mjs','.glb','.webp','.ktx2','.png','.jpg','.mp4','.webm','.txt','.bin'})
             or re.fullmatch(r'assets/visual/clips/[A-Za-z0-9._-]+\.json',p) is not None

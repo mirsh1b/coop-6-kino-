@@ -75,7 +75,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def setup(self):
         super().setup()
-        self.connection.settimeout(8)
+        # Scene files over Radmin can exceed a short stall budget; 8s dropped
+        # large grants and left the partner sitting on a loading hold.
+        self.connection.settimeout(60)
 
     def log_message(self, fmt, *args):
         return
@@ -254,6 +256,12 @@ class Handler(BaseHTTPRequestHandler):
                                                          q.get("recover") == ["1"], q.get("relay") == ["1"], seen, ack_tag))
         if p.startswith("/media/"):
             return self._file(self.server.game.media_path(self._cookie(), p[7:]), True)
+        if p.startswith("/api/media-local/"):
+            ticket = p[len("/api/media-local/"):]
+            grant = self.server.game.media_local(self._cookie(), ticket)
+            if grant is None:
+                raise Reject(404, "not_found", "Ресурс недоступен.")
+            return self._json(200, grant)
         return self._file(self._public_file(p), False)
 
     def _post(self):
